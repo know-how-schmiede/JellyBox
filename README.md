@@ -8,7 +8,7 @@ Aktuelle Projektversion: [version.md](version.md) · [Arbeitsanweisung für Code
 
 JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen. Auf dem Sofa genügt im Idealfall die Fernbedienung des Fernsehers, um einen Film auszuwählen, abzuspielen und später an derselben Stelle fortzusetzen. Die Box ist ausschließlich für Jellyfin vorgesehen. Ein Desktop, ein App-Menü und weitere Medienanwendungen entfallen.
 
-**Projektstand · Konzept und Entwicklungsplanung.** Diese README beschreibt die geplante Umsetzung und dient als Arbeitsgrundlage für Codex in Visual Studio Code. Es gibt noch kein lauffähiges Image. Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
+**Projektstand · Planung und erster Grundsystem-Image-Build.** Diese README beschreibt die geplante Umsetzung und dient als Arbeitsgrundlage für Codex in Visual Studio Code. Ein lokales ARM64-Testimage ohne JellyBox-App wurde gebaut; Bootfähigkeit und Einrichtung am Pi sind noch nicht bestätigt. Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
 
 ## Vorschau der TV-Oberfläche
 
@@ -51,7 +51,9 @@ Die zentrale Projektversion steht in [version.md](version.md) und gilt für Doku
 
 Die ersten Image-Versuche erfolgen im eigenen Branch `feature/raspi-image`. Sobald das Image am Referenz-Pi nachweislich für den Testbetrieb läuft, wird der geprüfte Stand per Merge nach `main` übernommen. Auf `main` sind automatische GitHub-Releases nach erfolgreichen Builds und Prüfungen für Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren vorgesehen. Reine Dokumentationsänderungen erzeugen weder Release noch Tag und benötigen keinen Image-Build. Gemischte Pushes mit release-relevanten Änderungen werden veröffentlicht. Branch-Pushes dienen Testartefakten. Versionsquelle bleibt `version.md`; Release-Tag ist `v<Projektversion>`.
 
-Details zu Zugang, Updateablauf, Versionsregeln und [Branches/Release-Automatik](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Der lokale Arbeitsbranch ist angelegt; Image-Build und Release-Workflow sind noch nicht implementiert oder auf GitHub aktiviert. Ein gebautes Image ersetzt keine Abnahme am Pi.
+Für die Übertragung auf die Speicherkarte gibt es die [Schritt-für-Schritt-Anleitung für Anfänger](docs/SD_KARTE_SCHREIBEN.md), einschließlich Verifikation und sicherem Entfernen. Das erste Grundsystem-Testimage, seine Prüfung und die technische Einrichtung mit Raspberry Pi Imager sind in [IMAGE_BUILD.md](docs/IMAGE_BUILD.md) beschrieben. Der Nutzer hat eine 32-GB-Karte, LAN, Monitor und Tastatur bestätigt; Modell/Revision und RAM des als Pi 4 bezeichneten Geräts werden nach Boot ausgelesen. Die bisherige 2-GB-Referenz ist keine bestätigte RAM-Messung dieses Pi.
+
+Details zu Zugang, Updateablauf, Versionsregeln und [Branches/Release-Automatik](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Image-Build und Branch-Testworkflow sind lokal vorbereitet, noch nicht auf GitHub ausgeführt. Der Main-Release-Workflow bleibt umzusetzen. Ein gebautes Image ersetzt keine Abnahme am Pi.
 
 ## Was die erste Version können soll
 

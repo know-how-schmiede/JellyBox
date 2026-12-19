@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.0.4`
+Projektversion: `0.0.7`
 
-Stand: 19.12.2026. Status: versionierter Planungs- und Dokumentationsstand; keine App implementiert, kein Software-Release und keine Installation nachgewiesen.
+Stand: 20.12.2026. Status: Fünf Original-Screenshots in die Anfängeranleitung eingebunden; Anleitungsbilder in docs/screenshots vom Buildfilter ausgenommen und geprüft. Das vorhandene Grundsystem-Image bleibt unverändert bei Version 0.0.5, weiterhin ohne JellyBox-App. Ein Nutzer-Screenshot zeigt den Schreibabschluss und automatischen Auswurf; eine vollständig durchlaufene Verifikation und Pi-Boot sind nicht gesondert bestätigt. Kein neues Image oder Release erzeugt.
 
 ## Verbindliche Quelle
 

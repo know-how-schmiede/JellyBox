@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 19.12.2026.** Dieser Prüfplan unterscheidet den Abschluss des Dokumentationsauftrags von späteren Software-, Hardware- und Nutzerabnahmen. Es gibt noch keinen Programmcode und kein installierbares Image. M0–M5 und P1–P5 sind offen.
+**Stand: 19.12.2026.** Dieser Prüfplan unterscheidet Dokumentation, Buildwerkzeuge und spätere Software-, Hardware- und Nutzerabnahmen. Es gibt erste Image-Werkzeuge und ein lokal geprüftes Grundsystem-Testimage ohne JellyBox-App. Boot und Installation sind noch nicht nachgewiesen; siehe Abschnitt 11. M0–M5 und P1–P5 sind offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
 
 ## 1. Umfang des ursprünglichen Auftrags
 
@@ -143,7 +143,7 @@ Branch lokal angelegt und Wechsel erfolgreich. `main`, `origin/main` und der Bra
 | REL05 | Neue Version und Release-Inhalt | version.md, abgeleitete Cargo-/App-Version soweit vorhanden, Tag `v<Projektversion>`, Commit, Image, Prüfsummen und Buildnachweis stimmen überein; keine gerätespezifischen Geheimnisse im Image; kein InfoBox-Inhalt |
 | REL06 | Build-/Prüffehler, fehlendes Image, ungültige Version oder belegter Tag | Kein Release veröffentlicht; aktive Installation und bestehende Tags/Assets unverändert; konkreter Fehler statt Erfolgsmeldung |
 | REL07 | Wiederholung, mehrere Main-Pushes und vertauschte Fertigstellung | Keine Doppel-Releases oder CI-Versions-Commits; jeder erfolgreiche release-relevante Main-Stand bleibt zugeordnet; Dokumentations-Pushes bleiben ohne Veröffentlichung; älterer Build verdrängt keinen neueren Stand; keine pauschale Abbruchregel unterschlägt release-relevante Zwischenstände |
-| REL08 | Änderungsklassifikation mit neuen, gelöschten oder umbenannten Dateien | Markdown im Projektstamm/unter docs bleibt ohne Release; Quelltext, Laufzeitressourcen, Werkzeuge und Workflows werden nicht ausgeschlossen; unbekannte Pfade bleiben release-relevant; Umbenennung von/zu Laufzeitdateien erkannt; fehlender Push-Vergleich führt zum Fehler, nicht zum stillen Überspringen |
+| REL08 | Änderungsklassifikation mit neuen, gelöschten oder umbenannten Dateien | Markdown im Projektstamm/unter docs und reine PNG-/JPG-/JPEG-/WebP-Anleitungsbilder unter docs/screenshots bleiben ohne Release; Quelltext, Laufzeitressourcen, Werkzeuge und Workflows werden nicht ausgeschlossen; unbekannte Pfade bleiben release-relevant; Umbenennung von/zu Laufzeitdateien erkannt; fehlender Push-Vergleich führt zum Fehler, nicht zum stillen Überspringen |
 
 Noch kein Workflow auf GitHub aktiviert und kein Branch veröffentlicht. Eine automatische Release-Erstellung wird erst nach Umsetzung und den zugehörigen Nachweisen als funktionsfähig markiert.
 
@@ -154,3 +154,47 @@ Prüfstand: Projektversion `0.0.4`, 19.12.2026; Arbeitsbaum im Branch `feature/r
 AGENTS.md, README, Roadmap, version.md und Entwicklungsanleitung auf diese Grenze abgestimmt. Gemischte Code-/Build-/Image- und Dokumentationsänderungen bleiben release-relevant. Die geplante Klassifikation darf keine Laufzeitressourcen, Werkzeuge oder Workflows als Dokumentation ausschließen und muss den gesamten Push bewerten.
 
 Dokumentationsprüfung bestanden: 11 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen, 161 lokale Verweise samt Ankern aufgelöst, 7 Diagramme sowie 3 TOML-Beispiele und 1 Timer-JSON validiert; Git-Diff ohne Formatfehler. Alte Aussagen zu Releases bei Dokumentations-Pushes verbleiben ausschließlich als ausdrücklich ersetzter historischer Timeline-Stand. Die ausführbare Klassifikation und die Wirkung auf GitHub sind nicht getestet, weil noch kein Workflow vorhanden ist; REL01–REL08 bleiben offen. Kein Image, Release, Tag, Push oder Installationsversuch erstellt.
+
+## 11. Erster Grundsystem-Image-Build
+
+Prüfstand: Projektversion `0.0.5`, 19.12.2026, Branch `feature/raspi-image`, Git-Basis `805c9a8`. Erster lokaler Build aus nicht committierten Quellen; das eingefrorene Quellmanifest des Artefakts ist in [IMAGE_BUILD.md](IMAGE_BUILD.md) beschrieben. Die anschließende Ergebnisdokumentation verändert das bereits gebaute Artefakt nicht.
+
+Nutzerbestätigt: Pi am Arbeitsplatz, als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, HDMI-Monitor und USB-Tastatur. Tatsächliches Modell/Revision und RAM bleiben bis zum Boot offen. Die 2-GB-Referenz ist keine Hardwaremessung.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| Werkzeugtests unter Ubuntu-WSL | 6 unittest-Fälle bestanden, einschließlich temporärem echtem FAT-Image, falschen Versionsfeldern, ungültigen Partitionen/Prüfsummen, verweigerter vorhandener/unerlaubter Ausgabe und Git-Vergleich über mehrere Commits samt Umbenennung |
+| Feste offizielle Basis | Download- und Rohimagegröße sowie beide SHA256 erfolgreich gegen image/base-image.json geprüft; Cloud-init-Bootlayout vorhanden |
+| Reales Grundsystem-Testimage | Gebaut: 731.286.632 Byte komprimiert, 3.120.562.176 Byte entpackt; eingebetteter Buildmarker und Diagnose-Skript zurückgelesen und verglichen; keine JellyBox-App und kein InfoBox-Inhalt |
+| Artefaktkontrolle | SHA256SUMS unabhängig mit sha256sum geprüft: Image, build-info.json und source-manifest.json jeweils OK. Komprimiertes Image anschließend vollständig lesend dekomprimiert: Rohgröße und SHA256 exakt gleich Buildnachweis; Werkzeug-/Workflow-/Image-Dateien passen weiterhin zum eingefrorenen Quellmanifest |
+| Windows-Imager-Manifest | Am echten Artefakt erstellt; Windows-Datei-URI und cloudinit-rpi mit synthetischer Datei funktional geprüft; falsche Prüfsumme abgelehnt; Skriptsyntax gültig |
+| Branch-Testworkflow | YAML gelesen/geprüft, feste offizielle Action-Commits, nur contents:read; Branch-/PR-/manueller Build, kein Release-Schritt. Kein tatsächlicher GitHub-Lauf |
+| Diagnose-Skript | Shell-Syntax geprüft; noch nicht auf dem Pi ausgeführt |
+| Dokumentation | 12 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen; 177 lokale Verweise samt Ankern aufgelöst; 7 Diagramme, 3 TOML-Beispiele und 1 Timer-JSON validiert; Git-Diff ohne Formatfehler |
+
+REL01 ist lokal teilweise nachgewiesen (Build/Artefakte); Branch-Upload bleibt offen. REL08 ist mit lokalen Vergleichs-/Klassifikationstests teilweise nachgewiesen, noch kein GitHub-Nachweis. Main-Release-Automatik sowie vollständige REL01–REL08 bleiben offen. DEV01–DEV10, insbesondere SSH, Neustart und Geräteboot, sind nicht bestanden. Kein Datenträger beschrieben, kein Pi-Login, kein Merge/Push/Release ausgeführt. Die SD-Karte darf erst nach konkreter Zielbestätigung und Löschfreigabe beschrieben werden.
+
+Nach Nutzerbestätigung „Karte angeschlossen“ Windows-Datenträger/Partitionen nur gelesen. Eine vorhandene LibreELEC-Installation wurde erkannt. Konkrete Laufwerkskennungen bleiben gerätespezifisch und werden vor einem Schreibvorgang erneut geprüft; keine Löschfreigabe erteilt, Karte unverändert. Raspberry Pi Imager ist am Arbeitsplatz installiert; seine Eignung und die tatsächliche Einrichtung werden vor dem Schreiben geprüft.
+
+## 12. Anleitung für das Schreiben der MicroSD
+
+Prüfstand: Dokumentationsversion `0.0.6`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `805c9a8`. Die [Anfängeranleitung](SD_KARTE_SCHREIBEN.md) erläutert Image/Manifest, Modellwahl, sichere Kartenidentifikation, Anpassung, Zusammenfassung, Löschbestätigung, Schreiben, vollständige Verifikation, sicheres Entfernen und typische Fehler. Bedienfolge mit offizieller Imager-Dokumentation abgeglichen; deutsche Oberfläche 2.0.3 aus Nutzer-Screenshot berücksichtigt.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Anfänger verständlich durch den vollständigen Ablauf führen | Eigenständige Textanleitung vorhanden; Fachbegriffe Image, Manifest und Verifikation erklärt, keine Buildkenntnisse vorausgesetzt |
+| Original-Screenshots sinnvoll zuordnen | Bildplätze und Bildliste vorbereitet; 9-%-Screenshot Schritt 8 zugeordnet. Noch keine Original-Bilddatei im Repository, bebilderte Fassung offen; keine kaputten Bildverweise |
+| Versions-/Installationsnachweise trennen | Dokumentation 0.0.6, unverändertes Image 0.0.5. Nutzerfreigabe erteilt und manuelles Schreiben begonnen; Erfolg von Verifikation/Boot nicht behauptet |
+| Markdown und Verweise | Bestanden: alle 14 Markdown-Dateien einschließlich Bildliste ohne Lint-Befund mit den bisherigen Stilausnahmen; 189 lokale Verweise samt Ankern aufgelöst; 7 Diagramme, 3 TOML-Beispiele und 1 Timer-JSON weiterhin gültig; Git-Diff ohne Formatfehler |
+
+Der frühere Installationsstand aus Abschnitt 11 ist historisch: Die Löschfreigabe wurde anschließend erteilt. Die Automatisierung wurde auf Nutzerwunsch gestoppt; der Nutzer zeigte danach den laufenden manuellen Schreibvorgang bei 9 %. Kein erfolgreicher Abschluss nachgewiesen. Dokumentationsarbeit schreibt die Karte nicht erneut und verändert das Image nicht.
+
+Kein neuer Image-Build oder Release. Der ausführbare Änderungsfilter bleibt unverändert; eine eng begrenzte Ausnahme für spätere reine Anleitungsbilder ist vor deren Einbindung noch zu implementieren/testen. Keine zusätzliche Geräteprüfung durchgeführt. Fertigmeldung, Verifikation, Boot, Modell/RAM und SSH bleiben offen.
+
+## 13. Weitere Nutzer-Screenshots und Dokumentationsbilder im Buildfilter
+
+Prüfstand: Projektversion `0.0.7`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `805c9a8`. Fünf Nutzerbilder zeigen Schreiben bei 9 %, Imager-Abschluss/automatischen Auswurf, Raspberry-Pi-4-Modellwahl, „Eigenes Image“ und Dateiauswahl des unveränderten Images 0.0.5. Der Nutzer hat die Originaldateien unter docs/screenshots abgelegt; alle wurden visuell geprüft und unverändert mit Alternativtext sowie erklärenden Bildunterschriften eingebunden. Der Abschluss ist ein Imager-Schreibnachweis, aber kein gesonderter Nachweis, dass die Verifikation nicht übersprungen wurde. Kein Pi-Boot/SSH nachgewiesen.
+
+Der bisher offene Bildfilter ist implementiert: PNG, JPG/JPEG und WebP ausschließlich unter `docs/screenshots/` werden als Dokumentation behandelt. Bilder in `assets/` oder anderen Ordnern, ausführbare Dateien unter docs/screenshots und Pfade mit Elternverweisen bleiben relevant. Der zukünftige Main-Release-Ablauf muss denselben Filter verwenden.
+
+Werkzeugtests: alle 6 unittest-Fälle erfolgreich, einschließlich echter temporärer FAT-Dateien und erweitertem Git-Vergleich für reine Markdown-/Bildänderungen gegenüber gemischten Code-/Dokumentationsänderungen. Dokumentationsprüfung bestanden: 14 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen, 200 lokale Verweise samt Ankern aufgelöst, 7 Diagramme und TOML-/JSON-Beispiele weiterhin gültig; Git-Diff ohne Formatfehler. Alle fünf Original-PNGs visuell geprüft; Markdown-Bildfolge, Alternativtexte und PNG-Köpfe zusätzlich maschinell geprüft. Kein echtes Image neu gebaut und keine Karte beschrieben. Zusätzliche Aufnahmen zu Speicherwahl, Anpassung, Zusammenfassung und laufender Verifikation bleiben optional; sie werden nicht durch erfundene oder fremde Aufnahmen ersetzt.

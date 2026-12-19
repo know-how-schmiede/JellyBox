@@ -1,0 +1,23 @@
+# Screenshots zur Anleitung für das Schreiben der MicroSD
+
+Aktuelle Projektversion: [version.md](../../version.md). Zugehörige [Anfängeranleitung](../SD_KARTE_SCHREIBEN.md).
+
+Hier liegen fünf vom Nutzer für diese Anleitung bereitgestellte Originalaufnahmen aus Raspberry Pi Imager 2.0.3. Alle wurden visuell geprüft und unverändert unter ihren ursprünglichen Dateinamen eingebunden. Vorhandene grüne Hinweispfeile bleiben erhalten. Keine nachgezeichneten oder aus einer anderen Anwendung aufgenommenen Bilder als diese Screenshots ausgeben.
+
+| Bildplatz | Inhalt / Originaldatei | Status |
+| --- | --- | --- |
+| 01 | Modellwahl · [20-12-2026_00-04-15.png](20-12-2026_00-04-15.png) | In Schritt 3 eingebunden, Raspberry Pi 4 ausgewählt |
+| 02 | Image-Auswahl · [20-12-2026_00-04-52.png](20-12-2026_00-04-52.png) | In Schritt 4 eingebunden, grüner Pfeil auf „Eigenes Image“ |
+| 02a | Dateiauswahl · [20-12-2026_00-05-54.png](20-12-2026_00-05-54.png) | In Schritt 4 eingebunden, grüner Pfeil auf komprimierte Image-Datei |
+| 03 | Speicherkarte auswählen · `03-speicherkarte.png` | Erwartet |
+| 04 | Einrichtung · `04-anpassung.png` | Erwartet, nur ohne Zugangsdaten |
+| 05 | Zusammenfassung und Löschbestätigung · `05-schreibfreigabe.png` | Erwartet |
+| 06 | „Schreibe… 9 %“ · [19-12-2026_23-58-56.png](19-12-2026_23-58-56.png) | In Schritt 8 eingebunden, laufendes Schreiben |
+| 07 | Laufende Verifikation · `07-verifikation.png` | Erwartet |
+| 08 | Fertigmeldung · [20-12-2026_00-03-46.png](20-12-2026_00-03-46.png) | In Schritt 9 eingebunden, Schreibabschluss und automatischer Auswurf sichtbar; Verifikationsdurchlauf nicht separat belegt |
+
+Die nicht verlinkten Dateinamen sind vorgesehene Ablageplätze, keine Verweise auf bereits existierende Bilder. Sobald eine weitere Originaldatei verfügbar ist, am zugehörigen Bildplatz einen relativen Markdown-Bildverweis mit beschreibendem Alternativtext ergänzen, den Status aktualisieren und die Verweise prüfen. Es müssen nicht alle Aufnahmen vorhanden sein, um einzelne passende Bilder einzubinden.
+
+Bildunterschriften nennen Phase und beobachteten Stand. Eine Fortschrittsaufnahme nicht als Abschluss-/Verifikationsnachweis verwenden. Imager-Version angeben, soweit erkennbar. Kennwörter, private Schlüssel und andere Zugangsdaten vor der Ablage entfernen; solche Originale nicht in Git übernehmen. Persönliche Pfade oder Gerätenamen nur verwenden, soweit sie für den Schritt nötig und zur Veröffentlichung geeignet sind.
+
+Seit Projektversion 0.0.7 nimmt der Branch-Filter neben Markdown auch PNG-, JPG-/JPEG- und WebP-Bilder unter docs/screenshots von Image-Builds aus. Diese eng begrenzte Ausnahme ist lokal geprüft; Bilder an anderen Orten sowie ausführbare Dateien in diesem Ordner bleiben relevant. Der spätere Main-Release-Ablauf muss dieselbe Einteilung verwenden. Kein allgemeiner PNG-Ausschluss für Laufzeitressourcen.

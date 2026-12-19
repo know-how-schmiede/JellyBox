@@ -12,6 +12,7 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 ## 2. Projektgrenzen und Architektur
 
 - JellyBox ist ein Jellyfin-Client für Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit. Die deutsche TV-Oberfläche folgt dem Designguide; vorhandene Projektgrafiken erhalten.
+- Tatsächlich vorhandenes Testgerät laut Nutzer: Pi 4 mit Angabe „2018“, 32-GB-MicroSD, LAN, HDMI-Monitor und USB-Tastatur. Modell/Revision und RAM sind noch nicht ausgelesen; die 2-GB-Referenz nicht als Messung dieses Geräts ausgeben. Vorläufiges Grundsystem-Image darf diese Ermittlung ermöglichen.
 - Rust mit Cargo, zunächst ein Paket `jellybox`. Hardwareunabhängige Anwendungs-, Eingabe- und Wiedergabelogik von Pi-, CEC-, Player- und Netzwerkadaptern trennen.
 - M0 ist eine Textdemo mit fiktiven Daten und simulierter Eingabe. Für M0 keine Grafik-/Videobibliothek und keinen echten Jellyfin-Server verwenden.
 - Nativ auf dem bestätigten Entwicklungs-Pi bauen und testen. Windows/VS Code dient Quelltextbearbeitung, Git und SSH/SCP-Steuerung. LXC- und Windows-Laufzeittests sind verschoben.
@@ -50,7 +51,7 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 - Auf `main` nur bei Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren automatisch ein Release nach erfolgreichen Builds/Prüfungen erstellen. Reine Dokumentationsänderungen erzeugen weder Release noch Tag und benötigen keinen Image-Build. Gemischte Pushes mit Dokumentation und release-relevanten Änderungen durchlaufen den Release-Ablauf; maßgeblich sind alle Änderungen des Pushes, nicht nur dessen letzter Commit.
 - Versionsfortschreibung und Timeline-Pflege bleiben nach `version.md` auch für Dokumentation bestehen, lösen allein aber kein Release aus. Für jeden release-relevanten neuen Main-Stand eine neue Projektversion vorbereiten; Release-Tag `v<Projektversion>`, App, Image und Quellstand müssen zusammenpassen. Ein unveränderter Wiederholungslauf erzeugt kein zweites Release und verändert kein vorhandenes Release.
 - Image, Prüfsummen, Versions-/Buildnachweis und Hinweise zum tatsächlichen Testumfang zum Release bereitstellen. Die Pipeline darf keine Versions-/Timeline-Commits zurück nach `main` schreiben oder sich selbst erneut auslösen. Veröffentlichung muss an den auslösenden Commit gebunden sein.
-- Der Ablauf ist vereinbart, noch nicht implementiert oder auf GitHub aktiviert. Das lokale Anlegen des Arbeitsbranches ist keine Veröffentlichung, kein Merge und kein Push. Umsetzung und offene Nachweise stehen in [Entwicklungsanleitung](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) und [Prüfplan](docs/TEST_PLAN.md#9-image-branch-und-automatische-main-releases).
+- Ein erstes Grundsystem-Image und der Branch-Testworkflow sind lokal vorbereitet; siehe [Image-Build und Einrichtung](docs/IMAGE_BUILD.md). Kein GitHub-Lauf oder Geräteboot nachgewiesen. Der automatische Main-Release-Ablauf bleibt umzusetzen; der Branch-Testworkflow veröffentlicht keine Releases. Ein lokales Artefakt ist keine Veröffentlichung, kein Merge und kein Installationsnachweis. Offene Nachweise stehen in [Entwicklungsanleitung](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) und [Prüfplan](docs/TEST_PLAN.md#11-erster-grundsystem-image-build).
 
 ## 7. Zuständigkeit der Dokumente
 
@@ -62,5 +63,6 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 | [README.md](README.md) | Projekteinstieg, Funktionsumfang und Verweise auf die Planung |
 | [DESIGNGUIDE.md](DESIGNGUIDE.md) | Oberfläche, Fokus, Bedienung und visuelle Abnahme |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Pi-Einrichtung, Entwicklungszugriff, Build- und Updateverfahren |
+| [docs/SD_KARTE_SCHREIBEN.md](docs/SD_KARTE_SCHREIBEN.md) | Anfängeranleitung für das Schreiben der MicroSD; bereitgestellte Original-Screenshots schrittweise ergänzen |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Prüffälle, Ergebnisse und offene Abnahmen |
 | [PowerManager](docs/POWER_MANAGER.md), [HDMI-CEC](docs/HDMI_CEC.md), [Tasmota](docs/TASMOTA_INTEGRATION.md) | Fachliche Verträge, Adapter und Sicherheitskriterien |
