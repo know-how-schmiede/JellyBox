@@ -133,6 +133,28 @@ Die Lautstärke bleibt zunächst beim Fernseher. Sondertasten und Standby-Verhal
 
 Für den Eigenbau zuerst Bluetooth HID testen. Das spart einen zusätzlichen Empfänger. Ist ein separater Empfänger gewünscht, kann ein USB-HID-Prototyp dieselbe Eingabebelegung wie die Entwicklungstastatur verwenden. Einen IR-Empfänger bei verdeckter Montage der Box über ein kurzes Kabel an die Vorderseite des Fernsehers führen.
 
+## PowerManager
+
+**Geplant · noch nicht implementiert.** Der modulare `PowerManager` soll TV-Stromzustand, HDMI-Eingang, Betriebszeiten und kontrolliertes Herunterfahren koordinieren. JellyBox startet standardmäßig im Modus **Always On**. Die Konfiguration erfolgt lokal über die TV-Oberfläche und die vorhandene Fernbedienung; ein zusätzlicher Verwaltungsserver ist für Always On und TV Standby nicht erforderlich.
+
+| Betriebsmodus | Raspberry Pi | Fernseher und Wiedergabe | Zusätzliche Voraussetzungen |
+| --- | --- | --- | --- |
+| Always On · Standard | Läuft dauerhaft | Dauerbetrieb vorgesehen, manuelle Bedienung möglich, keine zeitgesteuerte Abschaltung | Keine Tasmota-Steckdose erforderlich |
+| TV Standby · optional | Läuft dauerhaft, Netzwerk und Hintergrunddienste bleiben aktiv | Lokaler Zeitplan steuert CEC-Einschalten, HDMI-Auswahl und Standby; außerhalb der Zeiten endet die Wiedergabe | Funktionierendes HDMI-CEC |
+| Full Shutdown · optional | Fährt nach Sicherung der Wiedergabeposition kontrolliert herunter | Zuvor CEC-Standby; nach dem nächsten Start TV und HDMI-Eingang aktivieren | Externe Abschaltbestätigung, externe Einschaltlogik und Tasmota-Steckdose für den Pi |
+
+Der Fernseher bleibt standardmäßig am Stromnetz. Nur die Pi-Versorgung wird bei freigegebenem Full Shutdown geschaltet. **Ohne bestätigten vollständigen OS-Shutdown bleibt die Versorgung eingeschaltet.** Zeitablauf, Netzwerkverlust und niedrige Leistungsaufnahme sind keine Abschaltfreigabe. Ein ausgeschalteter Pi kann seinen nächsten Start nicht selbst auslösen.
+
+Vor einer automatischen Abschaltung während eines Films sind eine Warnung und eine Verlängerung vorgesehen. Die Position wird lokal gesichert und mit Jellyfin synchronisiert; bei Serverausfall bleibt eine lokale Meldung zur späteren Übertragung erhalten. Zeitpläne werden lokal gespeichert, berücksichtigen `Europe/Berlin` einschließlich Sommer-/Winterzeit und funktionieren ohne Verbindung zu einem Verwaltungsserver. Tasmota und Leistungsmessung bleiben optional.
+
+- [PowerManager-Konzept](docs/POWER_MANAGER.md): Schnittstellen, Zeitregeln, Konfigurationsentwürfe, Abläufe, offene Fragen und Abnahmetests.
+- [HDMI-CEC](docs/HDMI_CEC.md): gemeinsame Nutzung für Fernbedienung und TV-Steuerung, Gerätegrenzen und Hardwareprüfung.
+- [Tasmota-Integration](docs/TASMOTA_INTEGRATION.md): HTTP/MQTT, sichere externe Stromschaltung, Timer, Energieauswertung und spätere TasmotaFleet-Anbindung.
+- [Prüfplan und Abschlussprotokoll](docs/TEST_PLAN.md): Anforderungsabdeckung, Dokumentationsprüfung und offene Software-/Hardwareabnahmen.
+- [Geplante Einstellungsseiten und Anzeigen](DESIGNGUIDE.md#10-powermanager--geplante-einstellungen-und-statusanzeigen).
+
+Die [PowerManager-Meilensteine](#powermanager-meilensteine-geplant) ergänzen die bestehende Entwicklung. Der erste Arbeitsauftrag bleibt auf M0 begrenzt. Die spätere MakerLab-InfoBox erhält ein separates Profil mit TV Standby als Standard und zentral verteilten, lokal zwischengespeicherten Betriebszeiten; ihre Serverfunktionen werden nicht in JellyBox eingebaut.
+
 ## Technische Architektur
 
 Die folgende Auswahl ist ein Ausgangspunkt für die Machbarkeitsprüfung. Die Anwendung soll als einzelner Dienst starten. Betriebssystemdienste übernehmen Netzwerk und Geräteverwaltung.
@@ -176,6 +198,7 @@ JellyBox/
 │   ├── input/           Tastatur, CEC und weitere Eingabegeräte
 │   ├── jellyfin/        Suche, Anmeldung, Bibliothek, Streamauswahl und Sitzungen
 │   ├── playback/        Medienquellen, Player und Ereignisse
+│   ├── power/           Später: PowerManager, Zeitregeln und Hardwareadapter
 │   ├── ui/              Ansichten und Fokussteuerung
 │   └── config/          Einstellungen und lokaler Zustand
 ├── tests/               Integrationstests mit anonymisierten Testdaten
@@ -223,6 +246,21 @@ Bei H1 bis H4 und H7 CPU-Auslastung, verfügbaren Arbeitsspeicher und verworfene
 | M5 · Verteilung | Reproduzierbares SD-Karten-Image und Installationsanleitung | Einrichtung auf einer frischen Karte ohne Entwicklungsrechner möglich |
 
 Spätere Erweiterungen sind Suche, Favoriten, Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates.
+
+### PowerManager-Meilensteine (geplant)
+
+Die Dokumentation für P0 ist erstellt und im [Abschlussprotokoll](docs/TEST_PLAN.md) geprüft. Alle Umsetzungsschritte P1–P5 sowie Hardwarefreigaben und Nutzerabnahmen sind offen. M0 bis M5 behalten ihre bisherigen Abschlusskriterien. Die optionalen PowerManager-Funktionen werden separat freigegeben.
+
+| Phase | Ergebnis und Abhängigkeit | Abschlusskriterium |
+| --- | --- | --- |
+| P0 · Konzept | Betriebsmodi, Schnittstellen, Zeitregeln und Prüfplan dokumentieren | Konzept prüfen; offene Hardwarefragen und Freigabegrenzen erfassen |
+| P1 · Simulierter Kern | Nach M0: PowerManager, ScheduleManager, simulierte Uhr und Adapter unter Windows/Linux | PM01 bis PM05, PM10, PM16 und PM17 aus dem [Prüfplan](docs/POWER_MANAGER.md#9-testfälle-und-abnahmekriterien) bestehen |
+| P2 · CEC und TV Standby | Nach M1/P1: TV ein, HDMI-Auswahl, Standby und gemeinsamer CEC-Eingabepfad | PM06 bis PM08 sowie die [CEC-Prüffälle](docs/HDMI_CEC.md#5-geplante-tests-und-abnahme) am Referenzgerät bestehen |
+| P3 · JellyBox-Bedienung | Nach M3/M4 und P2: lokale Einstellungen, Warnung, Verlängerung, Positionssicherung und Jellyfin-Abgleich | PM09 bis PM12 und PM18 bestehen; Bedienung mit Fernbedienung abgenommen |
+| P4 · Optionaler Full Shutdown | Nach P3: externer Supervisor, bestätigter Halt, HTTP/MQTT und unabhängiger Wiederanlauf | PM13 bis PM17 und PM20 bestehen; Tasmota-Sicherheitsprüfung erfolgreich, sonst Modus gesperrt |
+| P5 · Optionale Erweiterungen | Nach P4: Energiehistorie; später definierte TasmotaFleet-Anbindung und separates InfoBox-Profil | PM19 und die jeweils betroffenen Tasmota-Tests bestehen; InfoBox erhält eigene Abnahme |
+
+Empfohlene Reihenfolge: simulierter Kern → CEC → lokale JellyBox-Bedienung und Fortschrittssicherung → sicherer Full Shutdown → Energiehistorie und spätere Integrationen. Die InfoBox-Zentralverwaltung bleibt ein eigenes Folgeprojekt.
 
 ## MakerLab-InfoBox
 
@@ -276,6 +314,12 @@ Als erster Entwurf ist vorgesehen, dass jede Box ihre Zuweisung regelmäßig bei
 Zwei Boxen in unterschiedlichen Räumen erhalten jeweils ein eigenes Video und dieselbe Workshop-Ankündigung. Die Redaktion ändert nur das Video in Raum A. Raum B läuft unverändert weiter. Danach wird der Server getrennt. Beide Boxen spielen lokal weiter und blenden die Ankündigung zum festgelegten Zeitpunkt aus. Nach Wiederverbindung erhalten sie die aktuelle Version. Abschließend startet eine der Boxen mit ihrer ursprünglichen JellyBox-Karte wieder direkt als Jellyfin-Client.
 
 **Projektgrenze:** Server, Weboberfläche, Playlist-Format, Offline-Speicher und InfoBox-Image erhalten später eine eigene Entwicklungsplanung. Sie sind keine Abnahmekriterien für JellyBox M0 bis M5.
+
+### PowerManager im Folgeprojekt (geplant)
+
+Die InfoBox soll **TV Standby** als Standard verwenden. Globale Betriebszeiten sowie Zuweisungen für Gruppen, Räume und einzelne Geräte werden zentral verwaltet und lokal zwischengespeichert. Hochschulschließzeiten, Semesterferien und Sonderveranstaltungen gehören zu diesem Profil. Der Server soll Erreichbarkeit, Schaltzustände und verfügbaren Energieverbrauch anzeigen, Tasmota zentral steuern und Wartung sowie Updates außerhalb der Anzeigezeiten ermöglichen. Bei Betriebsbeginn startet die lokale Playlist automatisch.
+
+Für Raum T1.1.03 ist als Beispiel Montag bis Freitag 07:25 Uhr Pi-Start bei Full Shutdown, 07:30 Uhr TV-/Anzeigestart und 18:00 Uhr Wiedergabeende mit TV-Standby vorgesehen. Am Wochenende ist regulär kein Betrieb; freigegebene Sonderveranstaltungen können dies überschreiben. Bei TV Standby entfällt der Pi-Start, weil er bereits läuft. Details und Prioritäten stehen im [PowerManager-Konzept](docs/POWER_MANAGER.md#7-separates-profil-für-makerlab-infobox).
 
 ## Erster Arbeitsauftrag für Codex
 

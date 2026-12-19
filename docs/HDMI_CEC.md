@@ -1,0 +1,91 @@
+# HDMI-CEC · TV-Steuerung und Fernbedienung
+
+**Stand: 19.12.2026 · Konzept, noch nicht implementiert oder an Hardware abgenommen.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
+
+## 1. Aufgaben und Grenzen
+
+Der geplante `CecController` weckt den Fernseher, aktiviert die eigene HDMI-Quelle, fordert Standby an und erfasst verfügbare Zustandsmeldungen. Derselbe CEC-Adapter liefert die Fernbedienungsaktionen für `input`. Ein erfolgreicher Sendeaufruf beweist weder einen eingeschalteten Fernseher noch den tatsächlich gewählten Eingang.
+
+| Vorgang | Geplantes Verhalten |
+| --- | --- |
+| Anwendungsaktivierung | TV wecken, Bereitschaft prüfen, eigene HDMI-Quelle auswählen; Mediathek anzeigen, keinen Film automatisch starten |
+| TV Standby | Zum Planende Wiedergabe geordnet beenden, TV-Standby anfordern; Pi und Hintergrunddienste laufen weiter |
+| Full Shutdown | Bestätigtes TV-Standby ist eine Voraussetzung vor dem OS-Auftrag; der vollständige Pi-Halt benötigt einen separaten externen Nachweis |
+| Manuelles TV-Aus | Respektieren; keine wiederholten Wake-Befehle gegen die Fernbedienung. Nächste Aktivierung gemäß gültiger manueller Freigabe oder neuem Betriebsfenster |
+| Fehlendes CEC | Zustand verständlich melden, USB-Tastatur und manuelle TV-Bedienung ermöglichen; automatische TV-Funktionen als nicht verfügbar kennzeichnen |
+
+CEC benötigt eine geeignete HDMI-Verbindung und aktivierte Unterstützung am Fernseher. Die Linux-API stellt Adapter, Adressen, Empfang und Versand bereit; die Auswahl und Kompatibilität des konkreten Geräts bleiben nachzuweisen. Siehe [Linux-CEC-API](https://docs.kernel.org/userspace-api/media/cec/cec-api.html).
+
+## 2. Gemeinsamer Gerätezugriff
+
+```mermaid
+flowchart LR
+    PM["PowerManager"] --> CC["CecController"]
+    CC --> AD["Ein gemeinsamer CEC-Adapter"]
+    TV["TV und CEC-Bus"] <--> AD
+    AD --> IN["input: vereinheitlichte Aktionen"]
+    IN --> UI["TV-Oberfläche"]
+    AD --> ST["Status, Gerätewechsel und Fehler"]
+    ST --> CC
+```
+
+Nur ein Adapter koordiniert CEC-Zugriff und Gerätezuordnung. Direkte Linux-CEC-API und [libCEC](https://github.com/Pulse-Eight/libcec) sind Prüfkandidaten; noch keine Bibliothek ist festgelegt. Diagnosetools laufen beim Hardwaretest getrennt vom produktiven Adapter. Unter Windows/Linux ersetzt ein `SimulatedCecController` die Hardware.
+
+Fernbedienungsnachrichten werden in `Up`, `Down`, `Left`, `Right`, `Select`, `Back` und `PlayPause` übersetzt. Gelangen dieselben Tasten zusätzlich über Linux-Eingabeereignisse zur Anwendung, genau einen Pfad aktivieren. Richtungstasten dürfen wiederholen; OK und Play/Pause lösen pro Druck nur einmal aus. Der Kernel kann CEC-Eingaben über seine Fernbedienungsintegration weiterreichen; die tatsächliche Treiberkonfiguration muss geprüft werden. Siehe [CEC-Kerneltreiber](https://docs.kernel.org/driver-api/media/cec-core.html).
+
+Statuswerte unterscheiden `On`, `Standby`, Übergang, `Unknown`, `Unavailable` und `Unsupported`. Letzte Beobachtung und Alter mitspeichern; fehlende oder alte Meldungen nie als Standby auswerten. Nach Kabel-/Portwechsel Gerätezuordnung und eigene physische Adresse neu ermitteln. Die eigene CEC-Adresse ist keine fest zu ratende TV-Portnummer.
+
+## 3. Aktivierung, Fristen und Fehler
+
+```mermaid
+flowchart TD
+    A["Anzeige gewünscht"] --> B["Adapter und Zuordnung prüfen"]
+    B --> C{"CEC verfügbar?"}
+    C -->|Nein| E["Fehlerstatus und manuelle Bedienung"]
+    C -->|Ja| D["TV wecken; Bereitschaft prüfen"]
+    D --> F["Eigene HDMI-Quelle auswählen"]
+    F --> G{"TV und Quelle frisch bestätigt?"}
+    G -->|Ja| H["Mediathek anzeigen"]
+    G -->|Nein| I["Begrenzt wiederholen; danach Fehlerstatus"]
+```
+
+Wake, Quellenwahl und Standby haben getrennte Fristen und begrenzte Wiederholungen mit Abstand. Währenddessen bleiben UI und Eingabe bedienbar. Abbruch, Wartung oder neue Planrevision entwerten alte Aktionen. Keine unbegrenzte Busabfrage und keine Relaiszyklen zur Fehlerbehebung. Bei fehlender belastbarer Quellenmeldung bleibt die automatische Quellenprüfung offen; erfolgreiche manuelle Sichtprüfung ersetzt keine spätere maschinelle Beobachtung.
+
+Vor TV-Standby Wiedergabeposition sichern und Player beenden. Ohne Standby-Bestätigung bleibt bei TV Standby der Pi aktiv mit Fehlerstatus; bei Full Shutdown wird vor dem OS-Auftrag abgebrochen. Fehler nach bereits erteiltem OS-Shutdown werden extern erfasst. CEC ist niemals der Haltkanal des Pi.
+
+## 4. Konfigurationsentwurf und Hardwareaufnahme
+
+Nur ein geplantes Teilstück der späteren TOML-Konfiguration, keine ausführbare Geräteinstallation:
+
+```toml
+[cec]
+enabled = true
+select_source_on_activation = true
+respect_manual_standby = true
+wake_timeout_seconds = 20
+source_timeout_seconds = 10
+standby_timeout_seconds = 20
+max_attempts = 2
+```
+
+Fristen sind Startwerte für P2 und anhand der Geräte zu bestätigen. Vor Umsetzung TV-Modell/Firmware, HDMI-Port, Micro-HDMI-Kabel, eventuelle Receiver/Switches, OS/Kernel, Grafiktreiber, verfügbare Adapter und Zugriffsrechte protokollieren. Kein CEC-Gerätepfad wird pauschal vorgegeben. Rechte auf den nötigen Gerätezugriff begrenzen, keinen Root-Betrieb der gesamten Anwendung voraussetzen.
+
+## 5. Geplante Tests und Abnahme
+
+**Alle Hardwaretests sind offen.** Mit [PM06–PM08](POWER_MANAGER.md#9-testfälle-und-abnahmekriterien), H2/H3 aus der README und dem [Prüfprotokoll](TEST_PLAN.md) zusammen ausführen.
+
+| ID | Versuch | Erfolgskriterium |
+| --- | --- | --- |
+| CEC01 | Kaltstart sowie TV aus Standby wecken | TV-Zustand und tatsächlicher Eingang belegt; Boot-/Wake-Dauer erfasst |
+| CEC02 | TV Standby zum Planende | Position gesichert, Wiedergabe beendet, TV-Standby bestätigt; Pi weiter erreichbar |
+| CEC03 | Pfeile, OK, Zurück, Play/Pause; Richtung halten | Keine doppelten Aktionen, korrekte Wiederholungen; fehlende Sondertasten blockieren keinen Hauptweg |
+| CEC04 | Manuell TV ausschalten, Eingang wechseln, Dienst neu starten | Kein Einschaltkampf; Status korrekt; keine ungefragte wiederholte Quellenübernahme |
+| CEC05 | CEC deaktivieren, Kabel abziehen, Antworten verzögern | Begrenzte Wartezeit, Status Unknown/Unavailable, USB-Bedienung erhalten |
+| CEC06 | Portwechsel und vorhandenen HDMI-Zwischenweg prüfen | Zuordnung neu ermittelt; Wiederkehr funktioniert ohne alte Adressen |
+| CEC07 | Standby-/Quellenmeldung fehlt oder ist veraltet | Kein erfundener Erfolg; Full Shutdown vor OS-Auftrag blockiert |
+
+## 6. Offene Entscheidungen und Referenzen
+
+P2 klärt Adapterwahl, Eingabepfad, TV-Verhalten und belastbare Statusmeldungen. Ein Gerät ohne benötigte Rückmeldungen erhält keine Full-Shutdown-Freigabe. Die [TV-Einstellungen im Designguide](../DESIGNGUIDE.md#10-powermanager--geplante-einstellungen-und-statusanzeigen) erklären Testaktionen und Bildausfall vor Standby.
+
+Technische Primärquellen wurden am 19.12.2026 geprüft. Die Links beschreiben Schnittstellen und Kandidaten; sie sind kein Nachweis für das Referenzgerät. Vor Implementierung Versionen erneut prüfen.

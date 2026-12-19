@@ -145,3 +145,42 @@ Vergleiche Screenshots in 1080p und 720p mit der Referenz, sofern die
 Umgebung das erlaubt. Dokumentiere Abweichungen und offene Hardwaretests.
 Lasse MakerLab-InfoBox und die Serverimplementierung unverändert.
 ```
+
+## 10. PowerManager · geplante Einstellungen und Statusanzeigen
+
+**Planungsstand · noch nicht implementiert.** Die folgenden Ansichten ergänzen später die Einstellungen. Die Startseitenvorlage und die Vorgaben für M0 bleiben erhalten. Fachliche Regeln und Freigaben stehen im [PowerManager-Konzept](docs/POWER_MANAGER.md), Geräteprüfungen in [HDMI-CEC](docs/HDMI_CEC.md) und [Tasmota-Integration](docs/TASMOTA_INTEGRATION.md).
+
+### Einstellungsseiten
+
+Unter „Einstellungen → Strom und Betriebszeiten“ eine Liste mit großen beschrifteten Einträgen vorsehen. Pfeile, OK und Zurück reichen für alle Funktionen; der weiße Fokusrahmen bleibt das einzige Fokusmerkmal. Änderungen erst über „Speichern“ übernehmen, beim Zurückgehen ungespeicherte Änderungen bestätigen lassen.
+
+| Seite | Geplanter Inhalt und Bedienung |
+| --- | --- |
+| Betriebsmodus | Always On als JellyBox-Standard, TV Standby und Full Shutdown mit verständlicher Wirkung auf TV, Pi und Hintergrunddienste. Full Shutdown bis zur externen Hardwareabnahme gesperrt; fehlende Voraussetzung mit Text erklären. Kein Wechsel zum InfoBox-Projekt im Menü. |
+| Wochenzeitplan | Für Montag bis Sonntag mehrere Zeitfenster bearbeiten, Tage kopieren, Wochenenden separat wählen, Ausnahmen und Schließzeiten verwalten. Stunden/Minuten mit Pfeilen ändern; Datum und Zeitzone anzeigen. Vorschau der nächsten sieben Tage samt nächsten Schaltzeiten und Regelquelle. |
+| Ausnahmen und Verlängerung | Feiertage, Ferien, Schließzeiten, Sonderveranstaltungen und einmalige Ausnahmen mit Datum und Endzeit. Zeitlich begrenztes manuelles Ein/Aus und „Heute länger eingeschaltet lassen“ mit sichtbarem Ablauf. Konflikte vor dem Speichern erklären. |
+| TV und HDMI-CEC | Erkanntes Gerät, gewünschte Quelle, gemeldeter TV-Zustand, letzter Kontakt und Testaktionen „TV einschalten“, „HDMI-Eingang wählen“, „TV-Standby“. Vor dem Standby-Test auf das Erlöschen des Bildes hinweisen; Rückkehr über Fernbedienung oder Tastatur erklären. |
+| Wartung und Neustart | Wartungsmodus mit sichtbarem Endzeitpunkt, geplante Neustarts und Systemstart-Vorlaufzeit. Wartung hält den Pi für Updates, Synchronisation und Fernwartung an. Neustarts und manuelles Herunterfahren während der Wiedergabe bestätigen und Position sichern. |
+| Externe Stromsteuerung | Optionale Tasmota-Verbindung, Transport HTTP/MQTT, Gerätezuordnung, Fähigkeiten, Erreichbarkeit, bestätigter Relaiszustand und externer Wiederanlauf. Zugangsdaten verdeckt bearbeiten und außerhalb des Repositories speichern. Keine direkte „Steckdose aus“-Aktion für den laufenden Pi anbieten. |
+| Energie und Diagnose | Aktuelle Watt, kWh für Tag/Monat/Jahr, Betriebsstunden mit Messbereich und Datenqualität. Ohne Messhardware „Nicht verfügbar“ anzeigen. Letzte Schaltvorgänge, ausstehender Jellyfin-Abgleich und Fehler mit Zeitstempel anzeigen; bereinigten Diagnoseexport vorsehen. |
+
+In Always On einen gespeicherten Wochenplan als „In diesem Modus inaktiv“ kennzeichnen. Ein Wechsel zu TV Standby zeigt vor dem Speichern die nächste Abschaltung. Ein neuer Full-Shutdown-Modus darf keinen sofortigen Shutdown auslösen; die erste geplante Aktion muss sichtbar bestätigt werden.
+
+### Status und Abschaltwarnung
+
+Im Einstellungsbereich eine ruhige Statuszeile vorsehen, beispielsweise „TV Standby · Fernseher an · heute bis 23:00 Uhr“. Sollzustand und gemeldeten Istzustand getrennt anzeigen. „Unbekannt“, „Nicht erreichbar“ und „Nicht unterstützt“ dürfen weder als „Aus“ noch als 0 W erscheinen. Farbe immer durch Text oder Symbol ergänzen. Keine dauerhafte Statusüberlagerung über Filmen.
+
+Bei laufender Wiedergabe vor einer automatischen Abschaltung einen lesbaren Dialog über dem Video zeigen: „Der Fernseher wechselt um 23:00 Uhr in Standby.“ Bei Full Shutdown zusätzlich das Herunterfahren der Box nennen. Verbleibende Zeit sowie „30 Minuten länger“, „Heute länger …“ und „Jetzt beenden“ anbieten. Initialer Fokus liegt auf „30 Minuten länger“. Zurück blendet die Warnung aus, verlängert aber nicht; ein verbleibender Hinweis zeigt den Termin. Ohne Eingabe erfolgt nach Ablauf der konfigurierten Warnzeit die angekündigte Aktion. Verlängern verwirft den bisherigen Abschaltauftrag und aktualisiert die Statuszeit sofort.
+
+Während „Wiedergabeposition wird gespeichert“ neue Filmstarts sperren. Bei Fehlern vor dem OS-Shutdown wieder eine bedienbare Ansicht mit „Abschaltung abgebrochen, Stromversorgung bleibt an“ zeigen. Einen nicht bestätigten CEC-Standby als solchen benennen. Nach erteiltem OS-Shutdown kann die TV-Oberfläche keine Rückmeldung mehr garantieren; die externe Steuerung muss den weiteren Status separat erfassen.
+
+### Geplante visuelle Abnahme
+
+- [ ] Alle Seiten bei 1080p und 720p vollständig mit CEC-Fernbedienung und Tastatur bedienen; lange deutsche Texte, Fokus und Zurücknavigation prüfen.
+- [ ] Always On, inaktiven Plan, Wochenendregel und mehrere Tagesfenster klar erkennen; Vorschau einschließlich Sommer-/Winterzeitwechsel prüfen.
+- [ ] Warnung bei laufendem Film anzeigen, verlängern und erneut warnen; Fokus bleibt erhalten, kein alter Abschaltauftrag wird ausgeführt.
+- [ ] Fehlenden CEC-Status, fehlende Messhardware, Serverausfall und gesperrten Full Shutdown verständlich darstellen.
+- [ ] Geplanten und gemeldeten Zustand unterscheiden; gespeicherte Position und ausstehenden Jellyfin-Abgleich sichtbar machen.
+- [ ] Screenshots und Nutzerabnahme später mit Git-Stand, Auflösung und Geräten im Testprotokoll erfassen. Sämtliche PowerManager-Hardware- und UI-Abnahmen sind derzeit offen.
+
+Für MakerLab-InfoBox entsteht später eine eigene zentrale Verwaltungsoberfläche mit Raum-/Gerätegruppen, Zeitplanquelle, letztem Kontakt und Energieübersicht. Sie ist kein Bestandteil der JellyBox-TV-Navigation.
