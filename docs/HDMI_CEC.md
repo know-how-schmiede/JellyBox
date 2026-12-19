@@ -29,7 +29,7 @@ flowchart LR
     ST --> CC
 ```
 
-Nur ein Adapter koordiniert CEC-Zugriff und Gerätezuordnung. Direkte Linux-CEC-API und [libCEC](https://github.com/Pulse-Eight/libcec) sind Prüfkandidaten; noch keine Bibliothek ist festgelegt. Diagnosetools laufen beim Hardwaretest getrennt vom produktiven Adapter. Unter Windows/Linux ersetzt ein `SimulatedCecController` die Hardware.
+Nur ein Adapter koordiniert CEC-Zugriff und Gerätezuordnung. Direkte Linux-CEC-API und [libCEC](https://github.com/Pulse-Eight/libcec) sind Prüfkandidaten; noch keine Bibliothek ist festgelegt. Diagnosetools laufen beim Hardwaretest getrennt vom produktiven Adapter. Simulationen mit `SimulatedCecController` laufen ebenfalls auf dem [Entwicklungs-Pi](DEVELOPMENT.md); Windows-/LXC-Laufzeittests sind verschoben. Der Arbeitsplatzmonitor wird auf CEC-Unterstützung geprüft; fehlt sie, bleiben TV-/CEC-Tests bis zum geeigneten Gerät offen.
 
 Fernbedienungsnachrichten werden in `Up`, `Down`, `Left`, `Right`, `Select`, `Back` und `PlayPause` übersetzt. Gelangen dieselben Tasten zusätzlich über Linux-Eingabeereignisse zur Anwendung, genau einen Pfad aktivieren. Richtungstasten dürfen wiederholen; OK und Play/Pause lösen pro Druck nur einmal aus. Der Kernel kann CEC-Eingaben über seine Fernbedienungsintegration weiterreichen; die tatsächliche Treiberkonfiguration muss geprüft werden. Siehe [CEC-Kerneltreiber](https://docs.kernel.org/driver-api/media/cec-core.html).
 

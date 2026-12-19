@@ -72,7 +72,7 @@ Der Kern verarbeitet Ereignisse nacheinander. Verlängerungen, Moduswechsel und 
 
 ### Simulation und Plattformtrennung
 
-`SimulatedCecController`, `SimulatedTasmotaAdapter`, `SimulatedShutdownController`, `SimulatedExternalPowerSupervisor` und `FakeClock` sollen unter Windows und Linux ohne angeschlossene Geräte funktionieren. Linux-CEC, GPIO und OS-Shutdown werden erst in Plattformadaptern angebunden. Ein Simulationsmodus darf niemals echte Shutdown- oder Relaisbefehle senden. Er soll Antwortverlust, verspätete Ereignisse, unbekannte Zustände und Neustarts gezielt nachbilden.
+`SimulatedCecController`, `SimulatedTasmotaAdapter`, `SimulatedShutdownController`, `SimulatedExternalPowerSupervisor` und `FakeClock` bleiben hardwareunabhängig und portabel angelegt. Ihre aktuellen Builds und Tests laufen nativ auf dem [Entwicklungs-Pi](DEVELOPMENT.md); Windows-/LXC-Laufzeittests sind verschoben. Simulationen benötigen dort keine angeschlossenen CEC-/Tasmota-/Rückmeldegeräte. Linux-CEC, GPIO und OS-Shutdown werden erst in Plattformadaptern angebunden. Ein Simulationsmodus darf niemals echte Shutdown- oder Relaisbefehle senden. Er soll Antwortverlust, verspätete Ereignisse, unbekannte Zustände und Neustarts gezielt nachbilden.
 
 ## 3. Zeitsteuerung und lokale Konfiguration
 
@@ -301,7 +301,7 @@ Bei TV Standby läuft der Pi bereits; die Startvorlaufzeit ist nur für Full Shu
 | Entscheidung | Begründung |
 | --- | --- |
 | JellyBox zuerst, Always On als Standard | Bestehende interaktive Jellyfin-Planung erhalten; kein zusätzlicher Verwaltungsserver für die Basismodi |
-| Fachkern plus austauschbare Adapter | Ohne Pi unter Windows/Linux testbar; spätere Wiederverwendung ohne gegenseitige Projektabhängigkeit |
+| Fachkern plus austauschbare Adapter | Aktuelle Simulationstests auf dem Pi; portable Architektur und spätere Wiederverwendung ohne gegenseitige Projektabhängigkeit erhalten |
 | Ein gemeinsamer CEC-Zugriff | Fernbedienung und PowerManager dürfen keine doppelten Eingaben oder konkurrierenden Buszustände erzeugen |
 | TV bleibt am Netz | Standby/Wake über CEC, optionale Steckdose nur für das Pi-Netzteil |
 | Externe OFF-Freigabe und unabhängiger Wake-Plan | Ein angehaltener Pi kann weder seinen Halt nachträglich bestätigen noch sich selbst starten |
@@ -320,7 +320,7 @@ Offen und vor den jeweils betroffenen Meilensteinen zu entscheiden:
 
 ## 9. Testfälle und Abnahmekriterien
 
-**Alle folgenden Funktionstests und Nutzerabnahmen sind offen.** Es existiert noch keine Implementierung. Desktop-Simulationen belegen die Fachlogik; sie ersetzen keine Hardwareabnahme. Ergebnisse später mit Datum, Git-Commit, OS/Kernel, TV/HDMI-Pfad, Tasmota-Firmware, Rückmeldehardware, Modus, Soll-/Istverhalten und Logauszug gemäß [Prüfplan und Protokollvorlage](TEST_PLAN.md) festhalten. H1–H7 aus der README bleiben erforderlich.
+**Alle folgenden Funktionstests und Nutzerabnahmen sind offen.** Es existiert noch keine Implementierung. Simulationen auf dem Entwicklungs-Pi belegen später die Fachlogik; sie ersetzen keine reale Geräteabnahme. Ergebnisse später mit Datum, Projektversion, tatsächlich installiertem Git-/Quellstand, OS/Kernel, TV/HDMI-Pfad, Tasmota-Firmware, Rückmeldehardware, Modus, Soll-/Istverhalten und Logauszug gemäß [Prüfplan und Protokollvorlage](TEST_PLAN.md) festhalten. H1–H7 aus der README bleiben erforderlich.
 
 | ID | Umgebung und Test | Abnahmekriterium |
 | --- | --- | --- |

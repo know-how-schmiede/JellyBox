@@ -107,8 +107,8 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 
 ## 7. Umsetzung auf dem Raspberry Pi 4
 
-1. **M0** bleibt eine Textdemo. Auswahl, Zurücknavigation und Wiedergabestatus als testbare Rust-Logik abbilden. Noch keine Grafikbibliothek hinzufügen.
-2. **M1** mit Slint als erstem Kandidaten ein minimales Menü, den Fokusrahmen und den Wechsel zwischen Oberfläche und Vollbildvideo erproben. Grafikausgabe und Decoder auf dem Pi prüfen. Die Darstellung bleibt unabhängig von der Jellyfin-API.
+1. **M0** bleibt eine Textdemo, die nativ auf dem Entwicklungs-Pi gebaut und über SSH getestet wird. Auswahl, Zurücknavigation und Wiedergabestatus als testbare Rust-Logik abbilden. Noch keine Grafikbibliothek hinzufügen. [Pi-Zugang, Testupdates und Versionspflege](docs/DEVELOPMENT.md) gehören zur Entwicklungsbasis; LXC-Tests sind verschoben.
+2. **M1** mit Slint als erstem Kandidaten ein minimales Menü, den Fokusrahmen und den Wechsel zwischen Oberfläche und Vollbildvideo am eigenen Arbeitsplatzmonitor erproben. Grafikausgabe, Start der HDMI-/DRM-Sitzung aus dem SSH-Entwicklungsablauf und Decoder auf dem Pi prüfen. Die Darstellung bleibt unabhängig von der Jellyfin-API. Ein Monitor ohne CEC ersetzt die spätere TV-/Fernbedienungsabnahme nicht.
 3. **Nach dem Grafiktest** Theme und Komponenten an einer lokalen Testansicht aufbauen. Erst danach die Oberflächendaten an die realen Bibliotheken anbinden. Direkte API-Aufrufe aus den UI-Komponenten vermeiden.
 4. Vorschaubilder ungefähr in Zielgröße laden. Sichtbare Karten zuerst verarbeiten und höchstens eine Nachbarkarte pro Seite vorladen. Einen begrenzten Bildcache verwenden, dessen Speicherverbrauch am Pi gemessen wird.
 5. Teure Vollbildunschärfe, dauernde Animationen und parallele Videovorschauen vermeiden. Beim Start eines Films große Hintergrundbilder freigeben. Fokuswechsel müssen auch bei ausstehendem Netzwerkzugriff funktionieren.
@@ -130,12 +130,14 @@ Für den Vergleich mit der Vorlage die Uhrzeit im Testmodus auf 20:15 setzen und
 - [ ] Für eine fünfte Karte scrollt nur die betroffene Reihe. Nach Rückkehr aus den Details bleibt die Karte sichtbar.
 - [ ] Eine fehlende Grafik, ein langer deutscher Titel, unbekannte Dauer und eine leere Reihe verursachen weder Überlappungen noch verlorenen Fokus.
 - [ ] Helle und dunkle Motive bleiben aus Sitzentfernung lesbar. Die Navigation funktioniert vollständig mit der TV-Fernbedienung.
-- [ ] Testbilder und Testergebnisse mit Auflösung, Gerät und Git-Stand dokumentieren. Ungeprüfte Hardwarefälle offen lassen.
+- [ ] Testbilder und Testergebnisse mit Auflösung, Gerät, tatsächlich laufender Projektversion und Git-/Quellstand dokumentieren; Ergebnis in Timeline.md referenzieren. Ungeprüfte Hardwarefälle offen lassen.
+- [ ] Auf dem physischen Arbeitsplatzmonitor Bild und Bedienung prüfen; Ton und CEC-Fähigkeit separat erfassen. SSH-Dienststatus allein gilt nicht als visuelle Abnahme. Später in der Diagnose-/Infoansicht dieselbe zentrale Cargo-Version wie in Versionsabfrage und Startprotokoll anzeigen.
 
 ## 9. Arbeitsauftrag für Codex nach dem Grafiktest
 
 ```text
-Lies README.md und DESIGNGUIDE.md und betrachte assets/jellybox-ui.png.
+Lies README.md, DESIGNGUIDE.md, docs/DEVELOPMENT.md und Timeline.md
+und betrachte assets/jellybox-ui.png. Baue und teste auf dem bestätigten Pi.
 Prüfe, welche Grafiklösung in M1 bestätigt wurde. Implementiere darin
 die Startseite mit separaten Komponenten und den lokalen Testdaten
 aus Abschnitt 8. Halte den Zustand der aktiven Seite getrennt vom

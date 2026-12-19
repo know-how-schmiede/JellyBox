@@ -33,8 +33,19 @@ Zuerst entsteht der Jellyfin-Client. Die [MakerLab-InfoBox](#makerlab-infobox) i
 ## Einstieg für die Entwicklung
 
 1. Das ZIP ins Stammverzeichnis des Repositories entpacken oder das Repository klonen. Den Ordner mit `README.md`, `DESIGNGUIDE.md` und `assets/` in VS Code öffnen.
-2. Den [ersten Arbeitsauftrag](#erster-arbeitsauftrag-für-codex) in Codex ausführen. Für diesen Schritt genügen eine lokale Rust-Entwicklungsumgebung und Testdaten.
-3. Ab M1 einen Linux-Build für ARM64 auf den Raspberry Pi 4 übertragen und die [Hardwaretests](#hardwaretests) durchführen. Die Ergebnisse bestimmen, welche Video- und Grafikkomponenten zum Einsatz kommen.
+2. Zuerst den [Pi-Arbeitsplatz und SSH-Zugang](docs/DEVELOPMENT.md) vorbereiten: Raspberry Pi 4 mit 2 GB RAM, Raspberry Pi OS Lite 64 Bit, eigener Monitor und USB-Tastatur. Codex steuert den Pi aus PowerShell über SSH; Quelltextbearbeitung und Git bleiben im VS-Code-Arbeitsbereich möglich.
+3. Den [ersten Arbeitsauftrag](#erster-arbeitsauftrag-für-codex) ausführen. Bereits ab M0 erfolgen Anwendungsbuild, Demo und Tests direkt auf dem Pi. LXC-Tests sind verschoben; Windows dient als Steuerrechner.
+4. Ab M1 die [Hardwaretests](#hardwaretests) am selben Pi durchführen. Die Ergebnisse bestimmen, welche Video- und Grafikkomponenten zum Einsatz kommen. Monitor und CEC-fähiges Testgerät getrennt bewerten.
+
+## Entwicklungszugang, Testupdates und Versionen
+
+Das Grundsystem muss vor der Anwendungsentwicklung einen nach Neustart funktionsfähigen SSH-Zugang bieten. Über diesen Zugang soll Codex am bestätigten Entwicklungs-Pi selbstständig Quellstände übertragen, nativ bauen, Tests ausführen, den JellyBox-Dienst aktualisieren und bereinigte Logs lesen können. Der konkrete Host, Benutzer, SSH-Port und die Arbeits-/Installationsverzeichnisse werden bei Einrichtung bestätigt und lokal außerhalb von Git gespeichert. Der Zugang wird noch nicht eingerichtet; es gibt noch keinen verbundenen Pi.
+
+Testupdates erfolgen über SSH/SCP, ohne die SD-Karte für jede Änderung neu zu beschreiben. Neue Versionen werden getrennt vorbereitet und geprüft, vor Aktivierung wird eine laufende Wiedergabe geordnet beendet. Einstellungen bleiben erhalten; die vorherige funktionierende Version dient der Rückkehr. SSH selbst und das Grundsystem werden bei normalen Anwendungsupdates nicht ersetzt. Bild-, Ton- und Fernbedienungstests erfolgen am Arbeitsplatzgerät.
+
+Eine automatische Versionsvergabe mit Änderungen in [Timeline.md](Timeline.md) gehört zur geplanten Entwicklungsbasis M0. Ab dem ersten Rust-Paket ist `Cargo.toml` mit `package.version` die einzige Versionsquelle; Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben zuordenbar. Der geplante Ablauf aktualisiert Version und Timeline gemeinsam. Die Automatik ist noch nicht implementiert; reine Planungsstände erhalten keine erfundene Softwareversion.
+
+Details zu Zugang, Updateablauf, Versionsregeln und den Voraussetzungen eines späteren Image-Builds stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Ein früher GitHub-Image-Build bleibt möglich, ist aber noch nicht eingerichtet. Ein gebautes Image ersetzt keine Abnahme am Pi.
 
 ## Was die erste Version können soll
 
@@ -162,7 +173,7 @@ Die folgende Auswahl ist ein Ausgangspunkt für die Machbarkeitsprüfung. Die An
 | Bereich | Geplanter Ansatz |
 | --- | --- |
 | Zielsystem | Raspberry Pi OS Lite, 64 Bit (ARM64), Start über systemd |
-| Anwendungslogik | Rust mit Cargo, lokal auch ohne Pi-Hardware testbar |
+| Anwendungslogik | Rust mit Cargo; hardwareunabhängiger Kern, nativ auf dem Entwicklungs-Pi gebaut und getestet |
 | Oberfläche | Slint als erster Kandidat, SDL2 als Alternative bei Problemen mit Speicher oder Grafik |
 | Video | GStreamer mit H.264- und HEVC-Hardwaredecodierung über V4L2 und Ausgabe über DRM/KMS prüfen |
 | Eingabe | Linux-Eingabeereignisse, bei Bedarf direkter CEC-Zugriff oder libCEC |
@@ -189,6 +200,7 @@ Die Verzeichnisse entstehen mit den jeweiligen Funktionen. Zu Beginn reicht ein 
 JellyBox/
 ├── README.md
 ├── DESIGNGUIDE.md       TV-Layout, Bedienung und Abnahmetests
+├── Timeline.md          Änderungen, Versionen, Übertragungen und offene Nachtests
 ├── assets/              Logo, Banner und UI-Entwurf
 ├── Cargo.toml
 ├── Cargo.lock
@@ -220,7 +232,7 @@ JellyBox/
 
 ## Hardwaretests
 
-Ergebnisse je Test mit Datum, Git-Commit, Pi-Modell, Betriebssystem, Kernel, GStreamer-Version, Fernseher, Testmedium und tatsächlichem Verhalten in `docs/hardware-tests.md` erfassen. Nicht durchgeführte Versuche als **offen** markieren.
+Ergebnisse je Test mit Datum, Projektversion, Git-Commit/Quellstand, tatsächlich installiertem Stand, Pi-Modell, Betriebssystem, Kernel, GStreamer-Version, Monitor/TV, Testmedium und tatsächlichem Verhalten in `docs/hardware-tests.md` erfassen. Änderungen und Übertragungen in [Timeline.md](Timeline.md) zusammenfassen. Nicht durchgeführte Versuche als **offen** markieren.
 
 | Test | Durchführung | Erfolgskriterium |
 | --- | --- | --- |
@@ -238,8 +250,8 @@ Bei H1 bis H4 und H7 CPU-Auslastung, verfügbaren Arbeitsspeicher und verworfene
 
 | Phase | Ergebnis | Abschluss |
 | --- | --- | --- |
-| M0 · Entwicklungsbasis | Rust-Grundgerüst mit simulierter Eingabe | Lokale Tests und Formatprüfung erfolgreich |
-| M1 · Hardware | Lokales Video, Ton, CEC und minimales Menü | H1 bis H3 dokumentiert und Grafikentscheidung getroffen |
+| M0 · Entwicklungsbasis | Pi-Arbeitsplatz mit SSH, Rust-Grundgerüst mit simulierter Eingabe, automatischer Versionierung und Timeline | DEV01–DEV03/DEV09 bestanden, Demo/Formatprüfung/Tests auf dem Pi erfolgreich; Übertragungs- und Rückkehrweg DEV04–DEV06 spätestens vor dem ersten Dienstupdate prüfen |
+| M1 · Hardware | Lokales Video, Ton, CEC und minimales Menü am Arbeitsplatz-Pi | H1 bis H3 dokumentiert und Grafikentscheidung getroffen; SSH-/Testupdateweg DEV04–DEV08 geprüft, früher Image-Test DEV10 optional |
 | M2 · Serverzugang | Discovery, manuelle URL, Anmeldung und Sitzungsverwaltung | Kein, ein und mehrere Treffer sowie abgelaufene Anmeldung getestet |
 | M3 · Streaming | Einen echten Titel auswählen, abspielen und fortsetzen | H4 und H5 bestanden, H7 je Profil ausgewertet |
 | M4 · Bedienung | Ersteinrichtung, Filme, Serien und Fehlerbehandlung | H6 bestanden und vollständiger Ablauf per Fernbedienung getestet |
@@ -249,12 +261,12 @@ Spätere Erweiterungen sind Suche, Favoriten, Benutzerwechsel, automatische näc
 
 ### PowerManager-Meilensteine (geplant)
 
-Die Dokumentation für P0 ist erstellt und im [Abschlussprotokoll](docs/TEST_PLAN.md) geprüft. Alle Umsetzungsschritte P1–P5 sowie Hardwarefreigaben und Nutzerabnahmen sind offen. M0 bis M5 behalten ihre bisherigen Abschlusskriterien. Die optionalen PowerManager-Funktionen werden separat freigegeben.
+Die Dokumentation für P0 ist erstellt und im [Abschlussprotokoll](docs/TEST_PLAN.md) geprüft. Alle Umsetzungsschritte P1–P5 sowie Hardwarefreigaben und Nutzerabnahmen sind offen. Die fachlichen Ziele M0 bis M5 bleiben bestehen; Entwicklungszugang, Versionierung und Updateprüfungen ergänzen M0/M1 wie oben beschrieben. Die optionalen PowerManager-Funktionen werden separat freigegeben.
 
 | Phase | Ergebnis und Abhängigkeit | Abschlusskriterium |
 | --- | --- | --- |
 | P0 · Konzept | Betriebsmodi, Schnittstellen, Zeitregeln und Prüfplan dokumentieren | Konzept prüfen; offene Hardwarefragen und Freigabegrenzen erfassen |
-| P1 · Simulierter Kern | Nach M0: PowerManager, ScheduleManager, simulierte Uhr und Adapter unter Windows/Linux | PM01 bis PM05, PM10, PM16 und PM17 aus dem [Prüfplan](docs/POWER_MANAGER.md#9-testfälle-und-abnahmekriterien) bestehen |
+| P1 · Simulierter Kern | Nach M0: PowerManager, ScheduleManager, simulierte Uhr und Adapter auf dem Entwicklungs-Pi; portable Architektur erhalten | PM01 bis PM05, PM10, PM16 und PM17 aus dem [Prüfplan](docs/POWER_MANAGER.md#9-testfälle-und-abnahmekriterien) bestehen |
 | P2 · CEC und TV Standby | Nach M1/P1: TV ein, HDMI-Auswahl, Standby und gemeinsamer CEC-Eingabepfad | PM06 bis PM08 sowie die [CEC-Prüffälle](docs/HDMI_CEC.md#5-geplante-tests-und-abnahme) am Referenzgerät bestehen |
 | P3 · JellyBox-Bedienung | Nach M3/M4 und P2: lokale Einstellungen, Warnung, Verlängerung, Positionssicherung und Jellyfin-Abgleich | PM09 bis PM12 und PM18 bestehen; Bedienung mit Fernbedienung abgenommen |
 | P4 · Optionaler Full Shutdown | Nach P3: externer Supervisor, bestätigter Halt, HTTP/MQTT und unabhängiger Wiederanlauf | PM13 bis PM17 und PM20 bestehen; Tasmota-Sicherheitsprüfung erfolgreich, sonst Modus gesperrt |
@@ -327,13 +339,15 @@ Den folgenden Auftrag im geöffneten Repository in VS Code verwenden.
 
 ```text
 Lies README.md und DESIGNGUIDE.md und prüfe den vorhandenen Projektstand.
+Lies docs/DEVELOPMENT.md und Timeline.md. Bereite zuerst den bestätigten
+Entwicklungs-Pi mit SSH vor; fehlen Zugangsdaten oder Zielpfade, kläre sie.
 Beachte für M0 die Navigationsregeln. Die grafische Umsetzung folgt später.
 Setze ausschließlich M0 für JellyBox um. Erhalte vorhandene Dateien und Änderungen.
 
 1. Erstelle ein einzelnes Rust-Paket namens jellybox mit Cargo.
    Halte die Anwendungslogik von Pi-spezifischen Bibliotheken getrennt.
 2. Implementiere ein Eingabemodell mit Up, Down, Left, Right, Select,
-   Back und PlayPause. Bilde es in einem lokalen Demo-Modus auf
+   Back und PlayPause. Bilde es im Demo-Modus auf dem Pi auf
    einfache Texteingaben ab. Beende die Demo mit quit oder bei EOF.
 3. Zeige mit fiktiven Daten eine Serverauswahl, eine kleine Titelliste
    und eine Detailansicht. Erhalte beim Zurückgehen die Auswahl.
@@ -344,22 +358,27 @@ Setze ausschließlich M0 für JellyBox um. Erhalte vorhandene Dateien und Änder
    Teste auch den Unterschied zwischen Stopp und regulärem Ende.
 5. Ergänze eine passende .gitignore, dokumentiere den Demo-Start
    und lege docs/hardware-tests.md mit offenen Tests H1 bis H7 an.
-6. Führe die unten genannten Prüfungen aus, soweit die Werkzeuge
-   verfügbar sind. Melde tatsächliche Ergebnisse und offene Punkte.
+   Implementiere die automatische Versionspflege aus package.version
+   samt Timeline.md gemäß docs/DEVELOPMENT.md; keine zweite Versionsquelle.
+6. Übertrage den eindeutig bezeichneten Quellstand über SSH/SCP.
+   Führe die unten genannten Prüfungen nativ auf dem Pi aus.
+   Melde Version, tatsächliche Ergebnisse und offene Punkte.
 7. Beschreibe zum Abschluss den kleinsten nächsten Versuch für H1
    auf dem Raspberry Pi 4 mit 2 GB und Raspberry Pi OS Lite 64 Bit.
    Nenne die für diesen Versuch benötigten Pakete.
 
 Die MakerLab-InfoBox ist ein Folgeprojekt. Lege dafür in M0 weder
 Servercode noch ein zweites Paket oder ein zweites Image an.
-Verwende für M0 keine echten Zugangsdaten, keinen laufenden Server
-und keine Grafik- oder Videobibliotheken. Der Demo-Modus muss auf
-dem Entwicklungsrechner ohne Raspberry Pi laufen.
+Verwende in Demo und Testdaten keine echten Jellyfin-Zugangsdaten,
+keinen laufenden Jellyfin-Server und keine Grafik-/Videobibliotheken.
+Der SSH-Zugang zum Pi gehört zur Entwicklungsumgebung, nicht zu den
+Testdaten. Der Demo-Modus und seine Tests laufen auf dem Pi.
+Erhalte die portable Logik; LXC-/Windows-Laufzeittests sind verschoben.
 ```
 
-### Lokaler Start in Visual Studio Code
+### Start aus Visual Studio Code über SSH
 
-Im Projektordner ein Terminal öffnen. Für M0 werden Git, eine stabile Rust-Toolchain mit Cargo, rustfmt und Clippy sowie die zur Plattform passenden Build-Werkzeuge benötigt. Unter Windows bei der MSVC-Toolchain die C++-Buildtools einrichten. Die Erweiterung rust-analyzer ist für die Navigation im Rust-Code hilfreich.
+Im Projektordner ein PowerShell-Terminal öffnen. Auf Windows werden VS Code, Git und ein OpenSSH-Client für Steuerung und Übertragung benötigt. Rust/Cargo, rustfmt, Clippy und passende Linux-Build-Werkzeuge werden auf dem Pi eingerichtet. Windows-MSVC-Buildtools sind für diesen Entwicklungsweg keine Voraussetzung. Die Erweiterung rust-analyzer ist für die Navigation im Rust-Code hilfreich. Verbindungs- und Zielangaben siehe [Entwicklungsanleitung](docs/DEVELOPMENT.md).
 
 ### Vorgesehene Prüfungen nach M0
 
@@ -370,7 +389,7 @@ cargo test --all-targets
 cargo run -- --demo
 ```
 
-Die Befehle setzen das von Codex anzulegende Cargo-Projekt voraus. Ein erfolgreicher Desktop-Test bestätigt die Bedienlogik. Hardwaredecodierung und CEC sind separat am Pi zu prüfen. Für jeden weiteren Meilenstein die zugehörigen Tests ergänzen und den Projektstand in dieser README aktualisieren.
+Diese Befehle werden in der SSH-Sitzung im bestätigten Projektverzeichnis auf dem Pi ausgeführt und setzen das anzulegende Cargo-Projekt voraus. Ein erfolgreicher Demo-Test bestätigt die Bedienlogik. Hardwaredecodierung und CEC sind zusätzlich am Pi zu prüfen. Für jeden weiteren Meilenstein Tests ergänzen und Version, Timeline sowie tatsächlichen Installationsstand aktualisieren.
 
 ## Projektgrafiken
 
