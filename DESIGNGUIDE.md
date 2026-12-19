@@ -1,0 +1,147 @@
+# JellyBox · Designguide für Codex
+
+Dieser Leitfaden beschreibt die TV-Oberfläche von JellyBox auf dem Raspberry Pi 4 mit 2 GB RAM. Die [README](README.md) legt Funktionsumfang und Reihenfolge der Entwicklung fest. Dieser Guide bestimmt, wie die Oberfläche aussieht und auf Eingaben reagiert.
+
+![Freigegebener Entwurf der JellyBox-Startseite mit Fokus auf Fortsetzen](assets/jellybox-ui.png)
+
+**Referenz für den ersten visuellen Vergleich** ist die abgebildete Startseite. Das PNG bleibt unverändert. Alle Texte, Schaltflächen, Bilder und Fortschrittsanzeigen werden als eigenständige Elemente gerendert. Die Beispielmedien sind fiktiv. Echte Titel, Laufzeiten, Bilder und Positionen liefert später Jellyfin.
+
+## 1. Gestaltungsprinzip
+
+Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgewählt? Welche Taste hat den Fokus? Wie weit wurde ein Film bereits angesehen? Darum bleibt das Filmmotiv rechts sichtbar und der Text steht links auf einer dunklen Fläche. Mint kennzeichnet Aktionen, Fortschritt und aktive Navigation. Nur der **weiße Außenring** signalisiert, welches Element beim Druck auf OK ausgelöst wird.
+
+- Das [Würfellogo](assets/jellybox-logo.png) proportional anzeigen. Daneben „Jelly“ in Weiß und „Box“ in Mint setzen. Den [GitHub-Banner](assets/jellybox-banner.png) ausschließlich für die Projektdarstellung verwenden.
+- Violett und Blau sparsam aus dem Filmmotiv oder dem Logo übernehmen. Keine dauerhaft animierten Lichtspuren.
+- Die Oberfläche verwendet deutsche Texte. Zeichenketten zentral verwalten. Keine Schrift in Vorschaubilder einbetten.
+- Der Entwurf gilt für JellyBox. Die spätere MakerLab-InfoBox hat eine eigene Anzeige ohne Filmnavigation.
+
+## 2. Layout für 16:9
+
+Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwerte für eine logische Zeichenfläche von **1920 × 1080**. Koordinaten beginnen links oben. Wichtiger als einzelne Pixel sind die durchgehenden Kanten, die vier sichtbaren Karten und der freie Platz für den Fokusrahmen.
+
+| Element | Position und Größe in logischen Pixeln | Verhalten |
+| --- | --- | --- |
+| Kopfzeile | x 64 bis 1856, y 16 bis 96 | Links Logo, mittig Navigation, rechts Suche, Einstellungen und Uhrzeit |
+| Markenbereich | x 64, Breite ca. 304 | Würfel optisch auf 68 px Höhe bringen, transparente Ränder berücksichtigen |
+| Navigation | ab x 496, Mitte bei y 48 | Startseite, Filme, Serien, Favoriten. Aktive Seite mit 7 px hohem, abgerundetem Mintstrich markieren |
+| Titelmotiv | x 0, y 0, Breite 1920, Höhe ca. 544 | Hinter der Kopfzeile beginnen, nach links und unten in die Grundfläche überblenden |
+| Titel und Metadaten | x 72, y 148 bis 312, max. Breite 1056 | Titel groß und fett. Darunter Jahr, Genre und Laufzeit mit Mittelpunkten trennen |
+| Aktionsleiste | x 72, y 348, Höhe 76, Abstand 28 | „Fortsetzen“ oder „Abspielen“, daneben „Details“ |
+| Weiterschauen | Überschrift y 480, Karten ab y 540 | Vier Querformatkarten mit Fortschritt |
+| Neu hinzugefügt | Überschrift y 780, Karten ab y 840 | Vier Querformatkarten ohne Fortschrittsbalken bei ungesehenen Titeln |
+
+**Kartenraster.** Bei 56 px Außenrand und 20 px Abstand ergibt sich pro Karte eine Breite von (1920 − 112 − 60) / 4 = 437 px. Die Höhe beträgt 216 px. Die vier linken Kanten liegen bei 56, 513, 970 und 1427 px. Weitere Titel laufen horizontal aus dem Sichtbereich. Zusätzliche Reihen werden vertikal eingeblendet, sobald der Fokus wechselt.
+
+**Skalierung.** Alle Maße einschließlich Schrift und Rahmen mit demselben Faktor skalieren. Bei 1280 × 720 beträgt er 2/3. Bei abweichendem Seitenverhältnis den kleineren Wert aus Breite / 1920 und Höhe / 1080 wählen und die Fläche zentrieren. Erst beim Zeichnen runden. Bei einem TV mit Bildbeschnitt die gesamte Oberfläche über einen einstellbaren Innenrand verkleinern. Den Fokusrahmen niemals am Kartenrand abschneiden.
+
+## 3. Farben und Schrift
+
+Die Farbwerte sind aus der Vorlage abgeleitete Arbeitswerte für das gemeinsame Theme. Sie sollen zentral definiert werden, damit eine Änderung alle Ansichten erreicht.
+
+| Bezeichner | Wert | Verwendung |
+| --- | --- | --- |
+| background | `#040C1B` | Grundfläche und Auslauf des Titelbildes |
+| surface | `#152131` | Sekundäre Schaltflächen und Dialoge |
+| text | `#F8FAFC` | Titel, Navigation, Symbole |
+| text-muted | `#CBD3DD` | Laufzeit, Genre, Hilfetext |
+| accent | `#00F5B5` | Primäre Aktion, aktive Seite, abgespielter Anteil |
+| on-accent | `#031321` | Text und Symbol auf Mint |
+| focus | `#FFFFFF` | Äußerer Fokusrahmen |
+| track | `#354152` | Offener Anteil der Zeitleiste |
+| error | `#FF928B` | Fehlersymbol zusammen mit verständlichem Text |
+
+Als erste Schrift **Inter** mit einer lokal verfügbaren Sans-Serif-Ersatzschrift testen. Die genaue Schrift der Vorlage ist nicht festgelegt. Bei Aufnahme einer Schriftdatei ins Repo die Lizenz beilegen. Keine Webfonts zur Laufzeit laden. Für alle Symbole denselben Satz skalierbarer Linien-Icons verwenden.
+
+| Text | Größe bei 1080p | Gewicht |
+| --- | ---: | ---: |
+| Filmtitel im Titelbereich | 108 px | 800 |
+| Wortmarke | 52 px | 800 |
+| Reihenüberschrift | 40 px | 700 |
+| Kartentitel und Aktionen | 36 px | 700 |
+| Navigation und Uhrzeit | 34 px | 600 |
+| Metadaten und Hilfetext | 30 px | 500 |
+
+Für lange Titel zuerst die Schrift bis 64 px verkleinern, dann höchstens zwei Zeilen im Titelbereich verwenden. Die Aktionsleiste bleibt an ihrer Position. Kartentitel einzeilig mit Auslassungspunkten kürzen. In der Detailansicht den vollständigen Namen umbrechen. Fehlende Metadaten samt überflüssigen Trennzeichen entfernen.
+
+## 4. Wiederverwendbare Komponenten
+
+| Komponente | Inhalt und Verhalten |
+| --- | --- |
+| `TopBar` | Aktive Seite und aktuellen Fokus getrennt führen. Logo und Uhrzeit überspringen. Suche und Einstellungen erhalten eigene Beschriftungen für den Fokuszustand. |
+| `Hero` | Breites Motiv proportional füllend zuschneiden, Schwerpunkt rechts. Links dunklen Verlauf über das Bild legen. Bei fehlendem Motiv auf die Grundfläche wechseln. |
+| `ActionButton` | Höhe 76 px, Radius 38 px, Symbol vor dem Text. Die primäre Aktion bleibt auch ohne Fokus mintfarben. Sekundäre Aktion dunkel mit heller Kontur. |
+| `MediaRow` | Überschrift, Liste stabiler Medien-IDs und gespeicherter horizontaler Ausschnitt. Bei leerer Liste die ganze Reihe ausblenden. |
+| `MediaCard` | Radius 20 px, Titel links unten mit 20 px Innenabstand. Unteren Bildbereich abdunkeln. Bei fehlendem Bild eine ruhige Ersatzfläche mit Titel zeigen. |
+| `ProgressBar` | 8 px hoch, abgerundete Enden. Anteil aus Position geteilt durch Dauer auf 0 bis 1 begrenzen. Bei unbekannter oder ungültiger Dauer ausblenden. |
+| `FocusRing` | 4 px dunkler Abstand und 4 px weißer Außenring. Außerhalb der Komponente zeichnen, ohne das Layout zu verschieben. Auch auf Schnee und weißen Motiven prüfen. |
+
+Der Ruhebildschirm zeigt die letzte fortsetzbare Auswahl. Fehlt sie, den ersten spielbaren neuen Titel mit „Abspielen“ anbieten. Beim Navigieren durch eine Reihe darf sich das große Motiv nach etwa 200 ms Ruhe aktualisieren. Die Auswahlmarkierung reagiert sofort. Veraltete Bildantworten verwerfen, wenn die Medien-ID nicht mehr stimmt.
+
+## 5. Bedienung mit HDMI-CEC und Tastatur
+
+Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unabhängig davon. Die Uhr und der mintfarbene Unterstrich lösen keine Aktionen aus. Pfeiltasten, OK und Zurück reichen für alle Hauptwege.
+
+| Bereich | Links / Rechts | Hoch / Runter | OK |
+| --- | --- | --- | --- |
+| Kopfzeile | Zwischen verfügbaren Menüpunkten und Symbolen wechseln | Hoch bleibt stehen, runter zur letzten Aktion des Titelbereichs | Seite oder Funktion öffnen |
+| Titelbereich | Zwischen Hauptaktion und Details wechseln | Hoch zur aktiven Seite, runter zur letzten Karte der ersten sichtbaren Reihe | Wiedergabe starten oder Details öffnen |
+| Medienreihe | Vorige oder nächste Karte wählen, bei Bedarf scrollen | In der Nachbarreihe die nächstgelegene Spalte wählen. Von der obersten Reihe hoch zur Hauptaktion | Details des markierten Titels öffnen |
+| Player bei ausgeblendeter Leiste | 10 s zurück oder 30 s vor | Bedienleiste zeigen | Bedienleiste zeigen |
+| Dialog | Zwischen Aktionen wechseln | Nächsten verfügbaren Eintrag auswählen | Auswahl bestätigen |
+
+- **Initialer Fokus** liegt wie im Bild auf „Fortsetzen“. Sind keine Medien vorhanden, erhält „Bibliothek aktualisieren“ den Fokus.
+- **An Rändern** bleibt die Auswahl stehen. Nicht ungewollt vom letzten zum ersten Titel springen. Bei kürzeren Reihen auf die letzte vorhandene Karte begrenzen.
+- **Zurück** schließt zuerst einen Dialog oder die Playerleiste, danach die aktuelle Ansicht. Beim Verlassen des Players den Fortschritt melden. Auf der Startseite zur Hauptaktion zurückkehren. Ein weiterer Druck dort beendet die App nicht.
+- **Wiederherstellung** erfolgt über Reihen-ID, Medien-ID und Scrollposition. Wenn der Titel nach dem Abspielen aus „Weiterschauen“ verschwindet, die nächste vorhandene Karte oder die Hauptaktion wählen.
+- **Tastaturtest** nutzt Pfeile, Enter für OK und Escape für Zurück. Nur Richtungstasten dürfen automatisch wiederholen. Keine Aktion setzt Maus, Touch oder Farbtasten voraus.
+
+## 6. Weitere Ansichten und Sonderfälle
+
+- **Filme und Serien** nutzen dieselbe Kopfzeile. In der Bibliothek sind Hochformatposter möglich. Bei Serien führt der Weg über Staffel und Episode zum Player.
+- **Details** übernehmen Motiv, Verlauf und Typografie. Beschreibung, vollständiger Titel, Tonspur, Untertitel und „Von vorne starten“ ergänzen die Hauptaktion.
+- **Wiedergabe** zeigt bei Bedienung eine abgedunkelte Leiste am unteren Rand mit Position, Dauer und Zeitleiste. Nach etwa vier Sekunden ohne Eingabe ausblenden. Bei geöffneter Auswahl oder Pause sichtbar lassen.
+- **Einrichtung** zeigt pro Schritt eine klare Aufgabe, etwa Server auswählen oder Quick Connect bestätigen. Anmeldecode groß gruppieren und eine neue Anforderung nach Ablauf anbieten.
+- **Laden** erhält bereits vorhandene Inhalte und zeigt für fehlende Bilder statische Platzhalter. Ein verspätet geladenes Bild darf den Fokus nicht versetzen.
+- **Verbindungsfehler** zeigen „Server nicht erreichbar“ mit „Erneut versuchen“ und „Einstellungen“. Die gespeicherte Sitzung bleibt erhalten.
+- **Leere Bibliothek** erklärt den Zustand in einem Satz. Keine unbedienbaren Filmkarten und keine erfundenen Serverinhalte anzeigen.
+
+## 7. Umsetzung auf dem Raspberry Pi 4
+
+1. **M0** bleibt eine Textdemo. Auswahl, Zurücknavigation und Wiedergabestatus als testbare Rust-Logik abbilden. Noch keine Grafikbibliothek hinzufügen.
+2. **M1** mit Slint als erstem Kandidaten ein minimales Menü, den Fokusrahmen und den Wechsel zwischen Oberfläche und Vollbildvideo erproben. Grafikausgabe und Decoder auf dem Pi prüfen. Die Darstellung bleibt unabhängig von der Jellyfin-API.
+3. **Nach dem Grafiktest** Theme und Komponenten an einer lokalen Testansicht aufbauen. Erst danach die Oberflächendaten an die realen Bibliotheken anbinden. Direkte API-Aufrufe aus den UI-Komponenten vermeiden.
+4. Vorschaubilder ungefähr in Zielgröße laden. Sichtbare Karten zuerst verarbeiten und höchstens eine Nachbarkarte pro Seite vorladen. Einen begrenzten Bildcache verwenden, dessen Speicherverbrauch am Pi gemessen wird.
+5. Teure Vollbildunschärfe, dauernde Animationen und parallele Videovorschauen vermeiden. Beim Start eines Films große Hintergrundbilder freigeben. Fokuswechsel müssen auch bei ausstehendem Netzwerkzugriff funktionieren.
+
+## 8. Visuelle Abnahme
+
+Für den Vergleich mit der Vorlage die Uhrzeit im Testmodus auf 20:15 setzen und folgende fiktive Daten verwenden. Im Echtbetrieb gilt die lokale Systemzeit.
+
+| Reihe | Testtitel von links nach rechts | Position |
+| --- | --- | --- |
+| Weiterschauen | Nordlicht · Tiefblau · Die letzte Kurve · Alpenflug | 72 % · 39 % · 89 % · 62 % |
+| Neu hinzugefügt | Horizont · Nachtzug · Wildnis · Metropolis 2084 | Noch nicht gestartet |
+
+„Nordlicht“ ist ein Science-Fiction-Film von 2026 mit 108 Minuten Laufzeit. Für die Testansicht genügen eigene Bilder oder Platzhalter. Die Vorlage enthält keine separaten Filmdateien oder Einzelmotive.
+
+- [ ] Bei 1920 × 1080 und 1280 × 720 bleiben beide Reihen mit je vier Karten sowie alle Fokusrahmen vollständig sichtbar.
+- [ ] „Startseite“ bleibt unterstrichen, während „Fortsetzen“ den einzigen weißen Fokusrahmen trägt.
+- [ ] Von „Fortsetzen“ aus führt Runter → Rechts → OK zu „Tiefblau“. Zurück markiert wieder „Tiefblau“. Runter führt zu „Nachtzug“.
+- [ ] Für eine fünfte Karte scrollt nur die betroffene Reihe. Nach Rückkehr aus den Details bleibt die Karte sichtbar.
+- [ ] Eine fehlende Grafik, ein langer deutscher Titel, unbekannte Dauer und eine leere Reihe verursachen weder Überlappungen noch verlorenen Fokus.
+- [ ] Helle und dunkle Motive bleiben aus Sitzentfernung lesbar. Die Navigation funktioniert vollständig mit der TV-Fernbedienung.
+- [ ] Testbilder und Testergebnisse mit Auflösung, Gerät und Git-Stand dokumentieren. Ungeprüfte Hardwarefälle offen lassen.
+
+## 9. Arbeitsauftrag für Codex nach dem Grafiktest
+
+```text
+Lies README.md und DESIGNGUIDE.md und betrachte assets/jellybox-ui.png.
+Prüfe, welche Grafiklösung in M1 bestätigt wurde. Implementiere darin
+die Startseite mit separaten Komponenten und den lokalen Testdaten
+aus Abschnitt 8. Halte den Zustand der aktiven Seite getrennt vom
+Tastenfokus. Verwende die bestehende Aktionslogik und ergänze Tests
+für Fokuswechsel, kurze und leere Reihen sowie Rückkehr aus Details.
+Vergleiche Screenshots in 1080p und 720p mit der Referenz, sofern die
+Umgebung das erlaubt. Dokumentiere Abweichungen und offene Hardwaretests.
+Lasse MakerLab-InfoBox und die Serverimplementierung unverändert.
+```

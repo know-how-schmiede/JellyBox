@@ -1,2 +1,347 @@
+![JellyBox – Jellyfin für Raspberry Pi 4. Designentwurf mit Fernbedienung](assets/jellybox-banner.png)
+
 # JellyBox
-JellyBox - Streaming mit JellyFin Server auf einem Raspi 4
+
+**Ein kompakter Jellyfin-Client für den Fernseher auf dem Raspberry Pi 4 Model B mit 2 GB RAM**
+
+JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen. Auf dem Sofa genügt im Idealfall die Fernbedienung des Fernsehers, um einen Film auszuwählen, abzuspielen und später an derselben Stelle fortzusetzen. Die Box ist ausschließlich für Jellyfin vorgesehen. Ein Desktop, ein App-Menü und weitere Medienanwendungen entfallen.
+
+**Projektstand · Konzept und Entwicklungsplanung.** Diese README beschreibt die geplante Umsetzung und dient als Arbeitsgrundlage für Codex in Visual Studio Code. Es gibt noch kein lauffähiges Image. Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
+
+## Vorschau der TV-Oberfläche
+
+![JellyBox-Startseite mit Nordlicht, der markierten Aktion Fortsetzen und den Reihen Weiterschauen und Neu hinzugefügt](assets/jellybox-ui.png)
+
+Der Entwurf zeigt die Auswahl mit der TV-Fernbedienung. Der weiße Rahmen markiert die Aktion, die OK auslöst. Die mintfarbenen Balken zeigen, wie weit die Filme bereits abgespielt wurden. Die Titel sind fiktive Beispiele.
+
+Im [Designguide für Codex](DESIGNGUIDE.md) stehen Layoutmaße, Farben, Fokusregeln und Tests für Full HD und 720p.
+
+## Eine Box, zwei getrennte Projekte
+
+| | JellyBox · erstes Projekt | MakerLab-InfoBox · späteres Projekt |
+| --- | --- | --- |
+| Aufgabe | Filme und Serien interaktiv auswählen | Raumbezogene Informationen automatisch anzeigen |
+| Datenquelle | Bestehender Jellyfin-Server | Eigener zentraler InfoBox-Server im lokalen Netz |
+| Bedienung | TV-Fernbedienung über HDMI-CEC | Redaktion über eine zentrale Weboberfläche |
+| Start | Mediathek oder Einrichtungsassistent | Zugewiesene Playlist automatisch starten |
+| Installation | microSD-Karte mit JellyBox-Image | Separate microSD-Karte mit InfoBox-Image |
+
+**Der Wechsel erfolgt durch Tauschen der microSD-Karte bei ausgeschalteter Box.** Rechner, Netzteil, Gehäuse, HDMI-Kabel und Bildschirm bleiben gleich. Jede Karte enthält ihr eigenes Betriebssystem, ihre Anwendung und ihre Einstellungen. Die JellyBox-Karte bleibt beim Wechsel unverändert. Es gibt keinen Umschalter im Menü und keinen Parallelbetrieb.
+
+Zuerst entsteht der Jellyfin-Client. Die [MakerLab-InfoBox](#makerlab-infobox) ist ein eigenständiges Folgeprojekt für mehrere Räume. Die Architektur von JellyBox soll die spätere Wiederverwendung des Players erleichtern.
+
+## Einstieg für die Entwicklung
+
+1. Das ZIP ins Stammverzeichnis des Repositories entpacken oder das Repository klonen. Den Ordner mit `README.md`, `DESIGNGUIDE.md` und `assets/` in VS Code öffnen.
+2. Den [ersten Arbeitsauftrag](#erster-arbeitsauftrag-für-codex) in Codex ausführen. Für diesen Schritt genügen eine lokale Rust-Entwicklungsumgebung und Testdaten.
+3. Ab M1 einen Linux-Build für ARM64 auf den Raspberry Pi 4 übertragen und die [Hardwaretests](#hardwaretests) durchführen. Die Ergebnisse bestimmen, welche Video- und Grafikkomponenten zum Einsatz kommen.
+
+## Was die erste Version können soll
+
+Der erste vollständige Test beginnt mit einer frisch eingerichteten Box und endet mit einem Film, der nach einem Neustart an der gespeicherten Position weiterläuft.
+
+- [ ] Direkt in die Anwendung starten und einen Einrichtungsassistenten anzeigen.
+- [ ] Eine Netzwerkverbindung herstellen und Jellyfin-Server im lokalen Netz finden.
+- [ ] Server auswählen oder eine Adresse manuell eingeben.
+- [ ] Anmeldung per Quick Connect ermöglichen und die Sitzung für den nächsten Start speichern.
+- [ ] Filme und Serien mit der TV-Fernbedienung durchsuchen.
+- [ ] Einen Titel starten, pausieren, vor- und zurückspringen und die Wiedergabe beenden.
+- [ ] Fortschritt an Jellyfin melden und unter „Weiterschauen“ wieder aufnehmen.
+- [ ] Bei Netzwerkfehlern eine verständliche Meldung mit „Erneut versuchen“ und „Einstellungen“ anzeigen.
+
+**Für den ersten Prototyp** dürfen LAN oder WLAN und eine lokale Testdatei bereits vorbereitet sein. So lassen sich Bild, Ton und Bedienung untersuchen, bevor die Serveranmeldung und die vollständige Oberfläche stehen.
+
+## Hardware und Wiedergabe
+
+| Bauteil | Planung |
+| --- | --- |
+| Rechner | Raspberry Pi 4 Model B mit **2 GB RAM** als verbindliche Referenzplattform |
+| Netzwerk | Gigabit-Ethernet oder WLAN mit 2,4 und 5 GHz. Für fest installierte Boxen nach Möglichkeit LAN verwenden |
+| Speicher | microSD-Karte mit 16 oder 32 GB für System und Anwendung |
+| Bild und Ton | Kurzes flexibles Micro-HDMI-auf-HDMI-Kabel mit CEC-Verbindung |
+| Stromversorgung | Eigenes USB-C-Netzteil für den Pi 4, 5 V / 3 A |
+| Eingabe | HDMI-CEC, USB-Tastatur als Rückfallebene für die Entwicklung |
+| Gehäuse | Passiv gekühltes 3D-Druck-Gehäuse mit Lüftungsöffnungen, optionaler VESA-Halterung und frei zugänglichem Kartenschacht |
+
+**Das erste Ziel ist Full HD.** Zuerst H.264 mit 1080p30 prüfen, danach 1080p60 und H.265/HEVC in Full HD. 4K mit HEVC ist ein späteres Testziel. Die Decoder-Spezifikation allein belegt noch keine störungsfreie Wiedergabe mit WLAN, Ton, Untertiteln und Oberfläche. Als erste Referenz dient eine eigene MP4-Testdatei mit H.264, 8 Bit, 4:2:0 und AAC-Stereoton.
+
+| Eingangsmaterial | Geplantes Verhalten |
+| --- | --- |
+| Kompatible Bild-, Ton- und Containerformate | Unverändert abspielen (Direct Play) |
+| Unterstütztes Video in ungeeignetem Container | Server verpackt die Streams bei Bedarf neu (Remux) |
+| Unterstütztes Video mit ungeeigneter Tonspur | Wenn möglich nur den Ton umwandeln |
+| H.265/HEVC in Full HD | Hardwaredecodierung separat nachweisen und nur bestätigte Profile zur Direktwiedergabe freigeben |
+| AV1, 4K oder nicht unterstütztes Profil | Server liefert einen geeigneten H.264-Stream, bei Bedarf mit reduzierter Auflösung |
+| Bildbasierte Untertitel oder HDR | Separat testen. Einbrennen von Untertiteln oder Tone Mapping kann den Server erheblich belasten |
+
+Der Client meldet Jellyfin nur tatsächlich getestete Fähigkeiten. Er wertet die Wiedergabeinformationen des Servers aus und bietet bei unzureichender WLAN-Datenrate ein niedrigeres Qualitätsprofil an. Wenn der Server die erforderliche Umwandlung nicht erlaubt oder nicht bewältigt, zeigt JellyBox den Grund und eine mögliche Abhilfe an. Native 4K-Ausgabe gehört nicht zum Ziel der ersten Version.
+
+## Ersteinrichtung und täglicher Betrieb
+
+### Erster Start
+
+1. **Eingabe prüfen.** Ein Willkommensbildschirm bittet um einen Druck auf OK. Reagiert CEC nicht, erscheinen Hinweise zur TV-Einstellung und zur USB-Tastatur. Die Einrichtung muss auch ohne bestehendes WLAN bedienbar sein.
+2. **Netzwerk verbinden.** Bei bestehender LAN- oder WLAN-Verbindung direkt fortfahren. Sonst WLAN auswählen, Kennwort über eine Bildschirmtastatur eingeben und den Verbindungsstatus anzeigen.
+3. **Server suchen.** Die Jellyfin-Discovery-Anfrage über UDP-Port 7359 im lokalen Subnetz senden. Antworten zeitlich begrenzt sammeln und anhand der Server-ID zusammenführen. Auch einen einzelnen Treffer zur Bestätigung anzeigen.
+4. **Server bestätigen.** Bei mehreren Treffern Name und Adresse anzeigen. „Erneut suchen“ und „Adresse eingeben“ bleiben verfügbar. Manuelle URLs dürfen Port und Basispfad enthalten, etwa `https://media.example.org/jellyfin`. Die Verbindung vor der Anmeldung prüfen.
+5. **Anmelden.** Quick-Connect-Code auf dem Fernseher anzeigen. Der Benutzer bestätigt ihn in einem bereits angemeldeten Jellyfin-Client. Abbruch, abgelaufenen Code und deaktiviertes Quick Connect behandeln. Als Alternative die Anmeldung mit Benutzername und Passwort anbieten.
+6. **Startseite öffnen.** Gewählten Server und Sitzung lokal speichern. Die erste Auswahl liegt auf einem fortsetzbaren Titel oder der ersten verfügbaren Bibliothek.
+
+### Weitere Starts
+
+Die Anwendung prüft die gespeicherte Verbindung und Sitzung. Bei einem vorübergehend unerreichbaren Server bleiben die Einstellungen erhalten. Nach einer Adressänderung kann die Suche den bekannten Server über seine ID wiederfinden. Eine geänderte Adresse muss vor der Übertragung von Zugangsdaten bestätigt werden. Bei widerrufener Sitzung erneut anmelden.
+
+Die automatische Suche ist auf das lokale Subnetz beschränkt. Für getrennte VLANs, unterdrückte Broadcasts oder Reverse-Proxys ist die manuelle Adresse vorgesehen. Ein späterer Einrichtungsmodus kann einen zeitlich begrenzten WLAN-Hotspot mit QR-Code für das Smartphone anbieten.
+
+## Oberfläche und Bedienung
+
+Die Oberfläche ist auf die typische Entfernung vom Sofa ausgelegt. Große Schrift, ein deutlich sichtbarer Fokus und kurze Navigationswege haben Vorrang. Jede Funktion der ersten Version muss mit Pfeiltasten, OK und Zurück erreichbar sein.
+
+| Ansicht | Inhalt und Verhalten |
+| --- | --- |
+| Startseite | Weiterschauen, nächste Episoden, zuletzt hinzugefügte Titel und Bibliotheken |
+| Bibliothek | Poster in kleinen Seiten laden, Titel und Auswahlposition beim Zurückkehren erhalten |
+| Detailansicht | Beschreibung, Laufzeit, Jahr, Wiedergabe, Fortsetzen und von vorne starten |
+| Serien | Serie → Staffel → Episode mit Wiedergabestatus |
+| Player | Einblendbare Zeitleiste, Play/Pause, Sprünge, Tonspur und Untertitel |
+| Einstellungen | Netzwerk, Server, Konto, Eingabegeräte, Qualität, Diagnose und Abmelden |
+
+Poster nur in Anzeigegröße anfordern. Sichtbare Einträge zuerst laden, ausstehende Anfragen beim Verlassen der Ansicht abbrechen und den Bildcache begrenzen. Während der Wiedergabe große Hintergrundbilder freigeben.
+
+### Fernbedienungen
+
+Alle Eingabegeräte liefern dieselben internen Aktionen. Die Oberfläche kennt weder CEC-Tastencodes noch GPIO-Pins. Ein gedrückt gehaltener Richtungsknopf darf die Auswahl wiederholt bewegen. OK und Play/Pause lösen pro Tastendruck nur einmal aus.
+
+| Aktion | Menü | Wiedergabe |
+| --- | --- | --- |
+| Hoch / Runter | Zeile wechseln | Bedienelement auswählen |
+| Links / Rechts | Auswahl wechseln | Bei ausgeblendeter Leiste 10 Sekunden zurück bzw. 30 Sekunden vor |
+| OK | Auswahl öffnen | Leiste einblenden oder markierte Funktion ausführen |
+| Zurück | Vorherige Ansicht | Zuerst Leiste schließen, sonst Wiedergabe beenden |
+| Play/Pause, sofern verfügbar | Titel starten | Wiedergabe umschalten |
+
+Die Lautstärke bleibt zunächst beim Fernseher. Sondertasten und Standby-Verhalten sind modellabhängig. Keine unverzichtbare Funktion darf ausschließlich über eine Sondertaste erreichbar sein.
+
+| Eingabeweg | Umsetzung und Priorität |
+| --- | --- |
+| HDMI-CEC | Erste Wahl. Am realen Fernseher prüfen, welche Tasten über Linux ankommen. Pro Tastendruck nur einen Eingabepfad auswerten |
+| USB-Tastatur | Ab dem ersten Prototyp für Entwicklung und Fehlersuche |
+| Smartphone | Später lokale Weboberfläche mit QR-Code, bestätigter Kopplung, Texteingabe und WebSocket-Verbindung |
+| Bluetooth HID | Standardfernbedienung oder eigener Sender mit ESP32-C3 und Tastenfeld |
+| Infrarot am GPIO | Optionaler 38-kHz-Empfänger, etwa TSOP38438, mit `gpio-ir`, `ir-keytable` und Anlerndialog |
+| Eigener Funkempfänger | Optional RP2040 mit nRF24L01+ als USB-HID-Empfänger für einen passenden Handsender |
+
+Für den Eigenbau zuerst Bluetooth HID testen. Das spart einen zusätzlichen Empfänger. Ist ein separater Empfänger gewünscht, kann ein USB-HID-Prototyp dieselbe Eingabebelegung wie die Entwicklungstastatur verwenden. Einen IR-Empfänger bei verdeckter Montage der Box über ein kurzes Kabel an die Vorderseite des Fernsehers führen.
+
+## Technische Architektur
+
+Die folgende Auswahl ist ein Ausgangspunkt für die Machbarkeitsprüfung. Die Anwendung soll als einzelner Dienst starten. Betriebssystemdienste übernehmen Netzwerk und Geräteverwaltung.
+
+| Bereich | Geplanter Ansatz |
+| --- | --- |
+| Zielsystem | Raspberry Pi OS Lite, 64 Bit (ARM64), Start über systemd |
+| Anwendungslogik | Rust mit Cargo, lokal auch ohne Pi-Hardware testbar |
+| Oberfläche | Slint als erster Kandidat, SDL2 als Alternative bei Problemen mit Speicher oder Grafik |
+| Video | GStreamer mit H.264- und HEVC-Hardwaredecodierung über V4L2 und Ausgabe über DRM/KMS prüfen |
+| Eingabe | Linux-Eingabeereignisse, bei Bedarf direkter CEC-Zugriff oder libCEC |
+| Server | Jellyfin HTTP-API für Anmeldung, Bibliotheken, Wiedergabe und Fortschritt, UDP für die Suche |
+| Einstellungen | Versionierte TOML-Konfiguration, Sitzungsdaten getrennt speichern |
+
+**Kritische Schnittstelle zwischen Menü und Player**  
+Wenn Oberfläche und Videoplayer gleichzeitig die Bildausgabe beanspruchen, können Bildwechsel oder Einblendungen scheitern. Zuerst den Wechsel Menü → Vollbildvideo → Menü prüfen. Anschließend eine Zeitleiste über dem laufenden Video testen. Erst danach die Grafikarchitektur festlegen.
+
+### Grenze zwischen Player und Anwendung
+
+JellyBox entscheidet, **welcher Titel** abgespielt wird. Der Player übernimmt **Bild, Ton und Wiedergabesteuerung**. Für den ersten lokalen Test genügt ein Dateipfad. Beim Streaming kommt eine abspielbare Quelle mit den erforderlichen Zugriffsdaten hinzu.
+
+- Die Anwendung übergibt die Quelle sowie bei Bedarf eine Startposition. Sie steuert Pause, Fortsetzen, Suchlauf und Stopp.
+- Der Player meldet Start, Position, reguläres Ende, manuellen Stopp und Fehler getrennt. Damit kann JellyBox den Fortschritt melden und die spätere InfoBox nach einem Clip gezielt weiterschalten.
+- Jellyfin-Anmeldung, Server-IDs, Bibliotheken und Fortschrittsmeldungen bleiben außerhalb des Players. Die Auswahl der nächsten Datei liegt später beim Playlist-Controller der InfoBox.
+- Erst bei tatsächlichem Bedarf gemeinsame Teile als Rust-Bibliothek auslagern. In M0 genügt eine simulierte Wiedergabe ohne externe Abhängigkeiten.
+
+### Vorgeschlagene Repository-Struktur
+
+Die Verzeichnisse entstehen mit den jeweiligen Funktionen. Zu Beginn reicht ein einzelnes Rust-Paket.
+
+```text
+JellyBox/
+├── README.md
+├── DESIGNGUIDE.md       TV-Layout, Bedienung und Abnahmetests
+├── assets/              Logo, Banner und UI-Entwurf
+├── Cargo.toml
+├── Cargo.lock
+├── src/
+│   ├── main.rs          Programmstart und Betriebsmodus
+│   ├── app/             Zustände, Aktionen und Navigation
+│   ├── input/           Tastatur, CEC und weitere Eingabegeräte
+│   ├── jellyfin/        Suche, Anmeldung, Bibliothek, Streamauswahl und Sitzungen
+│   ├── playback/        Medienquellen, Player und Ereignisse
+│   ├── ui/              Ansichten und Fokussteuerung
+│   └── config/          Einstellungen und lokaler Zustand
+├── tests/               Integrationstests mit anonymisierten Testdaten
+├── scripts/             Build, Übertragung und Diagnose
+├── deploy/              systemd-Dienst und spätere Image-Erstellung
+├── docs/                Einrichtung, Testprotokolle und Entscheidungen
+└── hardware/            Gehäuse und optionale Fernbedienung
+```
+
+### Betrieb und Datenschutz
+
+- Anwendung unter einem eigenen Benutzer mit den benötigten Geräteberechtigungen betreiben.
+- WLAN-Zugangsdaten dem Netzwerkdienst überlassen. Sitzungstoken nur für den Dienstbenutzer lesbar speichern und beim Abmelden löschen.
+- Keine Passwörter, Tokens, Quick-Connect-Geheimnisse oder vollständigen Stream-URLs in Protokolle, Testdaten oder Git übernehmen.
+- Bei HTTPS Zertifikate prüfen. Bei unverschlüsseltem HTTP vor der Anmeldung auf die fehlende Transportverschlüsselung hinweisen.
+- Wiedergabestart, Fortschritt, Pause, Sprünge und Ende an Jellyfin melden. Bei abruptem Stromverlust darf höchstens der Fortschritt seit der letzten erfolgreichen Meldung verloren gehen.
+- Schreibzugriffe begrenzen und Konfiguration atomar ersetzen. Wiederholte Kaltstarts und den Ausfall der Versorgung an einer entbehrlichen Testkarte prüfen.
+- Für ein späteres Geräte-Image ein schreibgeschütztes Basissystem, rücksetzbare Einstellungen und Updates mit Rückkehr zur vorherigen Version einplanen.
+
+## Hardwaretests
+
+Ergebnisse je Test mit Datum, Git-Commit, Pi-Modell, Betriebssystem, Kernel, GStreamer-Version, Fernseher, Testmedium und tatsächlichem Verhalten in `docs/hardware-tests.md` erfassen. Nicht durchgeführte Versuche als **offen** markieren.
+
+| Test | Durchführung | Erfolgskriterium |
+| --- | --- | --- |
+| H1 · Bild und Ton | Lokale H.264-Datei zunächst in 720p, dann 1080p30 für 30 Minuten abspielen | Hardwaredecoder anhand der aktiven Pipeline belegt, HDMI-Ton synchron, keine anhaltenden Ruckler oder Speicherabbrüche |
+| H2 · Fernbedienung | CEC aktivieren, Pfeile, OK und Zurück je zehnmal drücken, eine Taste halten | Jeder einzelne Druck erzeugt genau eine Aktion. Fehlende Tasten und Wiederholungen sind dokumentiert |
+| H3 · Grafik | Menü und Video zehnmal wechseln, Playerleiste ein- und ausblenden | Kein schwarzer Bildschirm nach Rückkehr, Fokus bleibt bedienbar, kein fortlaufender Speicheranstieg |
+| H4 · Netzwerk | Unter realen Bedingungen hinter dem Fernseher einen kompatiblen und einen umzuwandelnden Titel starten | Wiedergabemodus im Server-Dashboard bestätigt, Startzeit und Pufferpausen erfasst |
+| H5 · Wiederaufnahme | Film pausieren, springen, beenden, Box neu starten und Titel fortsetzen | Jellyfin und Box zeigen eine übereinstimmende Position innerhalb des Meldeintervalls |
+| H6 · Fehlerfälle | WLAN unterbrechen, Server stoppen, Sitzung widerrufen und erfolglose Suche simulieren | Bedienung bleibt möglich, Wiederverbindung oder erneute Anmeldung gelingt ohne Werksreset |
+| H7 · Videoprofile | H.264 1080p60 und HEVC 1080p separat über LAN und WLAN abspielen | Je Profil tatsächlichen Decoder, Bildverluste, Ton und Wiedergabemodus dokumentieren. Unbestätigte Profile bleiben deaktiviert |
+
+Bei H1 bis H4 und H7 CPU-Auslastung, verfügbaren Arbeitsspeicher und verworfene Frames protokollieren. Wenn H1 scheitert, zuerst Decoder, Ausgabe und Testdatei getrennt prüfen. Erst danach über eine Reduktion auf 720p oder leistungsfähigere Hardware entscheiden.
+
+## Meilensteine
+
+| Phase | Ergebnis | Abschluss |
+| --- | --- | --- |
+| M0 · Entwicklungsbasis | Rust-Grundgerüst mit simulierter Eingabe | Lokale Tests und Formatprüfung erfolgreich |
+| M1 · Hardware | Lokales Video, Ton, CEC und minimales Menü | H1 bis H3 dokumentiert und Grafikentscheidung getroffen |
+| M2 · Serverzugang | Discovery, manuelle URL, Anmeldung und Sitzungsverwaltung | Kein, ein und mehrere Treffer sowie abgelaufene Anmeldung getestet |
+| M3 · Streaming | Einen echten Titel auswählen, abspielen und fortsetzen | H4 und H5 bestanden, H7 je Profil ausgewertet |
+| M4 · Bedienung | Ersteinrichtung, Filme, Serien und Fehlerbehandlung | H6 bestanden und vollständiger Ablauf per Fernbedienung getestet |
+| M5 · Verteilung | Reproduzierbares SD-Karten-Image und Installationsanleitung | Einrichtung auf einer frischen Karte ohne Entwicklungsrechner möglich |
+
+Spätere Erweiterungen sind Suche, Favoriten, Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates.
+
+## MakerLab-InfoBox
+
+**Späteres, eigenständiges Softwareprojekt für das MakerLab.** Eine Person pflegt Videos, Termine und Workshop-Ankündigungen zentral. Die Boxen in den einzelnen Räumen spielen die ihnen zugewiesenen Inhalte selbstständig in einer Schleife ab. Der Betrieb soll ohne Jellyfin-Konto und ohne Jellyfin-Server möglich sein.
+
+### Beispiel für die Verteilung im MakerLab
+
+```mermaid
+flowchart TD
+    A["Redaktion im Browser"] --> B["InfoBox-Server im MakerLab"]
+    B --> C["Eingang"]
+    B --> D["3D-Druck-Labor"]
+    B --> E["Elektroniklabor"]
+    C --> F["Wochenkalender und offene Workshops"]
+    D --> G["Drucktipps und nächste Einweisung"]
+    E --> H["Lötworkshop und Labortermine"]
+```
+
+Der Server kann beispielsweise in einem Debian-LXC unter Proxmox laufen. Ein eigener Serverdienst genügt für alle Räume. Jede Box braucht lediglich die InfoBox-Karte und eine Verbindung zum lokalen Netzwerk. Netzwerkzugang und Gerätezuordnung werden auf dieser Karte separat eingerichtet.
+
+### Beispielplaylist für das 3D-Druck-Labor
+
+| Reihenfolge | Inhalt | Dauer | Regel |
+| --- | --- | --- | --- |
+| 1 | Kurzvideo „Vom CAD-Modell zum Druckteil“ | 45 s | Bis zum Ende des Clips |
+| 2 | Kalender mit den nächsten Laborterminen | 20 s | Nur zukünftige Termine anzeigen |
+| 3 | Ankündigung „3D-Druck für Einsteiger“ mit Anmelde-QR-Code | 15 s | Nach Anmeldeschluss ausblenden |
+| 4 | Folie mit den Öffnungszeiten des MakerLabs | 10 s | Für alle Räume freigegeben |
+
+Bei vier aktiven Einträgen dauert ein Durchlauf 90 Sekunden. Danach beginnt die Liste wieder mit dem ersten gültigen Eintrag. Der Kalender kann später aus einer freigegebenen iCalendar-Quelle gespeist werden. Für den ersten Test reichen manuell gepflegte Termine.
+
+### Aufgaben des zentralen Servers
+
+1. **Geräte verwalten.** Jede Box nach dem ersten Start mit einem einmaligen Code registrieren, einem Raum zuordnen und optional zu Gruppen zusammenfassen. Die Gerätekennung erst beim Einrichten erzeugen, damit kopierte Images unterschiedliche Geräte ergeben.
+2. **Inhalte pflegen.** Videos und Bilder hochladen, Kalenderansichten und Ankündigungen erstellen. Für Folien die Anzeigedauer und für Inhalte den Gültigkeitszeitraum festlegen.
+3. **Playlist veröffentlichen.** Reihenfolge festlegen, Vorschau prüfen und eine Version einer Box, einer Raumgruppe oder allen Boxen zuweisen. Bei Überschneidungen hat die Gerätezuweisung Vorrang vor der Gruppe und der allgemeinen Standardliste.
+4. **Betrieb prüfen.** Letzten Kontakt, aktive Playlist-Version und Wiedergabefehler je Box anzeigen. Eine frühere Version bei Bedarf erneut veröffentlichen.
+
+### Verhalten der Boxen im Netzwerk
+
+Als erster Entwurf ist vorgesehen, dass jede Box ihre Zuweisung regelmäßig beim Server abruft. Die Redaktion steuert die Verteilung zentral. Die Boxen benötigen dafür keinen eigenen eingehenden Steuerungsport.
+
+- **Start:** Nach dem Booten ohne Benutzereingriff mit der letzten gültigen lokalen Playlist beginnen. Beim allerersten Start ohne Zuweisung eine Einrichtungsseite anzeigen.
+- **Aktualisierung:** Neue Liste und geänderte Medien zunächst vollständig herunterladen und prüfen. Erst an der nächsten Inhaltsgrenze umschalten. Unvollständige Downloads lassen die laufende Liste unverändert.
+- **Ausfall:** Bei unterbrochenem Netzwerk aus dem lokalen Speicher weiterspielen. Abgelaufene Hinweise auch offline ausblenden. Bei unklarer Uhrzeit oder leerer Liste eine zeitunabhängige lokale Standardfolie anzeigen.
+- **Fehler:** Defekte Medien überspringen, Fehler protokollieren und bei der nächsten Verbindung melden. Bei ausschließlich fehlerhaften Einträgen auf die Standardfolie wechseln.
+- **Zugriff:** Redaktion und Geräte erhalten getrennte Berechtigungen. Eine Box darf nur die ihr zugewiesenen Inhalte abrufen und ihren Status melden. Auf öffentlichen Displays nur freigegebene Kalenderdaten zeigen.
+
+### Abnahmetest für das Folgeprojekt
+
+Zwei Boxen in unterschiedlichen Räumen erhalten jeweils ein eigenes Video und dieselbe Workshop-Ankündigung. Die Redaktion ändert nur das Video in Raum A. Raum B läuft unverändert weiter. Danach wird der Server getrennt. Beide Boxen spielen lokal weiter und blenden die Ankündigung zum festgelegten Zeitpunkt aus. Nach Wiederverbindung erhalten sie die aktuelle Version. Abschließend startet eine der Boxen mit ihrer ursprünglichen JellyBox-Karte wieder direkt als Jellyfin-Client.
+
+**Projektgrenze:** Server, Weboberfläche, Playlist-Format, Offline-Speicher und InfoBox-Image erhalten später eine eigene Entwicklungsplanung. Sie sind keine Abnahmekriterien für JellyBox M0 bis M5.
+
+## Erster Arbeitsauftrag für Codex
+
+Den folgenden Auftrag im geöffneten Repository in VS Code verwenden.
+
+```text
+Lies README.md und DESIGNGUIDE.md und prüfe den vorhandenen Projektstand.
+Beachte für M0 die Navigationsregeln. Die grafische Umsetzung folgt später.
+Setze ausschließlich M0 für JellyBox um. Erhalte vorhandene Dateien und Änderungen.
+
+1. Erstelle ein einzelnes Rust-Paket namens jellybox mit Cargo.
+   Halte die Anwendungslogik von Pi-spezifischen Bibliotheken getrennt.
+2. Implementiere ein Eingabemodell mit Up, Down, Left, Right, Select,
+   Back und PlayPause. Bilde es in einem lokalen Demo-Modus auf
+   einfache Texteingaben ab. Beende die Demo mit quit oder bei EOF.
+3. Zeige mit fiktiven Daten eine Serverauswahl, eine kleine Titelliste
+   und eine Detailansicht. Erhalte beim Zurückgehen die Auswahl.
+   Simuliere PlayPause, Stopp und reguläres Medienende getrennt.
+   Halte die Wiedergabelogik frei von Jellyfin-spezifischen Typen.
+4. Schreibe Tests für leere Listen, obere und untere Listengrenzen,
+   Auswahl, Zurücknavigation und PlayPause.
+   Teste auch den Unterschied zwischen Stopp und regulärem Ende.
+5. Ergänze eine passende .gitignore, dokumentiere den Demo-Start
+   und lege docs/hardware-tests.md mit offenen Tests H1 bis H7 an.
+6. Führe die unten genannten Prüfungen aus, soweit die Werkzeuge
+   verfügbar sind. Melde tatsächliche Ergebnisse und offene Punkte.
+7. Beschreibe zum Abschluss den kleinsten nächsten Versuch für H1
+   auf dem Raspberry Pi 4 mit 2 GB und Raspberry Pi OS Lite 64 Bit.
+   Nenne die für diesen Versuch benötigten Pakete.
+
+Die MakerLab-InfoBox ist ein Folgeprojekt. Lege dafür in M0 weder
+Servercode noch ein zweites Paket oder ein zweites Image an.
+Verwende für M0 keine echten Zugangsdaten, keinen laufenden Server
+und keine Grafik- oder Videobibliotheken. Der Demo-Modus muss auf
+dem Entwicklungsrechner ohne Raspberry Pi laufen.
+```
+
+### Lokaler Start in Visual Studio Code
+
+Im Projektordner ein Terminal öffnen. Für M0 werden Git, eine stabile Rust-Toolchain mit Cargo, rustfmt und Clippy sowie die zur Plattform passenden Build-Werkzeuge benötigt. Unter Windows bei der MSVC-Toolchain die C++-Buildtools einrichten. Die Erweiterung rust-analyzer ist für die Navigation im Rust-Code hilfreich.
+
+### Vorgesehene Prüfungen nach M0
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test --all-targets
+cargo run -- --demo
+```
+
+Die Befehle setzen das von Codex anzulegende Cargo-Projekt voraus. Ein erfolgreicher Desktop-Test bestätigt die Bedienlogik. Hardwaredecodierung und CEC sind separat am Pi zu prüfen. Für jeden weiteren Meilenstein die zugehörigen Tests ergänzen und den Projektstand in dieser README aktualisieren.
+
+## Projektgrafiken
+
+[Transparentes Logo](assets/jellybox-logo.png) · [GitHub-Banner](assets/jellybox-banner.png) · [TV-Entwurf in Originalgröße](assets/jellybox-ui.png)
+
+Das Banner zeigt einen Designentwurf für Gehäuse und Fernbedienung.
+
+## Technische Referenzen
+
+- [Raspberry Pi 4 Model B – Hardware und Spezifikation](https://www.raspberrypi.com/products/raspberry-pi-4-model-b/specifications/)
+- [Jellyfin – Netzwerk und automatische Serversuche](https://jellyfin.org/docs/general/networking/)
+- [Jellyfin – Quick Connect](https://jellyfin.org/docs/general/server/quick-connect/)
+- [Jellyfin – API-Dokumentation](https://api.jellyfin.org/)
+- [Jellyfin – Transcoding](https://jellyfin.org/docs/general/post-install/transcoding/)
+- [Linux – HDMI-CEC](https://docs.kernel.org/driver-api/media/cec-core.html)
+- [GStreamer – Ausgabe mit kmssink](https://gstreamer.freedesktop.org/documentation/kms/index.html)
+
+JellyBox ist ein unabhängiges Projekt. Vor einer Veröffentlichung sind Projektlizenz, Nutzungsrechte der mitgelieferten Komponenten und Namensverwendung zu klären.
