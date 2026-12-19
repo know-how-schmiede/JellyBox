@@ -1,5 +1,7 @@
 # HDMI-CEC · TV-Steuerung und Fernbedienung
 
+Aktuelle Projektversion: [version.md](../version.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md#powermanager)
+
 **Stand: 19.12.2026 · Konzept, noch nicht implementiert oder an Hardware abgenommen.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
 
 ## 1. Aufgaben und Grenzen

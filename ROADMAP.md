@@ -1,0 +1,63 @@
+# JellyBox · Roadmap
+
+Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
+
+Stand: 19.12.2026. Das Repository enthält Projektplanung und Grafiken. Es gibt noch keinen App-Code, eingerichteten Pi-Zugang oder installierbares Image. Die folgenden Statusangaben beschreiben nachgewiesene Arbeit; Termine und spätere Versionsnummern sind noch nicht zugesagt.
+
+**Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
+
+## Status und Reihenfolge
+
+- **Dokumentiert:** Konzept vorhanden und dokumentarisch geprüft; noch kein Funktionsnachweis.
+- **Offen:** Umsetzung oder zugehörige Prüfung fehlt.
+- **Abgenommen:** Abschlusskriterien mit Ergebnissen belegt; Geräte-/Nutzerabnahmen ausdrücklich erfasst.
+
+Zuerst Entwicklungszugang und M0, anschließend M1 bis M5. P1 kann nach M0 parallel zur weiteren Client-Entwicklung bearbeitet werden; P2 benötigt M1/P1 und ein geeignetes CEC-Gerät. P3 folgt erst nach M3/M4 und P2. Die optionalen PowerManager-Erweiterungen blockieren den normalen Always-On-Client nicht.
+
+## Projektgrundlagen
+
+| Schritt | Ergebnis | Status und Abschluss |
+| --- | --- | --- |
+| Dokumentationsbasis | Codex-Arbeitsanweisung, zentrale Roadmap, Versionsquelle, Fachkonzepte und Prüfplan | Dokumentiert und gemäß DOC01–DOC05 geprüft; Funktions- und Geräteabnahmen offen |
+| Pi-Arbeitsplatz | Pi 4 mit 2 GB, OS Lite 64 Bit, Monitor, USB-Tastatur und beständiger SSH-Zugang | Offen; Identität, Zugang, Rechte und Pfade nach Entwicklungsanleitung bestätigen, DEV01/DEV02 prüfen |
+| Versionsbasis | Aktuellen Stand aus `version.md` in Dokumenten verwenden; Cargo/App später daraus ableiten | Dokumentationsbezug vorhanden; Versionswerkzeug und App-Abnahme in M0 offen |
+| Frühe Image-Versuche | Im Branch `feature/raspi-image` bootfähiges Testimage und Main-Release-Automatik entwickeln; Grundsystem darf zunächst ohne JellyBox-App getestet werden | Lokaler Branch angelegt; Build, DEV10 und REL01–REL08 offen. Merge erst nach dokumentiertem Testbetrieb am Referenz-Pi; M5 bleibt separat |
+
+## JellyBox-Client
+
+| Phase | Ergebnis und Voraussetzung | Abschlusskriterien | Status |
+| --- | --- | --- | --- |
+| M0 · Entwicklungsbasis | Nach Pi-Einrichtung: ein Rust-Paket, portable Navigation, Textdemo mit fiktiven Daten; Versionswerkzeug aus `version.md` und Timeline-Pflege | DEV01–DEV03/DEV09 bestanden; Formatprüfung, Clippy, Tests und Demo auf dem Pi; `--version`/Startprotokoll stimmen mit der Versionsquelle überein. DEV04–DEV06 spätestens vor erstem Dienstupdate | Offen; Zielversion `0.1.0` |
+| M1 · Hardware | Nach M0: lokales Video, Ton, CEC und minimales Menü am Arbeitsplatz-Pi | H1–H3 dokumentiert, Grafik-/Playerentscheidung getroffen; DEV04–DEV08 geprüft. Nicht unterstützte CEC-/Tonfälle bleiben ohne Freigabe; DEV10 im frühen Image-Branch nachweisen | Offen |
+| M2 · Serverzugang | Nach M1: Discovery, manuelle URL, Anmeldung und Sitzung | Kein/ein/mehrere Server, Abbruch, abgelaufene Anmeldung, widerrufene Sitzung und Adressänderung geprüft | Offen |
+| M3 · Streaming | Nach M2: echten Titel auswählen, abspielen und fortsetzen | H4/H5 bestanden, H7 je Profil ausgewertet; Positionssicherung und Serverfehler geprüft | Offen |
+| M4 · Bedienung | Nach M3: Einrichtungsassistent, Filme, Serien, Fehlerbehandlung und Diagnose-/Infoansicht | H6 bestanden; vollständiger Ablauf per Fernbedienung, 1080p/720p-Fokusführung und zentrale Versionsanzeige am Gerät abgenommen | Offen |
+| M5 · Verteilung | Nach M4: reproduzierbares SD-Image und Installationsanleitung; frühe Image-Arbeit weiterführen | Frische Karte ohne Entwicklungsrechner eingerichtet; Versions-/Buildnachweis, gerätespezifischer Zugang und Rückkehr-/Wiederherstellungsweg geprüft; automatischer Main-Release-Ablauf nachgewiesen | Offen |
+
+H1–H7 sind in der [README](README.md#hardwaretests) definiert, DEV01–DEV10 im [Prüfplan](docs/TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung). Der konkrete M0-Auftrag steht in der [README](README.md#erster-arbeitsauftrag-für-codex); der [Designguide](DESIGNGUIDE.md) regelt die spätere grafische Umsetzung.
+
+## PowerManager
+
+| Phase | Ergebnis und Voraussetzung | Abschlusskriterien | Status |
+| --- | --- | --- | --- |
+| P0 · Konzept | Modi, Schnittstellen, Zeitregeln, CEC-/Tasmota-Verträge und Prüfplan | Dokumentationsprüfung protokolliert; Geräte- und Nutzerabnahmen separat | Dokumentiert |
+| P1 · Simulierter Kern | Nach M0: PowerManager, ScheduleManager, simulierte Uhr und Adapter auf dem Pi | PM01–PM05, PM10, PM16/PM17 im simulierten Kern bestanden | Offen |
+| P2 · CEC und TV Standby | Nach M1/P1: TV ein, HDMI-Auswahl, Standby und gemeinsamer CEC-Eingabepfad | PM06–PM08 und CEC01–CEC07 am Referenzgerät bestanden | Offen |
+| P3 · JellyBox-Bedienung | Nach M3/M4 und P2: Einstellungen, Warnung, Verlängerung und Jellyfin-Abgleich | PM09–PM12/PM18 und Fernbedienungsabnahme bestanden | Offen |
+| P4 · Optionaler Full Shutdown | Nach P3: externer Supervisor, bestätigter Halt, HTTP/MQTT und unabhängiger Wiederanlauf | PM13–PM17/PM20 und TA02–TA07/TA09 bestanden; bis dahin Modus gesperrt | Offen |
+| P5 · Optionale Erweiterungen | Nach P4: Energiehistorie und später definierte TasmotaFleet-Anbindung für JellyBox | PM19, TA01/TA08 und jeweils betroffene JellyBox-Integrationsprüfungen bestanden | Offen |
+
+Fachliche Details und Test-IDs stehen in [PowerManager](docs/POWER_MANAGER.md), [HDMI-CEC](docs/HDMI_CEC.md) und [Tasmota](docs/TASMOTA_INTEGRATION.md). Always On bleibt Standard; ein Monitorbild oder ein erfolgreicher Dienststart ersetzt weder CEC- noch Shutdown-Abnahme.
+
+## Nächste Schritte und spätere Vorhaben
+
+Die Image-Experimente laufen zunächst im eigenen Branch `feature/raspi-image`. Nach erfolgreichem Testbetrieb erfolgt die Übernahme per Merge nach `main`. Automatische Releases sind danach für release-relevante Main-Pushes nach erfolgreichen Builds/Prüfungen vorgesehen; reine Dokumentationsänderungen bleiben ohne Release, Tag und Image-Build. Gemischte Pushes mit Code-/Build-/Image-Änderungen werden veröffentlicht. Einzelheiten und Nachweise stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) und im [Prüfplan](docs/TEST_PLAN.md#9-image-branch-und-automatische-main-releases). Noch kein Image-Build oder Release-Workflow implementiert.
+
+1. Pi aufstellen und OS-, Monitor-, Audio- und CEC-Fähigkeiten erfassen.
+2. Zugang, Host-Fingerprint, Projekt-/Installationspfade und notwendige Rechte bestätigen und lokal außerhalb von Git speichern.
+3. DEV01/DEV02 prüfen; danach M0 ausdrücklich als nächstes Umsetzungspaket beauftragen. Dieser Dokumentationsauftrag führt diese Schritte noch nicht aus.
+4. Mit M0 Versionswerkzeug, Cargo-Anbindung, Versionsabfrage und Startprotokoll nach [version.md](version.md) umsetzen und DEV09 belegen.
+
+Suche, Favoriten, Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates bleiben spätere Erweiterungen. LXC-/Windows-Laufzeittests sind verschoben. Der nun vorgesehene frühe Image-Test DEV10 ersetzt M5 nicht. MakerLab-InfoBox ist keine spätere JellyBox-Erweiterung; eine mögliche Umsetzung müsste außerhalb dieses Projekts eigens geplant werden.
+
+Nach jedem abgeschlossenen Arbeitspaket Status anhand tatsächlicher Ergebnisse aktualisieren und die zugehörige Version in der Timeline erfassen. Aktuelle Versionsnummern werden ausschließlich in `version.md` gepflegt.

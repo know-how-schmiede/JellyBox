@@ -2,6 +2,8 @@
 
 # JellyBox
 
+Aktuelle Projektversion: [version.md](version.md) · [Arbeitsanweisung für Codex](AGENTS.md) · [Roadmap](ROADMAP.md) · [Timeline](Timeline.md)
+
 **Ein kompakter Jellyfin-Client für den Fernseher auf dem Raspberry Pi 4 Model B mit 2 GB RAM**
 
 JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen. Auf dem Sofa genügt im Idealfall die Fernbedienung des Fernsehers, um einen Film auszuwählen, abzuspielen und später an derselben Stelle fortzusetzen. Die Box ist ausschließlich für Jellyfin vorgesehen. Ein Desktop, ein App-Menü und weitere Medienanwendungen entfallen.
@@ -16,9 +18,11 @@ Der Entwurf zeigt die Auswahl mit der TV-Fernbedienung. Der weiße Rahmen markie
 
 Im [Designguide für Codex](DESIGNGUIDE.md) stehen Layoutmaße, Farben, Fokusregeln und Tests für Full HD und 720p.
 
-## Eine Box, zwei getrennte Projekte
+## JellyBox und eine mögliche zukünftige Variante
 
-| | JellyBox · erstes Projekt | MakerLab-InfoBox · späteres Projekt |
+**Projektgrenze:** Hier wird ausschließlich JellyBox entwickelt. MakerLab-InfoBox ist eine mögliche zukünftige Variante außerhalb dieses Projekts; sie wird hier weder umgesetzt noch integriert. Der Vergleich beschreibt einen unverbindlichen Ausblick, keine zweite Anwendung im JellyBox-Lieferumfang.
+
+| | JellyBox · aktuelles Projekt | MakerLab-InfoBox · mögliche zukünftige Variante |
 | --- | --- | --- |
 | Aufgabe | Filme und Serien interaktiv auswählen | Raumbezogene Informationen automatisch anzeigen |
 | Datenquelle | Bestehender Jellyfin-Server | Eigener zentraler InfoBox-Server im lokalen Netz |
@@ -26,13 +30,13 @@ Im [Designguide für Codex](DESIGNGUIDE.md) stehen Layoutmaße, Farben, Fokusreg
 | Start | Mediathek oder Einrichtungsassistent | Zugewiesene Playlist automatisch starten |
 | Installation | microSD-Karte mit JellyBox-Image | Separate microSD-Karte mit InfoBox-Image |
 
-**Der Wechsel erfolgt durch Tauschen der microSD-Karte bei ausgeschalteter Box.** Rechner, Netzteil, Gehäuse, HDMI-Kabel und Bildschirm bleiben gleich. Jede Karte enthält ihr eigenes Betriebssystem, ihre Anwendung und ihre Einstellungen. Die JellyBox-Karte bleibt beim Wechsel unverändert. Es gibt keinen Umschalter im Menü und keinen Parallelbetrieb.
+**Falls die InfoBox-Variante später außerhalb dieses Projekts umgesetzt wird, wäre der Wechsel durch Tauschen der microSD-Karte bei ausgeschalteter Box vorgesehen.** Rechner, Netzteil, Gehäuse, HDMI-Kabel und Bildschirm könnten gleich bleiben; jede Karte hätte ihr eigenes Betriebssystem, ihre Anwendung und ihre Einstellungen. JellyBox erhält keinen Variantenumschalter oder Parallelbetrieb.
 
-Zuerst entsteht der Jellyfin-Client. Die [MakerLab-InfoBox](#makerlab-infobox) ist ein eigenständiges Folgeprojekt für mehrere Räume. Die Architektur von JellyBox soll die spätere Wiederverwendung des Players erleichtern.
+Entwickelt wird der Jellyfin-Client. Die [MakerLab-InfoBox](#makerlab-infobox) bleibt eine mögliche spätere Nutzungsidee. Klare Modulgrenzen und neutrale Player-Ereignisse dürfen eine spätere Wiederverwendung erleichtern, soweit sie bereits für JellyBox sinnvoll sind. Keine InfoBox-spezifischen Funktionen oder vorsorglichen Erweiterungspunkte implementieren.
 
 ## Einstieg für die Entwicklung
 
-1. Das ZIP ins Stammverzeichnis des Repositories entpacken oder das Repository klonen. Den Ordner mit `README.md`, `DESIGNGUIDE.md` und `assets/` in VS Code öffnen.
+1. Das ZIP ins Stammverzeichnis des Repositories entpacken oder das Repository klonen. Den Ordner mit `README.md`, `DESIGNGUIDE.md` und `assets/` in VS Code öffnen. Vor der Arbeit [AGENTS.md](AGENTS.md), [version.md](version.md) und [ROADMAP.md](ROADMAP.md) lesen.
 2. Zuerst den [Pi-Arbeitsplatz und SSH-Zugang](docs/DEVELOPMENT.md) vorbereiten: Raspberry Pi 4 mit 2 GB RAM, Raspberry Pi OS Lite 64 Bit, eigener Monitor und USB-Tastatur. Codex steuert den Pi aus PowerShell über SSH; Quelltextbearbeitung und Git bleiben im VS-Code-Arbeitsbereich möglich.
 3. Den [ersten Arbeitsauftrag](#erster-arbeitsauftrag-für-codex) ausführen. Bereits ab M0 erfolgen Anwendungsbuild, Demo und Tests direkt auf dem Pi. LXC-Tests sind verschoben; Windows dient als Steuerrechner.
 4. Ab M1 die [Hardwaretests](#hardwaretests) am selben Pi durchführen. Die Ergebnisse bestimmen, welche Video- und Grafikkomponenten zum Einsatz kommen. Monitor und CEC-fähiges Testgerät getrennt bewerten.
@@ -43,9 +47,11 @@ Das Grundsystem muss vor der Anwendungsentwicklung einen nach Neustart funktions
 
 Testupdates erfolgen über SSH/SCP, ohne die SD-Karte für jede Änderung neu zu beschreiben. Neue Versionen werden getrennt vorbereitet und geprüft, vor Aktivierung wird eine laufende Wiedergabe geordnet beendet. Einstellungen bleiben erhalten; die vorherige funktionierende Version dient der Rückkehr. SSH selbst und das Grundsystem werden bei normalen Anwendungsupdates nicht ersetzt. Bild-, Ton- und Fernbedienungstests erfolgen am Arbeitsplatzgerät.
 
-Eine automatische Versionsvergabe mit Änderungen in [Timeline.md](Timeline.md) gehört zur geplanten Entwicklungsbasis M0. Ab dem ersten Rust-Paket ist `Cargo.toml` mit `package.version` die einzige Versionsquelle; Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben zuordenbar. Der geplante Ablauf aktualisiert Version und Timeline gemeinsam. Die Automatik ist noch nicht implementiert; reine Planungsstände erhalten keine erfundene Softwareversion.
+Die zentrale Projektversion steht in [version.md](version.md) und gilt für Dokumentation und die spätere App. Der aktuelle Stand ist als Dokumentationsstand versioniert, kein Software-Release. Ab M0 synchronisiert ein gemeinsames Werkzeug daraus `Cargo.toml` und `Cargo.lock`; die App übernimmt die geprüfte Cargo-Version für Versionsabfrage, Startprotokoll und später die Diagnose-/Infoansicht. Automatische Fortschreibung und Timeline-Pflege sind noch nicht implementiert. Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben getrennt nachweisbar.
 
-Details zu Zugang, Updateablauf, Versionsregeln und den Voraussetzungen eines späteren Image-Builds stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Ein früher GitHub-Image-Build bleibt möglich, ist aber noch nicht eingerichtet. Ein gebautes Image ersetzt keine Abnahme am Pi.
+Die ersten Image-Versuche erfolgen im eigenen Branch `feature/raspi-image`. Sobald das Image am Referenz-Pi nachweislich für den Testbetrieb läuft, wird der geprüfte Stand per Merge nach `main` übernommen. Auf `main` sind automatische GitHub-Releases nach erfolgreichen Builds und Prüfungen für Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren vorgesehen. Reine Dokumentationsänderungen erzeugen weder Release noch Tag und benötigen keinen Image-Build. Gemischte Pushes mit release-relevanten Änderungen werden veröffentlicht. Branch-Pushes dienen Testartefakten. Versionsquelle bleibt `version.md`; Release-Tag ist `v<Projektversion>`.
+
+Details zu Zugang, Updateablauf, Versionsregeln und [Branches/Release-Automatik](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Der lokale Arbeitsbranch ist angelegt; Image-Build und Release-Workflow sind noch nicht implementiert oder auf GitHub aktiviert. Ein gebautes Image ersetzt keine Abnahme am Pi.
 
 ## Was die erste Version können soll
 
@@ -164,7 +170,7 @@ Vor einer automatischen Abschaltung während eines Films sind eine Warnung und e
 - [Prüfplan und Abschlussprotokoll](docs/TEST_PLAN.md): Anforderungsabdeckung, Dokumentationsprüfung und offene Software-/Hardwareabnahmen.
 - [Geplante Einstellungsseiten und Anzeigen](DESIGNGUIDE.md#10-powermanager--geplante-einstellungen-und-statusanzeigen).
 
-Die [PowerManager-Meilensteine](#powermanager-meilensteine-geplant) ergänzen die bestehende Entwicklung. Der erste Arbeitsauftrag bleibt auf M0 begrenzt. Die spätere MakerLab-InfoBox erhält ein separates Profil mit TV Standby als Standard und zentral verteilten, lokal zwischengespeicherten Betriebszeiten; ihre Serverfunktionen werden nicht in JellyBox eingebaut.
+Die [PowerManager-Meilensteine](#powermanager-meilensteine-geplant) ergänzen die bestehende Entwicklung. Der erste Arbeitsauftrag bleibt auf M0 begrenzt. Das im Ausblick beschriebene InfoBox-Profil mit TV Standby und zentral verteilten Betriebszeiten ist keine JellyBox-Funktion; weder dieses Profil noch InfoBox-Serverfunktionen werden hier implementiert.
 
 ## Technische Architektur
 
@@ -188,9 +194,9 @@ Wenn Oberfläche und Videoplayer gleichzeitig die Bildausgabe beanspruchen, kön
 JellyBox entscheidet, **welcher Titel** abgespielt wird. Der Player übernimmt **Bild, Ton und Wiedergabesteuerung**. Für den ersten lokalen Test genügt ein Dateipfad. Beim Streaming kommt eine abspielbare Quelle mit den erforderlichen Zugriffsdaten hinzu.
 
 - Die Anwendung übergibt die Quelle sowie bei Bedarf eine Startposition. Sie steuert Pause, Fortsetzen, Suchlauf und Stopp.
-- Der Player meldet Start, Position, reguläres Ende, manuellen Stopp und Fehler getrennt. Damit kann JellyBox den Fortschritt melden und die spätere InfoBox nach einem Clip gezielt weiterschalten.
-- Jellyfin-Anmeldung, Server-IDs, Bibliotheken und Fortschrittsmeldungen bleiben außerhalb des Players. Die Auswahl der nächsten Datei liegt später beim Playlist-Controller der InfoBox.
-- Erst bei tatsächlichem Bedarf gemeinsame Teile als Rust-Bibliothek auslagern. In M0 genügt eine simulierte Wiedergabe ohne externe Abhängigkeiten.
+- Der Player meldet Start, Position, reguläres Ende, manuellen Stopp und Fehler getrennt. Damit kann JellyBox den Fortschritt und Wiedergabezustand korrekt behandeln; die neutralen Ereignisse könnten später auch außerhalb dieses Projekts wiederverwendet werden.
+- Jellyfin-Anmeldung, Server-IDs, Bibliotheken und Fortschrittsmeldungen bleiben außerhalb des Players. Die Titelauswahl liegt bei der JellyBox-Anwendung; ein InfoBox-Playlist-Controller wird hier nicht angelegt.
+- Erst bei tatsächlichem JellyBox-Bedarf Teile als Rust-Bibliothek auslagern. Keine gemeinsame Variantenbibliothek vorsorglich erstellen. In M0 genügt eine simulierte Wiedergabe ohne externe Abhängigkeiten.
 
 ### Vorgeschlagene Repository-Struktur
 
@@ -199,6 +205,9 @@ Die Verzeichnisse entstehen mit den jeweiligen Funktionen. Zu Beginn reicht ein 
 ```text
 JellyBox/
 ├── README.md
+├── AGENTS.md            Verbindliche Arbeitsanweisung für Codex
+├── ROADMAP.md           Meilensteine, Abhängigkeiten und Status
+├── version.md           Zentrale Projektversion für Dokumentation und App
 ├── DESIGNGUIDE.md       TV-Layout, Bedienung und Abnahmetests
 ├── Timeline.md          Änderungen, Versionen, Übertragungen und offene Nachtests
 ├── assets/              Logo, Banner und UI-Entwurf
@@ -248,35 +257,19 @@ Bei H1 bis H4 und H7 CPU-Auslastung, verfügbaren Arbeitsspeicher und verworfene
 
 ## Meilensteine
 
-| Phase | Ergebnis | Abschluss |
-| --- | --- | --- |
-| M0 · Entwicklungsbasis | Pi-Arbeitsplatz mit SSH, Rust-Grundgerüst mit simulierter Eingabe, automatischer Versionierung und Timeline | DEV01–DEV03/DEV09 bestanden, Demo/Formatprüfung/Tests auf dem Pi erfolgreich; Übertragungs- und Rückkehrweg DEV04–DEV06 spätestens vor dem ersten Dienstupdate prüfen |
-| M1 · Hardware | Lokales Video, Ton, CEC und minimales Menü am Arbeitsplatz-Pi | H1 bis H3 dokumentiert und Grafikentscheidung getroffen; SSH-/Testupdateweg DEV04–DEV08 geprüft, früher Image-Test DEV10 optional |
-| M2 · Serverzugang | Discovery, manuelle URL, Anmeldung und Sitzungsverwaltung | Kein, ein und mehrere Treffer sowie abgelaufene Anmeldung getestet |
-| M3 · Streaming | Einen echten Titel auswählen, abspielen und fortsetzen | H4 und H5 bestanden, H7 je Profil ausgewertet |
-| M4 · Bedienung | Ersteinrichtung, Filme, Serien und Fehlerbehandlung | H6 bestanden und vollständiger Ablauf per Fernbedienung getestet |
-| M5 · Verteilung | Reproduzierbares SD-Karten-Image und Installationsanleitung | Einrichtung auf einer frischen Karte ohne Entwicklungsrechner möglich |
+Die verbindliche Planung mit Abhängigkeiten, Abschlusskriterien und Status steht zentral in [ROADMAP.md](ROADMAP.md#jellybox-client). M0 schafft die Entwicklungsbasis samt Versionsanbindung; M1 prüft Hardware, M2 den Serverzugang, M3 Streaming, M4 die vollständige Bedienung und M5 die Verteilung. Alle M-Meilensteine sind noch offen.
 
 Spätere Erweiterungen sind Suche, Favoriten, Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates.
 
 ### PowerManager-Meilensteine (geplant)
 
-Die Dokumentation für P0 ist erstellt und im [Abschlussprotokoll](docs/TEST_PLAN.md) geprüft. Alle Umsetzungsschritte P1–P5 sowie Hardwarefreigaben und Nutzerabnahmen sind offen. Die fachlichen Ziele M0 bis M5 bleiben bestehen; Entwicklungszugang, Versionierung und Updateprüfungen ergänzen M0/M1 wie oben beschrieben. Die optionalen PowerManager-Funktionen werden separat freigegeben.
-
-| Phase | Ergebnis und Abhängigkeit | Abschlusskriterium |
-| --- | --- | --- |
-| P0 · Konzept | Betriebsmodi, Schnittstellen, Zeitregeln und Prüfplan dokumentieren | Konzept prüfen; offene Hardwarefragen und Freigabegrenzen erfassen |
-| P1 · Simulierter Kern | Nach M0: PowerManager, ScheduleManager, simulierte Uhr und Adapter auf dem Entwicklungs-Pi; portable Architektur erhalten | PM01 bis PM05, PM10, PM16 und PM17 aus dem [Prüfplan](docs/POWER_MANAGER.md#9-testfälle-und-abnahmekriterien) bestehen |
-| P2 · CEC und TV Standby | Nach M1/P1: TV ein, HDMI-Auswahl, Standby und gemeinsamer CEC-Eingabepfad | PM06 bis PM08 sowie die [CEC-Prüffälle](docs/HDMI_CEC.md#5-geplante-tests-und-abnahme) am Referenzgerät bestehen |
-| P3 · JellyBox-Bedienung | Nach M3/M4 und P2: lokale Einstellungen, Warnung, Verlängerung, Positionssicherung und Jellyfin-Abgleich | PM09 bis PM12 und PM18 bestehen; Bedienung mit Fernbedienung abgenommen |
-| P4 · Optionaler Full Shutdown | Nach P3: externer Supervisor, bestätigter Halt, HTTP/MQTT und unabhängiger Wiederanlauf | PM13 bis PM17 und PM20 bestehen; Tasmota-Sicherheitsprüfung erfolgreich, sonst Modus gesperrt |
-| P5 · Optionale Erweiterungen | Nach P4: Energiehistorie; später definierte TasmotaFleet-Anbindung und separates InfoBox-Profil | PM19 und die jeweils betroffenen Tasmota-Tests bestehen; InfoBox erhält eigene Abnahme |
-
-Empfohlene Reihenfolge: simulierter Kern → CEC → lokale JellyBox-Bedienung und Fortschrittssicherung → sicherer Full Shutdown → Energiehistorie und spätere Integrationen. Die InfoBox-Zentralverwaltung bleibt ein eigenes Folgeprojekt.
+P0 ist dokumentiert und im [Abschlussprotokoll](docs/TEST_PLAN.md) geprüft. P1–P5 sowie Hardware- und Nutzerabnahmen bleiben offen. Die verbindlichen Phasen und Prüfkriterien stehen in [ROADMAP.md](ROADMAP.md#powermanager): simulierter Kern → CEC → lokale JellyBox-Bedienung und Fortschrittssicherung → sicherer Full Shutdown → Energiehistorie und spätere JellyBox-Integrationen. Die optionalen Funktionen werden separat freigegeben; InfoBox ist in keiner Phase enthalten.
 
 ## MakerLab-InfoBox
 
-**Späteres, eigenständiges Softwareprojekt für das MakerLab.** Eine Person pflegt Videos, Termine und Workshop-Ankündigungen zentral. Die Boxen in den einzelnen Räumen spielen die ihnen zugewiesenen Inhalte selbstständig in einer Schleife ab. Der Betrieb soll ohne Jellyfin-Konto und ohne Jellyfin-Server möglich sein.
+**Unverbindlicher Ausblick auf eine mögliche zukünftige Variante; keine Umsetzung oder Integration im Projekt JellyBox.** Die folgenden Ideen dienen nur dazu, mögliche spätere Anforderungen bei heutigen Architekturentscheidungen mitzudenken. Sie sind weder beauftragt noch Teil der JellyBox-Roadmap oder -Abnahme und begründen keine vorsorglichen Implementierungen.
+
+Für eine solche Variante wäre denkbar: Eine Person pflegt Videos, Termine und Workshop-Ankündigungen zentral. Die Boxen in den einzelnen Räumen spielen die ihnen zugewiesenen Inhalte selbstständig in einer Schleife ab. Der Betrieb wäre ohne Jellyfin-Konto und ohne Jellyfin-Server vorgesehen. Alle folgenden Funktionsbeschreibungen, Beispiele und Tests beziehen sich ausschließlich auf diesen möglichen späteren Variantenentwurf.
 
 ### Beispiel für die Verteilung im MakerLab
 
@@ -321,24 +314,25 @@ Als erster Entwurf ist vorgesehen, dass jede Box ihre Zuweisung regelmäßig bei
 - **Fehler:** Defekte Medien überspringen, Fehler protokollieren und bei der nächsten Verbindung melden. Bei ausschließlich fehlerhaften Einträgen auf die Standardfolie wechseln.
 - **Zugriff:** Redaktion und Geräte erhalten getrennte Berechtigungen. Eine Box darf nur die ihr zugewiesenen Inhalte abrufen und ihren Status melden. Auf öffentlichen Displays nur freigegebene Kalenderdaten zeigen.
 
-### Abnahmetest für das Folgeprojekt
+### Denkbarer Test für die zukünftige Variante
 
 Zwei Boxen in unterschiedlichen Räumen erhalten jeweils ein eigenes Video und dieselbe Workshop-Ankündigung. Die Redaktion ändert nur das Video in Raum A. Raum B läuft unverändert weiter. Danach wird der Server getrennt. Beide Boxen spielen lokal weiter und blenden die Ankündigung zum festgelegten Zeitpunkt aus. Nach Wiederverbindung erhalten sie die aktuelle Version. Abschließend startet eine der Boxen mit ihrer ursprünglichen JellyBox-Karte wieder direkt als Jellyfin-Client.
 
-**Projektgrenze:** Server, Weboberfläche, Playlist-Format, Offline-Speicher und InfoBox-Image erhalten später eine eigene Entwicklungsplanung. Sie sind keine Abnahmekriterien für JellyBox M0 bis M5.
+**Projektgrenze:** InfoBox-Anwendung, Profil, Server, Weboberfläche, Playlist-Format, Offline-Speicher, Image und Integration werden in JellyBox nicht umgesetzt. Eine spätere Umsetzung müsste außerhalb dieses Projekts eigens geplant werden. Die genannten Ideen und Tests sind keine Aufgaben oder Abnahmekriterien für irgendeinen JellyBox-Meilenstein.
 
-### PowerManager im Folgeprojekt (geplant)
+### PowerManager als möglicher Variantenentwurf
 
 Die InfoBox soll **TV Standby** als Standard verwenden. Globale Betriebszeiten sowie Zuweisungen für Gruppen, Räume und einzelne Geräte werden zentral verwaltet und lokal zwischengespeichert. Hochschulschließzeiten, Semesterferien und Sonderveranstaltungen gehören zu diesem Profil. Der Server soll Erreichbarkeit, Schaltzustände und verfügbaren Energieverbrauch anzeigen, Tasmota zentral steuern und Wartung sowie Updates außerhalb der Anzeigezeiten ermöglichen. Bei Betriebsbeginn startet die lokale Playlist automatisch.
 
-Für Raum T1.1.03 ist als Beispiel Montag bis Freitag 07:25 Uhr Pi-Start bei Full Shutdown, 07:30 Uhr TV-/Anzeigestart und 18:00 Uhr Wiedergabeende mit TV-Standby vorgesehen. Am Wochenende ist regulär kein Betrieb; freigegebene Sonderveranstaltungen können dies überschreiben. Bei TV Standby entfällt der Pi-Start, weil er bereits läuft. Details und Prioritäten stehen im [PowerManager-Konzept](docs/POWER_MANAGER.md#7-separates-profil-für-makerlab-infobox).
+Für Raum T1.1.03 ist als Beispiel Montag bis Freitag 07:25 Uhr Pi-Start bei Full Shutdown, 07:30 Uhr TV-/Anzeigestart und 18:00 Uhr Wiedergabeende mit TV-Standby vorgesehen. Am Wochenende ist regulär kein Betrieb; freigegebene Sonderveranstaltungen können dies überschreiben. Bei TV Standby entfällt der Pi-Start, weil er bereits läuft. Details und Prioritäten stehen im [unverbindlichen Variantenentwurf](docs/POWER_MANAGER.md#7-makerlab-infobox-als-möglicher-variantenentwurf).
 
 ## Erster Arbeitsauftrag für Codex
 
 Den folgenden Auftrag im geöffneten Repository in VS Code verwenden.
 
 ```text
-Lies README.md und DESIGNGUIDE.md und prüfe den vorhandenen Projektstand.
+Lies AGENTS.md, version.md, ROADMAP.md, README.md und DESIGNGUIDE.md
+und prüfe den vorhandenen Projektstand.
 Lies docs/DEVELOPMENT.md und Timeline.md. Bereite zuerst den bestätigten
 Entwicklungs-Pi mit SSH vor; fehlen Zugangsdaten oder Zielpfade, kläre sie.
 Beachte für M0 die Navigationsregeln. Die grafische Umsetzung folgt später.
@@ -358,8 +352,10 @@ Setze ausschließlich M0 für JellyBox um. Erhalte vorhandene Dateien und Änder
    Teste auch den Unterschied zwischen Stopp und regulärem Ende.
 5. Ergänze eine passende .gitignore, dokumentiere den Demo-Start
    und lege docs/hardware-tests.md mit offenen Tests H1 bis H7 an.
-   Implementiere die automatische Versionspflege aus package.version
-   samt Timeline.md gemäß docs/DEVELOPMENT.md; keine zweite Versionsquelle.
+   Implementiere die automatische Versionspflege aus version.md samt
+   Timeline.md gemäß docs/DEVELOPMENT.md. Synchronisiere Cargo.toml und
+   Cargo.lock; prüfe Abweichungen vor jedem Build. Verwende die geprüfte
+   Cargo-Version in --version und Startprotokoll; keine zweite Versionsquelle.
 6. Übertrage den eindeutig bezeichneten Quellstand über SSH/SCP.
    Führe die unten genannten Prüfungen nativ auf dem Pi aus.
    Melde Version, tatsächliche Ergebnisse und offene Punkte.
@@ -367,8 +363,11 @@ Setze ausschließlich M0 für JellyBox um. Erhalte vorhandene Dateien und Änder
    auf dem Raspberry Pi 4 mit 2 GB und Raspberry Pi OS Lite 64 Bit.
    Nenne die für diesen Versuch benötigten Pakete.
 
-Die MakerLab-InfoBox ist ein Folgeprojekt. Lege dafür in M0 weder
-Servercode noch ein zweites Paket oder ein zweites Image an.
+MakerLab-InfoBox ist ausschließlich ein möglicher zukünftiger Variantenentwurf
+außerhalb dieses Projekts. Implementiere oder integriere in JellyBox keine
+InfoBox-Profile, Playlist-Controller, Serveranbindungen, Pakete oder Images.
+Das gilt für alle Meilensteine. Berücksichtige mögliche Wiederverwendung nur
+bei ohnehin sinnvollen Modulgrenzen; keine vorsorgliche Varianteninfrastruktur.
 Verwende in Demo und Testdaten keine echten Jellyfin-Zugangsdaten,
 keinen laufenden Jellyfin-Server und keine Grafik-/Videobibliotheken.
 Der SSH-Zugang zum Pi gehört zur Entwicklungsumgebung, nicht zu den
