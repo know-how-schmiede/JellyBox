@@ -2,6 +2,39 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:tv-test-three-videos version=0.1.4 -->
+## 2026-12-20T20:45:42+01:00 · Version 0.1.4 · Drei getrennt auswählbare lokale TV-Testvideos
+
+- **Änderung:** Drei getrennt auswählbare lokale TV-Testvideos
+- **Quellstand:** feature/raspi-image; Basis 6c7c62a plus vorhandener Arbeitsbaum; eingefrorener Code fe4d0686c1c5, Binärhash 65e7a831cc85; private Quellen/Medien außerhalb von Git
+- **Prüfungen:** Pi nativ: Format und Clippy ohne/mit GUI, 32 Kern-/36 GUI-Rusttests, 24 Python-Tests und Releasebuild bestanden. Drei verschiedene Dateien vollständig bis EOS: 450/764/991 Bilder, jeweils 0 Drops, Pause/Fortsetzen und Rückkehr; 80,233 s, Peak-RSS 73.908 KiB, maximal 53,556 °C, throttled=0x0. Neun bekannte V4L2-Startwarnungen, keine ERROR-Meldung. Nutzer bestätigt alle drei Inhalte verschieden und korrekt. Originale unverändert; Testkopien/Transfer und eingefrorener Quellstand per Hash geprüft. 17 Markdown-Dateien ohne Lint-Befund, 294 lokale Links/Anker, 7 Diagramme sowie Beispiele und Git-Diff geprüft
+- **Übertragung/Installation:** Version 0.1.4 getrennt gebaut und als Benutzerdienst jellybox.service mit drei Mediendateien aktiviert; enabled/active, Linger=yes, richtige aktive Binärdatei, Bereitschaftsmeldung und 0 Dienstneustarts abschließend geprüft. Vorherige Version 0.1.2 unverändert erhalten. Kein erneuter Geräte-Neustart, Commit/Merge/Push oder Image-Schreiben
+- **Offene Nachtests:** Hörbarer HDMI-Ton/A-V und CEC am Samsung-TV offen; AAC-Spuren vorbereitet, aktuelle Bildtest-Ausgabe weiterhin ohne Ton. Native HEVC-Main10-/4K-Wiedergabe nicht nachgewiesen. Letzter echter Bootnachweis mit Version 0.1.2; vollständige M1-/Layout-/Langzeitabnahme bleibt offen
+
+<!-- /jellybox-change:tv-test-three-videos -->
+
+<!-- jellybox-change:dev-main-branch-workflow version=0.1.3 -->
+## 2026-12-20T20:39:14+01:00 · Version 0.1.3 · Entwicklung auf dev und Übernahme nach main beim nächsten Commit
+
+- **Änderung:** Entwicklung auf dev und Übernahme nach main beim nächsten Commit
+- **Quellstand:** feature/raspi-image; HEAD 6c7c62a, main e08820f; vorhandene ungecommitete M1-Änderungen erhalten, Branchzeiger unverändert
+- **Prüfungen:** Workflow-YAML und Übergangsfilter feature/raspi-image plus dev, Main-PR/manueller Trigger und Leserechte geprüft. 17 Markdown-Dateien ohne Lint-Befund, 291 lokale Verweise/Anker, 7 Diagramme und TOML-/JSON-Beispiele sowie Git-Diff geprüft. Zentrale Version und Cargo-Ableitungen konsistent. Lokal main als Vorfahr von HEAD bestätigt; kein neuer App-Build
+- **Übertragung/Installation:** Vorbereitung abgeschlossen: Commit, Umbenennung in dev, regulärer Merge nach main und Rückkehr nach dev beim nächsten Commit festgehalten. Kein Commit/Merge/Push/Branchwechsel in diesem Paket; installierter Pi-Stand bleibt 0.1.2
+- **Offene Nachtests:** Konkreter Commit, Abgleich mit origin, Umbenennung/Merge, Rückkehr und Abgleich von dev; bei späterem Push origin/dev als Upstream setzen. GitHub-Lauf, Main-Release-Automatik und vollständige Image-/Hardwareabnahmen separat offen
+
+<!-- /jellybox-change:dev-main-branch-workflow -->
+
+<!-- jellybox-change:m1-overlay-autostart version=0.1.2 -->
+## 2026-12-20T19:51:58+01:00 · Version 0.1.2 · Dauerhafte KMS-Ausgabe, Playerleiste und geprüfter Autostart
+
+- **Änderung:** Dauerhafte KMS-Ausgabe, Playerleiste und geprüfter Autostart
+- **Quellstand:** feature/raspi-image; Basis 6c7c62a plus Arbeitsbaum; endgültiger Code 0a28f16e6e71, Binärhash fcba618e5de0; vollständige Nachweise in Prüfplan Abschnitt 27
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI, 29 Kern-/33 GUI-Rusttests, 22 Python-Tests und Releasebuild bestanden. Zehn persistente Übergänge mit realer Leistenbedienung/Sprung, zuletzt EOS mit 450 Bildern; keine Sink- oder Decoder-QoS-Drops im korrigierten Lauf. Finaler Benutzer-Dienst mit Bereitschaftsmeldung, Positionssicherung bei SIGTERM und tatsächlicher Fehlstart/Rückkehr geprüft. Neue Bootkennung: Autostart nach ca. 12,26 s, richtige Version und kein Dienstneustart. Nutzer bestätigt Autostart, Bedienung und Übergänge ohne Konsole. 17 Markdown-Dateien, 285 Links/Anker, 7 Diagramme und Beispiele sowie Git-Diff geprüft
+- **Übertragung/Installation:** Version 0.1.2 über bestätigten current-Link als Benutzerdienst jellybox.service enabled/active, Linger=yes; Neustart vom Nutzer ausgeführt und erneut per SSH geprüft. Aktive Binärdatei verifiziert, ursprüngliches 0.1.1-Artefakt unverändert erhalten. Früher Dienststart wegen CEC-/USB-Mehrdeutigkeit automatisch zurückgenommen; USB-Auswahl korrigiert und erneut geprüft. Menü im Kioskmodus weiter gestartet; kein Image-Schreiben oder GitHub-Release
+- **Offene Nachtests:** Am Samsung-TV Darstellung, HDMI-Ton/A-V und CEC prüfen; vollständiges 1080p/720p-Layout, kompletter App-Langzeitlauf und physischer USB-Hotplug offen. Echte spätere Versions-/Jellyfin-Sitzungsupdates separat nachweisen; M1 insgesamt noch offen
+
+<!-- /jellybox-change:m1-overlay-autostart -->
+
 <!-- jellybox-change:m1-gui-local-playback version=0.1.1 -->
 ## 2026-12-20T18:44:03+01:00 · Version 0.1.1 · M1-Grafikmenü mit lokaler Hardwarewiedergabe und erhaltener Auswahl
 

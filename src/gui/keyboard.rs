@@ -19,9 +19,10 @@ impl Keyboard {
         } else {
             let mut candidates: Vec<(PathBuf, Device)> = evdev::enumerate()
                 .filter(|(_, device)| {
-                    device.supported_keys().is_some_and(|keys| {
-                        keys.contains(KeyCode::KEY_ENTER) && keys.contains(KeyCode::KEY_UP)
-                    })
+                    device.input_id().bus_type() == evdev::BusType::BUS_USB
+                        && device.supported_keys().is_some_and(|keys| {
+                            keys.contains(KeyCode::KEY_ENTER) && keys.contains(KeyCode::KEY_UP)
+                        })
                 })
                 .collect();
             if candidates.len() != 1 {

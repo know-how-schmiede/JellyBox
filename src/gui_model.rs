@@ -10,33 +10,63 @@ pub enum MenuCommand {
 pub struct MenuState {
     titles: Vec<Title>,
     selected: usize,
+    allow_exit: bool,
 }
 
 impl MenuState {
     pub fn new(titles: Vec<Title>, selected: usize) -> Self {
-        let selected = selected.min(titles.len());
-        Self { titles, selected }
+        Self::with_exit(titles, selected, true)
+    }
+    pub fn with_exit(titles: Vec<Title>, selected: usize, allow_exit: bool) -> Self {
+        let last = if allow_exit {
+            titles.len()
+        } else {
+            titles.len().saturating_sub(1)
+        };
+        Self {
+            titles,
+            selected: selected.min(last),
+            allow_exit,
+        }
     }
     pub fn selected(&self) -> usize {
         self.selected
+    }
+    pub fn selected_title_id(&self) -> Option<&str> {
+        self.titles
+            .get(self.selected)
+            .map(|title| title.id.as_str())
     }
     pub fn labels(&self) -> Vec<String> {
         self.titles
             .iter()
             .map(|title| title.name.clone())
-            .chain(std::iter::once("Beenden".into()))
+            .chain(self.allow_exit.then(|| "Beenden".into()))
             .collect()
     }
     pub fn selected_name(&self) -> &str {
-        self.titles
-            .get(self.selected)
-            .map_or("JellyBox schließen", |title| title.name.as_str())
+        self.titles.get(self.selected).map_or(
+            if self.allow_exit {
+                "JellyBox schließen"
+            } else {
+                "Keine Titel verfügbar"
+            },
+            |title| title.name.as_str(),
+        )
     }
     pub fn action(&mut self, action: Action) -> Option<MenuCommand> {
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => self.selected = self.selected.saturating_add(1).min(self.titles.len()),
-            Action::Select if self.selected == self.titles.len() => return Some(MenuCommand::Quit),
+            Action::Down => {
+                self.selected = self.selected.saturating_add(1).min(if self.allow_exit {
+                    self.titles.len()
+                } else {
+                    self.titles.len().saturating_sub(1)
+                })
+            }
+            Action::Select if self.allow_exit && self.selected == self.titles.len() => {
+                return Some(MenuCommand::Quit)
+            }
             Action::Select | Action::PlayPause if self.selected < self.titles.len() => {
                 return Some(MenuCommand::Play(self.selected))
             }
@@ -99,6 +129,19 @@ pub fn keyboard_action(code: u16, value: i32) -> Option<Action> {
 mod tests {
     use super::*;
     use crate::catalog::demo_servers;
+
+    #[test]
+    fn kiosk_has_no_exit_or_invisible_focus_target() {
+        let mut menu = MenuState::with_exit(demo_servers().remove(0).titles, 99, false);
+        assert_eq!(menu.labels().len(), 3);
+        for _ in 0..10 {
+            menu.action(Action::Down);
+        }
+        assert_eq!(menu.selected(), 2);
+        assert_eq!(menu.action(Action::Select), Some(MenuCommand::Play(2)));
+        let mut empty = MenuState::with_exit(vec![], 0, false);
+        assert_eq!(empty.action(Action::Select), None);
+    }
 
     #[test]
     fn focus_clamps_including_explicit_exit_and_back_never_quits() {

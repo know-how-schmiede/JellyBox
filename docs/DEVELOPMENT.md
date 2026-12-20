@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 20.12.2026 · Entwicklungszugang, M0 und minimales M1-Menü am Monitor geprüft.** JellyBox wird nativ auf dem bestätigten Raspberry Pi 4 gebaut und getestet; Referenzziel ist Pi 4 mit 2 GB RAM. VS Code, Git und Codex bleiben auf Windows, PowerShell mit SSH/SCP steuert den Pi. Hardwareunabhängige Logik und Pi-Adapter bleiben getrennt. LXC-/Windows-Anwendungslaufzeittests sind verschoben. Start und Bedienung: [M0-Anleitung](M0.md), optionales [M1-Menü mit lokalem Video](M1.md). Der M1-Kandidat liegt getrennt vor; noch kein aktiver Versionslink oder Dienst. Sicht-/USB-Abnahme und Speicher-Folgelauf im [Prüfprotokoll](TEST_PLAN.md#26-m1-grafikkandidat-mit-lokalem-hardwareplayer); Ton, CEC und Dienstupdate bleiben offen.
+**Stand: 20.12.2026 · Entwicklungszugang, M0 und M1-Menü mit Autostart am Monitor geprüft.** JellyBox wird nativ auf dem bestätigten Raspberry Pi 4 gebaut und getestet; Referenzziel ist Pi 4 mit 2 GB RAM. Windows bleibt für Bearbeitung, Git und SSH/SCP zuständig. Anleitung: [M0](M0.md), [M1 mit Playerleiste und Autostart](M1.md). Die neue App läuft über den bestätigten aktiven Versionslink als Benutzerdienst `jellybox.service`; mit `systemctl --user` steuern. Geordneter Stopp, Positionssicherung, realer Fehlstart/Rückkehr und automatischer Start nach Nutzerneustart sind geprüft. [Prüfprotokoll](TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart). Ton/A-V, CEC, TV-Layout und App-Langzeitlauf bleiben offen; Windows-/LXC-Laufzeittests sind verschoben.
 
 ## 1. Arbeitsplatz und Grundsystem
 
@@ -89,7 +89,7 @@ sudo /usr/sbin/sshd -T | grep '^port '
 
 `sshd -T` prüft die Konfiguration, gibt wirksame Einstellungen aus und beendet sich; es startet keinen Server. Quelle: [OpenSSH-Handbuch](https://man.openbsd.org/sshd#T). Ein sudo-Kennwort nur lokal am Pi eingeben. Fehlermeldungen ebenfalls als Befund melden, keine Aktivierung oder Konfigurationsänderung daraus ableiten.
 
-Der Nutzer hat Quell-, Versions- und Aktivierungspfad unter seinem Home sowie den späteren Dienstnamen ausdrücklich bestätigt. Konkrete Werte lokal gespeichert. Quell-/Releaseordner inzwischen angelegt und als beschreibbar geprüft; Aktivierungspfad und Dienst noch nicht eingerichtet. M0 läuft zunächst ohne Dienst. Der öffentliche Server-Schlüssel wurde vor der Anmeldung mit dem Foto verglichen. Nach anfänglich fehlender Authentisierung funktioniert jetzt `BatchMode=yes` mit `StrictHostKeyChecking=yes`, lokaler geprüfter Hostschlüsseldatei, `IdentitiesOnly=yes` und öffentlicher JellyBox-Identitätsdatei; der Windows-Agent übernimmt die Signatur.
+Der Nutzer hat Quell-, Versions- und Aktivierungspfad unter seinem Home sowie den späteren Dienstnamen ausdrücklich bestätigt. Konkrete Werte lokal gespeichert. Quell-/Releaseordner inzwischen angelegt und als beschreibbar geprüft; Aktiver Versionslink und Benutzerdienst sind inzwischen eingerichtet; M0 bleibt separat ohne Dienst erhalten. Der öffentliche Server-Schlüssel wurde vor der Anmeldung mit dem Foto verglichen. Nach anfänglich fehlender Authentisierung funktioniert jetzt `BatchMode=yes` mit `StrictHostKeyChecking=yes`, lokaler geprüfter Hostschlüsseldatei, `IdentitiesOnly=yes` und öffentlicher JellyBox-Identitätsdatei; der Windows-Agent übernimmt die Signatur.
 
 Interaktive Passwortanmeldung, anschließende ED25519-Schlüsselerstellung außerhalb des Repositories und Eintrag am Pi unter Erhalt vorhandener authorized_keys-Einträge sind belegt. Nach lokalem Entsperren durch den Nutzer stimmt die vom Windows-Agent angezeigte Identität mit dem zuvor geprüften öffentlichen Schlüssel überein. Mehrere nichtinteraktive Remote-Aufrufe erfolgreich; keine privaten Schlüsseldateien ausgegeben oder in das Repository kopiert.
 
@@ -149,22 +149,40 @@ Lokal bleiben die vier letzten erfolgreichen Testimages erhalten; ein erfolgreic
 
 Ein Entwicklungsimage muss den SSH-Dienst bereitstellen und die gerätespezifische Zugangseinrichtung ermöglichen. Benutzer, freigegebener öffentlicher Schlüssel und Netzwerk werden bei der Geräteinbetriebnahme gesetzt; keine privaten Schlüssel, universellen Passwörter oder gemeinsamen SSH-Hostschlüssel in das generische Image aufnehmen. Erstinstallation und Wiederherstellung per Image bleiben vom laufenden SSH-Anwendungsupdate getrennt. A/B-Systemupdates mit Bootprüfung sind eine spätere eigene Entscheidung vor dem endgültigen Partitionslayout.
 
-LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockieren M0–M5 nicht. MakerLab-InfoBox bleibt außerhalb dieses Projekts. Image-Werkzeuge und Branch-Testworkflow sind lokal implementiert. M0-Versionspflege und nativer SSH/SCP-Testablauf sind geprüft; konkrete Verbindung und Quellmanifeste bleiben lokal. Main-Release-Workflow, allgemeines Update-/Rückkehrskript und Dienstinstallation bleiben offen.
+LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockieren M0–M5 nicht. MakerLab-InfoBox bleibt außerhalb dieses Projekts. Image-Werkzeuge und Branch-Testworkflow sind lokal implementiert; Main-Release-Workflow bleibt offen. Der [M1-Installer](M1.md#autostart-und-updates) bietet geprüfte Vorschau, geschützte Aktivierung und Rückkehr für den Benutzerdienst; kein allgemeines OS-Updateverfahren. Verbindung und Quellmanifeste bleiben lokal.
 
 ## 6. Offene Einrichtung und Abnahme
 
-DEV01–DEV03 und DEV09 sind für die native M0-Textdemo nachgewiesen. M0 ist separat gebaut und abgelegt; kein Dienst oder Aktivierungspfad eingerichtet. Zusätzlich sind eigenständige H1-Bildtests mit V4L2/KMS in 720p30, 1080p30 und über 30 Minuten Full HD technisch und durch Nutzerbeobachtung bestätigt. KMS/CRTC melden 1920×1080 bei 60 Hz. Diagnosepakete wurden nachinstalliert, Grundsystem-Buildmarker bleibt 0.0.9. Vollständige DEV04–DEV08/DEV10-/Image-Abnahme, hörbarer HDMI-Ton/A-V-Synchronität, CEC und grafische App bleiben offen. Details in [M0](TEST_PLAN.md#23-neustartnachweis-und-native-m0-textdemo) und den [H1-Hardwaretests](hardware-tests.md#h1-kurztests-mit-hardwaredecoder).
+DEV01–DEV03 und DEV09 sind nachgewiesen. M0 bleibt separat erhalten. Der lokale M1-Pfad hat einen aktiven Versionslink, einen Benutzerdienst und nachgewiesenen Autostart nach Neustart. Fehler-/Rückkehrprüfung und Positionssicherung sind für die lokale Testanwendung belegt; künftige Versionsupdates mit echten Jellyfin-Sitzungen erneut prüfen. H1-Bildteil einschließlich 30-Minuten-Lauf bestätigt; Grundsystem-Buildmarker weiterhin 0.0.9. Vollständige DEV10-/Image-Abnahme, hörbarer HDMI-Ton/A-V, CEC und vollständige TV-Oberfläche bleiben offen. [Aktuelle Nachweise](TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart).
 
 ## 7. Branches und automatische Releases
 
-**Image-Build und Branch-Testworkflow lokal implementiert; Main-Release-Workflow noch offen.** Der lokale Branch `feature/raspi-image` wurde ursprünglich auf Basis von `e08820f` angelegt. Die Dokumentation ist inzwischen in Commit `805c9a8` enthalten; die ersten Image-Werkzeuge entstehen darauf im Arbeitsbaum. Ein Grundsystem-Testimage ist lokal gebaut; noch kein GitHub-Lauf, Merge nach main oder Release ausgeführt. Stand und Tests stehen in [IMAGE_BUILD.md](IMAGE_BUILD.md).
+**Image-Build und Branch-Testworkflow lokal implementiert; Main-Release-Workflow noch offen.** Die Entwicklung läuft derzeit auf `feature/raspi-image`; Nutzerentscheidung für den nächsten Commit ist die Umbenennung in `dev`, reguläre Übernahme nach `main` und anschließende Weiterarbeit auf `dev`. Die vorhandenen Pi-Nachweise bleiben von vollständigen Image-/Release-Abnahmen getrennt. Stand des Images: [IMAGE_BUILD.md](IMAGE_BUILD.md).
+
+### Vereinbarter Wechsel auf dev
+
+Beim nächsten Commit den vorhandenen Arbeitsstand einschließlich der geprüften App und dieser Workflowvorbereitung abschließen. Vor den Git-Schreibaktionen Status und Branch erneut prüfen, mit `origin` abgleichen und vorhandene Änderungen erhalten. Der bisherige Entwicklungsbranch wird zu `dev`; `main` erhält den Stand durch einen normalen Merge mit erhaltener Historie. Anschließend auf `dev` wechseln und den dortigen Branchzeiger per Fast-forward an den integrierten Main-Stand angleichen.
+
+Reihenfolge nach dem Commit auf dem bisherigen Entwicklungsbranch und nach geprüftem Abgleich mit `origin`:
+
+```bash
+git branch -m dev
+git switch main
+git merge --no-ff dev
+git switch dev
+git merge --ff-only main
+```
+
+Existiert `dev` bereits oder hat sich `main` zwischenzeitlich verändert, zunächst den tatsächlichen Verlauf klären und regulär integrieren; keine bestehenden Branchzeiger erzwingen. Diese Vereinbarung wird beim nächsten Commit umgesetzt. Die aktuelle Vorbereitung erzeugt weder Commit noch Merge oder Branch-Umbenennung.
+
+Der Testworkflow unterstützt während des Übergangs beide Namen `feature/raspi-image` und `dev`, außerdem Pull Requests nach `main`. Beim ersten späteren Push von `dev` dessen Upstream auf `origin/dev` setzen; die lokale Umbenennung allein behält zunächst die alte Tracking-Zuordnung. Remote-Push, Löschen des alten Remote-Branches, Tags und Veröffentlichungen bleiben gesonderte Aktionen im jeweils beauftragten Umfang. Der erste vereinbarte Merge übernimmt den geprüften Entwicklungsstand; die noch fehlende Main-Release-Automatik wird separat umgesetzt und geprüft. Ein Merge ersetzt keine Release-, Image- oder vollständige M1–M5-Abnahme.
 
 ### Image-Versuche und Übernahme nach main
 
 1. Image-Rezept, Buildwerkzeuge, Workflow und Testanleitung im Image-Branch entwickeln. Basisimage, Architektur, Version und Buildquellen eindeutig festhalten. Branch-Pushes sollen prüfbare Testartefakte mit Versions-/Commitkennung erzeugen, keine regulären Releases.
 2. Separates Testmedium am vorhandenen Pi verwenden; tatsächlichen RAM/Revision zuerst ermitteln, Referenzziel bleibt Pi 4 mit 2 GB. Boot, gerätespezifische Zugangseinrichtung, SSH nach Neustart, Netzwerk und Ressourcen prüfen; DEV10 und REL01–REL08 protokollieren. Image ohne App als Grundsystem-Test kennzeichnen. SD-Schreibziel vor einer tatsächlichen Übertragung ausdrücklich klären; bestehende Testinstallation erhalten.
 3. Funktionierenden Testbetrieb am realen Pi dokumentieren; Nutzer bestätigt die erforderlichen Beobachtungen. Ein erfolgreicher GitHub-Build allein genügt nicht. CEC-, Player- und vollständige M5-Abnahmen bleiben entsprechend dem enthaltenen Funktionsstand offen.
-4. Geprüften Branch per Pull Request/Merge nach `main` übernehmen. `main` wird weder zurückgesetzt noch durch Force-Push oder Branch-Umbenennung ersetzt. Die erste Übernahme bringt auch den zuvor geprüften Main-Release-Workflow mit.
+4. Den geprüften Entwicklungsstand gemäß [vereinbartem Wechsel auf dev](#vereinbarter-wechsel-auf-dev) nach `main` übernehmen. `main` wird weder zurückgesetzt noch durch Force-Push oder Branch-Umbenennung ersetzt. Die Main-Release-Automatik bleibt bis zu ihrer eigenen Implementierung und Prüfung offen.
 
 ### Releases für relevante Main-Änderungen
 

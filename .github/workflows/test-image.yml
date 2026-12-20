@@ -2,7 +2,7 @@ name: Raspberry Pi bootstrap image
 
 on:
   push:
-    branches: [feature/raspi-image]
+    branches: [feature/raspi-image, dev]
   pull_request:
     branches: [main]
   workflow_dispatch:

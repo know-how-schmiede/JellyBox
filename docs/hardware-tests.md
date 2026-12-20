@@ -14,7 +14,7 @@ Nutzer akzeptiert das aktuelle Konsolenbild: links/rechts vollständig, oben/unt
 | --- | --- | --- |
 | H1 | Lokales H.264, 8 Bit, 4:2:0 mit AAC-Stereo: zunächst 720p, dann 1080p30 für 30 Minuten. Aktive Decoderpipeline, synchroner HDMI-Ton, Bildverluste und Ressourcen erfassen | Bildteil einschließlich 30-Minuten-Lauf und Endbeobachtung abgenommen; hörbarer Ton/A-V-Abnahme offen |
 | H2 | Pfeile, OK und Zurück über CEC je zehnmal; gehaltene Taste. Codes und Wiederholungen protokollieren | Offen |
-| H3 | Menü/Video zehnmal wechseln und Playerleiste prüfen; sichtbare Rückkehr, Fokus und Speicherverlauf belegen | Minimales Slint-Menü, zehn reale Hardwarevideo-Wechsel und USB-Bedienung bestätigt; 30-facher Folgelauf zeigt Speicherplateau. Playerleiste offen |
+| H3 | Menü/Video zehnmal wechseln und Playerleiste prüfen; sichtbare Rückkehr, Fokus und Speicherverlauf belegen | Minimaler Pfad mit dauerhafter Ausgabe und Playerleiste geprüft; Nutzer bestätigt Übergänge ohne Konsole und Bedienung. Neue Gesamt-App im Langzeitlauf/TV-Layout weiter prüfen |
 | H4 | Passenden und umzuwandelnden Titel über das spätere Jellyfin-System starten; Servermodus, Startzeit und Pufferpausen belegen | Offen |
 | H5 | Pause, Sprung, Stopp, Neustart und Wiederaufnahme; gespeicherte Positionen vergleichen | Offen |
 | H6 | Netz-/Server-/Sitzungsfehler und leere Suche; bedienbare Rückkehr ohne Werksreset | Offen |
@@ -100,3 +100,23 @@ Wegen zunächst steigendem Controller-RSS folgte ein eigener 30-facher Automatik
 Je Pipeline treten dieselben vier bekannten KMS-/V4L2-Startwarnungen auf wie im H1-Test, keine ERROR-Zeilen. Nach den Läufen bleibt kein eigener Prozess übrig; SSH funktioniert weiter. Ein absichtlich fehlendes Eingabegerät beendet den Kandidaten sauber; das erhaltene M0-Artefakt bleibt unverändert startbar. Kein Dienst oder Autostart aktiviert.
 
 Damit ist der minimale Menü-/Playerpfad als Slint-/GStreamer-Kandidat am 1080p-Monitor bestätigt. H3 insgesamt bleibt wegen der noch fehlenden Playerleiste offen. HDMI-Ton/A-V, CEC am Samsung-TV, vollständiges Layout bei beiden Zielauflösungen und Dienst-/Updateabnahme sind weitere Nachweise.
+
+## Dauerhafte Ausgabe und Autostart
+
+Prüfstand `0.1.2`, 20.12.2026, Basis `6c7c62a` plus Arbeitsbaum. Endgültige Codekennung `0a28f16e6e71`; vollständige Quell-/Binärzuordnung und alle Versuche in [Prüfplan Abschnitt 27](TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart). Das frühere Konsolenbild beim Prozesswechsel wurde durch einen dauerhaften DRM-Master mit getrennten Video-/Bedienebenen ersetzt. [Bedienung und Wartung](M1.md).
+
+Zehn automatische Übergänge in der ersten eingefrorenen Fassung: neunmal Pause/Fortsetzen, Leiste schließen/zeigen, realer Rücksprung und fokussierter Stopp; zuletzt reguläres Ende mit allen 450 Bildern und zeitgesteuertem Ausblenden. Auswahl erhalten, ein Grafikprozess, 49,120 s Gesamtzeit, 0 Sink-Drops und keine Decoder-QoS-Dropmeldungen. Peak-Prozess-RSS ca. 74,5 MiB, 54,043 °C, Throttling vor/nach 0x0. Drei bekannte V4L2-Startwarnungen je Pipeline, kein ERROR. Ein früher Versuch mit langsamerer Pufferkopie und Decoder-Drops wurde korrigiert und bleibt separat protokolliert.
+
+Der erste Benutzer-Dienststart scheiterte an der Auswahl von USB- und HDMI-CEC-Eingabegeräten; die automatische Rücknahme funktioniert. Nach Begrenzung auf USB und erneutem nativen Prüflauf startet der endgültige Dienst erfolgreich. Fehlende USB-Tastatur verhindert das Zeichnen des Menüs nicht; physischer Hotplug ist noch kein abgenommener Test.
+
+Die echte Dienstprüfung belegt geordneten Stopp während Wiedergabe, gesicherte Position und Wiederherstellung nach einem absichtlich fehlerhaften Kandidatenstart. Der Nutzer startet den Pi neu; anschließend läuft die bestätigte Version automatisch nach ca. zwölf Sekunden, ohne Anmeldung oder Startbefehl. Versionslink, tatsächliche Binärdatei, neue Bootkennung, Linger=yes, enabled/active und NRestarts=0 geprüft. Der Nutzer bestätigt danach auch Darstellung, Bedienung und Übergänge ohne sichtbare Konsole.
+
+Nach dem Neustart belegen die zusätzlichen manuellen Dateiwiedergaben im Journal volle Bildzahlen und die erhaltene Auswahl. Der Dienst bleibt im Kioskmodus gestartet. Neuer App-Langzeitlauf, vollständiges TV-Layout bei beiden Zielauflösungen, hörbarer HDMI-Ton/A-V und CEC sind weiterhin offen; diese Monitorabnahme beendet M1 insgesamt nicht.
+
+## Drei Dateien für den TV-Test
+
+Prüfstand `0.1.4`, 20.12.2026. Zwei zusätzlich benannte private HEVC-Originale sind als vollständige H.264-Full-HD-Testkopien mit AAC-Stereo ergänzt. Die bisherigen drei Demotitel mit derselben Datei werden in der TV-Konfiguration durch drei tatsächlich getrennte Testtitel ersetzt. Der alte Ein-Datei-Aufruf bleibt kompatibel. [Bedienung](M1.md#videos-für-den-tv-test), [Prüfplan](TEST_PLAN.md#29-drei-auswählbare-tv-testvideos).
+
+Ein nativer Hardwarelauf spielt die Referenz sowie die neue Hochkantdatei (25,47 s) und Querformatdatei (33,03 s) vollständig ab. 450, 764 und 991 Bilder gerendert, jeweils 0 Sink-Drops, keine Decoder-Drop-/ERROR-Meldung; Pause/Fortsetzen, Leisten-Ausblenden und Rückkehr zur richtigen Auswahl bestehen. Der Nutzer bestätigt drei verschiedene korrekte Inhalte am Monitor. Die übertragenen Medien sind per Hash geprüft, Originaldateien vor/nach unverändert und ihre Metadaten aus den Testkopien entfernt.
+
+Die Version ist mit allen drei Dateiargumenten im bestehenden Autostartdienst aktiviert, Grafikbereitschaft und richtige Binärdatei geprüft; frühere Version und Referenz bleiben erhalten. Die AAC-Spuren liegen für den späteren Tonversuch vor, der aktuelle Player verwirft den Audiozweig weiterhin. Native HEVC-/4K-Fähigkeit, hörbarer HDMI-Ton/A-V und CEC werden damit nicht abgenommen.

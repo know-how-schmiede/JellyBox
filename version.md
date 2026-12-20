@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.1`
+Projektversion: `0.1.4`
 
-Stand: 20.12.2026. Status: M0-Textdemo auf dem Pi geprüft; optionales M1-Grafikmenü mit lokaler Hardwarewiedergabe implementiert. Anleitung und Grenzen: [M1](docs/M1.md), tatsächliche Build- und Geräteergebnisse im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; getrennte Anwendungskandidaten ohne Dienstaktivierung oder Veröffentlichung. HDMI-Ton und CEC bleiben offen.
+Stand: 20.12.2026. Status: M0-Textdemo und M1-Grafikmenü mit lokaler Mehrdatei-Auswahl; dauerhafte KMS-Ausgabe, Playerleiste und Benutzerdienst implementiert. Anleitung und Grenzen: [M1](docs/M1.md), tatsächliche Build-, Geräte- und Autostartergebnisse im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; App-Kandidaten, aktive Version und Veröffentlichung werden getrennt geführt. Hörbarer HDMI-Ton/A-V und CEC bleiben offen.
 
 ## Verbindliche Quelle
 
@@ -23,7 +23,7 @@ Die Projektversion gilt gemeinsam für Quelltext, Dokumentation und die daraus g
 
 Vereinbart ist ein automatisches GitHub-Release nach erfolgreichem Build und Prüfungen für release-relevante Pushes auf `main`: Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren. Reine Dokumentationsänderungen erzeugen weder Release noch Tag; auch eine alleinige Fortschreibung dieser Datei und der Timeline löst keine Veröffentlichung aus. Bei gemischten Pushes gelten die enthaltenen release-relevanten Änderungen. Die gesamte Änderung des Pushes wird bewertet, nicht nur der letzte Commit.
 
-Die Release-Automatik wird im Branch `feature/raspi-image` vorbereitet und ist noch nicht aktiv. Versionsfortschreibung einschließlich Dokumentationsständen und Release-Veröffentlichung sind getrennte Schritte: Nicht jede Projektversion erhält einen Release-Tag. Der neue release-relevante Main-Stand muss bereits eine neue, konsistente Projektversion mit Timeline-Eintrag enthalten. Das lokale Werkzeug bereitet Version und Timeline vor dem Push vor; ein gewöhnlicher CI-Build erhöht keine Version und schreibt keine Änderungen zurück ins Repository.
+Die Release-Automatik ist noch nicht aktiv. Die Entwicklung erfolgt derzeit auf `feature/raspi-image` und nach dem [vereinbarten nächsten Commit/Merge](docs/DEVELOPMENT.md#vereinbarter-wechsel-auf-dev) auf `dev`. Versionsfortschreibung einschließlich Dokumentationsständen und Release-Veröffentlichung sind getrennte Schritte: Nicht jede Projektversion erhält einen Release-Tag. Der neue release-relevante Main-Stand muss bereits eine neue, konsistente Version mit Timeline-Eintrag enthalten. Das lokale Werkzeug bereitet Version und Timeline vor dem Push vor; ein gewöhnlicher CI-Build erhöht keine Version und schreibt keine Änderungen zurück ins Repository. Der aktuelle Branchplan ändert den auf dem Pi geprüften und installierten Stand nicht.
 
 Release-Tag: `v<Projektversion>`. Der Tag bezeichnet genau den auslösenden Commit; Image und App verwenden dieselbe Projektversion plus Buildkennung. Ein vorhandener Tag mit anderem Quellstand ist ein Fehler, kein Anlass zum Überschreiben. Wiederholungen für denselben unveränderten Stand erzeugen kein zusätzliches Release. Branch-Testartefakte verwenden Version und Commit als Kennung und sind keine regulären Releases. Details im [Branch-/Release-Ablauf](docs/DEVELOPMENT.md#7-branches-und-automatische-releases).
 

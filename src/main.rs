@@ -2,10 +2,7 @@ use std::{env, io, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args
-        .first()
-        .is_some_and(|arg| arg == "--gui" || arg == "--gui-window")
-    {
+    if args.first().is_some_and(|arg| arg == "--gui") {
         #[cfg(all(feature = "gui", target_os = "linux"))]
         {
             if args[0] == "--gui" {

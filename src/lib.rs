@@ -3,6 +3,9 @@ pub mod catalog;
 pub mod gui_model;
 pub mod input;
 pub mod playback;
+pub mod player_controls;
+pub mod session_state;
+pub mod test_media;
 pub mod text_demo;
 
 #[cfg(all(feature = "gui", target_os = "linux"))]
