@@ -11,8 +11,11 @@ import re
 import shutil
 import struct
 import subprocess
+import tarfile
 import tempfile
 import urllib.request
+
+from prune_test_images import prune
 
 ROOT = Path(__file__).resolve().parents[1]
 CHUNK = 1024 * 1024
@@ -233,7 +236,13 @@ def build(root, recipe_path, output, cache, base=None):
             "extract_sha256": image_hash,
             "download_size": (publish / image_name).stat().st_size,
             "download_sha256": sha256(publish / image_name),
+            "source_archive": "source.tar.gz",
         }
+        # A fingerprint alone cannot recover uncommitted build inputs.
+        with tarfile.open(publish / "source.tar.gz", "w:gz") as archive:
+            for entry in source["files"]:
+                if entry["sha256"] is not None:
+                    archive.add(root / entry["path"], arcname=entry["path"], recursive=False)
         write_json(publish / "build-info.json", build_info)
         write_json(publish / "source-manifest.json", source)
         with (publish / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as stream:
@@ -245,6 +254,14 @@ def build(root, recipe_path, output, cache, base=None):
             raise ValueError("Source tree changed during build; build again from a fixed stand")
         publish.rename(output)
     print(f"Verified bootstrap artifact: {output / image_name}", flush=True)
+    # Limit cleanup to completed artifacts immediately below this project's .build.
+    if output.parent == root / ".build":
+        try:
+            report = prune(root, apply=True, protect=output)
+            print(f"Image retention: {json.dumps(report)}", flush=True)
+        except (OSError, ValueError) as error:
+            # A cleanup failure must not invalidate the newly verified artifact.
+            print(f"Image cleanup skipped: {error}", flush=True)
     return build_info
 
 

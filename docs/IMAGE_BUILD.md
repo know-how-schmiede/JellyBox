@@ -22,7 +22,7 @@ Das [Buildwerkzeug](../tools/build_test_image.py) prüft beide Basisprüfsummen,
 
 Alle drei Dateien werden aus dem Image zurückgelesen und verglichen. Das Root-Dateisystem bleibt unverändert. Kein physischer Datenträger wird geöffnet, kein Benutzer/Passwort/Schlüssel eingebaut und kein globales passwortloses sudo eingerichtet. Das Werkzeug lehnt vorhandene Ausgabeordner, ungültige Prüfsummen, falsche Bootlayouts, Ausgaben außerhalb von `.build/`/`.cache/` sowie Änderungen am Quellstand während des Builds ab. Fehlende, leere, mehrzeilige oder beschädigte `cmdline.txt` führt zum Abbruch. Bei Fehlern entsteht kein fertiger Ausgabeordner.
 
-Danach entstehen ein komprimiertes `.img.xz`, `build-info.json`, `source-manifest.json` und `SHA256SUMS`. Der Quellfingerabdruck berücksichtigt auch nicht committierte und neue, nicht ignorierte Dateien. Er ersetzt keine spätere Veröffentlichung des geprüften Quellstands. `.build/`, `.cache/` und `.local/` sind von Git ausgeschlossen.
+Danach entstehen ein komprimiertes `.img.xz`, `build-info.json`, `source-manifest.json`, `source.tar.gz` und `SHA256SUMS`. Das Quellarchiv enthält die zum Quellmanifest gehörenden vorhandenen Dateien einschließlich nicht committierter und neuer, nicht ignorierter Dateien. Git-Verwaltungsdaten, ignorierte lokale Einstellungen und Buildverzeichnisse gehören nicht zum Archiv. Quellarchiv und Bild stehen gemeinsam im Prüfsummennachweis; der abschließende Vergleich des Quellstands bleibt bestehen. Ältere Builds vor Einführung dieser Regel enthalten noch kein Quellarchiv. `.build/`, `.cache/` und `.local/` sind von Git ausgeschlossen.
 
 Build auf Linux/WSL ab Python 3.11 mit Git, mtools und xz, im Projektstamm:
 
@@ -34,6 +34,29 @@ sha256sum --check SHA256SUMS
 ```
 
 Benötigte Distributionspakete: `python3`, `git`, `mtools`, `xz-utils`. Am Windows-Arbeitsplatz wurde die vorhandene Ubuntu-WSL-Umgebung verwendet; mtools wurde nur in `.cache/mtools/root/` entpackt, nicht systemweit installiert. Dies ist ein Image-Dateibuild ohne ARM-App-Ausführung. Anwendungsbuilds und Funktionstests bleiben auf dem Pi.
+
+## Lokale Aufbewahrung und Wiederherstellung
+
+Vereinbart ist die Aufbewahrung der **vier zuletzt erfolgreich erzeugten Testimages**. Das Buildwerkzeug bereinigt nach einem erfolgreichen Neubau automatisch die erkannten älteren Image-Dateien in direkten Unterordnern von `.build/`. Sortierung nach Änderungszeit von `build-info.json`, bei Gleichstand nach Dateipfad; das gerade erzeugte Image bleibt immer erhalten. Bei einem fehlgeschlagenen Build wird keine Bereinigung aufgerufen. Ausgabeordner unter `.cache/` oder tiefer verschachtelte Buildordner werden nicht automatisch bereinigt.
+
+Gelöscht wird ausschließlich die in den gültigen Buildnachweisen genannte `.img.xz`-Datei. Projekt-/Artefaktkennung, Dateiname, Größe, Metadatenprüfsummen und vor dem Löschen auch die Image-Prüfsumme werden geprüft. Bei neuen Builds muss auch das zugehörige Quellarchiv vorhanden und prüfsummengültig sein. Dateien außerhalb des Projekt-Buildordners, Verknüpfungen, unbekannte oder beschädigte Bestände bleiben unangetastet und werden gegebenenfalls als übersprungen gemeldet. Die Grenze gilt für verwaltete Testimages; unbekannte Dateien werden nicht zur Einhaltung der Grenze gelöscht.
+
+`build-info.json`, `source-manifest.json`, `source.tar.gz` und `SHA256SUMS` bleiben erhalten. Auch sonstige Dateien im Ausgabeordner werden nicht gelöscht. Ein vorhandenes Imager-Manifest verweist nach Löschen des Images auf eine fehlende Datei und ist erst nach erneutem Build und Neuerzeugung verwendbar. Die unveränderte Prüfsummenliste dokumentiert weiterhin das ursprüngliche Artefakt; eine vollständige Prüfung dieser Liste meldet das absichtlich entfernte Image als fehlend.
+
+Das separate [Aufräumwerkzeug](../tools/prune_test_images.py) zeigt standardmäßig nur eine schreibfreie Vorschau. Auf Linux/WSL im Projektstamm:
+
+```bash
+python3 tools/prune_test_images.py
+python3 tools/prune_test_images.py --apply
+```
+
+Nur `--apply` löscht die angezeigten alten Images. Der normale Build ruft diese Anwendung bereits selbstständig nach erfolgreichem Abschluss auf. Die Ausgabe nennt erhaltene, vorgesehene, gelöschte und übersprungene Dateien sowie die Größe der Löschkandidaten. Es werden weder ganze Verzeichnisbäume noch die offizielle Basis in `.cache/images/` gelöscht. Temporäre Arbeitsdateien eines regulär beendeten Builds entfernt weiterhin das vorhandene TemporaryDirectory-Verfahren; Reste eines hart abgebrochenen Prozesses benötigen eine gesonderte Prüfung.
+
+**Wiederherstellung:** Ein Image lässt sich aus dem exakten Quellstand, der festgelegten offiziellen Basis und den benötigten Buildwerkzeugen erneut bauen. Künftige Quellarchive sichern dafür auch nicht committierte Buildquellen. Archiv und Manifest vor Verwendung gegen ihre Prüfsummennachweise prüfen; in einer getrennten Arbeitskopie aus der genannten Git-Basis wiederherstellen und die Dateiliste einschließlich damals gelöschter Dateien mit dem Quellmanifest abgleichen. Das Archiv enthält keine `.git`-Historie. Der Basisdownload bleibt lokal erhalten und ist zusätzlich über URL und Prüfsummen identifiziert; spätere Verfügbarkeit im Netz ist nicht garantiert.
+
+Die bisherige Build-Pipeline ist **nicht als bytegenau reproduzierbar nachgewiesen**. Ein erneuter Build kann andere Zeitstempel, Quellkennungen und Image-Prüfsummen erhalten. Die alten Images 0.0.5 und 0.0.9 haben noch kein Quellarchiv: Ihre Fingerabdrücke enthalten keine Quelltexte; Git-Basis plus Fingerabdruck allein stellen damalige nicht committierte Änderungen nicht wieder her. Deshalb keine garantierte exakte Wiederherstellung dieser alten Stände behaupten.
+
+Bestandsprüfung am 20.12.2026: zwei erkannte Images (0.0.5 und 0.0.9), keine Löschkandidaten, beide unverändert erhalten. Regel und temporäre Löschtests sind in [Prüfplan Abschnitt 16](TEST_PLAN.md#16-lokale-image-aufbewahrung-und-quellarchive) protokolliert. Die GitHub-Artefaktaufbewahrung von sieben Tagen ist davon unabhängig.
 
 ## Full HD für die Bootkonsole
 

@@ -230,3 +230,20 @@ Prüfstand: Projektversion `0.0.9`, 20.12.2026, Branch `feature/raspi-image`, Ar
 Eingefrorener Quellfingerabdruck: `2ede1d01a5ce951c6fcdfc2c7f023f5c582019b43fdef197a0af763a7b3cd0ff`. Die nachträgliche Ergebnisdokumentation ist darin nicht enthalten; ausgeführter Buildcode und eingebettete Dateien unverändert. Das ältere Artefakt und die MicroSD mit 0.0.5 wurden nicht verändert.
 
 Die Vorgabe gilt für die KMS-Bootkonsole bei 60 Hz. Sie ändert keine Konsolenschrift und garantiert keine unveränderbare Obergrenze für spätere Grafikanwendungen. Netzwerk, SSH/Neustart, Ton und CEC bleiben offen. Keine Veröffentlichung, kein Tag/Push/Merge.
+
+## 16. Lokale Image-Aufbewahrung und Quellarchive
+
+Prüfstand: Projektversion `0.0.10`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `79783b3`. Nutzer beauftragt die lokale Begrenzung auf drei oder vier Testimages; umgesetzt mit vier. Frühere Pakete sind inzwischen im Git-Stand enthalten. Keine Änderung der MicroSD, kein neuer großer Image-Build.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| REL01 · Werkzeugtests | 18 unittest-Fälle unter Ubuntu-WSL bestanden; bestehende Full-HD-/Buildprüfungen weiterhin erfolgreich |
+| Vorschau ohne Änderungen | Sieben temporäre Artefakte: vier jüngste erhalten, drei als Kandidaten; alle Dateiinhalte und Änderungszeiten unverändert |
+| Begrenzung und Erhalt der Nachweise | Anwendung löscht nur drei alte Image-Dateien; alle Nachweise, Quellarchive, lokalen Imager-Manifeste und eine fremde Notiz bleiben erhalten. Wiederholung löscht nichts zusätzlich |
+| Erfolg und Abbruch im vollständigen Build | Neues temporäres FAT-Image löst automatische Bereinigung aus und bleibt selbst erhalten; ein Buildabbruch wegen fehlender cmdline.txt erhält sämtliche alten Images |
+| Pfade und beschädigte Bestände | Pfadausbruch, unbekannte Ordner, Bild-/Verzeichnisverknüpfungen, geänderte Image-Prüfsumme und fehlendes Quellarchiv führen zu Überspringen statt Löschen; neu erzeugtes Image auch bei älterem Zeitstempel geschützt |
+| Quellarchiv | Archiv aus vollständigem temporärem Build gelesen; jede enthaltene Quelldatei mit dem eingefrorenen Manifest verglichen, einschließlich Versionsdatei. Keine Wiederherstellung oder byteidentische Neuerzeugung eines historischen großen Images durchgeführt |
+| Tatsächlicher Bestand | Schreibfreie Vorschau: 0.0.9 und 0.0.5 erkannt, beide erhalten; null Kandidaten, null übersprungene Artefakte, null gelöschte Dateien |
+| Dokumentation | Arbeitsanweisung, Version, Roadmap, Entwicklungs- und Image-Anleitung samt Wiederherstellungsgrenzen gepflegt. 14 Markdown-Dateien ohne Lint-Befund, 218 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler |
+
+Alte Images ohne Quellarchiv sind nicht allein aus ihren Fingerabdrücken rekonstruierbar. Neue Archive sichern die verwendeten Quellen, bleiben aber ohne gesonderten Nachweis keine Garantie für byteidentische Images. Bestehende Basisdownloads bleiben erhalten. Geräteabnahmen, Main-Release-Automatik und GitHub-Nachweise weiterhin offen; kein Push/Merge/Release oder Installationslauf.

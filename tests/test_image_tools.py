@@ -7,12 +7,14 @@ import shutil
 import struct
 import subprocess
 import sys
+import tarfile
 import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import build_test_image as image_tools
 import classify_changes
+from test_image_retention import make_artifact
 
 
 def command(root, *args):
@@ -153,6 +155,12 @@ class ImageToolsTest(unittest.TestCase):
         self.assertEqual(info["project_version"], "0.0.5")
         self.assertEqual(base_hash, image_tools.sha256(base))
         self.assertEqual(info["download_sha256"], image_tools.sha256(output / info["image"]))
+        with tarfile.open(output / info["source_archive"], "r:gz") as archive:
+            self.assertEqual(archive.extractfile("version.md").read(), b"Projektversion: `0.0.5`\n")
+            source = json.loads((output / "source-manifest.json").read_text())
+            for entry in source["files"]:
+                if entry["sha256"] is not None:
+                    self.assertEqual(hashlib.sha256(archive.extractfile(entry["path"]).read()).hexdigest(), entry["sha256"])
         raw = self.root / ".cache/result.img"
         with lzma.open(output / info["image"], "rb") as source, raw.open("wb") as target:
             shutil.copyfileobj(source, target)
@@ -180,11 +188,23 @@ class ImageToolsTest(unittest.TestCase):
 
     @unittest.skipUnless(all(shutil.which(x) for x in ("mformat", "mcopy", "mtype", "xz")), "mtools/xz required")
     def test_missing_cmdline_aborts_without_artifact(self):
+        old_images = [make_artifact(self.root, number) for number in range(1, 7)]
         base, recipe = self.make_base(include_cmdline=False)
         output = self.root / ".build/missing-cmdline"
         with self.assertRaises(subprocess.CalledProcessError):
             image_tools.build(self.root, recipe, output, self.root / ".cache", base)
         self.assertFalse(output.exists())
+        self.assertTrue(all(image.exists() for image in old_images))
+
+    @unittest.skipUnless(all(shutil.which(x) for x in ("mformat", "mcopy", "mtype", "xz")), "mtools/xz required")
+    def test_successful_build_prunes_old_images_automatically(self):
+        old_images = [make_artifact(self.root, number) for number in range(1, 7)]
+        base, recipe = self.make_base()
+        output = self.root / ".build/new-success"
+        info = image_tools.build(self.root, recipe, output, self.root / ".cache", base)
+        self.assertTrue((output / info["image"]).exists())
+        self.assertTrue(all(not image.exists() for image in old_images[:3]))
+        self.assertTrue(all(image.exists() for image in old_images[3:]))
 
     def test_output_must_remain_inside_build_area(self):
         with self.assertRaisesRegex(ValueError, "must be beneath"):
