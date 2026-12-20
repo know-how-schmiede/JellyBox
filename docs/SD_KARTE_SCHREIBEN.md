@@ -175,7 +175,19 @@ Die geringe Textgröße kann durch eine hohe automatisch gewählte HDMI-Auflösu
 
 Für Raspberry Pi OS Lite dokumentiert Raspberry Pi die Einstellung über `video=` in `cmdline.txt`, beispielsweise `video=HDMI-A-1:1920x1080M@60`. Alle vorhandenen Bootparameter müssen dabei erhalten bleiben und auf **einer einzigen Zeile** stehen. Am Pi 4 bezeichnet `HDMI-A-1` den Anschluss **HDMI0** am Pi, `HDMI-A-2` den Anschluss **HDMI1**; die Nummer des TV-Eingangs ist dafür nicht maßgeblich. Vor einer konkreten Änderung den benutzten Pi-Anschluss und bestehenden Inhalt klären, die Datei sichern und einen Rückweg vorsehen. Quelle: [offizielle Raspberry-Pi-Anleitung zur Auflösung](https://www.raspberrypi.com/documentation/computers/configuration.html#configure-screen-resolution).
 
-Für die Diagnose ist kein erneutes Schreiben der ganzen Karte erforderlich. Boot bis zum Dialog ist belegt; lesbare Einrichtung, Anmeldung, Netzwerk und SSH sind damit noch nicht abgenommen. Der protokollierte Image-Stand bleibt 0.0.5, bis der eingebettete Buildmarker am Pi ausgelesen ist.
+Für die Diagnose ist kein erneutes Schreiben der ganzen Karte erforderlich. Inzwischen bestätigt der Nutzer Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren. Die drei neuen Fotos zeigen eine Shell und Netzwerktests, aber noch keine LAN-Verbindung. Der protokollierte Schreibstand bleibt 0.0.5, bis der eingebettete Buildmarker am Pi ausgelesen ist; eine Installation oder Auflösungsabnahme des Full-HD-Images ist dadurch nicht belegt.
+
+### Nach erfolgreicher Anmeldung
+
+Als Nächstes den Pi per LAN mit dem eingeschalteten Router oder Switch verbinden. Im neuen Foto meldet `eth0` **NO-CARRIER**: Es wurde kein Kabel-Link erkannt. Deshalb zuerst Kabel und Gegenstelle prüfen und anschließend am Pi eingeben:
+
+```bash
+ip -br address
+```
+
+Für Ethernet benötigen wir eine LAN-Adresse. Die Loopback-Adresse ist nur für Zugriffe auf dem Pi selbst gedacht. Die sichtbare Meldung „Temporary failure in name resolution“ zeigt eine fehlgeschlagene Namensauflösung; zusammen mit dem fehlenden Link ist zunächst die Netzwerkverbindung zu klären. Ein anderer DNS-Server behebt keinen fehlenden Kabel-Link.
+
+Danach folgen [Gerätediagnose und Entwicklungszugang](DEVELOPMENT.md#nach-der-lokalen-anmeldung-netzwerk-und-diagnose). Der bisherige lokale Neustarttest ersetzt keinen SSH-Test nach Neustart. Die Fotos zeigen außerdem teilweise abgeschnittene Zeilenanfänge; Bildbeschnitt und aktive Auflösung bleiben separat zu prüfen.
 
 ## Wenn etwas nicht funktioniert
 

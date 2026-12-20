@@ -6,7 +6,7 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
-Am 19.12.2026 wurde im Branch `feature/raspi-image` erstmals ein ARM64-Grundsystem-Testimage lokal gebaut und auf Dateiebene geprüft. Es enthält **noch keine JellyBox-App**, keine InfoBox, keinen Player und keine automatische Abschaltung. Am 20.12.2026 bestätigt der Nutzer den Start bis zur Benutzereinrichtung direkt am vorgesehenen Samsung-TV. Das Foto zeigt einen zu kleinen Textdialog; lesbare Darstellung und abgeschlossene Einrichtung bleiben offen. Tatsächliches Modell/RAM, OS-Diagnose, Netzwerk und SSH sind erst am Pi nachzuweisen. Das Image ist kein veröffentlichtes Release und keine M0-/M5-Abnahme.
+Am 19.12.2026 wurde im Branch `feature/raspi-image` erstmals ein ARM64-Grundsystem-Testimage lokal gebaut und auf Dateiebene geprüft. Es enthält **noch keine JellyBox-App**, keine InfoBox, keinen Player und keine automatische Abschaltung. Nach dem ersten zu kleinen Einrichtungsdialog bestätigt der Nutzer am 20.12.2026 nun Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren. Drei weitere Fotos zeigen eine fehlende LAN-Verbindung und deaktiviertes WLAN. Tatsächliches Modell/RAM, vollständige OS-Diagnose, Buildmarker, aktive Auflösung und SSH sind noch nachzuweisen. Das Image ist kein veröffentlichtes Release und keine M0-/M5-Abnahme.
 
 Der Nutzer hat einen als Pi 4 bezeichneten Pi mit Angabe „2018“, eine 32-GB-MicroSD sowie LAN, HDMI-Monitor und USB-Tastatur bestätigt. Modell/Revision und RAM werden nach dem Boot ausgelesen; die bisherige 2-GB-Referenz ist keine Messung dieses Geräts. Ein Gerät mit mehr RAM belegt nicht automatisch das geplante 2-GB-Ressourcenbudget.
 

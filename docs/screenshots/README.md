@@ -27,3 +27,15 @@ Seit Projektversion 0.0.7 nimmt der Branch-Filter neben Markdown auch PNG-, JPG-
 [IMG_1433.HEIC](IMG_1433.HEIC) ist eine weitere unveränderte Nutzeraufnahme: erster Start am vorgesehenen Samsung-TV, blaue Konsolenfläche und zu kleiner Dialog „Please enter new username“. Am 20.12.2026 nach lokaler Formatumwandlung visuell geprüft; Vorschauen liegen ausschließlich im ignorierten Ordner `.local/`. Das Original bleibt erhalten. HEIC wird nicht von jedem Markdown-Betrachter dargestellt und ist deshalb als Datei verlinkt. Der bestehende Buildfilter nimmt HEIC derzeit nicht als Dokumentationsbild aus.
 
 Die Aufnahme belegt den Boot bis zur Benutzereinrichtung, keine abgeschlossene Einrichtung, lesbare TV-Darstellung, gemessene Auflösung oder SSH-Verbindung. Einordnung in der [Anfängeranleitung](../SD_KARTE_SCHREIBEN.md#erster-start-am-samsung-tv-textdialog-zu-klein), Ergebnis im [Prüfplan](../TEST_PLAN.md#14-erster-start-am-samsung-tv).
+
+## Weitere lokale Nutzerbelege
+
+Am 20.12.2026 drei neue Originalaufnahmen unverändert visuell geprüft; reine Formatvorschauen ausschließlich unter `.local/` erzeugt. Die Bilder enthalten Gerätekennungen; diese sind nur in der lokalen Gerätekonfiguration erfasst und werden hier nicht ausgeschrieben. Originale wurden durch Codex nicht zu Git hinzugefügt.
+
+| Originaldatei | Beobachteter Inhalt |
+| --- | --- |
+| `IMG_1434.HEIC` | Erfolgreiche lokale Anmeldung, Shell, ARM64-Kernelanzeige und Hinweis auf deaktiviertes WLAN |
+| `IMG_1435.HEIC` | Schnittstellenstatus: Ethernet ohne Kabel-Link/LAN-Adresse, WLAN deaktiviert; nur Loopback-Adressen sichtbar |
+| `IMG_1436.HEIC` | Lokale Anmeldung und Befehle; fehlgeschlagene Namensauflösung, weiterhin nutzbare Shell |
+
+Benutzeranlage, Herunterfahren und erneutes Hochfahren sind vom Nutzer ausdrücklich bestätigt. Die Fotos belegen die nutzbare Anmeldung und den Netzwerkzustand, zeigen aber keinen vollständigen Shutdown-Verlauf, keinen SSH-Zugang und keinen Image-Buildmarker. Zeilenanfänge sind teilweise abgeschnitten; keine pauschale Auflösungs-/Bildbeschnittabnahme ableiten. Ergebnis und nächste Schritte in [Prüfplan Abschnitt 17](../TEST_PLAN.md#17-lokale-anmeldung-und-naechster-schritt-netzwerk).

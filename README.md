@@ -8,7 +8,7 @@ Aktuelle Projektversion: [version.md](version.md) · [Arbeitsanweisung für Code
 
 JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen. Auf dem Sofa genügt im Idealfall die Fernbedienung des Fernsehers, um einen Film auszuwählen, abzuspielen und später an derselben Stelle fortzusetzen. Die Box ist ausschließlich für Jellyfin vorgesehen. Ein Desktop, ein App-Menü und weitere Medienanwendungen entfallen.
 
-**Projektstand · Planung und erster Grundsystem-Image-Build.** Ein lokales ARM64-Testimage ohne JellyBox-App wurde gebaut. Der Nutzer bestätigt den Start direkt am vorgesehenen Samsung-TV; das Foto zeigt die Benutzereinrichtung, deren Text aus Sitzentfernung zu klein ist. Einrichtung und lesbare Darstellung sind noch offen; siehe [erster TV-Start](docs/SD_KARTE_SCHREIBEN.md#erster-start-am-samsung-tv-textdialog-zu-klein). Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
+**Projektstand · Planung und erster Grundsystem-Image-Build.** Ein lokales ARM64-Testimage ohne JellyBox-App wurde gebaut. Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren sind inzwischen bestätigt. Die neuen Fotos zeigen eine fehlende LAN-Verbindung; Netzwerk und SSH sind der nächste Schritt, siehe [nach der lokalen Anmeldung](docs/DEVELOPMENT.md#nach-der-lokalen-anmeldung-netzwerk-und-diagnose). Der frühere zu kleine Einrichtungsdialog am Samsung-TV und die neue Full-HD-Vorgabe sind dokumentiert, aber keine gemessene Auflösungsabnahme. Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
 
 ## Vorschau der TV-Oberfläche
 
@@ -43,7 +43,7 @@ Entwickelt wird der Jellyfin-Client. Die [MakerLab-InfoBox](#makerlab-infobox) b
 
 ## Entwicklungszugang, Testupdates und Versionen
 
-Das Grundsystem muss vor der Anwendungsentwicklung einen nach Neustart funktionsfähigen SSH-Zugang bieten. Über diesen Zugang soll Codex am bestätigten Entwicklungs-Pi selbstständig Quellstände übertragen, nativ bauen, Tests ausführen, den JellyBox-Dienst aktualisieren und bereinigte Logs lesen können. Der konkrete Host, Benutzer, SSH-Port und die Arbeits-/Installationsverzeichnisse werden bei Einrichtung bestätigt und lokal außerhalb von Git gespeichert. Der Zugang wird noch nicht eingerichtet; es gibt noch keinen verbundenen Pi.
+Das Grundsystem muss vor der Anwendungsentwicklung einen nach Neustart funktionsfähigen SSH-Zugang bieten. Über diesen Zugang soll Codex am bestätigten Entwicklungs-Pi selbstständig Quellstände übertragen, nativ bauen, Tests ausführen, den JellyBox-Dienst aktualisieren und bereinigte Logs lesen können. Der konkrete Host, Benutzer, SSH-Port und die Arbeits-/Installationsverzeichnisse werden bei Einrichtung bestätigt und lokal außerhalb von Git gespeichert. Lokaler Pi-Login ist belegt; eine Netzwerk-/SSH-Verbindung von Codex zum Pi besteht noch nicht.
 
 Testupdates erfolgen über SSH/SCP, ohne die SD-Karte für jede Änderung neu zu beschreiben. Neue Versionen werden getrennt vorbereitet und geprüft, vor Aktivierung wird eine laufende Wiedergabe geordnet beendet. Einstellungen bleiben erhalten; die vorherige funktionierende Version dient der Rückkehr. SSH selbst und das Grundsystem werden bei normalen Anwendungsupdates nicht ersetzt. Bild-, Ton- und Fernbedienungstests erfolgen am Arbeitsplatzgerät.
 

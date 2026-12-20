@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 19.12.2026 · verbindliche Entwicklungsanforderungen, noch nicht eingerichtet.** JellyBox wird ab M0 nativ auf einem Raspberry Pi 4 Model B mit 2 GB RAM gebaut, ausgeführt und getestet. LXC-Tests sind auf später verschoben. VS Code, Git und Codex können auf Windows bleiben; PowerShell mit SSH/SCP steuert den Pi. Die hardwareunabhängige Architektur bleibt erhalten, auch wenn portable Laufzeittests zunächst ausschließlich auf dem Pi stattfinden.
+**Stand: 20.12.2026 · lokale Anmeldung möglich, Entwicklungszugang noch offen.** JellyBox wird ab M0 nativ auf einem Raspberry Pi 4 Model B mit 2 GB RAM gebaut, ausgeführt und getestet. LXC-Tests sind auf später verschoben. VS Code, Git und Codex können auf Windows bleiben; PowerShell mit SSH/SCP steuert den Pi. Die hardwareunabhängige Architektur bleibt erhalten, auch wenn portable Laufzeittests zunächst ausschließlich auf dem Pi stattfinden.
 
 ## 1. Arbeitsplatz und Grundsystem
 
@@ -18,6 +18,24 @@ Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md
 Ein gewöhnlicher Monitor muss kein CEC unterstützen. Er ermöglicht Bild-, Layout- und passende Tontests; H2 sowie CEC-/TV-Standby-Abnahmen benötigen weiterhin ein nachgewiesen geeignetes CEC-Gerät. Fehlender Lautsprecher-/Audioausgang bleibt ebenfalls ein offener Tontest. Monitorbetrieb allein gibt weder CEC noch Full Shutdown frei.
 
 Bestätigter Iststand vom Nutzer: Pi am Arbeitsplatz, als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, Monitor und USB-Tastatur vorhanden. Am 20.12.2026 bestätigt der Nutzer den ersten Start direkt am vorgesehenen Samsung-TV; das Foto zeigt einen zu kleinen Dialog zur Benutzereinrichtung. Modell/Revision und RAM sind noch nicht gemessen und werden nach abgeschlossener Einrichtung erfasst. Die 2-GB-Angabe oben bleibt die geplante Referenz, keine bestätigte Eigenschaft des vorhandenen Geräts.
+
+Inzwischen bestätigt der Nutzer Benutzeranlage, Herunterfahren und erneutes Hochfahren. Drei neue Fotos zeigen eine erfolgreiche lokale Anmeldung, die ARM64-Kernelanzeige sowie Netzwerktests. Im Fotozustand meldet Ethernet `NO-CARRIER` ohne LAN-Adresse, WLAN ist deaktiviert und eine Namensauflösung schlägt fehl. Daraus keine reine DNS-Störung ableiten: Zuerst fehlt der Kabel-Link. Sichtbare Gerätekennungen sind nur lokal unter `.local/` als Beobachtungen abgelegt, noch keine bestätigte SSH-Zielkonfiguration.
+
+### Nach der lokalen Anmeldung: Netzwerk und Diagnose
+
+1. LAN-Port des Pi mit einem eingeschalteten Router oder Switch verbinden. Kabel an beiden Enden prüfen, bei fehlendem Link anderen Port oder ein anderes Kabel verwenden. Ein vorhandenes Kabel ist noch kein nachgewiesener Netzwerk-Link.
+2. Am Pi `ip -br address` ausführen. Für Ethernet müssen Link und eine LAN-Adresse vorliegen; die Loopback-Adresse gehört nur zum Pi selbst und ist kein Ziel für die Verbindung vom Windows-Rechner.
+3. Erst bei vorhandenem Link die Adressvergabe und Route mit `ip route` prüfen. Bei Link ohne Adresse zunächst DHCP/Netzwerkkonfiguration untersuchen, statt DNS-Server zu ändern. WLAN ist für den vereinbarten LAN-Test nicht erforderlich.
+4. Das bereits im Image enthaltene lesende Diagnosewerkzeug ausführen:
+
+   ```bash
+   bash /boot/firmware/jellybox-diagnose.sh
+   ```
+
+   Es liest Modell, Architektur, RAM, Speicher, OS, SSH-Status und den eingebetteten Buildmarker. Fehlt die Datei, den Befund melden und den tatsächlichen Kartenstand klären; daraus folgt keine Freigabe zum Neuschreiben.
+5. Danach SSH-Zugang gemäß Abschnitt 2 konkret bestätigen und gegebenenfalls gesondert einrichten. Vor erster Verbindung Host-Fingerprint am Pi vergleichen, Zugang, Projekt-/Installationspfade und späteren Dienst festhalten. Erst nach DEV01/DEV02 die native Rust-Entwicklungsbasis und M0 fortsetzen.
+
+Diese Befehle sind vorbereitete nächste Schritte, keine bereits ausgeführten Pi-Prüfungen. Der Nutzer ist um aktuellen LAN-Status und die Ausgabe von `ip -br address` gebeten worden. Benutzeranlage und erneuter lokaler Start ersetzen weder SSH nach Neustart noch eine PowerManager-/Full-Shutdown-Abnahme.
 
 ## 2. SSH-Zugang für Codex
 
@@ -71,7 +89,7 @@ LXC-Tests und Windows-Laufzeittests werden jetzt nicht aufgebaut und blockieren 
 
 ## 6. Offene Einrichtung und Abnahme
 
-Pi, 32-GB-Karte, LAN, Monitor und USB-Tastatur sind bestätigt; erster Boot bis zur Benutzereinrichtung am vorgesehenen Samsung-TV ist belegt. Lesbare Darstellung und Einrichtung sind noch offen. Weiterhin fehlen tatsächliches Modell/RAM, ausgelesene OS-/Kernelversion, Auflösung und Audio-/CEC-Fähigkeiten, bestätigte Verbindungsdaten, Schlüssel-/Agent-Verfügbarkeit, Zielpfade und Dienstrechte. Die fehlenden Angaben werden bei der Einrichtung erhoben. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10; die [erste TV-Beobachtung](TEST_PLAN.md#14-erster-start-am-samsung-tv) ist separat erfasst. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
+Pi, 32-GB-Karte, Monitor und USB-Tastatur sind bestätigt; Benutzeranlage, lokale Anmeldung, Herunterfahren und erneuter Start funktionieren laut Nutzer. Netzwerk ist im Fotozustand blockiert. Noch fehlen tatsächliches Modell/RAM, vollständige OS-Diagnose/Buildmarker, aktive Auflösung und Audio-/CEC-Fähigkeiten, bestätigte Verbindungsdaten, Schlüssel-/Agent-Verfügbarkeit, Zielpfade und Dienstrechte. Der Kernel wird im Foto als ARM64 angezeigt, ist noch nicht durch Codex am Pi ausgelesen. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10; der [aktuelle lokale Test](TEST_PLAN.md#17-lokale-anmeldung-und-naechster-schritt-netzwerk) ist separat erfasst. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
 
 ## 7. Branches und automatische Releases
 

@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 20.12.2026.** Dieser Prüfplan unterscheidet Dokumentation, Buildwerkzeuge und spätere Software-, Hardware- und Nutzerabnahmen. Es gibt erste Image-Werkzeuge und ein lokal geprüftes Grundsystem-Testimage ohne JellyBox-App. Erster Boot bis zur Benutzereinrichtung am Samsung-TV ist durch Nutzerbericht und Foto belegt; Text zu klein, Einrichtung und SSH noch offen, siehe Abschnitt 14. M0–M5 und P1–P5 sind offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
+**Stand: 20.12.2026.** Dieser Prüfplan unterscheidet Dokumentation, Buildwerkzeuge und spätere Software-, Hardware- und Nutzerabnahmen. Es gibt erste Image-Werkzeuge und ein lokal geprüftes Grundsystem-Testimage ohne JellyBox-App. Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren sind inzwischen bestätigt; Netzwerk/SSH noch offen, siehe Abschnitt 17. M0–M5 und P1–P5 sind offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
 
 ## 1. Umfang des ursprünglichen Auftrags
 
@@ -247,3 +247,19 @@ Prüfstand: Projektversion `0.0.10`, 20.12.2026, Branch `feature/raspi-image`, A
 | Dokumentation | Arbeitsanweisung, Version, Roadmap, Entwicklungs- und Image-Anleitung samt Wiederherstellungsgrenzen gepflegt. 14 Markdown-Dateien ohne Lint-Befund, 218 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler |
 
 Alte Images ohne Quellarchiv sind nicht allein aus ihren Fingerabdrücken rekonstruierbar. Neue Archive sichern die verwendeten Quellen, bleiben aber ohne gesonderten Nachweis keine Garantie für byteidentische Images. Bestehende Basisdownloads bleiben erhalten. Geräteabnahmen, Main-Release-Automatik und GitHub-Nachweise weiterhin offen; kein Push/Merge/Release oder Installationslauf.
+
+## 17. Lokale Anmeldung und naechster Schritt Netzwerk
+
+Prüfstand: Dokumentationsversion `0.0.11`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `8a2c39a`. Nutzer bestätigt Benutzeranlage, Herunterfahren und erneutes Hochfahren und beauftragt die nächsten Schritte. Drei neue Fotos visuell geprüft; konkrete Gerätekennungen ausschließlich lokal erfasst. Kein Pi-Zugriff durch Codex.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV10 / REL02 · lokale Benutzereinrichtung | Nutzer bestätigt Benutzeranlage; IMG_1434 und IMG_1436 zeigen erfolgreiche lokale Anmeldung und Shell. Dieser Teil bestanden |
+| DEV02 / DEV10 · Herunterfahren und Hochfahren | Vom Nutzer als erfolgreich bestätigt; Fotos ergänzen die nutzbare Anmeldung. Kein durchgehendes Shutdown-Protokoll. DEV02 als vollständiger SSH-Rückkehrtest weiterhin offen, keine PowerManager-/Full-Shutdown-Abnahme |
+| DEV01 · Netzwerk | IMG_1435 zeigt eth0 ohne Kabel-Link/LAN-Adresse, WLAN deaktiviert. IMG_1436 zeigt fehlgeschlagene Namensauflösung. Netzwerk im Fotozustand blockiert; kein reiner DNS-Fehler als Ursache nachgewiesen |
+| Betriebssystem und Hardware | ARM64-Kernelanzeige im Foto sichtbar. Vollständige OS-Diagnose, tatsächliches Modell/Revision und RAM nicht ausgelesen; 2-GB-Referenz weiterhin kein Messwert |
+| Installierter Stand und Bild | Nach bisherigem Schreibverlauf 0.0.5, Buildmarker nicht gelesen. Kein Nachweis einer Installation des Full-HD-Artefakts 0.0.9 oder gemessener Auflösung. Teilweise abgeschnittene Zeilenanfänge, Bildbeschnitt offen |
+| Nächster Schritt | Nutzer um LAN-Kabel/Gegenstelle und aktuellen Status mit ip -br address gebeten. Danach vorhandene Diagnose ausführen, SSH-Identität/Fingerprint/Zugangsart sowie Pfade klären, DEV01/DEV02 prüfen und erst dann M0 nativ fortsetzen |
+| Dokumentation | Beobachtungen und offene Abnahmen nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 221 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokale Gerätekonfiguration gültiges JSON und durch Git-Ausschluss geschützt |
+
+Die Befehle in der Entwicklungsanleitung sind vorbereitet, nicht auf dem Pi ausgeführt. SSH/SCP am Windows-Rechner erneut gefunden, noch keine Verbindung zum Pi. Keine Netzwerk-/SSH-Konfiguration verändert, keine Pakete installiert, kein Image neu gebaut oder geschrieben, kein Push/Merge/Release. Originalfotos erhalten und nicht durch Codex zu Git hinzugefügt.

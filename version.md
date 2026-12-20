@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.0.10`
+Projektversion: `0.0.11`
 
-Stand: 20.12.2026. Status: Automatische lokale Aufbewahrung der letzten vier erfolgreichen Testimages und Quellarchiv für künftige Builds implementiert; 18 Werkzeugtests bestanden. Vorschau auf den vorhandenen Bestand: zwei Images, keine Löschkandidaten. Kein neues großes Image gebaut; vorhandenes Full-HD-Testimage bleibt 0.0.9, bisher geschriebene MicroSD 0.0.5. Geräteabnahmen, vollständige Einrichtung, Modell/RAM, Netzwerk und SSH weiterhin offen. Keine JellyBox-App und kein Release.
+Stand: 20.12.2026. Status: Nutzer bestätigt Benutzeranlage, Herunterfahren und erneutes Hochfahren; drei neue Fotos zeigen lokale Anmeldung und Netzwerktests. LAN ohne Kabel-Link/IP, WLAN deaktiviert, Namensauflösung fehlgeschlagen. Nächster Schritt ist LAN-Verbindung, danach Gerätediagnose und bestätigter SSH-Zugang. Kein neues Image gebaut; Full-HD-Artefakt 0.0.9 vorhanden, bisheriger Schreibstand 0.0.5 noch nicht per Buildmarker geprüft. Modell/RAM und weitere Geräteabnahmen offen. Keine JellyBox-App und kein Release.
 
 ## Verbindliche Quelle
 
