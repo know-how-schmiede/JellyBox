@@ -2,7 +2,13 @@
 use crate::player_controls::seek_target;
 use gst::prelude::*;
 use gstreamer as gst;
-use std::path::Path;
+use std::{
+    path::Path,
+    sync::{
+        atomic::{AtomicU64, Ordering},
+        Arc,
+    },
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Completion {
@@ -17,6 +23,7 @@ pub struct PlayerReport {
     pub pauses: u32,
     pub resumes: u32,
     pub seeks: u32,
+    pub audio_samples: u64,
 }
 pub struct Player {
     pipeline: gst::Pipeline,
@@ -25,6 +32,7 @@ pub struct Player {
     pauses: u32,
     resumes: u32,
     seeks: u32,
+    audio_samples: Arc<AtomicU64>,
 }
 fn element(name: &str) -> Result<gst::Element, String> {
     gst::ElementFactory::make(name)
@@ -32,7 +40,12 @@ fn element(name: &str) -> Result<gst::Element, String> {
         .map_err(|e| e.to_string())
 }
 impl Player {
-    pub fn start(video: &Path, fd: i32, plane: u32) -> Result<Self, String> {
+    pub fn start(
+        video: &Path,
+        fd: i32,
+        plane: u32,
+        audio_device: Option<&str>,
+    ) -> Result<Self, String> {
         if !video.is_file() {
             return Err("Die lokale Testdatei fehlt oder ist keine Datei".into());
         }
@@ -62,18 +75,59 @@ impl Player {
             .build()
             .map_err(|e| e.to_string())?;
         let audio = element("queue")?;
-        let discard = gst::ElementFactory::make("fakesink")
-            .property("sync", true)
-            .build()
-            .map_err(|e| e.to_string())?;
+        let audio_samples = Arc::new(AtomicU64::new(0));
+        let mut audio_chain = vec![audio.clone()];
+        if let Some(device) = audio_device {
+            audio_chain.extend([
+                element("aacparse")?,
+                element("avdec_aac")?,
+                element("audioconvert")?,
+                element("audioresample")?,
+            ]);
+            let caps = gst::Caps::builder("audio/x-raw")
+                .field("format", "S16LE")
+                .field("layout", "interleaved")
+                .field("rate", 48_000_i32)
+                .field("channels", 2_i32)
+                .build();
+            audio_chain.push(
+                gst::ElementFactory::make("capsfilter")
+                    .property("caps", &caps)
+                    .build()
+                    .map_err(|e| e.to_string())?,
+            );
+            let sink = gst::ElementFactory::make("alsasink")
+                .property("device", device)
+                .property("sync", true)
+                .build()
+                .map_err(|e| e.to_string())?;
+            let samples = audio_samples.clone();
+            sink.static_pad("sink")
+                .ok_or("Audioausgang ohne Eingang")?
+                .add_probe(gst::PadProbeType::BUFFER, move |_, info| {
+                    if let Some(buffer) = info.buffer() {
+                        samples.fetch_add((buffer.size() / 4) as u64, Ordering::Relaxed);
+                    }
+                    gst::PadProbeReturn::Ok
+                });
+            audio_chain.push(sink);
+            eprintln!("JELLYBOX_AUDIO device={device} format=S16LE rate=48000 channels=2");
+        } else {
+            audio_chain.push(
+                gst::ElementFactory::make("fakesink")
+                    .property("sync", true)
+                    .build()
+                    .map_err(|e| e.to_string())?,
+            );
+            eprintln!("JELLYBOX_AUDIO disabled=no_stereo_hdmi_receiver");
+        }
         pipeline
-            .add_many([
-                &source, &demux, &queue, &parser, &decoder, &fps, &audio, &discard,
-            ])
+            .add_many([&source, &demux, &queue, &parser, &decoder, &fps])
             .map_err(|e| e.to_string())?;
+        pipeline.add_many(&audio_chain).map_err(|e| e.to_string())?;
         source.link(&demux).map_err(|e| e.to_string())?;
         gst::Element::link_many([&queue, &parser, &decoder, &fps]).map_err(|e| e.to_string())?;
-        audio.link(&discard).map_err(|e| e.to_string())?;
+        gst::Element::link_many(&audio_chain).map_err(|e| e.to_string())?;
         let video_pad = queue
             .static_pad("sink")
             .ok_or("Videowarteschlange ohne Eingang")?;
@@ -99,6 +153,7 @@ impl Player {
             pauses: 0,
             resumes: 0,
             seeks: 0,
+            audio_samples,
         };
         player
             .pipeline
@@ -179,6 +234,7 @@ impl Player {
             pauses: self.pauses,
             resumes: self.resumes,
             seeks: self.seeks,
+            audio_samples: self.audio_samples.load(Ordering::Relaxed),
         };
         self.pipeline
             .set_state(gst::State::Null)
@@ -203,7 +259,7 @@ mod tests {
     #[test]
     fn missing_video_is_rejected_before_hardware_is_opened() {
         assert!(
-            Player::start(Path::new("/jellybox-missing-video.mp4"), -1, 0)
+            Player::start(Path::new("/jellybox-missing-video.mp4"), -1, 0, None)
                 .err()
                 .unwrap()
                 .contains("Testdatei")

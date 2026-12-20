@@ -1,6 +1,6 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.4`
+Projektversion: `0.1.5`
 
 Stand: 20.12.2026. Status: M0-Textdemo und M1-Grafikmenü mit lokaler Mehrdatei-Auswahl; dauerhafte KMS-Ausgabe, Playerleiste und Benutzerdienst implementiert. Anleitung und Grenzen: [M1](docs/M1.md), tatsächliche Build-, Geräte- und Autostartergebnisse im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; App-Kandidaten, aktive Version und Veröffentlichung werden getrennt geführt. Hörbarer HDMI-Ton/A-V und CEC bleiben offen.
 

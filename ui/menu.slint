@@ -4,6 +4,7 @@ export component MenuWindow inherits Window {
     in property <int> selected-index;
     in property <string> selected-name;
     in property <string> status-text;
+    in property <string> audio-status;
     in property <bool> playing: false;
     in property <bool> controls-visible: true;
     in property <bool> paused: false;
@@ -68,7 +69,7 @@ export component MenuWindow inherits Window {
                     Text { text: "Lokale TV-Testvideos.\nEnter startet die ausgewählte Datei."; color: #CBD3DD; font-size: 29px * root.unit-scale; wrap: word-wrap; }
                     Text { text: "Im Video:\nLeertaste: Pause / Fortsetzen\nEscape: Stopp und zurück"; color: #F8FAFC; font-size: 29px * root.unit-scale; wrap: word-wrap; }
                     Rectangle { vertical-stretch: 1; background: transparent; }
-                    Text { text: "Bildtest ohne Ton"; color: #00F5B5; font-size: 27px * root.unit-scale; }
+                    Text { text: root.audio-status; color: #00F5B5; font-size: 27px * root.unit-scale; }
                 }
             }
         }

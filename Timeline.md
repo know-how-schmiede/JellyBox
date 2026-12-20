@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:hdmi-stereo-audio version=0.1.5 -->
+## 2026-12-20T21:15:14+01:00 · Version 0.1.5 · AAC-Stereoton über den angeschlossenen HDMI-TV
+
+- **Änderung:** AAC-Stereoton über den angeschlossenen HDMI-TV
+- **Quellstand:** Basis 4ffcd73 plus Arbeitsbaum; eingefrorener Code 9b6996d1f747, Binärhash 19dd522cd5e1; vollständige Nachweise im Prüfplan Abschnitt 30
+- **Prüfungen:** Nutzer bestätigt mit 0.1.4 Bild, Start/Pause und Escape am TV, aber keinen Ton: bisher ausdrücklich fakesink. Samsung meldet Stereo-LPCM/48 kHz. Pi nativ: Format/Clippy ohne und mit GUI, 32 Kern-/38 GUI-Rusttests, 24 Python-Tests und Releasebuild bestanden. Drei volle A/V-Wiedergaben mit Pause: 450/764/991 Bilder, je 0 Sink-Drops; PCM-Sampleframes 720001/1221632/1585152, HDMI-Gerät RUNNING bei 48 kHz/Stereo. 80,674 s/Exit 0, Peak-RSS 113192 KiB, maximal 51,121 °C, Throttling 0x0. Neun ALSA-Parameterprobe- und neun bekannte V4L2-Startwarnungen, keine GStreamer-ERROR-Meldung. Zusätzlicher Sprung-/Stopp-/EOS-Lauf 22,099 s bestanden. 17 Markdown-Dateien, 296 lokale Links/Anker, 7 Diagramme sowie Beispiele und Git-Diff geprüft
+- **Übertragung/Installation:** Version 0.1.5 getrennt gebaut und mit allen drei Videos über den bestätigten aktiven Versionslink als Benutzerdienst aktiviert; enabled/active, Linger=yes, richtige PID-Binärdatei, Grafikbereitschaft und 0 Dienstneustarts geprüft. Vorherigen Dienst nach jedem Hardwaretest wiederhergestellt, Version 0.1.4 und Medien erhalten. Keine Paket-/Lautstärkeänderung, kein erneuter Pi-Neustart, Commit/Merge/Push oder Image-Schreiben
+- **Offene Nachtests:** Hörbarer HDMI-Ton und subjektive A/V-Synchronität bis zur Nutzerantwort offen; PCM-Datenfluss ist keine Hörabnahme. CEC, vollständiges TV-Layout, kompletter App-Langzeitlauf, Surround/Passthrough und weitere Codecs nicht abgenommen
+
+<!-- /jellybox-change:hdmi-stereo-audio -->
+
 <!-- jellybox-change:tv-test-three-videos version=0.1.4 -->
 ## 2026-12-20T20:45:42+01:00 · Version 0.1.4 · Drei getrennt auswählbare lokale TV-Testvideos
 

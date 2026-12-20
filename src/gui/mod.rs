@@ -1,4 +1,5 @@
 //! A single persistent display owns menu, transparent player controls and KMS video.
+mod audio;
 mod display;
 mod keyboard;
 mod player;
@@ -150,6 +151,14 @@ pub fn run(options: Options) -> Result<(), String> {
     let labels: Vec<SharedString> = menu.labels().into_iter().map(Into::into).collect();
     window.set_titles(ModelRc::new(VecModel::from(labels)));
     window.set_version_title(version_label().into());
+    window.set_audio_status(
+        if audio::device()?.is_some() {
+            "HDMI-Ton · Stereo"
+        } else {
+            "Bildtest ohne Ton"
+        }
+        .into(),
+    );
     window.set_status_text(
         if keyboard.is_some() {
             "Pfeiltasten wählen einen Titel. Enter startet das Testvideo."
@@ -279,7 +288,21 @@ pub fn run(options: Options) -> Result<(), String> {
                             let path = media
                                 .path(menu.selected())
                                 .ok_or("Keine Testdatei zur Auswahl")?;
-                            match Player::start(path, display.fd(), display.video_plane) {
+                            let audio_device = audio::device()?;
+                            window.set_audio_status(
+                                if audio_device.is_some() {
+                                    "HDMI-Ton · Stereo"
+                                } else {
+                                    "Bildtest ohne Ton"
+                                }
+                                .into(),
+                            );
+                            match Player::start(
+                                path,
+                                display.fd(),
+                                display.video_plane,
+                                audio_device.as_deref(),
+                            ) {
                                 Ok(player) => {
                                     active = Some(Session {
                                         player,
@@ -347,7 +370,7 @@ pub fn run(options: Options) -> Result<(), String> {
                     .player
                     .finish(completion)?;
                 completed += 1;
-                eprintln!("JELLYBOX_PLAYBACK_DONE cycle={completed} selected={} result={:?} rendered={} dropped={} pauses={} resumes={} seeks={}",menu.selected(),report.completion,report.rendered,report.dropped,report.pauses,report.resumes,report.seeks);
+                eprintln!("JELLYBOX_PLAYBACK_DONE cycle={completed} selected={} result={:?} rendered={} dropped={} pauses={} resumes={} seeks={} audio_samples={}",menu.selected(),report.completion,report.rendered,report.dropped,report.pauses,report.resumes,report.seeks,report.audio_samples);
                 let expected_end = media.file_count() > 1 || completed == options.cycles;
                 if options.cycles > 0
                     && (report.rendered == 0
