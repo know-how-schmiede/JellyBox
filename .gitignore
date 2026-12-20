@@ -13,5 +13,7 @@
 __pycache__/
 *.py[cod]
 /target/
+/.version-update.lock
+/.jellybox-version-*
 .vscode/
 .idea/

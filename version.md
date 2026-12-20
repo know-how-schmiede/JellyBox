@@ -1,14 +1,14 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.0.14`
+Projektversion: `0.1.0`
 
-Stand: 20.12.2026. Status: Nutzer akzeptiert das aktuelle Konsolenbild: links/rechts vollständig, oben/unten weiter beschnitten. Öffentlicher ED25519-Host-Fingerprint im neuen Foto vollständig gelesen und lokal als Vergleichswert erfasst. SSH-Dienststatus, Port, Authentisierung und bestätigte Arbeitsziele fehlen noch vor der ersten Verbindung; Konfigurationsvorschlag lokal vorbereitet. Installierter Buildmarker bleibt 0.0.9. Kein neuer Image-Build oder Installationslauf, keine JellyBox-App und kein Release.
+Stand: 20.12.2026. Status: M0-Rust-Textdemo mit fiktiven Daten, Navigation und simulierter Wiedergabe implementiert; native Pi-Prüfungen im Prüfplan. SSH-Schlüsselzugang einschließlich Rückkehr nach Neustart und Rust-Werkzeuge nachgewiesen. Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; M0 ist ein separat gebauter Terminaltest ohne Dienst, Grafik-/Videoanbindung oder Veröffentlichung.
 
 ## Verbindliche Quelle
 
 Diese Datei ist die einzige redaktionell gepflegte Quelle der aktuellen JellyBox-Projektversion. Die Zeile `Projektversion:` kommt genau einmal am Zeilenanfang vor; ihr Wert steht in Backticks und hat die Form `MAJOR.MINOR.PATCH` ohne Präfix. Künftige Werkzeuge lesen genau diese Zeile und brechen bei fehlendem, mehrfachem oder ungültigem Wert ab.
 
-Die Projektversion gilt gemeinsam für Quelltext, Dokumentation und die daraus gebaute App. Die Nummer allein bedeutet weder Funktionsfertigstellung noch Veröffentlichung. Zusätzlich immer Git-/Quellstand, Prüfstatus und tatsächlichen Installationsstand zuordnen. Der erste abgeschlossene M0-App-Stand ist mit `0.1.0` geplant; dies ist eine Zielversion, keine vorhandene App.
+Die Projektversion gilt gemeinsam für Quelltext, Dokumentation und die daraus gebaute App. Die Nummer allein bedeutet weder Funktionsfertigstellung noch Veröffentlichung. Zusätzlich immer Git-/Quellstand, Prüfstatus und tatsächlichen Installationsstand zuordnen. Der erste M0-App-Stand ist eine Textdemo; spätere Grafik-, Server- und Hardwarefunktionen bleiben getrennte Meilensteine.
 
 ## Versionsfortschreibung
 
@@ -17,13 +17,13 @@ Die Projektversion gilt gemeinsam für Quelltext, Dokumentation und die daraus g
 - **Major:** Eine bewusst beschlossene inkompatible Änderung einer freigegebenen Schnittstelle oder eines Datenformats erhöht Major und setzt Minor/Patch auf null. Vor `1.0.0` solche Änderungen samt Migration ausdrücklich dokumentieren.
 - Wiederholung desselben Builds, Tests oder Transfers sowie Korrekturen am selben noch offenen Änderungspaket erzeugen keine weitere Version. Neuer Versuch und Ergebnis werden separat protokolliert.
 - Abgeschlossene oder ausgelieferte Stände nicht nachträglich unter derselben Nummer durch andere Inhalte ersetzen. Git-/Quellstand kennzeichnet auch nicht committierte Kandidaten eindeutig.
-- Der eigene Versions-/Timeline-Eintrag löst keine weitere Erhöhung aus. Bis zur M0-Automatik führt Codex die Fortschreibung als zusammengehörige Änderung manuell aus.
+- Der eigene Versions-/Timeline-Eintrag löst keine weitere Erhöhung aus. Das Werkzeug `tools/project_version.py prepare` führt die Fortschreibung als zusammengehörige Änderung mit ausdrücklicher Paket-ID aus; Wiederholung derselben ID erhöht nicht erneut. Anleitung: [M0-Versionspflege](docs/M0.md#version-und-timeline-vorbereiten).
 
 ## Version und automatische Main-Releases
 
 Vereinbart ist ein automatisches GitHub-Release nach erfolgreichem Build und Prüfungen für release-relevante Pushes auf `main`: Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren. Reine Dokumentationsänderungen erzeugen weder Release noch Tag; auch eine alleinige Fortschreibung dieser Datei und der Timeline löst keine Veröffentlichung aus. Bei gemischten Pushes gelten die enthaltenen release-relevanten Änderungen. Die gesamte Änderung des Pushes wird bewertet, nicht nur der letzte Commit.
 
-Die Automatik wird mit den Image-Versuchen im Branch `feature/raspi-image` entwickelt; sie ist noch nicht aktiv. Versionsfortschreibung einschließlich Dokumentationsständen und Release-Veröffentlichung sind getrennte Schritte: Nicht jede Projektversion erhält einen Release-Tag. Der neue release-relevante Main-Stand muss bereits eine neue, konsistente Projektversion mit Timeline-Eintrag enthalten. Die geplante lokale Versionsautomatik bereitet dies vor dem Push vor; ein gewöhnlicher CI-Build erhöht keine Version und schreibt keine Änderungen zurück ins Repository.
+Die Release-Automatik wird im Branch `feature/raspi-image` vorbereitet und ist noch nicht aktiv. Versionsfortschreibung einschließlich Dokumentationsständen und Release-Veröffentlichung sind getrennte Schritte: Nicht jede Projektversion erhält einen Release-Tag. Der neue release-relevante Main-Stand muss bereits eine neue, konsistente Projektversion mit Timeline-Eintrag enthalten. Das lokale Werkzeug bereitet Version und Timeline vor dem Push vor; ein gewöhnlicher CI-Build erhöht keine Version und schreibt keine Änderungen zurück ins Repository.
 
 Release-Tag: `v<Projektversion>`. Der Tag bezeichnet genau den auslösenden Commit; Image und App verwenden dieselbe Projektversion plus Buildkennung. Ein vorhandener Tag mit anderem Quellstand ist ein Fehler, kein Anlass zum Überschreiben. Wiederholungen für denselben unveränderten Stand erzeugen kein zusätzliches Release. Branch-Testartefakte verwenden Version und Commit als Kennung und sind keine regulären Releases. Details im [Branch-/Release-Ablauf](docs/DEVELOPMENT.md#7-branches-und-automatische-releases).
 
@@ -35,13 +35,13 @@ Alle lebenden Projektdokumente verlinken auf diese Datei für die aktuelle Versi
 
 ## Verwendung in Build und App ab M0
 
-**Verbindlich geplant, noch nicht implementiert:**
+**In M0 implementiert; tatsächliche Prüfergebnisse im Prüfplan:**
 
-1. Ein gemeinsames Versionswerkzeug liest diese Datei und synchronisiert das `package.version` des zukünftigen einzelnen `Cargo.toml` und den betroffenen eigenen Paketeintrag in `Cargo.lock`. Cargo ist ein abgeleiteter Verbraucher, keine zweite redaktionelle Quelle.
-2. Ein schreibfreier Prüfmodus vergleicht Versionsdatei, Cargo und Lockdatei. Build- und Paketierungsablauf müssen bei fehlender Quelle, ungültigem Wert oder Abweichung abbrechen. Keine stillen Ersatzwerte oder automatische Erhöhung während eines gewöhnlichen Builds.
+1. `tools/project_version.py` liest diese Datei und synchronisiert `package.version` des einzelnen `Cargo.toml` und den eigenen Paketeintrag in `Cargo.lock`. Cargo ist ein abgeleiteter Verbraucher, keine zweite redaktionelle Quelle.
+2. Der schreibfreie Modus `check` vergleicht Versionsdatei, Cargo und Lockdatei. Der verbindliche Einstieg `tools/cargo.py` bricht vor Cargo bei fehlender Quelle, ungültigem Wert oder Abweichung ab; `build.rs` prüft zusätzlich. Keine stillen Ersatzwerte oder automatische Erhöhung während eines gewöhnlichen Builds.
 3. Die App übernimmt die geprüfte Cargo-Version zur Compilezeit über `env!("CARGO_PKG_VERSION")` in eine gemeinsame Versionskonstante. `jellybox --version`, Startprotokoll und später die Diagnose-/Infoansicht verwenden diese Konstante; sichtbare Darstellung: `JellyBox – Version <Projektversion>`.
 4. App-Version in die Binärdatei einbetten, nicht bei jedem Start aus einer lokal veränderbaren Markdown-Datei lesen. Ein ausgeliefertes Programm muss seine eigene gebaute Version auch ohne Repository korrekt melden.
 5. Pakete und Images übernehmen dieselbe Projektversion plus separate Buildkennung. Änderungen, Versionsdatei, abgeleitete Cargo-Dateien und Timeline gemeinsam prüfen. Bei Fehler keine teilweise aktualisierten Dateien zurücklassen.
 6. Prüfungen müssen eine absichtlich erzeugte Abweichung erkennen; eine unveränderte Wiederholung darf die Version nicht erhöhen. Beim installierten Teststand Versionsabfrage und Startprotokoll tatsächlich ausführen; UI-Anzeige später zusätzlich am Gerät abnehmen.
 
-Die Umsetzung und Abnahme gehören zu M0 und DEV09 im [Prüfplan](docs/TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung). Aktuell gibt es weder `Cargo.toml` noch App-Binärdatei oder Versionswerkzeug. Dieser Dokumentationsstand behauptet daher keine bereits vorhandene App-Anbindung.
+Die Umsetzung und Abnahme gehören zu M0 und DEV09 im [Prüfplan](docs/TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung). Bedienung, Wiederholung, ausdrückliche Korrektur und Grenzen der Dateitransaktion stehen in der [M0-Anleitung](docs/M0.md). Spätere UI-Versionsanzeige und Image-/Release-Automatik bleiben separat zu prüfen.

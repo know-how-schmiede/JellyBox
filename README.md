@@ -8,7 +8,7 @@ Aktuelle Projektversion: [version.md](version.md) · [Arbeitsanweisung für Code
 
 JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen. Auf dem Sofa genügt im Idealfall die Fernbedienung des Fernsehers, um einen Film auszuwählen, abzuspielen und später an derselben Stelle fortzusetzen. Die Box ist ausschließlich für Jellyfin vorgesehen. Ein Desktop, ein App-Menü und weitere Medienanwendungen entfallen.
 
-**Projektstand · Planung und erster Grundsystem-Image-Build.** Ein lokales ARM64-Testimage ohne JellyBox-App wurde gebaut. Lokale Startfolge, LAN-Adresse/Standardroute sowie die gezeigte Diagnose von Pi 4 Model B Rev. 1.5 mit 1,8 GiB OS-sichtbarem RAM und installiertem Full-HD-Testimage sind belegt. Das aktuelle Konsolenbild ist vom Nutzer akzeptiert, der öffentliche Host-Fingerprint gelesen. Jetzt SSH-Dienst, Zugang und Arbeitsziele bestätigen; siehe [Entwicklungszugang](docs/DEVELOPMENT.md#2-ssh-zugang-für-codex). Aktive Auflösung, Hardwaredecodierung, HDMI-CEC und App-Speicherbedarf müssen am Zielgerät geprüft werden.
+**Projektstand · M0-Textdemo auf dem Pi.** Ein einzelnes Rust-Paket mit fiktiver Server-/Titelauswahl, Details und simulierter Wiedergabe ist implementiert. Textdemo, Navigation und Versionspflege sind nativ auf dem bestätigten ARM64-Pi geprüft; siehe [M0-Anleitung](docs/M0.md) und [Prüfplan](docs/TEST_PLAN.md). SSH-Schlüsselzugang einschließlich Neustart, Netzwerk und Rust-Werkzeuge sind nachgewiesen. Das bestehende Grundsystem trägt weiter Buildmarker 0.0.9; M0 ist ein separater Terminaltest ohne TV-Grafik oder Dienst. Hardwaredecodierung, HDMI-Ton und CEC bleiben offen.
 
 ## Vorschau der TV-Oberfläche
 
@@ -43,11 +43,11 @@ Entwickelt wird der Jellyfin-Client. Die [MakerLab-InfoBox](#makerlab-infobox) b
 
 ## Entwicklungszugang, Testupdates und Versionen
 
-Das Grundsystem muss vor der Anwendungsentwicklung einen nach Neustart funktionsfähigen SSH-Zugang bieten. Über diesen Zugang soll Codex am bestätigten Entwicklungs-Pi selbstständig Quellstände übertragen, nativ bauen, Tests ausführen, den JellyBox-Dienst aktualisieren und bereinigte Logs lesen können. Der konkrete Host, Benutzer, SSH-Port und die Arbeits-/Installationsverzeichnisse werden bei Einrichtung bestätigt und lokal außerhalb von Git gespeichert. Lokaler Pi-Login ist belegt; eine Netzwerk-/SSH-Verbindung von Codex zum Pi besteht noch nicht.
+Der Entwicklungs-Pi bietet einen nach Neustart funktionsfähigen SSH-Schlüsselzugang. Codex kann dort Quellstände getrennt übertragen, nativ bauen und Tests ausführen. Host, Benutzer, Port, verifizierter Hostschlüssel und bestätigte Arbeitsziele bleiben lokal außerhalb von Git. Rust/Cargo, rustfmt, Clippy und Git sind installiert; Quell-/Releaseordner beschreibbar. Paketinstallation und privilegierte Systemaktionen benötigen weiterhin die lokale sudo-Eingabe des Nutzers. M0 startet ohne Dienst; spätere Dienstupdates bleiben eigenständig nachzuweisen.
 
 Testupdates erfolgen über SSH/SCP, ohne die SD-Karte für jede Änderung neu zu beschreiben. Neue Versionen werden getrennt vorbereitet und geprüft, vor Aktivierung wird eine laufende Wiedergabe geordnet beendet. Einstellungen bleiben erhalten; die vorherige funktionierende Version dient der Rückkehr. SSH selbst und das Grundsystem werden bei normalen Anwendungsupdates nicht ersetzt. Bild-, Ton- und Fernbedienungstests erfolgen am Arbeitsplatzgerät.
 
-Die zentrale Projektversion steht in [version.md](version.md) und gilt für Dokumentation und die spätere App. Der aktuelle Stand ist als Dokumentationsstand versioniert, kein Software-Release. Ab M0 synchronisiert ein gemeinsames Werkzeug daraus `Cargo.toml` und `Cargo.lock`; die App übernimmt die geprüfte Cargo-Version für Versionsabfrage, Startprotokoll und später die Diagnose-/Infoansicht. Automatische Fortschreibung und Timeline-Pflege sind noch nicht implementiert. Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben getrennt nachweisbar.
+Die zentrale Projektversion steht in [version.md](version.md) und gilt für Dokumentation und App. Das M0-Werkzeug synchronisiert daraus `Cargo.toml`, `Cargo.lock` und den zugehörigen Timeline-Eintrag; eine Paket-ID verhindert erneute Erhöhung bei Wiederholung. Die Textdemo übernimmt die geprüfte Cargo-Version für Versionsabfrage und Startprotokoll. Build-/CI-Läufe erhöhen keine Version. Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben getrennt nachweisbar; noch kein veröffentlichtes Release.
 
 Die ersten Image-Versuche erfolgen im eigenen Branch `feature/raspi-image`. Sobald das Image am Referenz-Pi nachweislich für den Testbetrieb läuft, wird der geprüfte Stand per Merge nach `main` übernommen. Auf `main` sind automatische GitHub-Releases nach erfolgreichen Builds und Prüfungen für Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren vorgesehen. Reine Dokumentationsänderungen erzeugen weder Release noch Tag und benötigen keinen Image-Build. Gemischte Pushes mit release-relevanten Änderungen werden veröffentlicht. Branch-Pushes dienen Testartefakten. Versionsquelle bleibt `version.md`; Release-Tag ist `v<Projektversion>`.
 
@@ -259,7 +259,7 @@ Bei H1 bis H4 und H7 CPU-Auslastung, verfügbaren Arbeitsspeicher und verworfene
 
 ## Meilensteine
 
-Die verbindliche Planung mit Abhängigkeiten, Abschlusskriterien und Status steht zentral in [ROADMAP.md](ROADMAP.md#jellybox-client). M0 schafft die Entwicklungsbasis samt Versionsanbindung; M1 prüft Hardware, M2 den Serverzugang, M3 Streaming, M4 die vollständige Bedienung und M5 die Verteilung. Alle M-Meilensteine sind noch offen.
+Die verbindliche Planung mit Abhängigkeiten, Abschlusskriterien und Status steht zentral in [ROADMAP.md](ROADMAP.md#jellybox-client). M0 schafft die geprüfte Textdemo samt Entwicklungsbasis und Versionsanbindung; M1 prüft Hardware, M2 den Serverzugang, M3 Streaming, M4 die vollständige Bedienung und M5 die Verteilung. M1–M5 bleiben offen.
 
 Spätere Erweiterungen sind Suche, Favoriten, Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates.
 
@@ -381,16 +381,16 @@ Erhalte die portable Logik; LXC-/Windows-Laufzeittests sind verschoben.
 
 Im Projektordner ein PowerShell-Terminal öffnen. Auf Windows werden VS Code, Git und ein OpenSSH-Client für Steuerung und Übertragung benötigt. Rust/Cargo, rustfmt, Clippy und passende Linux-Build-Werkzeuge werden auf dem Pi eingerichtet. Windows-MSVC-Buildtools sind für diesen Entwicklungsweg keine Voraussetzung. Die Erweiterung rust-analyzer ist für die Navigation im Rust-Code hilfreich. Verbindungs- und Zielangaben siehe [Entwicklungsanleitung](docs/DEVELOPMENT.md).
 
-### Vorgesehene Prüfungen nach M0
+### Native M0-Prüfungen und Demo
 
 ```bash
-cargo fmt --all -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test --all-targets
-cargo run -- --demo
+python3 tools/cargo.py fmt --all -- --check
+python3 tools/cargo.py clippy --all-targets --locked --offline -- -D warnings
+python3 tools/cargo.py test --all-targets --locked --offline
+python3 tools/cargo.py run --locked --offline -- --demo
 ```
 
-Diese Befehle werden in der SSH-Sitzung im bestätigten Projektverzeichnis auf dem Pi ausgeführt und setzen das anzulegende Cargo-Projekt voraus. Ein erfolgreicher Demo-Test bestätigt die Bedienlogik. Hardwaredecodierung und CEC sind zusätzlich am Pi zu prüfen. Für jeden weiteren Meilenstein Tests ergänzen und Version, Timeline sowie tatsächlichen Installationsstand aktualisieren.
+Diese Befehle laufen in der SSH-Sitzung im übertragenen Quellverzeichnis auf dem Pi. Der Einstieg prüft Version und Lockdatei vor Cargo. Bedienbefehle und Versionspflege stehen in der [M0-Anleitung](docs/M0.md). Ein erfolgreicher Demo-Test bestätigt die Bedienlogik; Hardwaredecodierung und CEC sind zusätzlich am Pi zu prüfen.
 
 ## Projektgrafiken
 

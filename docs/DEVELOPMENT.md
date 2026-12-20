@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 20.12.2026 · lokale Anmeldung möglich, Entwicklungszugang noch offen.** JellyBox wird ab M0 nativ auf einem Raspberry Pi 4 Model B mit 2 GB RAM gebaut, ausgeführt und getestet. LXC-Tests sind auf später verschoben. VS Code, Git und Codex können auf Windows bleiben; PowerShell mit SSH/SCP steuert den Pi. Die hardwareunabhängige Architektur bleibt erhalten, auch wenn portable Laufzeittests zunächst ausschließlich auf dem Pi stattfinden.
+**Stand: 20.12.2026 · Entwicklungszugang und native M0-Textdemo geprüft.** JellyBox wird nativ auf dem bestätigten Raspberry Pi 4 gebaut und getestet; Referenzziel ist Pi 4 mit 2 GB RAM. VS Code, Git und Codex bleiben auf Windows, PowerShell mit SSH/SCP steuert den Pi. Hardwareunabhängige Logik und Pi-Adapter bleiben getrennt. LXC-/Windows-Anwendungslaufzeittests sind verschoben. Start und Bedienung: [M0-Anleitung](M0.md).
 
 ## 1. Arbeitsplatz und Grundsystem
 
@@ -44,7 +44,7 @@ Nachfolgend zeigt IMG_1438 nun Ethernet `UP` mit LAN-Adresse und einer per DHCP 
    Dieser Aufruf liest nur die öffentliche Hostschlüsseldatei; er erzeugt oder ändert keinen Schlüssel. Fehlt die Datei, den Fehler als Befund melden und anschließend den SSH-Einrichtungsstand klären. Keine privaten Schlüsseldateien ausgeben.
 6. Danach SSH-Zugang gemäß Abschnitt 2 konkret bestätigen und gegebenenfalls gesondert einrichten. Vor erster Verbindung den lokal gelesenen Host-Fingerprint vergleichen, Zugang, Projekt-/Installationspfade und späteren Dienst festhalten. Erst nach DEV01/DEV02 die native Rust-Entwicklungsbasis und M0 fortsetzen.
 
-Die Ausgaben von `ip -br address`, `ip route` und der Gerätediagnose sind inzwischen im Nutzerfoto geprüft. Die Diagnose zeigt Debian GNU/Linux 13 (trixie), Root-Dateisystem 29G mit 24G frei sowie Buildmarker 0.0.9 mit dem zum lokalen Full-HD-Artefakt passenden Quellfingerabdruck. Der öffentliche Host-Fingerprint ist inzwischen vollständig im Foto gelesen; Dienststatus und Port noch nicht bestätigt. Benutzeranlage und erneuter lokaler Start ersetzen weder SSH nach Neustart noch eine PowerManager-/Full-Shutdown-Abnahme.
+Die Ausgaben von `ip -br address`, `ip route` und der Gerätediagnose sind inzwischen im Nutzerfoto geprüft. Die Diagnose zeigt Debian GNU/Linux 13 (trixie), Root-Dateisystem 29G mit 24G frei sowie Buildmarker 0.0.9 mit dem zum lokalen Full-HD-Artefakt passenden Quellfingerabdruck. SSH-Port 22 ist inzwischen bestätigt und erreichbar, der öffentliche Hostschlüssel mit dem Foto verglichen. Benutzeranlage und erneuter lokaler Start ersetzen weder SSH nach Neustart noch eine PowerManager-/Full-Shutdown-Abnahme.
 
 ### TV-Randbeschnitt und oeffentlicher Host-Fingerprint
 
@@ -66,21 +66,21 @@ Nach lesbarer Bildanpassung zusätzlich den vollständigen Dienststatus erfassen
 systemctl is-active ssh
 ```
 
-Ein eventuell in der abgeschnittenen Diagnose sichtbares Wortende reicht nicht zur Unterscheidung von aktiv und inaktiv. Bisher kein SSH-Verbindungsversuch durch Codex und keine Änderung an Schlüsseldateien, Dateirechten oder Dienstkonfiguration.
+Ein eventuell in der abgeschnittenen Diagnose sichtbares Wortende reicht nicht zur Unterscheidung von aktiv und inaktiv. Der Nutzer meldete anschließend inaktiv; die Aktivierung wurde angeleitet. Inzwischen sind active/enabled und die erfolgreiche SSH-Rückkehr nach Nutzerneustart nachgewiesen. Die Schlüsseleinrichtung ist im folgenden Abschnitt dokumentiert.
 
 **Aktuelle Nutzerentscheidung:** Links und rechts wird jetzt alles angezeigt. Oben und unten bleibt Beschnitt, den der Nutzer für den aktuellen Stand ausdrücklich akzeptiert. Dafür keine weitere Bildkorrektur verlangen. Das ist die Annahme der derzeitigen Konsole; die spätere grafische Oberfläche und ihre Fokusrahmen werden in den vorgesehenen UI-Prüfungen beurteilt.
 
-IMG_1446 zeigt am Ende den erfolgreichen vollständigen Fingerprint-Aufruf. ED25519-Vergleichswert und Quellfoto sind ausschließlich lokal unter `.local/` erfasst. Frühere Benutzerschlüsselerzeugung oder Fehlermeldungen nicht mit dieser letzten erfolgreichen Host-Fingerprint-Ausgabe verwechseln. Noch kein Vergleich mit einem über das Netzwerk gelieferten Server-Schlüssel.
+IMG_1446 zeigt am Ende den erfolgreichen vollständigen Fingerprint-Aufruf. ED25519-Vergleichswert und Quellfoto sind ausschließlich lokal unter `.local/` erfasst. Frühere Benutzerschlüsselerzeugung oder Fehlermeldungen nicht mit dieser letzten erfolgreichen Host-Fingerprint-Ausgabe verwechseln. Der Netzwerkvergleich ist inzwischen erfolgreich: Die erste Fotoabschrift enthielt Zeichenfehler, die anhand eines vergrößerten Ausschnitts korrigiert wurden. Erst danach wurde eine Anmeldung mit strenger Hostprüfung versucht.
 
 ## 2. SSH-Zugang für Codex
 
-Codex soll über PowerShell `ssh` für Remote-Befehle und `scp` für Übertragungen verwenden können. Beide Programme sind am Windows-Arbeitsplatz am 19.12.2026 gefunden worden; eine Verbindung zu einem Pi wurde noch nicht getestet. SSH ermöglicht Remote-Terminalzugriff, SCP Dateitransfer. Siehe [Raspberry-Pi-Fernzugriff](https://www.raspberrypi.com/documentation/computers/remote-access.html#ssh) und [Windows-OpenSSH](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview).
+Codex verwendet PowerShell mit Windows-OpenSSH für Remote-Befehle und später SCP für Übertragungen. Nichtinteraktive Schlüsselanmeldung mit strenger Hostprüfung am 20.12.2026 erfolgreich; der entsperrte JellyBox-Schlüssel ist im Windows-Agent verfügbar. Siehe [Raspberry-Pi-Fernzugriff](https://www.raspberrypi.com/documentation/computers/remote-access.html#ssh) und [Windows-OpenSSH](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh-overview).
 
-Vor der ersten Verbindung gemeinsam festhalten: Hostname/IP oder SSH-Alias, Port, Benutzer, Schlüsselnutzung, bestätigter Host-Fingerprint, Pi-Projektverzeichnis, Release-/Installationsverzeichnis und späterer Dienstname. Keine Adressen, Benutzer oder Zielpfade raten. Rechnerbezogene Angaben in einer lokalen, von Git ausgeschlossenen Projektkonfiguration oder der lokalen SSH-Konfiguration speichern; die konkrete Projektkonfigurationsdatei samt Git-Ausschluss entsteht erst bei Einrichtung. Zugangsdaten und private Schlüssel gehören nicht in Repository, Timeline oder Chat.
+Vor der ersten Anmeldung gemeinsam festhalten: Hostname/IP oder SSH-Alias, Port, Benutzer, Schlüsselnutzung, bestätigter Host-Fingerprint, Pi-Projektverzeichnis, Release-/Installationsverzeichnis und späterer Dienstname. Keine Adressen, Benutzer oder Zielpfade raten. Rechnerbezogene Angaben sind inzwischen in der von Git ausgeschlossenen `.local/pi-development.json` gespeichert. Zugangsdaten und private Schlüssel gehören nicht in Repository, Timeline oder Chat.
 
 Für selbstständige Abläufe Schlüsselanmeldung mit lokal verfügbarem Schlüssel beziehungsweise entsperrtem SSH-Agent vorsehen. Der Nutzer richtet die Schlüsselverfügbarkeit ein; ein notwendiger Entsperrdialog bleibt ein interaktiver Schritt. Den ersten Host-Fingerprint über den lokalen Pi-Zugang prüfen und anschließend die Hostprüfung beibehalten. Ein geänderter Fingerprint wird geklärt, nicht automatisch akzeptiert.
 
-Aktuell fehlen vor der ersten Verbindung noch vollständiger Dienststatus, Port, Anmeldeart und bestätigte Arbeitsziele. Die nächsten angeforderten lokalen Leseaufrufe lauten:
+Für spätere Statusprüfungen stehen diese lokalen Leseaufrufe zur Verfügung; der Port und die aktuelle Netzwerkantwort sind bereits bestätigt:
 
 ```bash
 systemctl is-active ssh
@@ -89,7 +89,25 @@ sudo /usr/sbin/sshd -T | grep '^port '
 
 `sshd -T` prüft die Konfiguration, gibt wirksame Einstellungen aus und beendet sich; es startet keinen Server. Quelle: [OpenSSH-Handbuch](https://man.openbsd.org/sshd#T). Ein sudo-Kennwort nur lokal am Pi eingeben. Fehlermeldungen ebenfalls als Befund melden, keine Aktivierung oder Konfigurationsänderung daraus ableiten.
 
-Ein Vorschlag für Quell-, Versions- und Aktivierungspfad unter dem Benutzer-Home sowie den späteren Dienstnamen ist lokal vorbereitet und dem Nutzer zur Bestätigung vorgelegt. Er gilt noch nicht als freigegeben, Verzeichnisse wurden nicht angelegt. M0 läuft zunächst ohne Dienst. Vor Netzwerkzugriff erst diese Angaben klären, anschließend den Server-Schlüssel mit dem am Pi gelesenen Vergleichswert prüfen und die Anmeldung einrichten.
+Der Nutzer hat Quell-, Versions- und Aktivierungspfad unter seinem Home sowie den späteren Dienstnamen ausdrücklich bestätigt. Konkrete Werte lokal gespeichert. Quell-/Releaseordner inzwischen angelegt und als beschreibbar geprüft; Aktivierungspfad und Dienst noch nicht eingerichtet. M0 läuft zunächst ohne Dienst. Der öffentliche Server-Schlüssel wurde vor der Anmeldung mit dem Foto verglichen. Nach anfänglich fehlender Authentisierung funktioniert jetzt `BatchMode=yes` mit `StrictHostKeyChecking=yes`, lokaler geprüfter Hostschlüsseldatei, `IdentitiesOnly=yes` und öffentlicher JellyBox-Identitätsdatei; der Windows-Agent übernimmt die Signatur.
+
+Interaktive Passwortanmeldung, anschließende ED25519-Schlüsselerstellung außerhalb des Repositories und Eintrag am Pi unter Erhalt vorhandener authorized_keys-Einträge sind belegt. Nach lokalem Entsperren durch den Nutzer stimmt die vom Windows-Agent angezeigte Identität mit dem zuvor geprüften öffentlichen Schlüssel überein. Mehrere nichtinteraktive Remote-Aufrufe erfolgreich; keine privaten Schlüsseldateien ausgegeben oder in das Repository kopiert.
+
+Beim öffentlichen Schlüsselabruf meldete das mitgelieferte Windows-OpenSSH 9.5 einen KEX-Kompatibilitätsfehler. Der bereits vorhandene Git-OpenSSH-Client 10.2 konnte den Schlüssel abrufen und wurde auch für den Anmeldeversuch verwendet. Keine Algorithmen oder Servereinstellungen verändert.
+
+Für den Windows-Agent native Windows-Programme verwenden. Der Dienst läuft inzwischen mit automatischem Start; Schlüsselidentität und Anmeldung sind tatsächlich geprüft. Bei später fehlender Schlüsselverfügbarkeit entsperrt der Nutzer selbst mit Windows-ssh-add. Vorgehen nach [Microsofts Schlüsselverwaltung](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_keymanagement). Ein Dienststart allein ist kein Zugangsnachweis.
+
+**Einrichtung abgeschlossen:** SSH ist active/enabled; DNS und HTTPS zum Debian-Paketserver funktionieren. Der Nutzer hat nach schreibfreier Paketprüfung Rust/Cargo, rustfmt, Clippy und Git installiert und neu gestartet. Danach nichtinteraktives SSH mit neuer Bootkennung und unverändertem Grundsystem-Buildmarker nachgewiesen. Toolchain: ARM64-Rust/Cargo 1.85.1, rustfmt 1.8.0, Clippy 0.1.85, Git 2.47.3 und Python 3.13.5. DEV01/DEV02 erfüllt. Sudo verlangt weiterhin das lokal eingegebene Pi-Passwort; keine sudo-Regeln ändern.
+
+Verwendeter Einrichtungsbefehl als Referenz, nicht bei normalen App-Tests erneut ausführen:
+
+```bash
+sudo apt update &&
+sudo apt install -y --no-install-recommends cargo rustc rustfmt rust-clippy git &&
+sudo reboot
+```
+
+Nur in der Pi-Sitzung ausführen; sudo-Passwort lokal eingeben. Die Verkettung stoppt bei einem Fehler. Kein vollständiges OS-Upgrade und kein Kartenschreiben; Rust-Werkzeuge werden für die folgende native M0-Entwicklung installiert.
 
 Ein normaler Entwicklungsbenutzer baut und testet die Anwendung. Privilegierte Aktionen werden auf die benötigte Einrichtung, Installation und Dienststeuerung begrenzt; kein allgemeiner passwortloser Root-Zugang als Voraussetzung. Konkrete Rechte beim Einrichten prüfen, nicht ungeprüft annehmen. Codex benötigt außerdem Netzwerkzugang aus seiner jeweiligen Ausführungsumgebung; eine Sandbox kann dafür eine zusätzliche Freigabe erfordern.
 
@@ -111,11 +129,11 @@ Codex kann Kommandos, Logs und geeignete maschinelle Prüfungen auswerten. SSH a
 
 ## 4. Automatische Versionierung und Timeline
 
-**Zentrale Versionsquelle angelegt; Automatik und App-Anbindung noch nicht implementiert.** [version.md](../version.md) ist die einzige redaktionelle Quelle der Projektversion für Dokumentation, Build und App. Die dort festgelegten Fortschreibungs- und Synchronisierungsregeln sind verbindlich. Mit M0 übernimmt `package.version` im einzigen `Cargo.toml` den daraus abgeleiteten Wert; Cargo ist keine zweite redaktionelle Versionsquelle. Keine zusätzliche `version.py` oder hart codierte App-Version anlegen.
+**In M0 implementiert und nativ geprüft.** [version.md](../version.md) ist die einzige redaktionelle Quelle für Dokumentation, Build und App. `tools/project_version.py prepare` synchronisiert daraus `Cargo.toml`, den eigenen Cargo.lock-Eintrag und die Timeline. Cargo ist keine zweite redaktionelle Versionsquelle. Anleitung: [M0-Versionspflege](M0.md#version-und-timeline-vorbereiten).
 
-Für den ersten M0-Softwarestand ist `0.1.0` vorgesehen. Bereits die aktuelle Dokumentationsbasis trägt eine Projektversion; sie bedeutet keinen Software-Release. Bis M0 wird die Fortschreibung manuell als zusammengehörige Änderung durchgeführt. Später erhöht der geplante Ablauf bei einem neuen abgeschlossenen Änderungspaket einschließlich Dokumentation standardmäßig automatisch die Patchnummer in `version.md`. Neue Funktionsetappen oder inkompatible Änderungen werden bewusst Minor/Major zugeordnet. Wiederholungen unveränderter Builds, Tests oder Transfers erzeugen keine neue Version; Versuche erhalten eigene Zeitstempel und Ergebnisse. Frühere unversionierte Planungsstände bleiben historisch erhalten.
+Ein neues benanntes Änderungspaket erhöht standardmäßig Patch, bewusst mit Minor/Major für Etappen beziehungsweise inkompatible Änderungen. Das Werkzeug wird vor dem Build ausdrücklich aufgerufen; identische Paket-ID und Angaben sind eine schreibfreie Wiederholung. `--amend` ist auf den noch offenen aktuellen Eintrag begrenzt. Abgeschlossene Einträge erhalten neue Paket-IDs. Builds, CI und Transfers erhöhen keine Version; Quellstände und Versuche werden separat erfasst.
 
-Ein späteres gemeinsames Werkzeug bereitet `version.md`, die abgeleiteten Cargo-Angaben einschließlich des eigenen Cargo.lock-Paketeintrags und den Eintrag in [Timeline.md](../Timeline.md) konsistent vor. Sein schreibfreier Prüfmodus muss vor Builds fehlende, ungültige oder abweichende Versionsangaben ablehnen. Bei Fehlern darf kein halbfertiger Versionsstand verbleiben. Der Ablauf darf weder durch einen erneuten CI-Lauf noch durch seinen eigenen Timeline-Eintrag eine weitere Erhöhung auslösen. Bereits abgeschlossene oder ausgelieferte Versionen dürfen nicht mit anderen Inhalten überschrieben werden. Änderungen am selben noch offenen Kandidaten und erneute Testversuche bleiben durch Quellstand und Versuch getrennt nachvollziehbar.
+`check` lehnt fehlende, ungültige oder abweichende Angaben schreibfrei ab. Der verbindliche Build-/Prüfeinstieg `tools/cargo.py` prüft vor Cargo, damit Cargo keine Lockdatei-Abweichung verdeckt; `build.rs` prüft zusätzlich. Vorbereitung validiert und stagiert alle Ausgaben vor Dateiersatz, eine exklusive Lockdatei verhindert parallele Vorbereitung. Rollback bei ersetzungsbedingtem Fehler, Wiederholung und Abbruch vor Cargo sind getestet. Grenzen bei System-/Prozessabbruch stehen in der M0-Anleitung; keinen stromausfallsicheren Mehrdatei-Commit behaupten.
 
 Der Timeline-Eintrag wird von Codex mit dem tatsächlichen Änderungstext versorgt und im gemeinsamen Ablauf automatisch angelegt beziehungsweise aktualisiert. Er enthält mindestens Datum/Uhrzeit mit Zeitzone, konkrete Projektversion, Änderungen mit Grund, Git-/Quellstand, Prüfungen, Übertragungs-/Installationsstatus, Rückkehrversuch und offene Nachtests. Hostnamen, Adressen und Zugangsdaten durch eine unkritische Zielkennung ersetzen. Automatische Nummerierung ersetzt keine inhaltlich korrekte Änderungsbeschreibung.
 
@@ -123,7 +141,7 @@ Die gebaute Anwendung übernimmt den aus `version.md` synchronisierten und gepr�
 
 ## 5. Frühe Images und spätere Tests
 
-Die Bedienung von Raspberry Pi Imager für Einsteiger steht in [SD_KARTE_SCHREIBEN.md](SD_KARTE_SCHREIBEN.md); der [technische Image-Build](IMAGE_BUILD.md) bleibt davon getrennt. Der Nutzer hat den Schreibabschluss und danach den Boot bis zur Benutzereinrichtung am Samsung-TV belegt. Lesbarkeit und Abschluss der Einrichtung sowie vollständige Verifikation sind noch offen; siehe [TV-Start](SD_KARTE_SCHREIBEN.md#erster-start-am-samsung-tv-textdialog-zu-klein).
+Die Bedienung von Raspberry Pi Imager für Einsteiger steht in [SD_KARTE_SCHREIBEN.md](SD_KARTE_SCHREIBEN.md); der [technische Image-Build](IMAGE_BUILD.md) bleibt davon getrennt. Benutzeranlage, lokale Startfolge, akzeptiertes Konsolenbild und SSH nach Neustart sind inzwischen belegt. Vollständige ursprüngliche Imager-Verifikation und spätere Grafik-/Hardwareabnahmen bleiben separat offen.
 
 Die ersten Versuche für ein bootfähiges SD-Testimage und die Release-Automatik werden im Branch `feature/raspi-image` durchgeführt. Ein frühes Grundsystem-Image darf zunächst ohne JellyBox-App entstehen; dies ist ausdrücklich zu kennzeichnen. Das Entwicklungsgrundsystem benötigt vor Anwendungsentwicklung den bestätigten SSH-Zugang; dafür muss nicht auf den eigenen Image-Workflow gewartet werden. Anwendungsbuilds und Funktionstests erfolgen im festgelegten Entwicklungsablauf auf dem Pi. Ein späterer Image-Build darf einen exakt zugeordneten dort getesteten Anwendungsstand übernehmen. GitHub-Läufe gelten nicht als Ersatz für Zielgerätetests.
 
@@ -131,11 +149,11 @@ Lokal bleiben die vier letzten erfolgreichen Testimages erhalten; ein erfolgreic
 
 Ein Entwicklungsimage muss den SSH-Dienst bereitstellen und die gerätespezifische Zugangseinrichtung ermöglichen. Benutzer, freigegebener öffentlicher Schlüssel und Netzwerk werden bei der Geräteinbetriebnahme gesetzt; keine privaten Schlüssel, universellen Passwörter oder gemeinsamen SSH-Hostschlüssel in das generische Image aufnehmen. Erstinstallation und Wiederherstellung per Image bleiben vom laufenden SSH-Anwendungsupdate getrennt. A/B-Systemupdates mit Bootprüfung sind eine spätere eigene Entscheidung vor dem endgültigen Partitionslayout.
 
-LXC-Tests und Windows-Laufzeittests werden jetzt nicht aufgebaut und blockieren M0–M5 nicht. MakerLab-InfoBox bleibt ein möglicher zukünftiger Variantenentwurf außerhalb dieses Projekts. Dafür werden hier weder Entwicklungsumgebung, LXC-Server, Profil, Integration noch Tests eingerichtet. Klare Modulgrenzen dürfen spätere Wiederverwendung erleichtern; allein daraus entsteht kein zusätzlicher Entwicklungsauftrag. Image-Buildwerkzeuge, Änderungsklassifikation und Branch-Testworkflow sind jetzt lokal implementiert; siehe [Image-Build](IMAGE_BUILD.md). Die Image-Dateibearbeitung und Werkzeugtests in Ubuntu-WSL sind keine ARM-App-Laufzeittests. Cargo-Versionsautomatik, Main-Release-Workflow, Übertragungsskript und SSH-Konfiguration bleiben offen.
+LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockieren M0–M5 nicht. MakerLab-InfoBox bleibt außerhalb dieses Projekts. Image-Werkzeuge und Branch-Testworkflow sind lokal implementiert. M0-Versionspflege und nativer SSH/SCP-Testablauf sind geprüft; konkrete Verbindung und Quellmanifeste bleiben lokal. Main-Release-Workflow, allgemeines Update-/Rückkehrskript und Dienstinstallation bleiben offen.
 
 ## 6. Offene Einrichtung und Abnahme
 
-Lokale Einrichtung/Startfolge, LAN-Adresse/Standardroute sowie die gezeigte Modell-/RAM-/OS-Diagnose und Buildmarker 0.0.9 sind belegt. Konsolenbild akzeptiert und öffentlicher Host-Fingerprint gelesen. Noch fehlen Netzwerkvergleich dieses Fingerprints, vollständiger SSH-Status/Port und Zugang, Schlüssel-/Agent-Verfügbarkeit, bestätigte Arbeitsziele und Dienstrechte sowie DNS/Internet, gemessene aktive Auflösung und Audio-/CEC-Fähigkeiten. Keine Pi-Befehle durch Codex ausgeführt. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10; der [aktuelle Vorbereitungsstand](TEST_PLAN.md#20-konsolenbild-akzeptiert-und-host-fingerprint-gelesen) ist separat erfasst. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
+DEV01–DEV03 und DEV09 sind für die native M0-Textdemo nachgewiesen. M0 ist in getrenntem Quellsnapshot gebaut und als Terminal-Prüfartefakt separat abgelegt; kein Dienst oder Aktivierungspfad eingerichtet. Grundsystem-Buildmarker bleibt 0.0.9. DEV04–DEV08, vollständige DEV10-/Image-Abnahme, aktive Auflösung sowie Decoder, Ton, CEC und grafische Oberfläche bleiben offen. Details im [M0-Prüfstand](TEST_PLAN.md#23-neustartnachweis-und-native-m0-textdemo), nächster Versuch unter [H1](hardware-tests.md#kleinster-naechster-versuch-fuer-h1).
 
 ## 7. Branches und automatische Releases
 

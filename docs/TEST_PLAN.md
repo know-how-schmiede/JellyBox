@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 20.12.2026.** Dieser Prüfplan unterscheidet Dokumentation, Buildwerkzeuge und spätere Software-, Hardware- und Nutzerabnahmen. Es gibt erste Image-Werkzeuge und ein lokal geprüftes Grundsystem-Testimage ohne JellyBox-App. Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren sind inzwischen bestätigt; Netzwerk/SSH noch offen, siehe Abschnitt 17. M0–M5 und P1–P5 sind offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
+**Stand: 20.12.2026.** Dieser Prüfplan unterscheidet Grundsystem, M0-Textdemo, Buildwerkzeuge und spätere Hardwareabnahmen. Entwicklungszugang einschließlich SSH nach Neustart sowie native M0-Prüfungen sind nachgewiesen; siehe Abschnitt 23. M0 ist als Terminaldemo abgenommen. M1–M5 und P1–P5 bleiben offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
 
 ## 1. Umfang des ursprünglichen Auftrags
 
@@ -306,3 +306,60 @@ Prüfstand: Dokumentationsversion `0.0.14`, 20.12.2026, Branch `feature/raspi-im
 | Dokumentation | Nutzerakzeptanz, erfolgreicher Fingerprint-Aufruf und offene Bestätigungen nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 231 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokales Geräteprofil, Fingerprint-Format und Git-Ausschluss geprüft |
 
 Kein Netzwerkzugriff auf den Pi, keine Aktivierung oder Änderung des SSH-Dienstes, keine Erzeugung eines Windows-Zugangsschlüssels, kein Lesen privater Schlüsseldateien und keine Pfadanlage durch Codex. Keine Installation oder neues Image, kein Push/Merge/Release. M0 wartet auf den bestätigten Entwicklungszugang.
+
+## 21. SSH-Port, Hostschluessel und Arbeitsziele
+
+Prüfstand: Dokumentationsversion `0.0.15`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `40f81e3`. Zielkennung development-pi-01; konkrete Verbindungsdaten und bestätigte Pfade ausschließlich lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 · Port und Erreichbarkeit | Nutzer bestätigt Port 22; öffentlicher SSH-Schlüsselabruf vom Windows-Rechner erfolgreich. Frühere Inaktivmeldung damit für den aktuellen Netzwerkzustand überholt; Neustartpersistenz offen |
+| DEV01 · Hostschlüssel | Erste Fotoabschrift enthielt Zeichenfehler. IMG_1446 vergrößert erneut gelesen; korrigierter ED25519-Fingerprint stimmt exakt mit dem Netzwerk-Schlüssel überein. Vor Klärung kein Login versucht |
+| DEV01 · Client | Windows-OpenSSH 9.5: öffentlicher Schlüsselabruf mit KEX-Kompatibilitätsfehler. Vorhandenes Git-OpenSSH 10.2: Abruf erfolgreich; keine Algorithmus- oder Serveränderung |
+| DEV01 · Arbeitsziele | Nutzer bestätigt vorgeschlagene Quell-/Release-/Aktivierungspfade und späteren Dienst. Lokal gespeichert, noch nicht angelegt; M0 ohne Dienst |
+| DEV01 / DEV02 · Authentisierung | Login mit BatchMode und strenger Hostprüfung versucht: Permission denied (publickey,password). Keine erfolgreiche Authentisierung, keine Remote-Befehle. Interaktive Anmeldung und Windows-Schlüsselzugang noch einzurichten |
+| DEV01 · nachfolgender Nutzerlogin | Eingefügtes Terminalprotokoll belegt erfolgreiche Passwortanmeldung vom Windows-PC mit strenger Hostprüfung. Automatische Schlüsselanmeldung und Agent-Verfügbarkeit bleiben offen; noch kein JellyBox-Schlüssel erzeugt oder installiert |
+| DEV01 · nachfolgende Schlüsselerstellung | Nutzer bestätigt eigenen Windows-JellyBox-Schlüssel; öffentliche ED25519-Datei mit ssh-keygen geprüft. Pfad/Fingerprint nur lokal gespeichert. Privater Schlüssel nicht ausgegeben; Eintrag am Pi, Agent-Verfügbarkeit und erfolgreiche Schlüsselanmeldung weiterhin offen |
+| DEV01 · nachfolgender Schlüsseleintrag | Nutzerprotokoll bestätigt Eintrag. Windows-SSH mit strenger Hostprüfung meldet Server accepts key für die öffentliche JellyBox-Identität. Ohne Agent scheitert die Signatur; öffentliche Datei liefert beim privaten Ladeversuch erwartbar invalid format. Keine abgeschlossene Anmeldung oder Remote-Befehle |
+| DEV01 · Windows-Agent | Vorhandener Dienst Disabled/Stopped. Versuch, auf Manual umzustellen und zu starten, bei Set-Service durch Windows mit Zugriff verweigert abgebrochen; Zustand unverändert. Erhöhter Start durch Nutzer und anschließendes ssh-add in normaler Nutzersitzung ausstehend |
+| Verbleibende Nachweise | SSH nach Neustart, DNS/Internet, Rechte und spätere Build-/Updateprüfungen offen; DEV01/DEV02 nicht vollständig bestanden |
+| Dokumentation | 14 Markdown-Dateien ohne Lint-Befund; 232 lokale Verweise samt Ankern, 7 Diagramme und TOML-/JSON-Beispiele erfolgreich geprüft. Git-Diff ohne Formatfehler; lokales JSON lesbar und Geräteprofil/öffentliche Schlüsseldatei von Git ausgeschlossen |
+
+Keine privaten Schlüsseldateien gelesen oder angefordert, keine Schlüssel-/SSH-Konfiguration verändert und keine Verzeichnisse auf dem Pi angelegt. Kein Image-Build, keine Installation und kein Push/Merge/Release. M0 bleibt offen.
+
+## 22. Nichtinteraktive Schluesselanmeldung und Pi-Vorbereitung
+
+Prüfstand: Dokumentationsversion `0.0.15`, 20.12.2026, 15:51–15:53 CET, Fortsetzung desselben offenen Einrichtungspakets auf `feature/raspi-image`, Basis `40f81e3`. Zielkennung development-pi-01; konkrete Verbindungsdaten, Bootkennung und Pfade ausschließlich lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 · Agent und Schlüsselanmeldung | Windows-Agent Running/Automatic; ssh-add-Fingerprint stimmt mit öffentlichem JellyBox-Schlüssel überein. Nichtinteraktive SSH-Aufrufe mit BatchMode, strenger Hostprüfung und festgelegter öffentlicher Identität erfolgreich. Benutzer, Host und Home entsprechen bestätigtem Gerät; DEV01 nachgewiesen |
+| DEV01 · Netzwerk und Dienst | SSH active/enabled; DNS-Auflösung des Debian-Paketservers und HTTPS-Antwort HTTP/2 200 erfolgreich |
+| DEV01 · Arbeitsordner | Bestätigte Quell-/Releaseordner angelegt, Eigentümer Entwicklungsbenutzer und beschreibbar. Aktivierungspfad/Dienst nicht eingerichtet; keine App übertragen |
+| DEV02 · Ausgangspunkt | Bootkennung und Buildmarker vor Neustart lokal erfasst. Remote-Marker bestätigt 0.0.9, bootstrap-only ohne App und bekannten Quellfingerabdruck. SSH nach Neustart noch nicht geprüft |
+| DEV03 · Werkzeuge und Ressourcen | ARM64; 1,8 GiB OS-sichtbarer RAM, 169 MiB benutzt, 1,6 GiB verfügbar; Root-Dateisystem 29G mit 24G frei. Systemmessung vor App-Build. Build-essential installiert, Rust/Cargo/rustfmt/Clippy/Git fehlen |
+| Einrichtung und Rechte | Paketinstallation mit apt-get -s --no-install-recommends erfolgreich simuliert: 16 neue Pakete, keine Entfernung oder Aktualisierung im geprüften Plan. Keine echte Paketinstallation. sudo -n true erfordert Passwort; Nutzer muss Installation/Neustart lokal ausführen. Keine sudo-Änderung |
+| Dokumentation | 14 Markdown-Dateien ohne Lint-Befund; 233 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft. Git-Diff ohne Formatfehler; Geräteprofil und Buildmarker-Vergleichsdatei von Git ausgeschlossen |
+
+Keine App erstellt oder übertragen, kein neuer Image-Build, keine Release-Aktivierung und kein Push/Merge/Release. DEV02/DEV03 und M0 bleiben offen. Nach Nutzerneustart SSH ohne lokalen Login, Bootkennung, Buildmarker und tatsächliche Werkzeugversionen prüfen.
+
+## 23. Neustartnachweis und native M0-Textdemo
+
+Prüfstand: `0.1.0`, 20.12.2026, 15:58–16:14 CET, Branch `feature/raspi-image`, Basis `40f81e3` plus Arbeitsbaum. Zielkennung development-pi-01. Vollständiges SHA-256-Dateimanifest nach SCP geprüft; endgültiger Snapshot `m0-d03c5ce0f8376ed4`. Rust-/Werkzeugquellhash einschließlich Versionswert, ohne Dokumentationsinhalt: `3cbc7bfa9c862a34f0a0109d21e08073eea2ae74ff2b867d16e2fb74e19bf0b2`. Konkrete Zielpfade und Logs lokal erfasst. Abschließende Dokumentationsänderungen verändern diesen geprüften Code nicht.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 / DEV02 · Neustart | Nutzer meldet Neustart nach Paketinstallation. Nichtinteraktives SSH mit strenger Hostprüfung erfolgreich, Bootkennung verschieden vom Ausgangspunkt, SSH active/enabled, Grundsystem-Buildmarker weiter 0.0.9 und gleicher Quellfingerabdruck. SSH ohne lokale Neuanmeldung nachgewiesen |
+| DEV03 · native Werkzeuge | aarch64-unknown-linux-gnu; Rust/Cargo 1.85.1, rustfmt 1.8.0, Clippy 0.1.85, Git 2.47.3, Python 3.13.5. Windows dient Bearbeitung und SSH/SCP, keine Windows-/LXC-Rust-Ausführung |
+| DEV03 · Format und Lint | Über tools/cargo.py vorab Versionsprüfung; cargo fmt --all -- --check und cargo clippy --all-targets --locked --offline -- -D warnings erfolgreich |
+| DEV03 · Rust-Tests | cargo test --all-targets --locked --offline: 12 Bibliotheks- und 4 CLI-Integrationstests bestanden. Leere Listen, obere/untere Grenzen ohne Umlauf, Auswahl, Rückkehr mit erhaltenem Fokus, Playerleiste, Pause/Fortsetzen und verschiedene Stopp-/Endereignisse geprüft |
+| DEV03 · Textdemo | Automatischer Durchlauf mit Auswahl, Details, Start, Pause, Fortsetzen, Stopp und regulärem Ende erfolgreich. Unbekannte Befehle, leere Mediathek, quit und EOF in CLI-Tests erfasst. Keine echten Server oder Grafik-/Videoabhängigkeiten |
+| DEV09 · Versionspflege | 14 Python-Tests auf dem Pi bestanden: ungültige/fehlende/mehrfache Quelle, Cargo-Abweichungen, unveränderte Wiederholung, Änderung derselben offenen Etappe, Schutz älterer Einträge, explizite Synchronisierung und Rollback bei simuliertem Dateiersatzfehler |
+| DEV09 · Buildschutz | Abweichende Lockdatei wird vor Cargo abgewiesen, Dateien bleiben unverändert und Cargo wird nicht ausgeführt. Cargo-Fehlerstatus wird weitergegeben. Der schreibfreie Check ist auch in build.rs eingebunden; automatische Versions-/Timeline-Fortschreibung nur durch ausdrücklichen prepare-Aufruf |
+| DEV09 · eingebettete Version | --version und Demo-Start melden JellyBox – Version 0.1.0, gleich version.md/Cargo. Integrationstest startet Binärdatei außerhalb des Repositorys |
+| Artefakt | Optimierter nativer Build erfolgreich, Binärdatei 552 KiB laut du. Separat im bestätigten Releasepfad als M0-Prüfartefakt abgelegt, mit Quellmanifest und Buildnachweis. Binärvergleich identisch; --version und Demo-Start auch dort erfolgreich. Binär-SHA-256: 30703ed95011c55566f25de4fbb2abc0dd64236ba5196a937c9ed4715408e12e |
+| Ressourcen | Wartende Release-Textdemo in /proc gemessen: VmRSS 1668 KiB. Automatischer Kurzablauf ca. 0,012 s. System danach 1,8 GiB OS-RAM, 222 MiB belegt, 1,6 GiB verfügbar. Einzelmessung der kleinen Textdemo, keine Grafik-/Video- oder Dauermessung |
+| Grenzen | Kein Dienst, Autostart oder Aktivierungspfad eingerichtet. DEV04–DEV08, vollständige DEV10-/Image-Abnahme, H1–H7 und Release-/Main-Workflow bleiben offen. Texttests belegen keine TV-Grafik, Decodierung, Ton oder CEC |
+| Dokumentationsabschluss | 16 Markdown-Dateien ohne Lint-Befund; 249 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft. Git-Diff ohne Formatfehler. Geräteprofil/Logs von Git ausgeschlossen; endgültiger lokaler Codehash identisch zum nativ geprüften Stand |
+
+DEV01–DEV03 und DEV09 bestanden; M0 damit als Textdemo abgenommen. Anleitung und offene Hardwareversuche in [M0](M0.md) und [Hardwaretests](hardware-tests.md). Kein neues Image gebaut/geschrieben, kein Commit/Push/Merge/Tag/Release. Privilegierte Systemaktionen benötigen weiterhin die lokale sudo-Eingabe des Nutzers.

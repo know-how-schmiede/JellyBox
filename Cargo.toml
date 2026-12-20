@@ -1,0 +1,11 @@
+[package]
+name = "jellybox"
+# Generated from version.md by tools/project_version.py.
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+build = "build.rs"
+description = "JellyBox: portable navigation and simulated playback for Raspberry Pi"
+publish = false
+
+[dependencies]
