@@ -5,6 +5,13 @@ export component MenuWindow inherits Window {
     in property <string> selected-name;
     in property <string> status-text;
     in property <string> audio-status;
+    in property <string> input-status;
+    in property <bool> jellyfin-visible: false;
+    in property <string> jellyfin-heading;
+    in property <string> jellyfin-body;
+    in property <string> jellyfin-code;
+    in property <[string]> jellyfin-actions;
+    in property <int> jellyfin-selected;
     in property <bool> playing: false;
     in property <bool> controls-visible: true;
     in property <bool> paused: false;
@@ -18,7 +25,7 @@ export component MenuWindow inherits Window {
     property <float> unit-scale: min(root.width / 1920px, root.height / 1080px);
 
     VerticalLayout {
-        visible: !root.playing;
+        visible: !root.playing && !root.jellyfin-visible;
         padding: 64px * root.unit-scale;
         spacing: 26px * root.unit-scale;
         HorizontalLayout {
@@ -74,8 +81,50 @@ export component MenuWindow inherits Window {
             }
         }
         Text { text: root.status-text; color: #00F5B5; font-size: 28px * root.unit-scale; wrap: word-wrap; }
-        Text { text: "↑ / ↓ Auswählen    Enter: Starten    Beenden: letzter Listeneintrag"; color: #CBD3DD; font-size: 27px * root.unit-scale; }
+        Text { text: root.input-status; color: #CBD3DD; font-size: 27px * root.unit-scale; wrap: word-wrap; }
         Text { text: root.version-title; color: #CBD3DD; font-size: 22px * root.unit-scale; }
+    }
+    Rectangle {
+        visible: root.jellyfin-visible;
+        width: parent.width;
+        height: parent.height;
+        background: #040C1B;
+        VerticalLayout {
+            padding: 64px * root.unit-scale;
+            spacing: 24px * root.unit-scale;
+            HorizontalLayout {
+                height: 82px * root.unit-scale;
+                spacing: 24px * root.unit-scale;
+                Image { source: @image-url("../assets/jellybox-logo.png"); width: 82px * root.unit-scale; image-fit: contain; }
+                Text { text: "JellyBox · Jellyfin"; color: #F8FAFC; font-size: 46px * root.unit-scale; font-weight: 800; vertical-alignment: center; }
+            }
+            Text { text: root.jellyfin-heading; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; }
+            Text { text: root.jellyfin-body; color: #CBD3DD; font-size: 30px * root.unit-scale; wrap: word-wrap; max-height: 240px * root.unit-scale; overflow: elide; }
+            if root.jellyfin-code != "": Text {
+                text: root.jellyfin-code;
+                color: #00F5B5;
+                font-size: 96px * root.unit-scale;
+                font-weight: 800;
+            }
+            Rectangle {
+                height: max(0px, (min(4, root.jellyfin-actions.length) * 86px - 14px) * root.unit-scale);
+                clip: true;
+                background: transparent;
+                for item[index] in root.jellyfin-actions: Rectangle {
+                    y: (index - max(0, root.jellyfin-selected - 3)) * 86px * root.unit-scale;
+                    width: parent.width;
+                    height: 72px * root.unit-scale;
+                    border-radius: 12px * root.unit-scale;
+                    border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
+                    border-color: #F8FAFC;
+                    background: index == root.jellyfin-selected ? #20394B : #152131;
+                    Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
+                }
+            }
+            Rectangle { vertical-stretch: 1; background: transparent; }
+            Text { text: "↑ / ↓ Auswählen    OK / Enter: Bestätigen    Escape: Lokale Testvideos"; color: #CBD3DD; font-size: 27px * root.unit-scale; }
+            Text { text: root.version-title; color: #CBD3DD; font-size: 22px * root.unit-scale; }
+        }
     }
     Rectangle {
         visible: root.playing && root.controls-visible;

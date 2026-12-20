@@ -1,6 +1,8 @@
 //! A single persistent display owns menu, transparent player controls and KMS video.
 mod audio;
+mod cec;
 mod display;
+mod jellyfin;
 mod keyboard;
 mod player;
 
@@ -32,6 +34,9 @@ pub struct Options {
     pub cycles: u32,
     pub kiosk: bool,
     pub state: Option<PathBuf>,
+    pub jellyfin: bool,
+    pub server: Option<String>,
+    pub session_file: Option<PathBuf>,
 }
 pub fn command_line(args: &[String]) -> Result<(), String> {
     let mut videos = Vec::new();
@@ -40,6 +45,9 @@ pub fn command_line(args: &[String]) -> Result<(), String> {
     let mut cycles = 0;
     let mut kiosk = false;
     let mut state = None;
+    let mut jellyfin = false;
+    let mut server = None;
+    let mut session_file = None;
     let mut seen = std::collections::HashSet::new();
     let mut index = 1;
     while index < args.len() {
@@ -52,6 +60,11 @@ pub fn command_line(args: &[String]) -> Result<(), String> {
             index += 1;
             continue;
         }
+        if flag == "--jellyfin" {
+            jellyfin = true;
+            index += 1;
+            continue;
+        }
         let value = args
             .get(index + 1)
             .ok_or_else(|| format!("Wert fehlt für {flag}"))?;
@@ -59,6 +72,11 @@ pub fn command_line(args: &[String]) -> Result<(), String> {
             "--test-video" => videos.push(PathBuf::from(value)),
             "--input-device" => keyboard = Some(PathBuf::from(value)),
             "--state-file" => state = Some(PathBuf::from(value)),
+            "--server-url" => {
+                crate::jellyfin::address(value).map_err(|e| e.to_string())?;
+                server = Some(value.clone());
+            }
+            "--session-file" => session_file = Some(PathBuf::from(value)),
             "--connector-id" => {
                 let id: i32 = value.parse().map_err(|_| "Ungültige HDMI-Anschluss-ID")?;
                 if id < 0 {
@@ -76,6 +94,12 @@ pub fn command_line(args: &[String]) -> Result<(), String> {
         }
         index += 2;
     }
+    jellyfin = jellyfin || server.is_some();
+    if jellyfin && (session_file.is_none() || cycles > 0) {
+        return Err(
+            "Jellyfin benötigt --session-file und einen getrennten Lauf ohne --cycle-test".into(),
+        );
+    }
     run(Options {
         videos,
         keyboard,
@@ -83,6 +107,9 @@ pub fn command_line(args: &[String]) -> Result<(), String> {
         cycles,
         kiosk,
         state,
+        jellyfin,
+        server,
+        session_file,
     })
 }
 struct Session {
@@ -127,6 +154,7 @@ pub fn run(options: Options) -> Result<(), String> {
         keyboard::Keyboard::open(None).ok()
     };
     let mut display = display::Display::open(options.connector)?;
+    let mut cec = cec::Cec::new(display.connector_id());
     let software = display::software_window();
     slint::platform::set_platform(Box::new(display::Backend(software.clone())))
         .map_err(|e| e.to_string())?;
@@ -151,6 +179,17 @@ pub fn run(options: Options) -> Result<(), String> {
     let labels: Vec<SharedString> = menu.labels().into_iter().map(Into::into).collect();
     window.set_titles(ModelRc::new(VecModel::from(labels)));
     window.set_version_title(version_label().into());
+    let mut server = if options.jellyfin {
+        Some(jellyfin::Connector::new(
+            options.server.clone(),
+            options.session_file.clone().ok_or("Sitzungspfad fehlt")?,
+        ))
+    } else {
+        None
+    };
+    if let Some(server) = &mut server {
+        server.draw(&window);
+    }
     window.set_audio_status(
         if audio::device()?.is_some() {
             "HDMI-Ton · Stereo"
@@ -196,6 +235,10 @@ pub fn run(options: Options) -> Result<(), String> {
                 break;
             }
             slint::platform::update_timers_and_animations();
+            if let Some(server) = &mut server {
+                server.poll();
+                server.draw(&window);
+            }
             let mut actions = Vec::new();
             if let Some(device) = &mut keyboard {
                 match device.poll() {
@@ -204,7 +247,14 @@ pub fn run(options: Options) -> Result<(), String> {
                     Err(error) => {
                         eprintln!("JELLYBOX_INPUT disconnected: {error}");
                         keyboard = None;
-                        window.set_status_text("Bitte eine USB-Tastatur anschließen.".into());
+                        window.set_status_text(
+                            if cec.connected() {
+                                "USB-Tastatur getrennt. TV-Fernbedienung bleibt verfügbar."
+                            } else {
+                                "Bitte eine USB-Tastatur anschließen."
+                            }
+                            .into(),
+                        );
                     }
                 }
             } else if keyboard_retry.elapsed() >= Duration::from_secs(1) {
@@ -215,6 +265,15 @@ pub fn run(options: Options) -> Result<(), String> {
                         "Pfeiltasten wählen einen Titel. Enter startet das Testvideo.".into(),
                     );
                     eprintln!("JELLYBOX_INPUT connected=true");
+                }
+            }
+            actions.extend(cec.poll());
+            if let Some(status) = cec.status_change() {
+                window.set_input_status(status.into());
+                if keyboard.is_none() && cec.connected() {
+                    window.set_status_text(
+                        "Pfeiltasten wählen einen Titel. OK startet das Testvideo.".into(),
+                    );
                 }
             }
             if let Some(session) = &mut active {
@@ -259,6 +318,18 @@ pub fn run(options: Options) -> Result<(), String> {
             }
             let mut completion = None;
             for action in actions {
+                if let Some(server) = &mut server {
+                    if server.visible {
+                        server.action(action);
+                        server.draw(&window);
+                        continue;
+                    }
+                    if active.is_none() && action == Action::Back {
+                        server.show();
+                        server.draw(&window);
+                        continue;
+                    }
+                }
                 if let Some(session) = &mut active {
                     let elapsed = session.started.elapsed().as_millis() as u64;
                     let was_visible = session.controls.visible;

@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md#powermanager)
 
-**Stand: 19.12.2026 · Konzept, noch nicht implementiert oder an Hardware abgenommen.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
+**Stand: 20.12.2026 · M1-Fernbedienungseingabe implementiert, Geräteabnahme noch offen; automatische TV-Steuerung bleibt Konzept.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
 
 ## 1. Aufgaben und Grenzen
 
@@ -91,3 +91,9 @@ Fristen sind Startwerte für P2 und anhand der Geräte zu bestätigen. Vor Umset
 P2 klärt Adapterwahl, Eingabepfad, TV-Verhalten und belastbare Statusmeldungen. Ein Gerät ohne benötigte Rückmeldungen erhält keine Full-Shutdown-Freigabe. Die [TV-Einstellungen im Designguide](../DESIGNGUIDE.md#10-powermanager--geplante-einstellungen-und-statusanzeigen) erklären Testaktionen und Bildausfall vor Standby.
 
 Technische Primärquellen wurden am 19.12.2026 geprüft. Die Links beschreiben Schnittstellen und Kandidaten; sie sind kein Nachweis für das Referenzgerät. Vor Implementierung Versionen erneut prüfen.
+
+## 7. Implementierter M1-Eingabepfad
+
+Für die erste Fernbedienungsbedienung ist der Kernel-RC-Pfad gewählt: `cec-ctl` meldet den zum aktiven DRM-Anschluss gehörenden Adapter als JellyBox-Wiedergabegerät mit RC-Passthrough an. Der [Linux-Adapter](../src/gui/cec.rs) öffnet genau dessen evdev-Gerät exklusiv. Die [portable Tastenlogik](../src/cec_input.rs) entprellt OK/Zurück/Play-Pause bis zum Loslassen, erlaubt Richtungswiederholungen und ignoriert Power-/Lautstärketasten. USB bleibt parallel nutzbar; CEC-Nachrichten werden nicht zusätzlich als Rohpakete in Aktionen übersetzt.
+
+Einrichtung und spätere Suche erfolgen mit begrenzten Hilfsaufrufen in einem Hintergrundthread; Abbruch beim App-Ende beendet einen laufenden Helfer. Fehlende Werkzeuge, Geräte, Rechte oder Adressen werden als fehlende CEC-Eingabe protokolliert. Eine bereits anderweitig konfigurierte CEC-Schnittstelle wird nicht übernommen. Das ist die Eingabestufe für H2/CEC03, keine Umsetzung von P2: TV-Zustände, Quellenwahl, Wake/Standby, Zeitpläne und Full Shutdown bleiben gesondert offen. Gerätebeobachtung und konkrete Prüfergebnisse stehen im [Prüfplan](TEST_PLAN.md#31-cec-fernbedienungseingabe).

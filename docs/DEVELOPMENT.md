@@ -153,7 +153,11 @@ LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockie
 
 ## 6. Offene Einrichtung und Abnahme
 
-DEV01–DEV03 und DEV09 sind nachgewiesen. M0 bleibt separat erhalten. Der lokale M1-Pfad hat einen aktiven Versionslink, einen Benutzerdienst und nachgewiesenen Autostart nach Neustart. Fehler-/Rückkehrprüfung und Positionssicherung sind für die lokale Testanwendung belegt; künftige Versionsupdates mit echten Jellyfin-Sitzungen erneut prüfen. H1-Bildteil einschließlich 30-Minuten-Lauf bestätigt; Grundsystem-Buildmarker weiterhin 0.0.9. Vollständige DEV10-/Image-Abnahme, hörbarer HDMI-Ton/A-V, CEC und vollständige TV-Oberfläche bleiben offen. [Aktuelle Nachweise](TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart).
+DEV01–DEV03 und DEV09 sind nachgewiesen. M0 bleibt separat erhalten. Der lokale M1-Pfad hat einen aktiven Versionslink, einen Benutzerdienst und nachgewiesenen Autostart nach Neustart. Fehler-/Rückkehrprüfung und Positionssicherung sind für die lokale Testanwendung belegt; künftige Versionsupdates mit echten Jellyfin-Sitzungen erneut prüfen. H1-Bildteil einschließlich 30-Minuten-Lauf bestätigt; Grundsystem-Buildmarker weiterhin 0.0.9. Hörbarer HDMI-Ton ist am Samsung-TV bestätigt. Vollständige DEV10-/Image-Abnahme, detaillierte A/V-Prüfung, CEC-Fernbedienungsabnahme und vollständige TV-Oberfläche bleiben offen. Die CEC-Eingabe ist vorbereitet; aktuell hängt der Pi wieder direkt am Monitor. [Aktuelle Nachweise](TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart).
+
+### WLAN und Jellyfin vor CEC
+
+Die Nutzerpriorität stellt [WLAN und M2/Jellyfin](M2.md) vor die verbleibende CEC-Abnahme. Der Pi steht wieder am Monitor. WLAN-Zugangsdaten ausschließlich in der eigenen SSH-Konsole über NetworkManager eingeben; das [Hilfsskript](../tools/setup_wifi.sh) liest keine Passwörter selbst. Profile und Sitzungstoken bleiben außerhalb von Git und Releases. Der begrenzte WLAN-Versuch ohne LAN belegt Zugriff auf Gateway, Windows-PC und Jellyfin; der erste Windows-SSH-Timeout bleibt als separater Befund dokumentiert. Konkrete LAN-/WLAN-Adressen und bestätigte Hostschlüsselzuordnung nur in lokaler Konfiguration pflegen. Die aktuelle Verbindung vor jeder Übertragung prüfen.
 
 ## 7. Branches und automatische Releases
 

@@ -2,6 +2,28 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:wlan-jellyfin-connection version=0.1.7 -->
+## 2026-12-20T22:34:55+01:00 · Version 0.1.7 · WLAN-Vorbereitung und Jellyfin-Serverzugang vor CEC-Abnahme
+
+- **Änderung:** WLAN-Vorbereitung und Jellyfin-Serverzugang vor CEC-Abnahme
+- **Quellstand:** Basis 8327c17 plus vorhandener CEC-Arbeitsbaum; eingefrorener Code 72f02b9f2278, Binärhash edf5d3650a16; vollständige Nachweise im Prüfplan Abschnitt 32
+- **Prüfungen:** Nutzer priorisiert WLAN/Jellyfin, CEC verschoben. Land DE/WLAN-Profil lokal mit NetworkManager eingerichtet; frühen Scanbefund im Helfer korrigiert. Erste SSH-only-Prüfung ohne LAN lief in Timeout, separat dokumentiert; zweiter begrenzter Lauf bei eth0 DOWN: je 9/9 erfolgreiche Gateway-/Windows-Pings und an wlan0 gebundene Jellyfin-Abrufe. Standard-Discovery/öffentliche Serverkennung, Jellyfin 10.11.8 und Quick Connect bestätigt. Pi nativ: Format/Clippy ohne und mit GUI, 34 M0-/48 GUI-Rusttests, 26 Python-Tests und Releasebuild bestanden. 40 API-Tests zuvor separat erfolgreich; Clippy-Ereignisgröße vor Aktivierung korrigiert. Drei volle lokale Videos: 450/764/991 Bilder ohne Sink-Drops, je Pause/Fortsetzen und Rückkehr; 80,565 s/Exit 0, Peak-RSS 81516 KiB, maximal 59,887 °C, Throttling 0x0, neun bekannte V4L2-Warnungen, keine ERROR-Meldung. Nutzer bestätigt echte Anmeldung und vier Bibliotheken. Privater Sitzungsspeicher und dieselbe Sitzung nach kontrolliertem Dienstneustart ohne neuen Code nachgewiesen. 18 Markdown-Dateien, 318 lokale Links/Anker, 7 Diagramme sowie Beispiele und Git-Diff geprüft
+- **Übertragung/Installation:** 0.1.7 getrennt gebaut und mit Jellyfin-Modus, bestätigter Serveradresse, drei lokalen Rückfalldateien und privatem Sitzungspfad im bestehenden Benutzerdienst aktiviert; enabled/active, Linger=yes, richtige PID-Binärdatei, Grafikbereitschaft und 0 automatische Dienstneustarts geprüft. Sitzung nur auf dem Pi mit Besitzerrechten; keine Geheimnisse in Git/Windows kopiert. Vorgängerversion 0.1.6 und Medien unverändert erhalten. WLAN-Einrichtung vom Nutzer mit lokalem sudo ausgeführt, keine OS-Neuinstallation, SSH-Serveränderung, Pi-Neustart, Commit/Merge/Push oder Veröffentlichung
+- **Offene Nachtests:** Echte Servermedien-Wiedergabe und Fortschrittsabgleich folgen in M3. Vollständige M2-Einrichtungs-/Fehlerbedienung am echten Gerät, erneuter SSH-Nachweis ohne LAN nach erstem Timeout, detaillierte A/V-/Layout-/App-Langzeitprüfung weiterhin offen. CEC-Gerätetests ausdrücklich auf später verschoben; M1 damit nicht vollständig abgeschlossen
+
+<!-- /jellybox-change:wlan-jellyfin-connection -->
+
+<!-- jellybox-change:cec-remote-input version=0.1.6 -->
+## 2026-12-20T22:14:34+01:00 · Version 0.1.6 · TV-Fernbedienung über Kernel-CEC-Eingabepfad
+
+- **Änderung:** TV-Fernbedienung über Kernel-CEC-Eingabepfad
+- **Quellstand:** Basis 8327c17 plus Arbeitsbaum; eingefrorener Code d880fda90cd5, Binärhash 8678ef6cafb2; vollständige Nachweise im Prüfplan Abschnitt 31
+- **Prüfungen:** Nutzer bestätigt hörbaren HDMI-Ton mit 0.1.5; detaillierte A/V-Prüfung offen. Pi nativ: Format/Clippy ohne und mit GUI, 34 Kern-/41 GUI-Rusttests, 24 Python-Tests und Releasebuild bestanden. Frühen Borrow-/Clippy-Befund vor Aktivierung korrigiert; GUI nach USB-Hinweiskorrektur erneut geprüft. Kandidat meldet sich aus zuvor unkonfiguriertem CEC-Zustand selbst an und öffnet passendes RC-Eingabegerät. Drei vollständige Monitor-Videos mit Pause/Rückkehr: 450/764/991 Bilder ohne Sink-Drops, 80,322 s/Exit 0, Peak-RSS 74068 KiB, maximal 52,582 °C, Throttling 0x0, neun bekannte V4L2-Warnungen, keine ERROR-Meldung. Nutzer klärt Rückwechsel zum Monitor; deshalb stummer Bildtest-Fallback, keine TV-CEC-Abnahme aus fehlenden Antworten. 17 Markdown-Dateien, 304 lokale Links/Anker, 7 Diagramme sowie Beispiele und Git-Diff geprüft
+- **Übertragung/Installation:** Version 0.1.6 getrennt gebaut und mit drei Medien über vorhandenen geschützten Installer als Benutzerdienst aktiviert; enabled/active, Linger=yes, richtige PID-Binärdatei, Grafikbereitschaft, geöffnete USB-/CEC-Geräte und 0 Dienstneustarts geprüft. Vorherigen Dienst nach Hardwaretest wiederhergestellt, Vorgängerversion 0.1.5 samt Medien unverändert erhalten. Keine TV-Power-/Quellenkommandos, kein Neustart, Paket-/SSH-Eingriff, Commit/Merge/Push oder Image-Schreiben
+- **Offene Nachtests:** H2/CEC03 mit echter Samsung-Fernbedienung bis zum erneuten TV-Anschluss offen: Pfeile/OK/Zurück je zehnmal, gehaltene Richtung und verfügbare Play/Pause-Taste. Anynet+-Status, TV-Modell/Firmware und TV-Zwischenweg noch klären. Detaillierte A/V-Prüfung, CEC01–CEC07/P2, vollständiges Layout und App-Langzeitlauf weiterhin offen
+
+<!-- /jellybox-change:cec-remote-input -->
+
 <!-- jellybox-change:hdmi-stereo-audio version=0.1.5 -->
 ## 2026-12-20T21:15:14+01:00 · Version 0.1.5 · AAC-Stereoton über den angeschlossenen HDMI-TV
 

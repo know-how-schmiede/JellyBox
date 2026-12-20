@@ -1,7 +1,10 @@
 pub mod app;
 pub mod catalog;
+pub mod cec_input;
 pub mod gui_model;
 pub mod input;
+#[cfg(feature = "jellyfin")]
+pub mod jellyfin;
 pub mod playback;
 pub mod player_controls;
 pub mod session_state;
