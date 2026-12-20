@@ -17,9 +17,11 @@ Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md
 
 Ein gewöhnlicher Monitor muss kein CEC unterstützen. Er ermöglicht Bild-, Layout- und passende Tontests; H2 sowie CEC-/TV-Standby-Abnahmen benötigen weiterhin ein nachgewiesen geeignetes CEC-Gerät. Fehlender Lautsprecher-/Audioausgang bleibt ebenfalls ein offener Tontest. Monitorbetrieb allein gibt weder CEC noch Full Shutdown frei.
 
-Bestätigter Iststand vom Nutzer: Pi am Arbeitsplatz, als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, Monitor und USB-Tastatur vorhanden. Am 20.12.2026 bestätigt der Nutzer den ersten Start direkt am vorgesehenen Samsung-TV; das Foto zeigt einen zu kleinen Dialog zur Benutzereinrichtung. Modell/Revision und RAM sind noch nicht gemessen und werden nach abgeschlossener Einrichtung erfasst. Die 2-GB-Angabe oben bleibt die geplante Referenz, keine bestätigte Eigenschaft des vorhandenen Geräts.
+Bestätigter Iststand vom Nutzer: Pi am Arbeitsplatz, ursprünglich als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, Bildschirm und USB-Tastatur vorhanden. Die inzwischen gezeigte Diagnose liest **Raspberry Pi 4 Model B Rev. 1.5**, aarch64, Kernel `6.18.65+rpt-rpi-v8` und **1,8 GiB OS-sichtbares RAM**. Dieser nutzbare RAM-Wert ist von der nominellen 2-GB-Referenz und späterem App-Verbrauch zu unterscheiden. Noch keine Messung des App-Ressourcenbudgets.
 
 Inzwischen bestätigt der Nutzer Benutzeranlage, Herunterfahren und erneutes Hochfahren. Drei neue Fotos zeigen eine erfolgreiche lokale Anmeldung, die ARM64-Kernelanzeige sowie Netzwerktests. Im Fotozustand meldet Ethernet `NO-CARRIER` ohne LAN-Adresse, WLAN ist deaktiviert und eine Namensauflösung schlägt fehl. Daraus keine reine DNS-Störung ableiten: Zuerst fehlt der Kabel-Link. Sichtbare Gerätekennungen sind nur lokal unter `.local/` als Beobachtungen abgelegt, noch keine bestätigte SSH-Zielkonfiguration.
+
+Nachfolgend zeigt IMG_1438 nun Ethernet `UP` mit LAN-Adresse und einer per DHCP eingetragenen Standardroute. Der vorherige Kabel-Link-Blocker ist damit behoben. Konkrete Netzwerkwerte sind lokal erfasst; DNS-/Internetfunktion und SSH sind durch dieses Foto noch nicht nachgewiesen.
 
 ### Nach der lokalen Anmeldung: Netzwerk und Diagnose
 
@@ -33,9 +35,42 @@ Inzwischen bestätigt der Nutzer Benutzeranlage, Herunterfahren und erneutes Hoc
    ```
 
    Es liest Modell, Architektur, RAM, Speicher, OS, SSH-Status und den eingebetteten Buildmarker. Fehlt die Datei, den Befund melden und den tatsächlichen Kartenstand klären; daraus folgt keine Freigabe zum Neuschreiben.
-5. Danach SSH-Zugang gemäß Abschnitt 2 konkret bestätigen und gegebenenfalls gesondert einrichten. Vor erster Verbindung Host-Fingerprint am Pi vergleichen, Zugang, Projekt-/Installationspfade und späteren Dienst festhalten. Erst nach DEV01/DEV02 die native Rust-Entwicklungsbasis und M0 fortsetzen.
+5. Den öffentlichen SSH-Host-Fingerprint lokal am Pi lesen:
 
-Diese Befehle sind vorbereitete nächste Schritte, keine bereits ausgeführten Pi-Prüfungen. Der Nutzer ist um aktuellen LAN-Status und die Ausgabe von `ip -br address` gebeten worden. Benutzeranlage und erneuter lokaler Start ersetzen weder SSH nach Neustart noch eine PowerManager-/Full-Shutdown-Abnahme.
+   ```bash
+   ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub
+   ```
+
+   Dieser Aufruf liest nur die öffentliche Hostschlüsseldatei; er erzeugt oder ändert keinen Schlüssel. Fehlt die Datei, den Fehler als Befund melden und anschließend den SSH-Einrichtungsstand klären. Keine privaten Schlüsseldateien ausgeben.
+6. Danach SSH-Zugang gemäß Abschnitt 2 konkret bestätigen und gegebenenfalls gesondert einrichten. Vor erster Verbindung den lokal gelesenen Host-Fingerprint vergleichen, Zugang, Projekt-/Installationspfade und späteren Dienst festhalten. Erst nach DEV01/DEV02 die native Rust-Entwicklungsbasis und M0 fortsetzen.
+
+Die Ausgaben von `ip -br address`, `ip route` und der Gerätediagnose sind inzwischen im Nutzerfoto geprüft. Die Diagnose zeigt Debian GNU/Linux 13 (trixie), Root-Dateisystem 29G mit 24G frei sowie Buildmarker 0.0.9 mit dem zum lokalen Full-HD-Artefakt passenden Quellfingerabdruck. Der öffentliche Host-Fingerprint ist inzwischen vollständig im Foto gelesen; Dienststatus und Port noch nicht bestätigt. Benutzeranlage und erneuter lokaler Start ersetzen weder SSH nach Neustart noch eine PowerManager-/Full-Shutdown-Abnahme.
+
+### TV-Randbeschnitt und oeffentlicher Host-Fingerprint
+
+Der Nutzer bestätigt abgeschnittene Bildschirmränder; die Fotos zeigen fehlende Zeilenanfänge. Das passt zu TV-Overscan. Zunächst am **aktiven HDMI-Eingang** unter **Bild → Bildformat/Bildgröße** die Option **Bildschirmanpassung / An Bildschirm anpassen** suchen und auf **Ein** stellen. Bezeichnungen und Verfügbarkeit hängen vom Samsung-Modell ab. [Samsung beschreibt „Fit to Screen“](https://www.samsung.com/us/support/answer/ANS10006970/) als Anzeige des vollständigen Bildes ohne abgeschnittene Teile. Ergebnis am TV bestätigen lassen; noch keine Abnahme.
+
+Damit wird der Bildbeschnitt getrennt von der bereits eingebauten Full-HD-Vorgabe behandelt. Falls die TV-Einstellung nicht verfügbar ist oder nicht genügt, kommen KMS-Ränder mit `margin_left`, `margin_right`, `margin_top` und `margin_bottom` infrage; siehe [Linux-Kernel-Dokumentation](https://docs.kernel.org/fb/modedb.html). Vor konkreter Anpassung aktiven Pi-Anschluss und vorhandene Bootzeile aufnehmen, Datei sichern und Rückweg vorsehen. Derzeit keine Bootdatei oder Image-Vorgabe verändert.
+
+Die sichtbare Fehlermeldung **Permission denied** entstand, als der Pfad zur öffentlichen Hostschlüsseldatei allein als Befehl eingegeben wurde: Die Shell versuchte, die Textdatei auszuführen. Zum Lesen ist die **ganze folgende Zeile einschließlich des Programms und beider Optionen** einzugeben:
+
+```bash
+ssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Laut [OpenSSH-Handbuch](https://man.openbsd.org/ssh-keygen#l) zeigt `-l` den Fingerabdruck der angegebenen öffentlichen Schlüsseldatei. `-l` ist ein kleines L; `-f` benötigt den folgenden Dateipfad auf derselben Befehlszeile. Der frühere unvollständige Aufruf führte zu einer Benutzerschlüsselerzeugung im Home-Verzeichnis. Dessen sichtbarer Fingerabdruck ist kein bestätigter Server-Host-Fingerprint. Vorhandene Schlüssel unverändert lassen; für diesen Schritt ist keine Neuanlage erforderlich und keine private Schlüsseldatei auszugeben.
+
+Nach lesbarer Bildanpassung zusätzlich den vollständigen Dienststatus erfassen:
+
+```bash
+systemctl is-active ssh
+```
+
+Ein eventuell in der abgeschnittenen Diagnose sichtbares Wortende reicht nicht zur Unterscheidung von aktiv und inaktiv. Bisher kein SSH-Verbindungsversuch durch Codex und keine Änderung an Schlüsseldateien, Dateirechten oder Dienstkonfiguration.
+
+**Aktuelle Nutzerentscheidung:** Links und rechts wird jetzt alles angezeigt. Oben und unten bleibt Beschnitt, den der Nutzer für den aktuellen Stand ausdrücklich akzeptiert. Dafür keine weitere Bildkorrektur verlangen. Das ist die Annahme der derzeitigen Konsole; die spätere grafische Oberfläche und ihre Fokusrahmen werden in den vorgesehenen UI-Prüfungen beurteilt.
+
+IMG_1446 zeigt am Ende den erfolgreichen vollständigen Fingerprint-Aufruf. ED25519-Vergleichswert und Quellfoto sind ausschließlich lokal unter `.local/` erfasst. Frühere Benutzerschlüsselerzeugung oder Fehlermeldungen nicht mit dieser letzten erfolgreichen Host-Fingerprint-Ausgabe verwechseln. Noch kein Vergleich mit einem über das Netzwerk gelieferten Server-Schlüssel.
 
 ## 2. SSH-Zugang für Codex
 
@@ -44,6 +79,17 @@ Codex soll über PowerShell `ssh` für Remote-Befehle und `scp` für Übertragun
 Vor der ersten Verbindung gemeinsam festhalten: Hostname/IP oder SSH-Alias, Port, Benutzer, Schlüsselnutzung, bestätigter Host-Fingerprint, Pi-Projektverzeichnis, Release-/Installationsverzeichnis und späterer Dienstname. Keine Adressen, Benutzer oder Zielpfade raten. Rechnerbezogene Angaben in einer lokalen, von Git ausgeschlossenen Projektkonfiguration oder der lokalen SSH-Konfiguration speichern; die konkrete Projektkonfigurationsdatei samt Git-Ausschluss entsteht erst bei Einrichtung. Zugangsdaten und private Schlüssel gehören nicht in Repository, Timeline oder Chat.
 
 Für selbstständige Abläufe Schlüsselanmeldung mit lokal verfügbarem Schlüssel beziehungsweise entsperrtem SSH-Agent vorsehen. Der Nutzer richtet die Schlüsselverfügbarkeit ein; ein notwendiger Entsperrdialog bleibt ein interaktiver Schritt. Den ersten Host-Fingerprint über den lokalen Pi-Zugang prüfen und anschließend die Hostprüfung beibehalten. Ein geänderter Fingerprint wird geklärt, nicht automatisch akzeptiert.
+
+Aktuell fehlen vor der ersten Verbindung noch vollständiger Dienststatus, Port, Anmeldeart und bestätigte Arbeitsziele. Die nächsten angeforderten lokalen Leseaufrufe lauten:
+
+```bash
+systemctl is-active ssh
+sudo /usr/sbin/sshd -T | grep '^port '
+```
+
+`sshd -T` prüft die Konfiguration, gibt wirksame Einstellungen aus und beendet sich; es startet keinen Server. Quelle: [OpenSSH-Handbuch](https://man.openbsd.org/sshd#T). Ein sudo-Kennwort nur lokal am Pi eingeben. Fehlermeldungen ebenfalls als Befund melden, keine Aktivierung oder Konfigurationsänderung daraus ableiten.
+
+Ein Vorschlag für Quell-, Versions- und Aktivierungspfad unter dem Benutzer-Home sowie den späteren Dienstnamen ist lokal vorbereitet und dem Nutzer zur Bestätigung vorgelegt. Er gilt noch nicht als freigegeben, Verzeichnisse wurden nicht angelegt. M0 läuft zunächst ohne Dienst. Vor Netzwerkzugriff erst diese Angaben klären, anschließend den Server-Schlüssel mit dem am Pi gelesenen Vergleichswert prüfen und die Anmeldung einrichten.
 
 Ein normaler Entwicklungsbenutzer baut und testet die Anwendung. Privilegierte Aktionen werden auf die benötigte Einrichtung, Installation und Dienststeuerung begrenzt; kein allgemeiner passwortloser Root-Zugang als Voraussetzung. Konkrete Rechte beim Einrichten prüfen, nicht ungeprüft annehmen. Codex benötigt außerdem Netzwerkzugang aus seiner jeweiligen Ausführungsumgebung; eine Sandbox kann dafür eine zusätzliche Freigabe erfordern.
 
@@ -89,7 +135,7 @@ LXC-Tests und Windows-Laufzeittests werden jetzt nicht aufgebaut und blockieren 
 
 ## 6. Offene Einrichtung und Abnahme
 
-Pi, 32-GB-Karte, Monitor und USB-Tastatur sind bestätigt; Benutzeranlage, lokale Anmeldung, Herunterfahren und erneuter Start funktionieren laut Nutzer. Netzwerk ist im Fotozustand blockiert. Noch fehlen tatsächliches Modell/RAM, vollständige OS-Diagnose/Buildmarker, aktive Auflösung und Audio-/CEC-Fähigkeiten, bestätigte Verbindungsdaten, Schlüssel-/Agent-Verfügbarkeit, Zielpfade und Dienstrechte. Der Kernel wird im Foto als ARM64 angezeigt, ist noch nicht durch Codex am Pi ausgelesen. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10; der [aktuelle lokale Test](TEST_PLAN.md#17-lokale-anmeldung-und-naechster-schritt-netzwerk) ist separat erfasst. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
+Lokale Einrichtung/Startfolge, LAN-Adresse/Standardroute sowie die gezeigte Modell-/RAM-/OS-Diagnose und Buildmarker 0.0.9 sind belegt. Konsolenbild akzeptiert und öffentlicher Host-Fingerprint gelesen. Noch fehlen Netzwerkvergleich dieses Fingerprints, vollständiger SSH-Status/Port und Zugang, Schlüssel-/Agent-Verfügbarkeit, bestätigte Arbeitsziele und Dienstrechte sowie DNS/Internet, gemessene aktive Auflösung und Audio-/CEC-Fähigkeiten. Keine Pi-Befehle durch Codex ausgeführt. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10; der [aktuelle Vorbereitungsstand](TEST_PLAN.md#20-konsolenbild-akzeptiert-und-host-fingerprint-gelesen) ist separat erfasst. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
 
 ## 7. Branches und automatische Releases
 

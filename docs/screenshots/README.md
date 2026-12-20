@@ -39,3 +39,26 @@ Am 20.12.2026 drei neue Originalaufnahmen unverändert visuell geprüft; reine F
 | `IMG_1436.HEIC` | Lokale Anmeldung und Befehle; fehlgeschlagene Namensauflösung, weiterhin nutzbare Shell |
 
 Benutzeranlage, Herunterfahren und erneutes Hochfahren sind vom Nutzer ausdrücklich bestätigt. Die Fotos belegen die nutzbare Anmeldung und den Netzwerkzustand, zeigen aber keinen vollständigen Shutdown-Verlauf, keinen SSH-Zugang und keinen Image-Buildmarker. Zeilenanfänge sind teilweise abgeschnitten; keine pauschale Auflösungs-/Bildbeschnittabnahme ableiten. Ergebnis und nächste Schritte in [Prüfplan Abschnitt 17](../TEST_PLAN.md#17-lokale-anmeldung-und-naechster-schritt-netzwerk).
+
+## LAN-Adresse und Route
+
+`IMG_1438.HEIC` am 20.12.2026 unverändert geprüft, Formatvorschau nur in `.local/`. Die Aufnahme zeigt `ip -br address` und `ip route`: Ethernet UP mit LAN-Adresse und Standardroute aus DHCP, WLAN weiterhin DOWN. Konkrete Netzwerkwerte ausschließlich lokal erfasst. Der alte Kabel-Link-Blocker ist behoben; daraus folgen noch kein DNS-/Internetnachweis und keine SSH-Verbindung. Originalfoto nicht durch Codex zu Git hinzugefügt. Ergebnis in [Prüfplan Abschnitt 18](../TEST_PLAN.md#18-lan-adresse-und-standardroute-nachgewiesen).
+
+## Diagnose und abgeschnittene TV-Ränder
+
+Vier weitere Originalaufnahmen am 20.12.2026 unverändert geprüft; Format-/Drehvorschauen ausschließlich unter `.local/`. Originale nicht durch Codex zu Git hinzugefügt, konkrete Kontodaten ausschließlich lokal erfasst.
+
+| Originaldatei | Beobachteter Inhalt |
+| --- | --- |
+| `IMG_1440.HEIC` | Nach anfänglichem Tippfehler Diagnose erfolgreich: Pi 4 Model B Rev. 1.5, ARM64, 1,8 GiB RAM total, Speicher/OS und Buildmarker; Zeilenanfänge abgeschnitten |
+| `IMG_1441.HEIC` | Buildmarker 0.0.9, Full-HD-Vorgaben für beide HDMI-Anschlüsse und zum lokalen Artefakt passender Quellfingerabdruck |
+| `IMG_1442.HEIC` | Unvollständige ssh-keygen-Aufrufe, anschließend Benutzerschlüsselerzeugung im Home-Verzeichnis; kein bestätigter Server-Host-Fingerprint |
+| `IMG_1443.HEIC` | Öffentliche Hostschlüsseldatei als Befehl eingegeben; Shell meldet Permission denied. Keine fehlgeschlagene SSH-Anmeldung aus diesem Befund ableiten |
+
+SSH-Dienststatus wegen Randbeschnitt nicht vollständig lesbar. Bildschirmanpassung am TV und korrektes Lesen des Host-Fingerprints sind vorbereitet, noch nicht abgenommen; siehe [Prüfplan Abschnitt 19](../TEST_PLAN.md#19-geraetediagnose-tv-randbeschnitt-und-host-fingerprint).
+
+## Vollständiger Host-Fingerprint und akzeptiertes Konsolenbild
+
+`IMG_1445.HEIC` und `IMG_1446.HEIC` unverändert visuell geprüft; reine Format-/Drehvorschauen in `.local/`. Frühere Fehlversuche und erneute Benutzerschlüsselerzeugung sind sichtbar. Die **letzte Befehlszeile in IMG_1446** zeigt den erfolgreichen lesenden Aufruf der öffentlichen Server-Hostschlüsseldatei und ihren vollständigen ED25519-Fingerprint. Der konkrete Vergleichswert bleibt ausschließlich lokal; er wurde noch nicht mit einem Netzwerk-Schlüssel verglichen. Originale nicht durch Codex zu Git hinzugefügt.
+
+Nutzer bestätigt vollständige Anzeige links/rechts und akzeptiert verbleibenden Beschnitt oben/unten. Damit ist das aktuelle Konsolenbild für die Einrichtung akzeptiert. SSH-Dienststatus/Port und Zugang bleiben offen; [Prüfplan Abschnitt 20](../TEST_PLAN.md#20-konsolenbild-akzeptiert-und-host-fingerprint-gelesen).

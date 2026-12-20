@@ -263,3 +263,46 @@ Prüfstand: Dokumentationsversion `0.0.11`, 20.12.2026, Branch `feature/raspi-im
 | Dokumentation | Beobachtungen und offene Abnahmen nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 221 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokale Gerätekonfiguration gültiges JSON und durch Git-Ausschluss geschützt |
 
 Die Befehle in der Entwicklungsanleitung sind vorbereitet, nicht auf dem Pi ausgeführt. SSH/SCP am Windows-Rechner erneut gefunden, noch keine Verbindung zum Pi. Keine Netzwerk-/SSH-Konfiguration verändert, keine Pakete installiert, kein Image neu gebaut oder geschrieben, kein Push/Merge/Release. Originalfotos erhalten und nicht durch Codex zu Git hinzugefügt.
+
+## 18. LAN-Adresse und Standardroute nachgewiesen
+
+Prüfstand: Dokumentationsversion `0.0.12`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `022b0b2`. Weiterführung des Netzwerk-Schritts aus Abschnitt 17. Neues Nutzerfoto IMG_1438 unverändert visuell geprüft; reine Formatvorschau und konkrete Netzwerkwerte lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 · LAN-Link und Adresse | Ethernet im Foto UP mit IPv4-LAN-Adresse und Netzpräfix. Der vorherige NO-CARRIER-Befund ist für diesen neuen Zustand behoben |
+| DEV01 · Route | Standardroute über eth0 mit Protokoll DHCP sowie lokale Netzroute sichtbar. Adressvergabe und Routingkonfiguration als Teilnachweis belegt; Erreichbarkeit anderer Geräte nicht getestet |
+| DEV01 · DNS/Internet | Nicht erneut getestet. Kein erfolgreicher DNS-/Internetzugriff aus dem Vorhandensein einer Standardroute ableiten |
+| Gerätediagnose und SSH | Vorhandenes Diagnosewerkzeug sowie lesender Aufruf des öffentlichen SSH-Host-Fingerprints angefordert. Modell/RAM, Buildmarker, SSH-Dienststatus, Fingerprint, Authentisierung, Port und Pfade noch offen; keine Verbindung durch Codex |
+| Dokumentation | Aktuellen Status und nächste Schritte nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 223 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokale Gerätekonfiguration als gültiges JSON und Git-Ausschluss geprüft |
+
+Keine Netzwerk-/SSH-Konfiguration verändert, kein Schlüssel erzeugt, kein Image gebaut oder geschrieben, keine Pakete installiert und kein Push/Merge/Release. DEV01/DEV02/DEV10/REL02 noch nicht vollständig bestanden; M0 wartet auf den bestätigten Entwicklungszugang. Originalfoto unverändert und nicht durch Codex zu Git hinzugefügt.
+
+## 19. Geraetediagnose, TV-Randbeschnitt und Host-Fingerprint
+
+Prüfstand: Dokumentationsversion `0.0.13`, 20.12.2026, Branch `feature/raspi-image`, Git-Basis `022b0b2` einschließlich vorheriger Änderungen im Arbeitsbaum. Vier neue Nutzerfotos IMG_1440–IMG_1443 visuell geprüft; reine Format-/Drehvorschauen und konkrete Kontodaten lokal außerhalb von Git. Nutzer meldet Bildschirmrandbeschnitt und Zugriffsmeldung beim SSH-Schlüssel.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 / DEV10 · Gerätediagnose | Gezeigte Diagnose: Raspberry Pi 4 Model B Rev. 1.5, aarch64, Kernel 6.18.65+rpt-rpi-v8, Debian GNU/Linux 13 (trixie). free -h zeigt 1,8 GiB OS-sichtbaren RAM; nominelle Kapazität und App-Verbrauch davon unterscheiden |
+| DEV10 · Speicher und installierter Stand | Root-Dateisystem 29G mit 24G frei sichtbar. Buildmarker 0.0.9 mit Full-HD-Vorgaben und passendem Quellfingerabdruck im Foto gelesen; bisherige Zuordnung zu 0.0.5 ist damit historisch. Übertragungszeit und -verfahren des Nutzers nicht durch Codex beobachtet |
+| DEV10 / REL02 · Bild | Deutlicher Randbeschnitt und fehlende Zeilenanfänge; vom Nutzer bestätigt. Samsung-Bildschirmanpassung als erster Schritt erläutert und angefragt. Noch keine Wirkung oder aktive Auflösung gemessen; Image-Vorgabe ist keine vollständige Bildabnahme |
+| DEV01 · Host-Fingerprint und Fehlermeldung | Foto zeigt öffentlichen Hostschlüsselpfad allein als Befehl; Permission denied ist eine Ausführungsfehlermeldung der Shell, kein Nachweis verweigerter Leserechte oder SSH-Anmeldung. Vollständigen lesenden Aufruf mit -l und -f erläutert |
+| DEV01 · Schlüssel und Dienst | Unvollständiger Aufruf führte zur lokalen Benutzerschlüsselerzeugung im Home-Verzeichnis; dessen Fingerabdruck nicht als Server-Host-Fingerprint verwenden. SSH-Dienststatus nur abgeschnittenes Wortende sichtbar, nicht als aktiv/inaktiv bewertet. Vollständigen Status und Host-Fingerprint erneut anfordern |
+| Dokumentation und Quellen | Samsung-Anleitung zur Bildschirmanpassung, Linux-KMS-Ränder und OpenSSH-Handbuch für lesenden Fingerprint-Aufruf geprüft; aktuelle Projekttexte nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 228 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokales Geräteprofil als gültiges JSON und Git-Ausschluss geprüft |
+
+Keine Pi-Befehle, Schlüssel-/Rechte-/SSH-Änderung oder TV-Einstellung durch Codex ausgeführt. Vorhandene Schlüssel unverändert lassen. Keine private Schlüsseldatei gelesen oder angefordert. Kein neues Image gebaut/geschrieben, keine Pakete installiert und kein Push/Merge/Release. DNS/Internet, vollständiger SSH-Zugang samt Neustart, aktive Auflösung und weitere Geräteabnahmen offen. M0 nicht begonnen.
+
+## 20. Konsolenbild akzeptiert und Host-Fingerprint gelesen
+
+Prüfstand: Dokumentationsversion `0.0.14`, 20.12.2026, Branch `feature/raspi-image`, Git-Basis `022b0b2` einschließlich vorheriger Änderungen im Arbeitsbaum. Neue Nutzerfotos IMG_1445/IMG_1446 visuell geprüft, reine Format-/Drehvorschauen und konkrete Vergleichswerte lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV10 / REL02 · aktuelles Konsolenbild | Nutzer bestätigt links/rechts vollständige Anzeige und akzeptiert den verbleibenden oberen/unteren Beschnitt. Für diese Einrichtung keine weitere Korrektur angefordert; spätere UI-/Fokusprüfungen bleiben eigene Abnahmen |
+| DEV01 · öffentlicher Host-Fingerprint | Letzter Aufruf in IMG_1446 erfolgreich, vollständige ED25519-Fingerprint-Zeile lesbar. Als lokaler Vergleichswert erfasst; noch kein Netzwerkvergleich und keine Anmeldung |
+| DEV01 · Zugangsdaten und Ziele | Dienststatus und effektiven Port lesend angefordert. Vorschlag für Quell-/Versions-/Aktivierungspfad und späteren Dienst ausschließlich lokal vorbereitet und Nutzer zur Bestätigung vorgelegt. Nicht angelegt oder als freigegeben markiert |
+| Verbleibende Voraussetzung | Authentisierung, vollständige SSH-Erreichbarkeit, strenger Vergleich des Server-Schlüssels und SSH-Rückkehr nach Neustart noch offen; DEV01/DEV02 nicht vollständig bestanden |
+| Dokumentation | Nutzerakzeptanz, erfolgreicher Fingerprint-Aufruf und offene Bestätigungen nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 231 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokales Geräteprofil, Fingerprint-Format und Git-Ausschluss geprüft |
+
+Kein Netzwerkzugriff auf den Pi, keine Aktivierung oder Änderung des SSH-Dienstes, keine Erzeugung eines Windows-Zugangsschlüssels, kein Lesen privater Schlüsseldateien und keine Pfadanlage durch Codex. Keine Installation oder neues Image, kein Push/Merge/Release. M0 wartet auf den bestätigten Entwicklungszugang.

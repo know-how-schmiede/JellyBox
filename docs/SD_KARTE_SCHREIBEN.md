@@ -4,6 +4,8 @@ Eine Anleitung für Anfänger unter Windows mit Raspberry Pi Imager 2.x. Die bis
 
 Aktueller Dokumentationsstand: [version.md](../version.md). Das hier beschriebene erste Testimage trägt weiterhin **Version 0.0.5**. Es enthält Raspberry Pi OS Lite als Grundsystem und **noch keine JellyBox-App**. Für diese Anleitung wurde kein neues Image oder Release erstellt.
 
+Die ursprünglichen Schreibbeispiele und Imager-Screenshots unten beziehen sich auf dieses erste Image. Inzwischen zeigt die Nutzerdiagnose den installierten Buildmarker des Full-HD-Testimages **0.0.9**. Der aktuelle Stand und die lokale Datei stehen in [IMAGE_BUILD.md](IMAGE_BUILD.md#full-hd-kandidat); daraus folgt kein neuer Schreibauftrag.
+
 ## Bevor du beginnst
 
 Ein **Image** ist eine Datei mit dem vorbereiteten Betriebssystem. Der Imager überträgt deren Inhalt auf die Speicherkarte und prüft anschließend, ob die Übertragung richtig funktioniert hat. Einfaches Kopieren der Datei im Explorer reicht dafür nicht.
@@ -171,11 +173,11 @@ Am 20.12.2026 hat der Nutzer den Pi direkt am Samsung-TV gestartet, der später 
 
 Wenn dieser Dialog noch geöffnet ist, einen selbst gewählten Benutzernamen in Kleinbuchstaben, ohne Leerzeichen und Umlaute eingeben und mit Enter bestätigen. Weitere Schritte erst nach Lesen der jeweiligen Meldung ausführen; Kennwörter nicht in Fotos oder im Chat weitergeben. Bei unlesbaren Folgedialogen zunächst die Darstellung klären.
 
-Die geringe Textgröße kann durch eine hohe automatisch gewählte HDMI-Auflösung mit kleiner Konsolenschrift entstehen. Die tatsächliche Auflösung und das genaue TV-Modell sind noch nicht ermittelt; 4K ist eine Vermutung, kein Messwert. Der Nutzer testet zunächst an einem anderen Monitor. Für künftige Image-Builds ist inzwischen **1920 × 1080 bei 60 Hz für beide HDMI-Anschlüsse** eingebaut; Details und lokaler Buildstand in [IMAGE_BUILD.md](IMAGE_BUILD.md#full-hd-für-die-bootkonsole). Die vorhandene MicroSD mit Image 0.0.5 erhält diese Änderung dadurch noch nicht. Die Wirkung am TV ist offen; bei weiter zu kleiner Schrift kommen anschließend eine größere Konsolenschrift oder 720p infrage.
+Die geringe Textgröße kann durch eine hohe automatisch gewählte HDMI-Auflösung mit kleiner Konsolenschrift entstehen. Die tatsächliche Auflösung und das genaue TV-Modell sind noch nicht ermittelt; 4K ist eine Vermutung, kein Messwert. Für Image-Builds ist inzwischen **1920 × 1080 bei 60 Hz für beide HDMI-Anschlüsse** eingebaut; Details in [IMAGE_BUILD.md](IMAGE_BUILD.md#full-hd-für-die-bootkonsole). Der Nutzer zeigt inzwischen den zugehörigen Buildmarker 0.0.9 am Pi. Die tatsächliche Auflösung ist noch nicht gemessen; abgeschnittene Ränder sind zusätzlich durch Bildschirmanpassung zu klären.
 
 Für Raspberry Pi OS Lite dokumentiert Raspberry Pi die Einstellung über `video=` in `cmdline.txt`, beispielsweise `video=HDMI-A-1:1920x1080M@60`. Alle vorhandenen Bootparameter müssen dabei erhalten bleiben und auf **einer einzigen Zeile** stehen. Am Pi 4 bezeichnet `HDMI-A-1` den Anschluss **HDMI0** am Pi, `HDMI-A-2` den Anschluss **HDMI1**; die Nummer des TV-Eingangs ist dafür nicht maßgeblich. Vor einer konkreten Änderung den benutzten Pi-Anschluss und bestehenden Inhalt klären, die Datei sichern und einen Rückweg vorsehen. Quelle: [offizielle Raspberry-Pi-Anleitung zur Auflösung](https://www.raspberrypi.com/documentation/computers/configuration.html#configure-screen-resolution).
 
-Für die Diagnose ist kein erneutes Schreiben der ganzen Karte erforderlich. Inzwischen bestätigt der Nutzer Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren. Die drei neuen Fotos zeigen eine Shell und Netzwerktests, aber noch keine LAN-Verbindung. Der protokollierte Schreibstand bleibt 0.0.5, bis der eingebettete Buildmarker am Pi ausgelesen ist; eine Installation oder Auflösungsabnahme des Full-HD-Images ist dadurch nicht belegt.
+Für die Diagnose ist kein erneutes Schreiben der ganzen Karte erforderlich. Benutzeranlage, lokale Anmeldung, Herunterfahren und erneutes Hochfahren sind bestätigt; nach den ersten Netzwerktests ohne Link sind inzwischen LAN-Adresse/Standardroute und Buildmarker 0.0.9 belegt. Der frühere Schreibstand 0.0.5 bleibt historisch erhalten; eine gemessene Auflösungsabnahme ist aus dem Buildmarker allein nicht abzuleiten.
 
 ### Nach erfolgreicher Anmeldung
 
@@ -188,6 +190,16 @@ ip -br address
 Für Ethernet benötigen wir eine LAN-Adresse. Die Loopback-Adresse ist nur für Zugriffe auf dem Pi selbst gedacht. Die sichtbare Meldung „Temporary failure in name resolution“ zeigt eine fehlgeschlagene Namensauflösung; zusammen mit dem fehlenden Link ist zunächst die Netzwerkverbindung zu klären. Ein anderer DNS-Server behebt keinen fehlenden Kabel-Link.
 
 Danach folgen [Gerätediagnose und Entwicklungszugang](DEVELOPMENT.md#nach-der-lokalen-anmeldung-netzwerk-und-diagnose). Der bisherige lokale Neustarttest ersetzt keinen SSH-Test nach Neustart. Die Fotos zeigen außerdem teilweise abgeschnittene Zeilenanfänge; Bildbeschnitt und aktive Auflösung bleiben separat zu prüfen.
+
+**Aktueller Nachweis:** Ein weiteres Foto zeigt inzwischen Ethernet UP mit LAN-Adresse und DHCP-Standardroute. Der vorherige Kabel-Link-Blocker ist behoben. Als nächste lesende Schritte sind das vorhandene Diagnosewerkzeug und der öffentliche SSH-Host-Fingerprint aus der Entwicklungsanleitung angefordert; DNS/Internet und SSH sind noch nicht bestätigt. Kein erneutes Kartenschreiben erforderlich.
+
+### Abgeschnittene TV-Ränder und Permission denied
+
+Die neue Diagnose ist inzwischen vorhanden: Pi 4 Model B Rev. 1.5, 1,8 GiB OS-sichtbares RAM, ARM64 und Image-Buildmarker 0.0.9. Der Nutzer bestätigt abgeschnittene TV-Ränder. Am aktiven HDMI-Eingang unter **Bild → Bildformat/Bildgröße → Bildschirmanpassung / An Bildschirm anpassen** die Einstellung **Ein** suchen; genaue Bezeichnungen sind modellabhängig. Ergebnis am Bildschirm prüfen. [Samsung erläutert die Funktion](https://www.samsung.com/us/support/answer/ANS10006970/).
+
+Die Fehlermeldung **Permission denied** im Foto entstand beim Versuch, die öffentliche Hostschlüsseldatei direkt als Programm auszuführen. Zum Lesen ihres Fingerabdrucks die vollständige Zeile mit `ssh-keygen -l -f` verwenden; der Dateipfad gehört auf dieselbe Zeile. Der separat angelegte Benutzerschlüssel ist von diesem Server-Hostschlüssel zu unterscheiden. Vollständiger Befehl und nächster SSH-Dienststatus in der [Entwicklungsanleitung](DEVELOPMENT.md#tv-randbeschnitt-und-oeffentlicher-host-fingerprint).
+
+**Nachfolgender Nutzerstand:** Links und rechts wird jetzt alles angezeigt; den verbleibenden Beschnitt oben und unten akzeptiert der Nutzer. Die letzte neue Aufnahme zeigt den erfolgreichen vollständigen Aufruf für den öffentlichen Host-Fingerprint. Er ist lokal erfasst. Jetzt Dienststatus, Port und Arbeitsziele für den [ersten SSH-Zugang](DEVELOPMENT.md#2-ssh-zugang-für-codex) bestätigen; dafür weder Schlüssel neu erzeugen noch die Karte neu schreiben.
 
 ## Wenn etwas nicht funktioniert
 

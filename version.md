@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.0.11`
+Projektversion: `0.0.14`
 
-Stand: 20.12.2026. Status: Nutzer bestätigt Benutzeranlage, Herunterfahren und erneutes Hochfahren; drei neue Fotos zeigen lokale Anmeldung und Netzwerktests. LAN ohne Kabel-Link/IP, WLAN deaktiviert, Namensauflösung fehlgeschlagen. Nächster Schritt ist LAN-Verbindung, danach Gerätediagnose und bestätigter SSH-Zugang. Kein neues Image gebaut; Full-HD-Artefakt 0.0.9 vorhanden, bisheriger Schreibstand 0.0.5 noch nicht per Buildmarker geprüft. Modell/RAM und weitere Geräteabnahmen offen. Keine JellyBox-App und kein Release.
+Stand: 20.12.2026. Status: Nutzer akzeptiert das aktuelle Konsolenbild: links/rechts vollständig, oben/unten weiter beschnitten. Öffentlicher ED25519-Host-Fingerprint im neuen Foto vollständig gelesen und lokal als Vergleichswert erfasst. SSH-Dienststatus, Port, Authentisierung und bestätigte Arbeitsziele fehlen noch vor der ersten Verbindung; Konfigurationsvorschlag lokal vorbereitet. Installierter Buildmarker bleibt 0.0.9. Kein neuer Image-Build oder Installationslauf, keine JellyBox-App und kein Release.
 
 ## Verbindliche Quelle
 
