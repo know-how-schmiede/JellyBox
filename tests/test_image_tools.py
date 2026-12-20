@@ -53,6 +53,27 @@ class ImageToolsTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             image_tools.boot_offset(raw)
 
+    def test_full_hd_preserves_boot_arguments_and_single_line(self):
+        arguments = "console=serial0,115200 console=tty1 root=PARTUUID=abc-02 rootwait quiet init=/usr/lib/raspberrypi-sys-mods/firstboot"
+        expected = (arguments + " video=HDMI-A-1:1920x1080M@60 video=HDMI-A-2:1920x1080M@60\n").encode()
+        for ending in (b"", b"\n", b"\r\n"):
+            with self.subTest(ending=ending):
+                result = image_tools.full_hd_cmdline(arguments.encode() + ending)
+                self.assertEqual(result, expected)
+                self.assertEqual(image_tools.full_hd_cmdline(result), result)
+
+    def test_full_hd_replaces_only_the_two_hdmi_modes(self):
+        original = b"root=PARTUUID=abc-02 video=HDMI-A-1:3840x2160@30 video=DSI-1:800x480@60 video=HDMI-A-2:1280x720@60 video=HDMI-A-1:1024x768@60 rootwait\n"
+        self.assertEqual(
+            image_tools.full_hd_cmdline(original),
+            b"root=PARTUUID=abc-02 video=DSI-1:800x480@60 rootwait video=HDMI-A-1:1920x1080M@60 video=HDMI-A-2:1920x1080M@60\n",
+        )
+
+    def test_full_hd_rejects_empty_multiline_and_corrupt_cmdline(self):
+        for original in (b"", b" \n", b"root=a\nroot=b\n", b"root=a\n\n", b"root=a\x00\n", b"root=\xff\n"):
+            with self.subTest(original=original), self.assertRaises(ValueError):
+                image_tools.full_hd_cmdline(original)
+
     def test_unknown_paths_and_runtime_markdown_are_relevant(self):
         for name in ("README.md", "AGENTS.md", "version.md", "docs/guide.md", "docs/screenshots/01-modellwahl.png", "docs/screenshots/sub/02-image.JPG", "docs/screenshots/03-speicher.webp"):
             self.assertTrue(classify_changes.documentation_only(name), name)
@@ -86,7 +107,7 @@ class ImageToolsTest(unittest.TestCase):
             with self.assertRaises(subprocess.CalledProcessError):
                 classify_changes.changed_files("1" * 40, after)
 
-    def make_base(self):
+    def make_base(self, include_cmdline=True):
         cache = self.root / ".cache"
         cache.mkdir()
         raw = cache / "fixture.img"
@@ -102,6 +123,9 @@ class ImageToolsTest(unittest.TestCase):
         config.write_text("fixture\n")
         for name in ("config.txt", "user-data", "network-config", "meta-data"):
             image_tools.mtool("mcopy", raw, 1048576, config, f"::{name}")
+        if include_cmdline:
+            config.write_text("console=tty1 root=PARTUUID=fixture-02 rootwait init=/firstboot video=HDMI-A-1:3840x2160@30\n")
+            image_tools.mtool("mcopy", raw, 1048576, config, "::cmdline.txt")
         compressed = cache / "fixture.img.xz"
         with raw.open("rb") as source, lzma.open(compressed, "wb", preset=0) as target:
             shutil.copyfileobj(source, target)
@@ -134,6 +158,15 @@ class ImageToolsTest(unittest.TestCase):
             shutil.copyfileobj(source, target)
         marker = image_tools.mtool("mtype", raw, 1048576, "::jellybox-build.json", capture_output=True)
         self.assertEqual(json.loads(marker.stdout)["source_sha256"], info["source_sha256"])
+        self.assertEqual(info["console_video"], list(image_tools.HDMI_VIDEO))
+        actual_cmdline = image_tools.mtool("mtype", raw, 1048576, "::cmdline.txt", capture_output=True)
+        self.assertEqual(
+            actual_cmdline.stdout,
+            b"console=tty1 root=PARTUUID=fixture-02 rootwait init=/firstboot video=HDMI-A-1:1920x1080M@60 video=HDMI-A-2:1920x1080M@60\n",
+        )
+        for name in ("config.txt", "user-data", "network-config", "meta-data"):
+            original = image_tools.mtool("mtype", raw, 1048576, f"::{name}", capture_output=True)
+            self.assertEqual(original.stdout, b"fixture\n")
         self.assertEqual(image_tools.sha256(raw), info["extract_sha256"])
         with self.assertRaisesRegex(ValueError, "already exists"):
             image_tools.build(self.root, recipe, output, self.root / ".cache", base)
@@ -144,6 +177,14 @@ class ImageToolsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "SHA256 mismatch"):
             image_tools.build(self.root, recipe, rejected, self.root / ".cache", base)
         self.assertFalse(rejected.exists())
+
+    @unittest.skipUnless(all(shutil.which(x) for x in ("mformat", "mcopy", "mtype", "xz")), "mtools/xz required")
+    def test_missing_cmdline_aborts_without_artifact(self):
+        base, recipe = self.make_base(include_cmdline=False)
+        output = self.root / ".build/missing-cmdline"
+        with self.assertRaises(subprocess.CalledProcessError):
+            image_tools.build(self.root, recipe, output, self.root / ".cache", base)
+        self.assertFalse(output.exists())
 
     def test_output_must_remain_inside_build_area(self):
         with self.assertRaisesRegex(ValueError, "must be beneath"):

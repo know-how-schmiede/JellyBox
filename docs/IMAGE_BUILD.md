@@ -6,7 +6,7 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
-Am 19.12.2026 wurde im Branch `feature/raspi-image` erstmals ein ARM64-Grundsystem-Testimage lokal gebaut und auf Dateiebene geprüft. Es enthält **noch keine JellyBox-App**, keine InfoBox, keinen Player und keine automatische Abschaltung. Boot, tatsächliches Modell/RAM, Bildausgabe, Netzwerk und SSH sind erst am Pi nachzuweisen. Das Image ist kein veröffentlichtes Release und keine M0-/M5-Abnahme.
+Am 19.12.2026 wurde im Branch `feature/raspi-image` erstmals ein ARM64-Grundsystem-Testimage lokal gebaut und auf Dateiebene geprüft. Es enthält **noch keine JellyBox-App**, keine InfoBox, keinen Player und keine automatische Abschaltung. Am 20.12.2026 bestätigt der Nutzer den Start bis zur Benutzereinrichtung direkt am vorgesehenen Samsung-TV. Das Foto zeigt einen zu kleinen Textdialog; lesbare Darstellung und abgeschlossene Einrichtung bleiben offen. Tatsächliches Modell/RAM, OS-Diagnose, Netzwerk und SSH sind erst am Pi nachzuweisen. Das Image ist kein veröffentlichtes Release und keine M0-/M5-Abnahme.
 
 Der Nutzer hat einen als Pi 4 bezeichneten Pi mit Angabe „2018“, eine 32-GB-MicroSD sowie LAN, HDMI-Monitor und USB-Tastatur bestätigt. Modell/Revision und RAM werden nach dem Boot ausgelesen; die bisherige 2-GB-Referenz ist keine Messung dieses Geräts. Ein Gerät mit mehr RAM belegt nicht automatisch das geplante 2-GB-Ressourcenbudget.
 
@@ -18,8 +18,9 @@ Das [Buildwerkzeug](../tools/build_test_image.py) prüft beide Basisprüfsummen,
 
 - `jellybox-build.json`: zentrale Projektversion, Git-Basis, Dirty-Kennzeichnung, Fingerabdruck des Quellstands und Basisdefinition; ausdrücklich `bootstrap-only`/ohne App/ohne Hardwareabnahme.
 - `jellybox-diagnose.sh`: rein lesendes Diagnosewerkzeug für Modell, Architektur, RAM, Speicher, OS, SSH-Dienst und Buildmarker.
+- `cmdline.txt`: vorhandene Root-, Konsolen- und Ersteinrichtungsparameter bleiben erhalten. Die zwei HDMI-Modusvorgaben werden auf Full HD gesetzt; vorhandene Vorgaben für diese Anschlüsse ersetzt, andere Ausgänge nicht verändert.
 
-Beide Dateien werden aus dem Image zurückgelesen und verglichen. Das Root-Dateisystem bleibt unverändert. Kein physischer Datenträger wird geöffnet, kein Benutzer/Passwort/Schlüssel eingebaut und kein globales passwortloses sudo eingerichtet. Das Werkzeug lehnt vorhandene Ausgabeordner, ungültige Prüfsummen, falsche Bootlayouts, Ausgaben außerhalb von `.build/`/`.cache/` sowie Änderungen am Quellstand während des Builds ab. Bei Fehlern entsteht kein fertiger Ausgabeordner.
+Alle drei Dateien werden aus dem Image zurückgelesen und verglichen. Das Root-Dateisystem bleibt unverändert. Kein physischer Datenträger wird geöffnet, kein Benutzer/Passwort/Schlüssel eingebaut und kein globales passwortloses sudo eingerichtet. Das Werkzeug lehnt vorhandene Ausgabeordner, ungültige Prüfsummen, falsche Bootlayouts, Ausgaben außerhalb von `.build/`/`.cache/` sowie Änderungen am Quellstand während des Builds ab. Fehlende, leere, mehrzeilige oder beschädigte `cmdline.txt` führt zum Abbruch. Bei Fehlern entsteht kein fertiger Ausgabeordner.
 
 Danach entstehen ein komprimiertes `.img.xz`, `build-info.json`, `source-manifest.json` und `SHA256SUMS`. Der Quellfingerabdruck berücksichtigt auch nicht committierte und neue, nicht ignorierte Dateien. Er ersetzt keine spätere Veröffentlichung des geprüften Quellstands. `.build/`, `.cache/` und `.local/` sind von Git ausgeschlossen.
 
@@ -34,7 +35,31 @@ sha256sum --check SHA256SUMS
 
 Benötigte Distributionspakete: `python3`, `git`, `mtools`, `xz-utils`. Am Windows-Arbeitsplatz wurde die vorhandene Ubuntu-WSL-Umgebung verwendet; mtools wurde nur in `.cache/mtools/root/` entpackt, nicht systemweit installiert. Dies ist ein Image-Dateibuild ohne ARM-App-Ausführung. Anwendungsbuilds und Funktionstests bleiben auf dem Pi.
 
-## Vorliegendes lokales Artefakt
+## Full HD für die Bootkonsole
+
+Nach dem ersten TV-Test hat der Nutzer die Auflösungsbegrenzung für künftige Images beauftragt. Seit dem Buildstand 0.0.9 setzt das Werkzeug diese beiden Parameter auf der einzigen Zeile in `cmdline.txt`:
+
+```text
+video=HDMI-A-1:1920x1080M@60 video=HDMI-A-2:1920x1080M@60
+```
+
+Am Pi 4 entspricht dies **HDMI0 und HDMI1** am Pi, unabhängig von der Eingangsnummer des Fernsehers. Beide Anschlüsse erhalten die Vorgabe, weil der aktuell benutzte Anschluss nicht bekannt ist. Es wird kein nicht angeschlossener Bildschirm zwangsweise aktiviert. Syntax und Zuordnung folgen der [offiziellen KMS-Anleitung](https://www.raspberrypi.com/documentation/computers/configuration.html#configure-screen-resolution).
+
+Das ist eine Full-HD-Vorgabe mit 60 Hz für die Bootkonsole und Ersteinrichtung, keine Sperre sämtlicher späterer Grafikmodi. Konsolenschrift und Dialoginhalt werden nicht geändert. Ob der konkrete Bildschirm den Modus verwendet und der Dialog ausreichend lesbar ist, muss am Gerät geprüft werden. Der Nutzer probiert zunächst einen anderen Monitor mit dem vorhandenen Stand; daraus folgt keine Abnahme des neuen Images.
+
+Die Vorgaben stehen zusätzlich als `console_video` im eingebetteten Buildmarker und in `build-info.json`. Werkzeugtests prüfen den Erhalt der Root-/Ersteinrichtungsparameter, genau eine Zeile, wiederholte Anwendung ohne Dopplung, Ersatz alter HDMI-Vorgaben, Erhalt anderer Ausgänge, fehlerhafte Eingaben und das Zurücklesen aus einem echten temporären FAT-Image.
+
+Rückweg bei einer später installierten Fassung: Vor einer Änderung die aktuelle `/boot/firmware/cmdline.txt` sichern. Zum Zurückkehren zur automatischen Auflösungswahl nur die beiden genannten `video=`-Parameter entfernen, alle anderen Parameter und die einzeilige Struktur erhalten und kontrolliert neu starten. Falls keine lesbare Anmeldung möglich ist, den Zugang zur Bootpartition nach geordnetem Herunterfahren gesondert klären. Keine laufende Karte abziehen. Ein lokaler Build verändert keine bereits geschriebene Karte.
+
+## Vorliegende lokale Artefakte
+
+### Full-HD-Kandidat
+
+Lokal gebaut und geprüft am 20.12.2026: `.build/bootstrap-0.0.9/jellybox-0.0.9-2ede1d01a5ce-arm64-bootstrap.img.xz`, 731.278.224 Byte komprimiert, 3.120.562.176 Byte entpackt. `SHA256SUMS`, `build-info.json`, `source-manifest.json` und das lokale `jellybox-local.rpi-imager-manifest` liegen im selben Ordner. Das Manifest wurde gegen die tatsächliche Image-Datei erstellt; es beschreibt keine Karte.
+
+Git-Basis `7912594`, nicht committierter Quellstand mit Fingerabdruck `2ede1d01a5ce951c6fcdfc2c7f023f5c582019b43fdef197a0af763a7b3cd0ff`. Die anschließende Ergebnisdokumentation gehört nicht zum eingefrorenen Quellmanifest; eingebettete Dateien und Buildwerkzeug sind unverändert. Alle Artefaktprüfsummen sowie die vollständige Dekomprimierung gegen Rohgröße/SHA256 erfolgreich geprüft; Ergebnisse in [Prüfplan Abschnitt 15](TEST_PLAN.md#15-full-hd-vorgabe-im-image-build). Noch keine Übertragung auf die MicroSD oder Geräteabnahme dieses Kandidaten.
+
+### Erstes Image, auf der MicroSD verwendet
 
 Ausgabeordner: `.build/bootstrap-0.0.5/`, bewusst nicht in Git. Image-Datei: `jellybox-0.0.5-c4940cddaef6-arm64-bootstrap.img.xz`, 731.286.632 Byte (rund 697 MiB), entpackt 3.120.562.176 Byte. Die 32-GB-Karte bietet dafür ausreichend Platz; tatsächlicher Schreibtest und Dateisystemerweiterung sind offen.
 
@@ -52,7 +77,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/New-ImagerManifest.ps1
 
 Die Ausführungsrichtlinie gilt hier nur für den Hilfsprozess; keine dauerhafte Änderung der Windows-Einstellung. Das Hilfswerkzeug erstellt lediglich eine Manifestdatei und beschreibt keine Karte. Das Manifest enthält einen lokalen Pfad und gehört ebenfalls nicht in Git oder in ein generisches Release.
 
-Die rein lesende Bestandsaufnahme der angeschlossenen Karte hatte eine LibreELEC-Installation ergeben. Der Nutzer hat das Überschreiben des konkret identifizierten Ziels mit Image 0.0.5 ausdrücklich freigegeben. Die Automatisierung wurde auf Nutzerwunsch beendet; der Nutzer hat den Schreibvorgang selbst übernommen. Nach der Aufnahme bei 9 % zeigt ein weiterer Nutzer-Screenshot nun „Schreibvorgang beendet!“ und automatischen Auswurf. Eine vollständig durchlaufene Verifikation oder ein Pi-Boot sind damit nicht separat nachgewiesen. Konkrete Laufwerkskennungen werden nicht als Vorgabe auf andere Vorgänge übertragen. Der folgende Ablauf dient als allgemeine Anleitung und startet keinen neuen Schreibvorgang:
+Die rein lesende Bestandsaufnahme der angeschlossenen Karte hatte eine LibreELEC-Installation ergeben. Der Nutzer hat das Überschreiben des konkret identifizierten Ziels mit Image 0.0.5 ausdrücklich freigegeben. Die Automatisierung wurde auf Nutzerwunsch beendet; der Nutzer hat den Schreibvorgang selbst übernommen. Nach der Aufnahme bei 9 % zeigt ein weiterer Nutzer-Screenshot „Schreibvorgang beendet!“ und automatischen Auswurf. Inzwischen sind Nutzerbericht und Foto zum ersten Start bis zur Benutzereinrichtung am Samsung-TV vorhanden; siehe [Prüfprotokoll](TEST_PLAN.md#14-erster-start-am-samsung-tv). Vollständige Verifikation und ausgelesener Buildmarker sind weiterhin offen. Konkrete Laufwerkskennungen werden nicht als Vorgabe auf andere Vorgänge übertragen. Der folgende Ablauf dient als allgemeine Anleitung und startet keinen neuen Schreibvorgang:
 
 1. Manifest in Imager 2.x öffnen; alternativ unter App Options das lokale Manifest als Content Repository wählen. Das JellyBox-Grundsystem-Testimage auswählen.
 2. Bestätigte 32-GB-MicroSD als Ziel wählen. Laufwerksidentität und Größe kontrollieren; das Schreiben löscht vorhandene Daten.

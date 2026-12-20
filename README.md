@@ -8,7 +8,7 @@ Aktuelle Projektversion: [version.md](version.md) · [Arbeitsanweisung für Code
 
 JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen. Auf dem Sofa genügt im Idealfall die Fernbedienung des Fernsehers, um einen Film auszuwählen, abzuspielen und später an derselben Stelle fortzusetzen. Die Box ist ausschließlich für Jellyfin vorgesehen. Ein Desktop, ein App-Menü und weitere Medienanwendungen entfallen.
 
-**Projektstand · Planung und erster Grundsystem-Image-Build.** Diese README beschreibt die geplante Umsetzung und dient als Arbeitsgrundlage für Codex in Visual Studio Code. Ein lokales ARM64-Testimage ohne JellyBox-App wurde gebaut; Bootfähigkeit und Einrichtung am Pi sind noch nicht bestätigt. Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
+**Projektstand · Planung und erster Grundsystem-Image-Build.** Ein lokales ARM64-Testimage ohne JellyBox-App wurde gebaut. Der Nutzer bestätigt den Start direkt am vorgesehenen Samsung-TV; das Foto zeigt die Benutzereinrichtung, deren Text aus Sitzentfernung zu klein ist. Einrichtung und lesbare Darstellung sind noch offen; siehe [erster TV-Start](docs/SD_KARTE_SCHREIBEN.md#erster-start-am-samsung-tv-textdialog-zu-klein). Hardwaredecodierung, HDMI-CEC und Speicherbedarf müssen am Zielgerät geprüft werden.
 
 ## Vorschau der TV-Oberfläche
 

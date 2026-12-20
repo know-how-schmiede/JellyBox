@@ -17,7 +17,7 @@ Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md
 
 Ein gewöhnlicher Monitor muss kein CEC unterstützen. Er ermöglicht Bild-, Layout- und passende Tontests; H2 sowie CEC-/TV-Standby-Abnahmen benötigen weiterhin ein nachgewiesen geeignetes CEC-Gerät. Fehlender Lautsprecher-/Audioausgang bleibt ebenfalls ein offener Tontest. Monitorbetrieb allein gibt weder CEC noch Full Shutdown frei.
 
-Bestätigter Iststand vom Nutzer: Pi am Arbeitsplatz, als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, Monitor und USB-Tastatur vorhanden. Modell/Revision und RAM sind noch nicht gemessen und werden beim ersten Boot erfasst. Die 2-GB-Angabe oben bleibt die geplante Referenz, keine bestätigte Eigenschaft des vorhandenen Geräts.
+Bestätigter Iststand vom Nutzer: Pi am Arbeitsplatz, als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, Monitor und USB-Tastatur vorhanden. Am 20.12.2026 bestätigt der Nutzer den ersten Start direkt am vorgesehenen Samsung-TV; das Foto zeigt einen zu kleinen Dialog zur Benutzereinrichtung. Modell/Revision und RAM sind noch nicht gemessen und werden nach abgeschlossener Einrichtung erfasst. Die 2-GB-Angabe oben bleibt die geplante Referenz, keine bestätigte Eigenschaft des vorhandenen Geräts.
 
 ## 2. SSH-Zugang für Codex
 
@@ -59,7 +59,7 @@ Die gebaute Anwendung übernimmt den aus `version.md` synchronisierten und gepr�
 
 ## 5. Frühe Images und spätere Tests
 
-Die Bedienung von Raspberry Pi Imager für Einsteiger steht in [SD_KARTE_SCHREIBEN.md](SD_KARTE_SCHREIBEN.md); der [technische Image-Build](IMAGE_BUILD.md) bleibt davon getrennt. Der Nutzer hat den ersten Schreibvorgang selbst gestartet; erfolgreiche Verifikation und Boot sind noch nicht bestätigt.
+Die Bedienung von Raspberry Pi Imager für Einsteiger steht in [SD_KARTE_SCHREIBEN.md](SD_KARTE_SCHREIBEN.md); der [technische Image-Build](IMAGE_BUILD.md) bleibt davon getrennt. Der Nutzer hat den Schreibabschluss und danach den Boot bis zur Benutzereinrichtung am Samsung-TV belegt. Lesbarkeit und Abschluss der Einrichtung sowie vollständige Verifikation sind noch offen; siehe [TV-Start](SD_KARTE_SCHREIBEN.md#erster-start-am-samsung-tv-textdialog-zu-klein).
 
 Die ersten Versuche für ein bootfähiges SD-Testimage und die Release-Automatik werden im Branch `feature/raspi-image` durchgeführt. Ein frühes Grundsystem-Image darf zunächst ohne JellyBox-App entstehen; dies ist ausdrücklich zu kennzeichnen. Das Entwicklungsgrundsystem benötigt vor Anwendungsentwicklung den bestätigten SSH-Zugang; dafür muss nicht auf den eigenen Image-Workflow gewartet werden. Anwendungsbuilds und Funktionstests erfolgen im festgelegten Entwicklungsablauf auf dem Pi. Ein späterer Image-Build darf einen exakt zugeordneten dort getesteten Anwendungsstand übernehmen. GitHub-Läufe gelten nicht als Ersatz für Zielgerätetests.
 
@@ -69,7 +69,7 @@ LXC-Tests und Windows-Laufzeittests werden jetzt nicht aufgebaut und blockieren 
 
 ## 6. Offene Einrichtung und Abnahme
 
-Pi, 32-GB-Karte, LAN, Monitor und USB-Tastatur sind bestätigt. Noch fehlen tatsächliches Modell/RAM, installierte OS-/Kernelversion, Monitor-/Audio-/CEC-Fähigkeiten, bestätigte Verbindungsdaten, Schlüssel-/Agent-Verfügbarkeit, Zielpfade und Dienstrechte. Das erste lokale Image beruht auf einer festgelegten OS-Version; dies ist noch kein Nachweis einer Installation. Die fehlenden Angaben werden bei der Einrichtung erhoben. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
+Pi, 32-GB-Karte, LAN, Monitor und USB-Tastatur sind bestätigt; erster Boot bis zur Benutzereinrichtung am vorgesehenen Samsung-TV ist belegt. Lesbare Darstellung und Einrichtung sind noch offen. Weiterhin fehlen tatsächliches Modell/RAM, ausgelesene OS-/Kernelversion, Auflösung und Audio-/CEC-Fähigkeiten, bestätigte Verbindungsdaten, Schlüssel-/Agent-Verfügbarkeit, Zielpfade und Dienstrechte. Die fehlenden Angaben werden bei der Einrichtung erhoben. Der [Prüfplan](TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung) enthält DEV01–DEV10; die [erste TV-Beobachtung](TEST_PLAN.md#14-erster-start-am-samsung-tv) ist separat erfasst. Ergebnisse und Änderungen werden in der [Timeline](../Timeline.md) geführt.
 
 ## 7. Branches und automatische Releases
 

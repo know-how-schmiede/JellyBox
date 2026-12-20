@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
 
-Stand: 20.12.2026. Das Repository enthält Projektplanung, Grafiken und erste Image-Buildwerkzeuge. Ein Grundsystem-Testimage ohne JellyBox-App wurde lokal erstellt; der Nutzer zeigt den Imager-Schreibabschluss mit automatischem Auswurf. Vollständige Verifikation, Pi-Boot, SSH und GitHub-Ausführung sind noch nicht gesondert nachgewiesen. Die folgenden Statusangaben beschreiben nachgewiesene Arbeit; Termine und spätere Versionsnummern sind noch nicht zugesagt.
+Stand: 20.12.2026. Das Repository enthält Projektplanung, Grafiken und erste Image-Buildwerkzeuge. Der erste Start des Grundsystem-Testimages ohne JellyBox-App bis zur Benutzereinrichtung am vorgesehenen Samsung-TV ist durch Nutzerbericht und Foto belegt. Der Text ist zu klein; lesbare Darstellung und Einrichtung bleiben offen. Vollständige Imager-Verifikation, Modell/RAM, SSH und GitHub-Ausführung sind noch nicht gesondert nachgewiesen. Die folgenden Statusangaben beschreiben nachgewiesene Arbeit; Termine und spätere Versionsnummern sind noch nicht zugesagt.
 
 **Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
 
@@ -20,9 +20,9 @@ Zuerst Entwicklungszugang und M0, anschließend M1 bis M5. P1 kann nach M0 paral
 | --- | --- | --- |
 | Dokumentationsbasis | Codex-Arbeitsanweisung, zentrale Roadmap, Versionsquelle, Fachkonzepte und Prüfplan | Dokumentiert und gemäß DOC01–DOC05 geprüft; Funktions- und Geräteabnahmen offen |
 | Anleitung für die MicroSD | Eigenständige Anfängeranleitung mit Original-Screenshots | Fünf Originalbilder visuell geprüft und in Modellwahl, Image-/Dateiauswahl, Schreiben und Fertigmeldung eingebunden; zusätzliche Aufnahmen optional |
-| Pi-Arbeitsplatz | Pi 4 laut Nutzer vorhanden, 32-GB-Karte, LAN, Monitor und USB-Tastatur bestätigt; RAM/Revision noch unbekannt | Physischer Arbeitsplatz bestätigt; OS/Boot, tatsächliches Modell/RAM, SSH, Identität, Rechte und Pfade weiterhin offen; DEV01/DEV02 prüfen |
+| Pi-Arbeitsplatz | Pi 4 laut Nutzer vorhanden, 32-GB-Karte, LAN und USB-Tastatur bestätigt; direkt am vorgesehenen Samsung-TV gestartet; RAM/Revision noch unbekannt | Boot bis zur Benutzereinrichtung belegt, Text zu klein; lesbare Einrichtung, OS-Diagnose, Modell/RAM, SSH, Identität, Rechte und Pfade weiterhin offen; DEV01/DEV02 prüfen |
 | Versionsbasis | Aktuellen Stand aus `version.md` in Dokumenten verwenden; Cargo/App später daraus ableiten | Dokumentationsbezug vorhanden; Versionswerkzeug und App-Abnahme in M0 offen |
-| Frühe Image-Versuche | Im Branch `feature/raspi-image` Grundsystem-Testimage und Branch-Testworkflow entwickeln; Main-Release-Automatik anschließend ergänzen | Lokaler Build mit Werkzeugtests und Artefaktprüfung erfolgreich; GitHub-Lauf, Geräteboot/DEV10 und vollständige REL01–REL08 offen. Merge erst nach dokumentiertem Testbetrieb; M5 bleibt separat |
+| Frühe Image-Versuche | Im Branch `feature/raspi-image` Grundsystem-Testimage und Branch-Testworkflow entwickeln; Main-Release-Automatik anschließend ergänzen | Erster Boot bis zur Benutzereinrichtung belegt; Full-HD-Vorgabe für künftige Builds implementiert und lokal getestet. Lesbarkeit am TV, neuer Image-Gerätetest, GitHub-Lauf und vollständige DEV10/REL01–REL08 offen. Merge erst nach dokumentiertem Testbetrieb; M5 bleibt separat |
 
 ## JellyBox-Client
 
@@ -54,7 +54,7 @@ Fachliche Details und Test-IDs stehen in [PowerManager](docs/POWER_MANAGER.md), 
 
 Die Image-Experimente laufen zunächst im eigenen Branch `feature/raspi-image`. Ein erstes lokales Artefakt und die Einrichtungsschritte stehen in [IMAGE_BUILD.md](docs/IMAGE_BUILD.md); GitHub-Lauf und Geräteabnahme bleiben offen. Nach erfolgreichem Testbetrieb erfolgt die Übernahme per Merge nach `main`. Automatische Releases sind danach für release-relevante Main-Pushes nach erfolgreichen Builds/Prüfungen vorgesehen; reine Dokumentationsänderungen bleiben ohne Release, Tag und Image-Build. Gemischte Pushes mit Code-/Build-/Image-Änderungen werden veröffentlicht. Einzelheiten und Nachweise stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) und im [Prüfplan](docs/TEST_PLAN.md#9-image-branch-und-automatische-main-releases). Branch-Testworkflow lokal vorhanden; Main-Release-Workflow noch nicht implementiert.
 
-1. Schreibziel für die bestätigte 32-GB-Karte klären, ersten Image-Transfer gesondert freigeben und danach Boot/OS, Modell/RAM, Monitor-, Audio- und CEC-Fähigkeiten erfassen. Pi, LAN, Monitor und Tastatur sind vorhanden.
+1. Nutzer testet zunächst an einem anderen Monitor. Full-HD-Vorgabe ist im Image-Build vorbereitet; Lesbarkeit eines entsprechend installierten Stands am Samsung-TV und Abschluss der Benutzereinrichtung bleiben offen. Danach OS, Modell/RAM sowie Bild-, Audio- und CEC-Fähigkeiten erfassen. Vor erneutem Kartenschreiben weiterhin konkretes Image, Ziel und gesonderte Freigabe klären.
 2. Zugang, Host-Fingerprint, Projekt-/Installationspfade und notwendige Rechte bestätigen und lokal außerhalb von Git speichern.
 3. DEV01/DEV02 prüfen; danach M0 ausdrücklich als nächstes Umsetzungspaket beauftragen. Dieser Dokumentationsauftrag führt diese Schritte noch nicht aus.
 4. Mit M0 Versionswerkzeug, Cargo-Anbindung, Versionsabfrage und Startprotokoll nach [version.md](version.md) umsetzen und DEV09 belegen.

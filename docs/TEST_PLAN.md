@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 19.12.2026.** Dieser Prüfplan unterscheidet Dokumentation, Buildwerkzeuge und spätere Software-, Hardware- und Nutzerabnahmen. Es gibt erste Image-Werkzeuge und ein lokal geprüftes Grundsystem-Testimage ohne JellyBox-App. Boot und Installation sind noch nicht nachgewiesen; siehe Abschnitt 11. M0–M5 und P1–P5 sind offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
+**Stand: 20.12.2026.** Dieser Prüfplan unterscheidet Dokumentation, Buildwerkzeuge und spätere Software-, Hardware- und Nutzerabnahmen. Es gibt erste Image-Werkzeuge und ein lokal geprüftes Grundsystem-Testimage ohne JellyBox-App. Erster Boot bis zur Benutzereinrichtung am Samsung-TV ist durch Nutzerbericht und Foto belegt; Text zu klein, Einrichtung und SSH noch offen, siehe Abschnitt 14. M0–M5 und P1–P5 sind offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
 
 ## 1. Umfang des ursprünglichen Auftrags
 
@@ -198,3 +198,35 @@ Prüfstand: Projektversion `0.0.7`, 20.12.2026, Branch `feature/raspi-image`, Ar
 Der bisher offene Bildfilter ist implementiert: PNG, JPG/JPEG und WebP ausschließlich unter `docs/screenshots/` werden als Dokumentation behandelt. Bilder in `assets/` oder anderen Ordnern, ausführbare Dateien unter docs/screenshots und Pfade mit Elternverweisen bleiben relevant. Der zukünftige Main-Release-Ablauf muss denselben Filter verwenden.
 
 Werkzeugtests: alle 6 unittest-Fälle erfolgreich, einschließlich echter temporärer FAT-Dateien und erweitertem Git-Vergleich für reine Markdown-/Bildänderungen gegenüber gemischten Code-/Dokumentationsänderungen. Dokumentationsprüfung bestanden: 14 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen, 200 lokale Verweise samt Ankern aufgelöst, 7 Diagramme und TOML-/JSON-Beispiele weiterhin gültig; Git-Diff ohne Formatfehler. Alle fünf Original-PNGs visuell geprüft; Markdown-Bildfolge, Alternativtexte und PNG-Köpfe zusätzlich maschinell geprüft. Kein echtes Image neu gebaut und keine Karte beschrieben. Zusätzliche Aufnahmen zu Speicherwahl, Anpassung, Zusammenfassung und laufender Verifikation bleiben optional; sie werden nicht durch erfundene oder fremde Aufnahmen ersetzt.
+
+## 14. Erster Start am Samsung-TV
+
+Prüfstand: Dokumentationsversion `0.0.8`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `7912594`. Nutzer meldet den erfolgreichen Image-Start direkt am vorgesehenen Samsung-TV und einen zu kleinen Textdialog. Als Image ist nach dem bisherigen Schreibverlauf 0.0.5 zugeordnet; der Buildmarker wurde am Pi noch nicht ausgelesen. Kein neuer Image-Build oder Installationslauf.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV10 / REL02 · Boot und erste Bildausgabe | Teilnachweis durch Nutzerbericht und [Originalfoto IMG_1433.HEIC](screenshots/IMG_1433.HEIC): blaue Konsolenfläche, mittiger Dialog „Please enter new username“ mit Eingabefeld und OK/Cancel. Boot bis zur Benutzereinrichtung belegt |
+| DEV10 / REL02 · Lesbarkeit und lokale Einrichtung | Nutzer meldet zu kleine Darstellung; Foto bestätigt sehr kleinen Dialog im Verhältnis zur Bildfläche. Lesbare Einrichtung und deren Abschluss offen |
+| Auflösung und TV-Zuordnung | Samsung-TV laut Nutzer das spätere Zielgerät. Genaues Modell, Auflösung und belegter Pi-HDMI-Port nicht ermittelt; 4K als mögliche Ursache nicht nachgewiesen |
+| Foto prüfen und erhalten | Original unverändert. HEIC lokal mit FFmpeg dekodiert, Farbbild aus den Bildkacheln zusammengesetzt und visuell gelesen; Vorschauen nur in .local. Der zuerst automatisch gewählte Hilfsbildkanal war schwarz und wurde nicht als TV-Befund verwendet |
+| Hilfe für den nächsten Schritt | Dialog übersetzt und Vorgehen in der Anfängeranleitung ergänzt; KMS-Auflösung und Zuordnung HDMI0/HDMI1 gegen offizielle Raspberry-Pi-Dokumentation geprüft. Keine Bootdatei oder Schriftgröße geändert, Wirkung am TV nicht geprüft |
+| DEV01 / DEV02 / DEV10 / REL02 · vollständige Abnahme | Offen: Anmeldung, OS-/Buildmarker, Modell/RAM, Netzwerk, bestätigte Identität/Host-Fingerprint, SSH und Neustart. Bildbeobachtung bestätigt weder Ton noch CEC noch App-Funktion |
+
+Dokumentationsprüfung bestanden: 14 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen; 210 lokale Verweise einschließlich Überschriftenankern aufgelöst, 7 Diagramme sowie 3 TOML- und 1 JSON-Beispiel erfolgreich validiert. Git-Diff ohne Formatfehler. Diagramme und ausführbare Werkzeuge unverändert. Keine Verbindung zum Pi, kein Kartenschreiben, kein Push/Merge/Release. Nächster Schritt hängt davon ab, ob der Einrichtungsdialog noch geöffnet oder die Anmeldung bereits möglich ist; Nutzerfrage gestellt.
+
+## 15. Full-HD-Vorgabe im Image-Build
+
+Prüfstand: Projektversion `0.0.9`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `7912594`. Nutzer beauftragt die Auflösungsbegrenzung, während er zunächst an einem anderen Monitor testet. Das bereits geschriebene Image bleibt 0.0.5; kein neuer SD-Schreibvorgang oder Pi-Zugriff.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| REL01 · Werkzeugtests | 10 unittest-Fälle unter Ubuntu-WSL bestanden. Full-HD-Parameter für beide HDMI-Anschlüsse, Erhalt von Root-/Firstbootparametern und anderen Ausgängen, einzeiliges Ergebnis, wiederholte Anwendung ohne Dopplung, Ersatz alter Vorgaben sowie Ablehnung ungültiger Eingaben geprüft |
+| REL01 · temporäres FAT-Image | Vollständiger Build mit komprimierter Testbasis und erneutem Entpacken erfolgreich; cmdline.txt und Buildmarker zurückgelesen, unveränderte Cloud-init-/config-Dateien verglichen. Basis unverändert. Fehlende cmdline.txt führt zum Abbruch ohne fertiges Artefakt |
+| REL01 · reales Full-HD-Image | Lokal gebaut: jellybox-0.0.9-2ede1d01a5ce-arm64-bootstrap.img.xz, 731.278.224 Byte komprimiert. Bootparameter und Buildmarker im Build zurückgelesen; alle drei Artefaktprüfsummen unabhängig bestätigt. Vollständige lesende Dekomprimierung stimmt bei Rohgröße 3.120.562.176 Byte und SHA256 mit build-info.json überein |
+| Lokales Imager-Manifest | New-ImagerManifest.ps1 am tatsächlichen Artefakt erfolgreich; Imagegröße/SHA256 geprüft, Manifest für 0.0.9 mit cloudinit-rpi erzeugt. Keine Karte beschrieben |
+| Dokumentation | Full-HD-Vorgabe, beide Pi-Anschlüsse, erhaltene Bootparameter, Rückweg und Trennung von lokalem Image und installierter Karte beschrieben. 14 Markdown-Dateien ohne Lint-Befund, 213 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler |
+| DEV10 / REL02 · Geräteabnahme | Offen: neuen Stand tatsächlich installieren, Buildmarker und aktive Auflösung erfassen, Ersteinrichtung/Lesbarkeit am Samsung-TV und Monitor prüfen. Vorgabe ist kein nachgewiesener Hardwaremodus und kein Abschluss von M0/M5 |
+
+Eingefrorener Quellfingerabdruck: `2ede1d01a5ce951c6fcdfc2c7f023f5c582019b43fdef197a0af763a7b3cd0ff`. Die nachträgliche Ergebnisdokumentation ist darin nicht enthalten; ausgeführter Buildcode und eingebettete Dateien unverändert. Das ältere Artefakt und die MicroSD mit 0.0.5 wurden nicht verändert.
+
+Die Vorgabe gilt für die KMS-Bootkonsole bei 60 Hz. Sie ändert keine Konsolenschrift und garantiert keine unveränderbare Obergrenze für spätere Grafikanwendungen. Netzwerk, SSH/Neustart, Ton und CEC bleiben offen. Keine Veröffentlichung, kein Tag/Push/Merge.

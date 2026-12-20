@@ -21,3 +21,9 @@ Die nicht verlinkten Dateinamen sind vorgesehene Ablageplätze, keine Verweise a
 Bildunterschriften nennen Phase und beobachteten Stand. Eine Fortschrittsaufnahme nicht als Abschluss-/Verifikationsnachweis verwenden. Imager-Version angeben, soweit erkennbar. Kennwörter, private Schlüssel und andere Zugangsdaten vor der Ablage entfernen; solche Originale nicht in Git übernehmen. Persönliche Pfade oder Gerätenamen nur verwenden, soweit sie für den Schritt nötig und zur Veröffentlichung geeignet sind.
 
 Seit Projektversion 0.0.7 nimmt der Branch-Filter neben Markdown auch PNG-, JPG-/JPEG- und WebP-Bilder unter docs/screenshots von Image-Builds aus. Diese eng begrenzte Ausnahme ist lokal geprüft; Bilder an anderen Orten sowie ausführbare Dateien in diesem Ordner bleiben relevant. Der spätere Main-Release-Ablauf muss dieselbe Einteilung verwenden. Kein allgemeiner PNG-Ausschluss für Laufzeitressourcen.
+
+## Foto des ersten TV-Starts
+
+[IMG_1433.HEIC](IMG_1433.HEIC) ist eine weitere unveränderte Nutzeraufnahme: erster Start am vorgesehenen Samsung-TV, blaue Konsolenfläche und zu kleiner Dialog „Please enter new username“. Am 20.12.2026 nach lokaler Formatumwandlung visuell geprüft; Vorschauen liegen ausschließlich im ignorierten Ordner `.local/`. Das Original bleibt erhalten. HEIC wird nicht von jedem Markdown-Betrachter dargestellt und ist deshalb als Datei verlinkt. Der bestehende Buildfilter nimmt HEIC derzeit nicht als Dokumentationsbild aus.
+
+Die Aufnahme belegt den Boot bis zur Benutzereinrichtung, keine abgeschlossene Einrichtung, lesbare TV-Darstellung, gemessene Auflösung oder SSH-Verbindung. Einordnung in der [Anfängeranleitung](../SD_KARTE_SCHREIBEN.md#erster-start-am-samsung-tv-textdialog-zu-klein), Ergebnis im [Prüfplan](../TEST_PLAN.md#14-erster-start-am-samsung-tv).

@@ -165,6 +165,18 @@ Wenn Schreiben und Prüfung erfolgreich beendet sind, setze die Karte in den **a
 
 Die erfolgreiche Image-Übertragung bestätigt noch nicht, dass der Pi startet oder dass Netzwerk, Ton und Fernbedienung funktionieren. Diese Ergebnisse prüfen und dokumentieren wir anschließend getrennt. Melde dafür die erfolgreiche Fertigmeldung und danach, was am Pi-Monitor erscheint. Es ist nicht nötig, die Karte für diesen Bericht erneut zu beschreiben.
 
+### Erster Start am Samsung-TV: Textdialog zu klein
+
+Am 20.12.2026 hat der Nutzer den Pi direkt am Samsung-TV gestartet, der später für JellyBox vorgesehen ist. Das [Originalfoto IMG_1433.HEIC](screenshots/IMG_1433.HEIC) zeigt eine blaue Konsolenfläche mit einem sehr kleinen Dialog in der Mitte. Darin steht **„Please enter new username“**, also **„Bitte neuen Benutzernamen eingeben“**. Das ist die Benutzereinrichtung von Raspberry Pi OS Lite. Im Grundsystem-Testimage ist noch keine JellyBox-Oberfläche enthalten.
+
+Wenn dieser Dialog noch geöffnet ist, einen selbst gewählten Benutzernamen in Kleinbuchstaben, ohne Leerzeichen und Umlaute eingeben und mit Enter bestätigen. Weitere Schritte erst nach Lesen der jeweiligen Meldung ausführen; Kennwörter nicht in Fotos oder im Chat weitergeben. Bei unlesbaren Folgedialogen zunächst die Darstellung klären.
+
+Die geringe Textgröße kann durch eine hohe automatisch gewählte HDMI-Auflösung mit kleiner Konsolenschrift entstehen. Die tatsächliche Auflösung und das genaue TV-Modell sind noch nicht ermittelt; 4K ist eine Vermutung, kein Messwert. Der Nutzer testet zunächst an einem anderen Monitor. Für künftige Image-Builds ist inzwischen **1920 × 1080 bei 60 Hz für beide HDMI-Anschlüsse** eingebaut; Details und lokaler Buildstand in [IMAGE_BUILD.md](IMAGE_BUILD.md#full-hd-für-die-bootkonsole). Die vorhandene MicroSD mit Image 0.0.5 erhält diese Änderung dadurch noch nicht. Die Wirkung am TV ist offen; bei weiter zu kleiner Schrift kommen anschließend eine größere Konsolenschrift oder 720p infrage.
+
+Für Raspberry Pi OS Lite dokumentiert Raspberry Pi die Einstellung über `video=` in `cmdline.txt`, beispielsweise `video=HDMI-A-1:1920x1080M@60`. Alle vorhandenen Bootparameter müssen dabei erhalten bleiben und auf **einer einzigen Zeile** stehen. Am Pi 4 bezeichnet `HDMI-A-1` den Anschluss **HDMI0** am Pi, `HDMI-A-2` den Anschluss **HDMI1**; die Nummer des TV-Eingangs ist dafür nicht maßgeblich. Vor einer konkreten Änderung den benutzten Pi-Anschluss und bestehenden Inhalt klären, die Datei sichern und einen Rückweg vorsehen. Quelle: [offizielle Raspberry-Pi-Anleitung zur Auflösung](https://www.raspberrypi.com/documentation/computers/configuration.html#configure-screen-resolution).
+
+Für die Diagnose ist kein erneutes Schreiben der ganzen Karte erforderlich. Boot bis zum Dialog ist belegt; lesbare Einrichtung, Anmeldung, Netzwerk und SSH sind damit noch nicht abgenommen. Der protokollierte Image-Stand bleibt 0.0.5, bis der eingebettete Buildmarker am Pi ausgelesen ist.
+
 ## Wenn etwas nicht funktioniert
 
 | Problem | Nächster Schritt |

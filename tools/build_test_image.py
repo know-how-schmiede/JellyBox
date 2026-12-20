@@ -16,6 +16,23 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 CHUNK = 1024 * 1024
+HDMI_VIDEO = (
+    "video=HDMI-A-1:1920x1080M@60",
+    "video=HDMI-A-2:1920x1080M@60",
+)
+
+
+def full_hd_cmdline(original):
+    """Set both Pi HDMI boot modes while retaining all unrelated arguments."""
+    lines = original.decode("ascii").splitlines()
+    if (len(lines) != 1 or not lines[0].strip()
+            or any(ord(char) < 32 and char != "\t" for char in lines[0])):
+        raise ValueError("cmdline.txt must contain exactly one nonempty command line")
+    arguments = [
+        arg for arg in lines[0].split()
+        if not arg.startswith(("video=HDMI-A-1:", "video=HDMI-A-2:"))
+    ]
+    return (" ".join([*arguments, *HDMI_VIDEO]) + "\n").encode("ascii")
 
 
 def sha256(path):
@@ -170,6 +187,14 @@ def build(root, recipe_path, output, cache, base=None):
         # Refuse the wrong upstream layout rather than applying a legacy firstrun recipe.
         for name in ("config.txt", "user-data", "meta-data", "network-config"):
             mtool("mtype", image, offset, f"::{name}", stdout=subprocess.DEVNULL)
+        original_cmdline = mtool("mtype", image, offset, "::cmdline.txt", capture_output=True)
+        cmdline = full_hd_cmdline(original_cmdline.stdout)
+        cmdline_path = work / "cmdline.txt"
+        cmdline_path.write_bytes(cmdline)
+        mtool("mcopy", image, offset, "-o", cmdline_path, "::cmdline.txt")
+        actual = mtool("mtype", image, offset, "::cmdline.txt", capture_output=True)
+        if actual.stdout != cmdline:
+            raise ValueError("Embedded HDMI command line verification failed")
         marker = {
             "schema_version": 1,
             "project": "JellyBox",
@@ -177,6 +202,7 @@ def build(root, recipe_path, output, cache, base=None):
             "kind": "bootstrap-only",
             "contains_jellybox_app": False,
             "hardware_tested": False,
+            "console_video": list(HDMI_VIDEO),
             "git_commit": source["git_commit"],
             "git_dirty": source["git_dirty"],
             "source_sha256": source["source_sha256"],

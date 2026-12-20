@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.0.7`
+Projektversion: `0.0.9`
 
-Stand: 20.12.2026. Status: Fünf Original-Screenshots in die Anfängeranleitung eingebunden; Anleitungsbilder in docs/screenshots vom Buildfilter ausgenommen und geprüft. Das vorhandene Grundsystem-Image bleibt unverändert bei Version 0.0.5, weiterhin ohne JellyBox-App. Ein Nutzer-Screenshot zeigt den Schreibabschluss und automatischen Auswurf; eine vollständig durchlaufene Verifikation und Pi-Boot sind nicht gesondert bestätigt. Kein neues Image oder Release erzeugt.
+Stand: 20.12.2026. Status: Full-HD-Vorgabe für die Bootkonsole an beiden Pi-HDMI-Anschlüssen im Image-Build umgesetzt, zehn Werkzeugtests bestanden. Neues Grundsystem-Testimage lokal gebaut und einschließlich vollständiger Dekomprimierung geprüft; Imager-Manifest vorhanden. Der Nutzer testet zunächst an einem anderen Monitor; das bereits geschriebene Image 0.0.5 bleibt unverändert. Lesbarkeit am Samsung-TV, vollständige Einrichtung, Modell/RAM, Netzwerk und SSH weiterhin offen. Keine JellyBox-App und kein Release.
 
 ## Verbindliche Quelle
 
