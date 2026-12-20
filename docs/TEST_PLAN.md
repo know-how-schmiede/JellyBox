@@ -1,10 +1,12 @@
 # JellyBox · Prüfplan und Abschlussprotokoll
 
-**Stand: 19.12.2026.** Dieser Prüfplan unterscheidet den Abschluss des Dokumentationsauftrags von späteren Software-, Hardware- und Nutzerabnahmen. Es gibt noch keinen Programmcode und kein installierbares Image. M0–M5 und P1–P5 sind offen.
+Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
+
+**Stand: 20.12.2026.** Dieser Prüfplan unterscheidet Grundsystem, M0-Textdemo, Buildwerkzeuge und spätere Hardwareabnahmen. Entwicklungszugang einschließlich SSH nach Neustart sowie native M0-Prüfungen sind nachgewiesen; siehe Abschnitt 23. M0 ist als Terminaldemo abgenommen. M1–M5 und P1–P5 bleiben offen. Frühere Abschnitte behalten ihre damaligen Prüfstände.
 
 ## 1. Umfang des ursprünglichen Auftrags
 
-Der Auftrag erweitert ausschließlich die deutsche Projektplanung um einen modularen PowerManager; Programmcode und Push sind ausgeschlossen. Bestehende Grafiken und Projektentscheidungen bleiben erhalten. Die Roadmap steht in der README; eine zusätzliche ROADMAP.md ist nicht erforderlich. Die übergebenen Fusion-Vorgaben betreffen dieses Projekt ohne Fusion-Add-in nicht.
+Der damalige Auftrag erweiterte ausschließlich die deutsche Projektplanung um einen modularen PowerManager; Programmcode und Push waren ausgeschlossen. Bestehende Grafiken und Projektentscheidungen bleiben erhalten. Dieser frühere Auftrag führte die Roadmap noch in der README. Seit der Fortschreibung in Abschnitt 7 stehen die verbindliche Roadmap in [ROADMAP.md](../ROADMAP.md), die Arbeitsanweisung in [AGENTS.md](../AGENTS.md) und die zentrale Projektversion in [version.md](../version.md). Die übergebenen Fusion-Vorgaben betreffen dieses Projekt ohne Fusion-Add-in nicht.
 
 | Anforderung | Nachweis |
 | --- | --- |
@@ -15,9 +17,9 @@ Der Auftrag erweitert ausschließlich die deutsche Projektplanung um einen modul
 | Sicherer Shutdown und externer Wiederanlauf | [Ausschaltablauf](POWER_MANAGER.md#5-ausschalten-und-sicherer-shutdown), [externe Freigabe](TASMOTA_INTEGRATION.md#3-externe-abschaltfreigabe) |
 | Woche, Ausnahmen, Verlängerung, Wartung und Europe/Berlin | [Zeitregeln mit TOML-Beispielen](POWER_MANAGER.md#3-zeitsteuerung-und-lokale-konfiguration) |
 | Position sichern, Jellyfin-Abgleich und Warnung | [Fortschrittssicherung](POWER_MANAGER.md#wiedergabeposition-und-serverausfall), [UI-Planung](../DESIGNGUIDE.md#10-powermanager--geplante-einstellungen-und-statusanzeigen) |
-| Separates späteres InfoBox-Profil, keine Laufzeitkopplung | [MakerLab-InfoBox](POWER_MANAGER.md#7-separates-profil-für-makerlab-infobox) |
+| InfoBox nur als möglicher Variantenentwurf, keine Umsetzung oder Integration in JellyBox | [Projektgrenze und Variantenideen](POWER_MANAGER.md#7-makerlab-infobox-als-möglicher-variantenentwurf); ursprüngliche Profilplanung durch Klarstellung in Abschnitt 8 ersetzt |
 | Fehler, Hardware, offene Annahmen und Abnahmekriterien | [PowerManager](POWER_MANAGER.md#6-fehlerfälle-protokollierung-und-hardware), CEC01–CEC07, TA01–TA09, PM01–PM20 |
-| Meilensteine und Reihenfolge | [P0–P5 in der README](../README.md#powermanager-meilensteine-geplant); aktuelle Ergänzungen zur Entwicklungsumgebung in Abschnitt 6 |
+| Meilensteine und Reihenfolge | [P0–P5 in der Roadmap](../ROADMAP.md#powermanager); Ergänzungen zur Entwicklungsumgebung in Abschnitt 6 |
 | Deutsche Dokumentation, keine Zugangsdaten und kein Programmcode | Dokumentationsprüfung und Git-Änderungsumfang |
 
 ## 2. Dokumentationsprüfung
@@ -47,7 +49,7 @@ Prüfwerkzeuge wurden ausschließlich in einem temporären Verzeichnis installie
 | P4 | PM13–PM17/PM20 sowie TA02–TA07/TA09 | Offen; Full Shutdown bleibt gesperrt |
 | P5 | PM19, TA01/TA08 und definierte spätere Integrationen | Offen |
 
-Empfohlene Reihenfolge: M0 → simulierter PowerManager → CEC-Hardwareprüfung → lokale Einstellungen und Jellyfin-Fortschritt → extern nachgewiesener Full Shutdown → Energiehistorie/Fleet. Die bestehenden M-Meilensteine behalten ihre Voraussetzungen; P3 benötigt M3/M4. Das InfoBox-Projekt bekommt eine eigene Umsetzung und Abnahme.
+Empfohlene Reihenfolge: M0 → simulierter PowerManager → CEC-Hardwareprüfung → lokale Einstellungen und Jellyfin-Fortschritt → extern nachgewiesener Full Shutdown → Energiehistorie/Fleet. Die bestehenden M-Meilensteine behalten ihre Voraussetzungen; P3 benötigt M3/M4. InfoBox ist in keiner Phase enthalten: keine Umsetzung, Integration oder Abnahme in JellyBox. Eine mögliche spätere Variante müsste außerhalb dieses Projekts eigens geplant werden.
 
 ## 4. Vorlage für spätere Testprotokolle
 
@@ -82,7 +84,393 @@ Die [Entwicklungsanleitung](DEVELOPMENT.md) und die README legen den Arbeitsplat
 | DEV06 | Rückkehr nach fehlgeschlagenem Start | Vorherige kompatible Version wieder aktiv, Daten erhalten, SSH erreichbar und Rückkehr protokolliert |
 | DEV07 | SSH-gestarteter Grafikbetrieb am Arbeitsplatzmonitor | Physische Bildausgabe/DRM-Rechte und Eingabe geprüft; Nutzer bestätigt Sichtprüfung, Dienststatus allein genügt nicht |
 | DEV08 | Monitor/TV, Audio und CEC getrennt aufnehmen | Fähigkeiten nachgewiesen; ohne geeignete Hardware bleiben H2/CEC oder Tontests offen |
-| DEV09 | Versions-/Timeline-Automatik einschließlich Fehler und Wiederholung | Eine zentrale Cargo-Version; konsistente Lockdatei/Anzeige/Artefakte; abgeschlossene Änderung erhöht Version und ergänzt Timeline; unveränderte Wiederholung erhöht nicht erneut; fehlgeschlagene Übertragung gilt nicht als installiert |
-| DEV10 | Optionaler früher Image-Test auf separater Testkarte | Boot am Pi, gerätespezifisch eingerichteter SSH-Zugang, richtige Version und kein eingebautes gemeinsames Zugangspasswort/privater Schlüssel; ursprüngliche Testinstallation erhalten |
+| DEV09 | Versions-/Timeline-Automatik einschließlich Fehler und Wiederholung | Eine zentrale Projektversion aus version.md; Cargo/Lockdatei daraus synchronisiert und vor Builds auf Abweichung geprüft; Versionsabfrage/Startprotokoll/Artefakte konsistent; abgeschlossene Änderung erhöht Version und ergänzt Timeline; unveränderte Wiederholung erhöht nicht erneut; fehlgeschlagene Übertragung gilt nicht als installiert |
+| DEV10 | Früher Image-Test auf separater Testkarte; vor Übernahme des Image-Branches erforderlich | Boot am Pi, gerätespezifisch eingerichteter SSH-Zugang, richtige Version und kein eingebautes gemeinsames Zugangspasswort/privater Schlüssel; ursprüngliche Testinstallation erhalten |
 
 Dokumentationsprüfung dieser Fortschreibung bestanden: 8 Markdown-Dateien ohne Lint-Befund mit den in Abschnitt 2 erläuterten Stilausnahmen, 75 lokale Verweise einschließlich Überschriftenankern aufgelöst, 7 Mermaid-Diagramme syntaktisch validiert, 3 TOML-Beispiele und 1 Timer-JSON erfolgreich geparst. DEV01–DEV10 sind vollständig als offene Prüffälle erfasst. `git diff --check` ohne Befund; ausschließlich Dokumentation geändert. Die Durchführung von DEV01–DEV10 und die automatische Versionierungsfunktion sind nicht Bestandteil dieser reinen Dokumentationsänderung.
+
+## 7. Arbeitsanweisung, Roadmap und zentrale Projektversion
+
+Prüfstand: Projektversion `0.0.1`, 19.12.2026; Arbeitsbaum auf Basis von `e08820f`. Dieser Folgeauftrag erstellt [AGENTS.md](../AGENTS.md), [ROADMAP.md](../ROADMAP.md) und [version.md](../version.md) und passt die bestehenden Dokumente an. Die frühere Planung einer zentralen Cargo-Version wird durch `version.md` als einzige redaktionelle Quelle ersetzt. Die Ergebnisse der früheren Abschnitte bleiben historische Prüfstände.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| DOC01 | Arbeitsanweisung mit Projektgrenzen, Ablauf, Versionierung, Prüfungen und Gerätezugriff | AGENTS.md angelegt; bestehende Pi-, UI- und PowerManager-Entscheidungen berücksichtigt |
+| DOC02 | Roadmap mit M0–M5, P0–P5, Abhängigkeiten und nachweisbaren Abschlusskriterien | ROADMAP.md angelegt; README verweist auf die zentrale Planung; keine offene Implementierung als fertig markiert |
+| DOC03 | Eindeutige Versionsquelle und Referenz in allen lebenden Dokumenten | version.md angelegt; übrige Dokumente referenzieren sie; Timeline protokolliert die konkrete Ereignisversion und erhält ihre Historie |
+| DOC04 | Markdown, lokale Links/Anker und Git-Diff | Bestanden: 11 Markdown-Dateien ohne Lint-Befund mit den Stilausnahmen aus Abschnitt 2; 150 lokale Verweise samt Ankern aufgelöst; 7 Mermaid-Diagramme, 3 TOML-Beispiele und 1 Timer-JSON validiert; eindeutiges Versionsfeld, Versionsverweise aller 10 übrigen Dokumente und unveränderte historische Timeline maschinell geprüft; Git-Diff ohne Formatfehler |
+| DOC05 | Versionsvertrag für spätere App und Build | Synchronisierung nach Cargo/Lockdatei, Build-Abbruch bei Abweichung, eingebettete gemeinsame App-Konstante und Anzeige definiert; Implementierung und DEV09 offen |
+
+Noch kein Versionswerkzeug, Cargo-Projekt oder App-Code vorhanden. Deshalb keine ausführbare Versionssynchronisierung, kein App-Test und keine Geräteabnahme in diesem Auftrag. DEV01–DEV10 bleiben offen; insbesondere DEV09 muss mit gültiger/ungültiger Quelle, absichtlicher Cargo-Abweichung, unveränderter Wiederholung und Fehler ohne Teiländerung nachgewiesen werden. Für die spätere UI-Version ist zusätzlich die Geräteabnahme aus dem [Designguide](../DESIGNGUIDE.md#8-visuelle-abnahme) erforderlich.
+
+Vorhandene temporäre Prüfwerkzeuge aus Abschnitt 2 wiederverwendet; keine neuen Projektabhängigkeiten. Die erneute Beispiel-/Diagrammprüfung und die bestehenden 46 Testfall-Definitionen samt vier Zeitzonen-Prüfpunkten waren ohne Befund. Dies validiert weiterhin Dokumentation und Testdaten, keine Anwendung oder Gerätefunktion.
+
+Es gab keine Verbindung, Übertragung, Installation, Rückkehr oder Veröffentlichung. Der tatsächliche Pi-Installationsstand bleibt unbekannt.
+
+## 8. Projektgrenze zur möglichen InfoBox-Variante
+
+Prüfstand: Projektversion `0.0.2`, 19.12.2026; Arbeitsbaum auf Basis von `e08820f`, einschließlich des vorausgehenden Dokumentationspakets. Diese Nutzerklarstellung ersetzt frühere Aussagen über ein in JellyBox umzusetzendes separates InfoBox-Profil. MakerLab-InfoBox ist ausschließlich ein möglicher zukünftiger Variantenentwurf außerhalb dieses Projekts. Keine InfoBox-Umsetzung, Integration oder Abnahme gehört zu M0–M5 oder P0–P5.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| SCOPE01 | Codex-Anweisung gilt für sämtliche JellyBox-Meilensteine | Umsetzung/Integration von InfoBox-Profilen, Playlist-Controllern, Serveranbindungen, Verwaltungsoberflächen, Paketen, Images und variantenspezifischen Tests ausgeschlossen |
+| SCOPE02 | Architekturhinweise ohne vorsorgliche Implementierung | Sinnvolle Modulgrenzen und neutrale Player-Ereignisse zulässig; keine zusätzlichen Variantenadapter, Abhängigkeiten oder Konfigurationsschalter ausschließlich für InfoBox |
+| SCOPE03 | Roadmap, App-Abläufe und Abnahmekriterien auf JellyBox begrenzt | InfoBox aus P5, Startdiagramm, Wiedergabeanschluss und PM20 entfernt; verbleibende InfoBox-Ideen als unverbindlicher Ausblick ohne JellyBox-Abnahme gekennzeichnet |
+| SCOPE04 | Markdown, lokale Links/Anker, geändertes Diagramm und Git-Diff | Bestanden: 11 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen; 151 lokale Verweise samt Ankern aufgelöst; 7 Mermaid-Diagramme, 3 TOML-Beispiele und 1 Timer-JSON validiert; eindeutige Version 0.0.2, InfoBox-Ausschluss in P5/PowerManager-Diagrammen/PM20 und globale Codex-Projektgrenze maschinell geprüft; historische Timeline erhalten; Git-Diff ohne Formatfehler |
+
+Bestehende IDs und historische Prüfergebnisse bleiben erhalten. Die InfoBox-Ideen sind keine offenen JellyBox-Prüffälle und erzeugen keine zusätzliche Testumgebung. Die bisherigen App- und Geräteprüfungen bleiben offen; kein Programmcode und keine Installation geändert.
+
+## 9. Image-Branch und automatische Main-Releases
+
+Prüfstand: Projektversion `0.0.3`, 19.12.2026. Aktueller lokaler Branch: `feature/raspi-image`, auf Basis von `e08820f`. Vorhandene Dokumentationsänderungen erhalten und noch nicht committiert. `main` und `origin/main` nicht verändert; kein Push oder Release. Der [Branch-/Release-Ablauf](DEVELOPMENT.md#7-branches-und-automatische-releases) ist als Nutzerentscheidung dokumentiert, noch nicht implementiert.
+
+Fortschreibung mit Projektversion `0.0.4`: Reine Dokumentationsänderungen sind vom Release-Ablauf ausgenommen. Die folgenden weiterhin offenen Prüffälle berücksichtigen die neue Nutzerentscheidung; die Dokumentationsprüfung des ursprünglichen Abschnitts bleibt als historischer Prüfstand erhalten.
+
+### Dokumentations- und Git-Prüfung
+
+Branch lokal angelegt und Wechsel erfolgreich. `main`, `origin/main` und der Branch-Start zeigen lokal weiterhin auf `e08820f`; kein bestehender Commit verändert. Dokumentationsprüfung bestanden: 11 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen, 160 lokale Verweise samt Ankern aufgelöst, 7 Mermaid-Diagramme, 3 TOML-Beispiele und 1 Timer-JSON validiert; Git-Diff ohne Formatfehler. Es gibt weiterhin weder Image-Rezept, GitHub-Workflow noch gebautes Testimage; deshalb keine CI-/Release- oder Pi-Abnahme in diesem Arbeitspaket.
+
+### Geplante Abnahme der Image- und Release-Automatik
+
+**Alle REL-Prüfungen sind offen.** Sie werden bei Implementierung im Image-Branch durchgeführt und dürfen nicht aus der Dokumentationsprüfung abgeleitet werden.
+
+| ID | Versuch | Erfolgskriterium |
+| --- | --- | --- |
+| REL01 | Image-Build im Entwicklungsbranch | Version und auslösender Commit nachvollziehbar; herunterladbares Testartefakt samt Prüfsumme; kein reguläres Release und keine Main-Änderung |
+| REL02 | Testimage auf separatem Medium am Referenz-Pi | DEV10, Boot, gerätespezifische Zugangseinrichtung, Netzwerk und SSH nach Neustart bestanden; Ressourcen/enthaltene Funktionen und Nutzerbeobachtungen erfasst; Grundsystem ohne App ausdrücklich gekennzeichnet |
+| REL03 | Übernahme des geprüften Branches | Tatsächlicher Testbetrieb dokumentiert; Pull Request/Merge übernimmt geprüften Quellstand und Workflow; keine Ersetzung von main per Reset/Force-Push; offene App-/M5-Abnahmen bleiben erkennbar |
+| REL04 | Main-Push durch Merge, reine Dokumentation und gemischte Änderungen | Code-/Build-/Image-Änderung löst nach erfolgreichen Prüfungen ein Release aus; reine Dokumentation einschließlich Version/Timeline erzeugt weder Image-Build noch Tag oder Release; gemischte Pushes veröffentlichen genau ein Release für den auslösenden Endcommit; alle Commits des Pushes berücksichtigt |
+| REL05 | Neue Version und Release-Inhalt | version.md, abgeleitete Cargo-/App-Version soweit vorhanden, Tag `v<Projektversion>`, Commit, Image, Prüfsummen und Buildnachweis stimmen überein; keine gerätespezifischen Geheimnisse im Image; kein InfoBox-Inhalt |
+| REL06 | Build-/Prüffehler, fehlendes Image, ungültige Version oder belegter Tag | Kein Release veröffentlicht; aktive Installation und bestehende Tags/Assets unverändert; konkreter Fehler statt Erfolgsmeldung |
+| REL07 | Wiederholung, mehrere Main-Pushes und vertauschte Fertigstellung | Keine Doppel-Releases oder CI-Versions-Commits; jeder erfolgreiche release-relevante Main-Stand bleibt zugeordnet; Dokumentations-Pushes bleiben ohne Veröffentlichung; älterer Build verdrängt keinen neueren Stand; keine pauschale Abbruchregel unterschlägt release-relevante Zwischenstände |
+| REL08 | Änderungsklassifikation mit neuen, gelöschten oder umbenannten Dateien | Markdown im Projektstamm/unter docs und reine PNG-/JPG-/JPEG-/WebP-Anleitungsbilder unter docs/screenshots bleiben ohne Release; Quelltext, Laufzeitressourcen, Werkzeuge und Workflows werden nicht ausgeschlossen; unbekannte Pfade bleiben release-relevant; Umbenennung von/zu Laufzeitdateien erkannt; fehlender Push-Vergleich führt zum Fehler, nicht zum stillen Überspringen |
+
+Noch kein Workflow auf GitHub aktiviert und kein Branch veröffentlicht. Eine automatische Release-Erstellung wird erst nach Umsetzung und den zugehörigen Nachweisen als funktionsfähig markiert.
+
+## 10. Dokumentationsänderungen ohne Release
+
+Prüfstand: Projektversion `0.0.4`, 19.12.2026; Arbeitsbaum im Branch `feature/raspi-image` auf Basis von `e08820f`. Nutzerkorrektur: Reine Dokumentationsänderungen auf main erzeugen weder Release noch Tag und benötigen keinen Image-Build. Versionsfortschreibung und Timeline bleiben davon getrennt. Damit ersetzt diese Entscheidung die ursprüngliche Regel aus Abschnitt 9; dessen geplante REL-Prüfungen sind entsprechend angepasst und um REL08 ergänzt.
+
+AGENTS.md, README, Roadmap, version.md und Entwicklungsanleitung auf diese Grenze abgestimmt. Gemischte Code-/Build-/Image- und Dokumentationsänderungen bleiben release-relevant. Die geplante Klassifikation darf keine Laufzeitressourcen, Werkzeuge oder Workflows als Dokumentation ausschließen und muss den gesamten Push bewerten.
+
+Dokumentationsprüfung bestanden: 11 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen, 161 lokale Verweise samt Ankern aufgelöst, 7 Diagramme sowie 3 TOML-Beispiele und 1 Timer-JSON validiert; Git-Diff ohne Formatfehler. Alte Aussagen zu Releases bei Dokumentations-Pushes verbleiben ausschließlich als ausdrücklich ersetzter historischer Timeline-Stand. Die ausführbare Klassifikation und die Wirkung auf GitHub sind nicht getestet, weil noch kein Workflow vorhanden ist; REL01–REL08 bleiben offen. Kein Image, Release, Tag, Push oder Installationsversuch erstellt.
+
+## 11. Erster Grundsystem-Image-Build
+
+Prüfstand: Projektversion `0.0.5`, 19.12.2026, Branch `feature/raspi-image`, Git-Basis `805c9a8`. Erster lokaler Build aus nicht committierten Quellen; das eingefrorene Quellmanifest des Artefakts ist in [IMAGE_BUILD.md](IMAGE_BUILD.md) beschrieben. Die anschließende Ergebnisdokumentation verändert das bereits gebaute Artefakt nicht.
+
+Nutzerbestätigt: Pi am Arbeitsplatz, als Pi 4 mit Angabe „2018“ bezeichnet; 32-GB-MicroSD, LAN, HDMI-Monitor und USB-Tastatur. Tatsächliches Modell/Revision und RAM bleiben bis zum Boot offen. Die 2-GB-Referenz ist keine Hardwaremessung.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| Werkzeugtests unter Ubuntu-WSL | 6 unittest-Fälle bestanden, einschließlich temporärem echtem FAT-Image, falschen Versionsfeldern, ungültigen Partitionen/Prüfsummen, verweigerter vorhandener/unerlaubter Ausgabe und Git-Vergleich über mehrere Commits samt Umbenennung |
+| Feste offizielle Basis | Download- und Rohimagegröße sowie beide SHA256 erfolgreich gegen image/base-image.json geprüft; Cloud-init-Bootlayout vorhanden |
+| Reales Grundsystem-Testimage | Gebaut: 731.286.632 Byte komprimiert, 3.120.562.176 Byte entpackt; eingebetteter Buildmarker und Diagnose-Skript zurückgelesen und verglichen; keine JellyBox-App und kein InfoBox-Inhalt |
+| Artefaktkontrolle | SHA256SUMS unabhängig mit sha256sum geprüft: Image, build-info.json und source-manifest.json jeweils OK. Komprimiertes Image anschließend vollständig lesend dekomprimiert: Rohgröße und SHA256 exakt gleich Buildnachweis; Werkzeug-/Workflow-/Image-Dateien passen weiterhin zum eingefrorenen Quellmanifest |
+| Windows-Imager-Manifest | Am echten Artefakt erstellt; Windows-Datei-URI und cloudinit-rpi mit synthetischer Datei funktional geprüft; falsche Prüfsumme abgelehnt; Skriptsyntax gültig |
+| Branch-Testworkflow | YAML gelesen/geprüft, feste offizielle Action-Commits, nur contents:read; Branch-/PR-/manueller Build, kein Release-Schritt. Kein tatsächlicher GitHub-Lauf |
+| Diagnose-Skript | Shell-Syntax geprüft; noch nicht auf dem Pi ausgeführt |
+| Dokumentation | 12 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen; 177 lokale Verweise samt Ankern aufgelöst; 7 Diagramme, 3 TOML-Beispiele und 1 Timer-JSON validiert; Git-Diff ohne Formatfehler |
+
+REL01 ist lokal teilweise nachgewiesen (Build/Artefakte); Branch-Upload bleibt offen. REL08 ist mit lokalen Vergleichs-/Klassifikationstests teilweise nachgewiesen, noch kein GitHub-Nachweis. Main-Release-Automatik sowie vollständige REL01–REL08 bleiben offen. DEV01–DEV10, insbesondere SSH, Neustart und Geräteboot, sind nicht bestanden. Kein Datenträger beschrieben, kein Pi-Login, kein Merge/Push/Release ausgeführt. Die SD-Karte darf erst nach konkreter Zielbestätigung und Löschfreigabe beschrieben werden.
+
+Nach Nutzerbestätigung „Karte angeschlossen“ Windows-Datenträger/Partitionen nur gelesen. Eine vorhandene LibreELEC-Installation wurde erkannt. Konkrete Laufwerkskennungen bleiben gerätespezifisch und werden vor einem Schreibvorgang erneut geprüft; keine Löschfreigabe erteilt, Karte unverändert. Raspberry Pi Imager ist am Arbeitsplatz installiert; seine Eignung und die tatsächliche Einrichtung werden vor dem Schreiben geprüft.
+
+## 12. Anleitung für das Schreiben der MicroSD
+
+Prüfstand: Dokumentationsversion `0.0.6`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `805c9a8`. Die [Anfängeranleitung](SD_KARTE_SCHREIBEN.md) erläutert Image/Manifest, Modellwahl, sichere Kartenidentifikation, Anpassung, Zusammenfassung, Löschbestätigung, Schreiben, vollständige Verifikation, sicheres Entfernen und typische Fehler. Bedienfolge mit offizieller Imager-Dokumentation abgeglichen; deutsche Oberfläche 2.0.3 aus Nutzer-Screenshot berücksichtigt.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Anfänger verständlich durch den vollständigen Ablauf führen | Eigenständige Textanleitung vorhanden; Fachbegriffe Image, Manifest und Verifikation erklärt, keine Buildkenntnisse vorausgesetzt |
+| Original-Screenshots sinnvoll zuordnen | Bildplätze und Bildliste vorbereitet; 9-%-Screenshot Schritt 8 zugeordnet. Noch keine Original-Bilddatei im Repository, bebilderte Fassung offen; keine kaputten Bildverweise |
+| Versions-/Installationsnachweise trennen | Dokumentation 0.0.6, unverändertes Image 0.0.5. Nutzerfreigabe erteilt und manuelles Schreiben begonnen; Erfolg von Verifikation/Boot nicht behauptet |
+| Markdown und Verweise | Bestanden: alle 14 Markdown-Dateien einschließlich Bildliste ohne Lint-Befund mit den bisherigen Stilausnahmen; 189 lokale Verweise samt Ankern aufgelöst; 7 Diagramme, 3 TOML-Beispiele und 1 Timer-JSON weiterhin gültig; Git-Diff ohne Formatfehler |
+
+Der frühere Installationsstand aus Abschnitt 11 ist historisch: Die Löschfreigabe wurde anschließend erteilt. Die Automatisierung wurde auf Nutzerwunsch gestoppt; der Nutzer zeigte danach den laufenden manuellen Schreibvorgang bei 9 %. Kein erfolgreicher Abschluss nachgewiesen. Dokumentationsarbeit schreibt die Karte nicht erneut und verändert das Image nicht.
+
+Kein neuer Image-Build oder Release. Der ausführbare Änderungsfilter bleibt unverändert; eine eng begrenzte Ausnahme für spätere reine Anleitungsbilder ist vor deren Einbindung noch zu implementieren/testen. Keine zusätzliche Geräteprüfung durchgeführt. Fertigmeldung, Verifikation, Boot, Modell/RAM und SSH bleiben offen.
+
+## 13. Weitere Nutzer-Screenshots und Dokumentationsbilder im Buildfilter
+
+Prüfstand: Projektversion `0.0.7`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `805c9a8`. Fünf Nutzerbilder zeigen Schreiben bei 9 %, Imager-Abschluss/automatischen Auswurf, Raspberry-Pi-4-Modellwahl, „Eigenes Image“ und Dateiauswahl des unveränderten Images 0.0.5. Der Nutzer hat die Originaldateien unter docs/screenshots abgelegt; alle wurden visuell geprüft und unverändert mit Alternativtext sowie erklärenden Bildunterschriften eingebunden. Der Abschluss ist ein Imager-Schreibnachweis, aber kein gesonderter Nachweis, dass die Verifikation nicht übersprungen wurde. Kein Pi-Boot/SSH nachgewiesen.
+
+Der bisher offene Bildfilter ist implementiert: PNG, JPG/JPEG und WebP ausschließlich unter `docs/screenshots/` werden als Dokumentation behandelt. Bilder in `assets/` oder anderen Ordnern, ausführbare Dateien unter docs/screenshots und Pfade mit Elternverweisen bleiben relevant. Der zukünftige Main-Release-Ablauf muss denselben Filter verwenden.
+
+Werkzeugtests: alle 6 unittest-Fälle erfolgreich, einschließlich echter temporärer FAT-Dateien und erweitertem Git-Vergleich für reine Markdown-/Bildänderungen gegenüber gemischten Code-/Dokumentationsänderungen. Dokumentationsprüfung bestanden: 14 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen, 200 lokale Verweise samt Ankern aufgelöst, 7 Diagramme und TOML-/JSON-Beispiele weiterhin gültig; Git-Diff ohne Formatfehler. Alle fünf Original-PNGs visuell geprüft; Markdown-Bildfolge, Alternativtexte und PNG-Köpfe zusätzlich maschinell geprüft. Kein echtes Image neu gebaut und keine Karte beschrieben. Zusätzliche Aufnahmen zu Speicherwahl, Anpassung, Zusammenfassung und laufender Verifikation bleiben optional; sie werden nicht durch erfundene oder fremde Aufnahmen ersetzt.
+
+## 14. Erster Start am Samsung-TV
+
+Prüfstand: Dokumentationsversion `0.0.8`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `7912594`. Nutzer meldet den erfolgreichen Image-Start direkt am vorgesehenen Samsung-TV und einen zu kleinen Textdialog. Als Image ist nach dem bisherigen Schreibverlauf 0.0.5 zugeordnet; der Buildmarker wurde am Pi noch nicht ausgelesen. Kein neuer Image-Build oder Installationslauf.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV10 / REL02 · Boot und erste Bildausgabe | Teilnachweis durch Nutzerbericht und [Originalfoto IMG_1433.HEIC](screenshots/IMG_1433.HEIC): blaue Konsolenfläche, mittiger Dialog „Please enter new username“ mit Eingabefeld und OK/Cancel. Boot bis zur Benutzereinrichtung belegt |
+| DEV10 / REL02 · Lesbarkeit und lokale Einrichtung | Nutzer meldet zu kleine Darstellung; Foto bestätigt sehr kleinen Dialog im Verhältnis zur Bildfläche. Lesbare Einrichtung und deren Abschluss offen |
+| Auflösung und TV-Zuordnung | Samsung-TV laut Nutzer das spätere Zielgerät. Genaues Modell, Auflösung und belegter Pi-HDMI-Port nicht ermittelt; 4K als mögliche Ursache nicht nachgewiesen |
+| Foto prüfen und erhalten | Original unverändert. HEIC lokal mit FFmpeg dekodiert, Farbbild aus den Bildkacheln zusammengesetzt und visuell gelesen; Vorschauen nur in .local. Der zuerst automatisch gewählte Hilfsbildkanal war schwarz und wurde nicht als TV-Befund verwendet |
+| Hilfe für den nächsten Schritt | Dialog übersetzt und Vorgehen in der Anfängeranleitung ergänzt; KMS-Auflösung und Zuordnung HDMI0/HDMI1 gegen offizielle Raspberry-Pi-Dokumentation geprüft. Keine Bootdatei oder Schriftgröße geändert, Wirkung am TV nicht geprüft |
+| DEV01 / DEV02 / DEV10 / REL02 · vollständige Abnahme | Offen: Anmeldung, OS-/Buildmarker, Modell/RAM, Netzwerk, bestätigte Identität/Host-Fingerprint, SSH und Neustart. Bildbeobachtung bestätigt weder Ton noch CEC noch App-Funktion |
+
+Dokumentationsprüfung bestanden: 14 Markdown-Dateien ohne Lint-Befund mit den bisherigen Stilausnahmen; 210 lokale Verweise einschließlich Überschriftenankern aufgelöst, 7 Diagramme sowie 3 TOML- und 1 JSON-Beispiel erfolgreich validiert. Git-Diff ohne Formatfehler. Diagramme und ausführbare Werkzeuge unverändert. Keine Verbindung zum Pi, kein Kartenschreiben, kein Push/Merge/Release. Nächster Schritt hängt davon ab, ob der Einrichtungsdialog noch geöffnet oder die Anmeldung bereits möglich ist; Nutzerfrage gestellt.
+
+## 15. Full-HD-Vorgabe im Image-Build
+
+Prüfstand: Projektversion `0.0.9`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `7912594`. Nutzer beauftragt die Auflösungsbegrenzung, während er zunächst an einem anderen Monitor testet. Das bereits geschriebene Image bleibt 0.0.5; kein neuer SD-Schreibvorgang oder Pi-Zugriff.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| REL01 · Werkzeugtests | 10 unittest-Fälle unter Ubuntu-WSL bestanden. Full-HD-Parameter für beide HDMI-Anschlüsse, Erhalt von Root-/Firstbootparametern und anderen Ausgängen, einzeiliges Ergebnis, wiederholte Anwendung ohne Dopplung, Ersatz alter Vorgaben sowie Ablehnung ungültiger Eingaben geprüft |
+| REL01 · temporäres FAT-Image | Vollständiger Build mit komprimierter Testbasis und erneutem Entpacken erfolgreich; cmdline.txt und Buildmarker zurückgelesen, unveränderte Cloud-init-/config-Dateien verglichen. Basis unverändert. Fehlende cmdline.txt führt zum Abbruch ohne fertiges Artefakt |
+| REL01 · reales Full-HD-Image | Lokal gebaut: jellybox-0.0.9-2ede1d01a5ce-arm64-bootstrap.img.xz, 731.278.224 Byte komprimiert. Bootparameter und Buildmarker im Build zurückgelesen; alle drei Artefaktprüfsummen unabhängig bestätigt. Vollständige lesende Dekomprimierung stimmt bei Rohgröße 3.120.562.176 Byte und SHA256 mit build-info.json überein |
+| Lokales Imager-Manifest | New-ImagerManifest.ps1 am tatsächlichen Artefakt erfolgreich; Imagegröße/SHA256 geprüft, Manifest für 0.0.9 mit cloudinit-rpi erzeugt. Keine Karte beschrieben |
+| Dokumentation | Full-HD-Vorgabe, beide Pi-Anschlüsse, erhaltene Bootparameter, Rückweg und Trennung von lokalem Image und installierter Karte beschrieben. 14 Markdown-Dateien ohne Lint-Befund, 213 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler |
+| DEV10 / REL02 · Geräteabnahme | Offen: neuen Stand tatsächlich installieren, Buildmarker und aktive Auflösung erfassen, Ersteinrichtung/Lesbarkeit am Samsung-TV und Monitor prüfen. Vorgabe ist kein nachgewiesener Hardwaremodus und kein Abschluss von M0/M5 |
+
+Eingefrorener Quellfingerabdruck: `2ede1d01a5ce951c6fcdfc2c7f023f5c582019b43fdef197a0af763a7b3cd0ff`. Die nachträgliche Ergebnisdokumentation ist darin nicht enthalten; ausgeführter Buildcode und eingebettete Dateien unverändert. Das ältere Artefakt und die MicroSD mit 0.0.5 wurden nicht verändert.
+
+Die Vorgabe gilt für die KMS-Bootkonsole bei 60 Hz. Sie ändert keine Konsolenschrift und garantiert keine unveränderbare Obergrenze für spätere Grafikanwendungen. Netzwerk, SSH/Neustart, Ton und CEC bleiben offen. Keine Veröffentlichung, kein Tag/Push/Merge.
+
+## 16. Lokale Image-Aufbewahrung und Quellarchive
+
+Prüfstand: Projektversion `0.0.10`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `79783b3`. Nutzer beauftragt die lokale Begrenzung auf drei oder vier Testimages; umgesetzt mit vier. Frühere Pakete sind inzwischen im Git-Stand enthalten. Keine Änderung der MicroSD, kein neuer großer Image-Build.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| REL01 · Werkzeugtests | 18 unittest-Fälle unter Ubuntu-WSL bestanden; bestehende Full-HD-/Buildprüfungen weiterhin erfolgreich |
+| Vorschau ohne Änderungen | Sieben temporäre Artefakte: vier jüngste erhalten, drei als Kandidaten; alle Dateiinhalte und Änderungszeiten unverändert |
+| Begrenzung und Erhalt der Nachweise | Anwendung löscht nur drei alte Image-Dateien; alle Nachweise, Quellarchive, lokalen Imager-Manifeste und eine fremde Notiz bleiben erhalten. Wiederholung löscht nichts zusätzlich |
+| Erfolg und Abbruch im vollständigen Build | Neues temporäres FAT-Image löst automatische Bereinigung aus und bleibt selbst erhalten; ein Buildabbruch wegen fehlender cmdline.txt erhält sämtliche alten Images |
+| Pfade und beschädigte Bestände | Pfadausbruch, unbekannte Ordner, Bild-/Verzeichnisverknüpfungen, geänderte Image-Prüfsumme und fehlendes Quellarchiv führen zu Überspringen statt Löschen; neu erzeugtes Image auch bei älterem Zeitstempel geschützt |
+| Quellarchiv | Archiv aus vollständigem temporärem Build gelesen; jede enthaltene Quelldatei mit dem eingefrorenen Manifest verglichen, einschließlich Versionsdatei. Keine Wiederherstellung oder byteidentische Neuerzeugung eines historischen großen Images durchgeführt |
+| Tatsächlicher Bestand | Schreibfreie Vorschau: 0.0.9 und 0.0.5 erkannt, beide erhalten; null Kandidaten, null übersprungene Artefakte, null gelöschte Dateien |
+| Dokumentation | Arbeitsanweisung, Version, Roadmap, Entwicklungs- und Image-Anleitung samt Wiederherstellungsgrenzen gepflegt. 14 Markdown-Dateien ohne Lint-Befund, 218 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler |
+
+Alte Images ohne Quellarchiv sind nicht allein aus ihren Fingerabdrücken rekonstruierbar. Neue Archive sichern die verwendeten Quellen, bleiben aber ohne gesonderten Nachweis keine Garantie für byteidentische Images. Bestehende Basisdownloads bleiben erhalten. Geräteabnahmen, Main-Release-Automatik und GitHub-Nachweise weiterhin offen; kein Push/Merge/Release oder Installationslauf.
+
+## 17. Lokale Anmeldung und naechster Schritt Netzwerk
+
+Prüfstand: Dokumentationsversion `0.0.11`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `8a2c39a`. Nutzer bestätigt Benutzeranlage, Herunterfahren und erneutes Hochfahren und beauftragt die nächsten Schritte. Drei neue Fotos visuell geprüft; konkrete Gerätekennungen ausschließlich lokal erfasst. Kein Pi-Zugriff durch Codex.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV10 / REL02 · lokale Benutzereinrichtung | Nutzer bestätigt Benutzeranlage; IMG_1434 und IMG_1436 zeigen erfolgreiche lokale Anmeldung und Shell. Dieser Teil bestanden |
+| DEV02 / DEV10 · Herunterfahren und Hochfahren | Vom Nutzer als erfolgreich bestätigt; Fotos ergänzen die nutzbare Anmeldung. Kein durchgehendes Shutdown-Protokoll. DEV02 als vollständiger SSH-Rückkehrtest weiterhin offen, keine PowerManager-/Full-Shutdown-Abnahme |
+| DEV01 · Netzwerk | IMG_1435 zeigt eth0 ohne Kabel-Link/LAN-Adresse, WLAN deaktiviert. IMG_1436 zeigt fehlgeschlagene Namensauflösung. Netzwerk im Fotozustand blockiert; kein reiner DNS-Fehler als Ursache nachgewiesen |
+| Betriebssystem und Hardware | ARM64-Kernelanzeige im Foto sichtbar. Vollständige OS-Diagnose, tatsächliches Modell/Revision und RAM nicht ausgelesen; 2-GB-Referenz weiterhin kein Messwert |
+| Installierter Stand und Bild | Nach bisherigem Schreibverlauf 0.0.5, Buildmarker nicht gelesen. Kein Nachweis einer Installation des Full-HD-Artefakts 0.0.9 oder gemessener Auflösung. Teilweise abgeschnittene Zeilenanfänge, Bildbeschnitt offen |
+| Nächster Schritt | Nutzer um LAN-Kabel/Gegenstelle und aktuellen Status mit ip -br address gebeten. Danach vorhandene Diagnose ausführen, SSH-Identität/Fingerprint/Zugangsart sowie Pfade klären, DEV01/DEV02 prüfen und erst dann M0 nativ fortsetzen |
+| Dokumentation | Beobachtungen und offene Abnahmen nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 221 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokale Gerätekonfiguration gültiges JSON und durch Git-Ausschluss geschützt |
+
+Die Befehle in der Entwicklungsanleitung sind vorbereitet, nicht auf dem Pi ausgeführt. SSH/SCP am Windows-Rechner erneut gefunden, noch keine Verbindung zum Pi. Keine Netzwerk-/SSH-Konfiguration verändert, keine Pakete installiert, kein Image neu gebaut oder geschrieben, kein Push/Merge/Release. Originalfotos erhalten und nicht durch Codex zu Git hinzugefügt.
+
+## 18. LAN-Adresse und Standardroute nachgewiesen
+
+Prüfstand: Dokumentationsversion `0.0.12`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `022b0b2`. Weiterführung des Netzwerk-Schritts aus Abschnitt 17. Neues Nutzerfoto IMG_1438 unverändert visuell geprüft; reine Formatvorschau und konkrete Netzwerkwerte lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 · LAN-Link und Adresse | Ethernet im Foto UP mit IPv4-LAN-Adresse und Netzpräfix. Der vorherige NO-CARRIER-Befund ist für diesen neuen Zustand behoben |
+| DEV01 · Route | Standardroute über eth0 mit Protokoll DHCP sowie lokale Netzroute sichtbar. Adressvergabe und Routingkonfiguration als Teilnachweis belegt; Erreichbarkeit anderer Geräte nicht getestet |
+| DEV01 · DNS/Internet | Nicht erneut getestet. Kein erfolgreicher DNS-/Internetzugriff aus dem Vorhandensein einer Standardroute ableiten |
+| Gerätediagnose und SSH | Vorhandenes Diagnosewerkzeug sowie lesender Aufruf des öffentlichen SSH-Host-Fingerprints angefordert. Modell/RAM, Buildmarker, SSH-Dienststatus, Fingerprint, Authentisierung, Port und Pfade noch offen; keine Verbindung durch Codex |
+| Dokumentation | Aktuellen Status und nächste Schritte nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 223 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokale Gerätekonfiguration als gültiges JSON und Git-Ausschluss geprüft |
+
+Keine Netzwerk-/SSH-Konfiguration verändert, kein Schlüssel erzeugt, kein Image gebaut oder geschrieben, keine Pakete installiert und kein Push/Merge/Release. DEV01/DEV02/DEV10/REL02 noch nicht vollständig bestanden; M0 wartet auf den bestätigten Entwicklungszugang. Originalfoto unverändert und nicht durch Codex zu Git hinzugefügt.
+
+## 19. Geraetediagnose, TV-Randbeschnitt und Host-Fingerprint
+
+Prüfstand: Dokumentationsversion `0.0.13`, 20.12.2026, Branch `feature/raspi-image`, Git-Basis `022b0b2` einschließlich vorheriger Änderungen im Arbeitsbaum. Vier neue Nutzerfotos IMG_1440–IMG_1443 visuell geprüft; reine Format-/Drehvorschauen und konkrete Kontodaten lokal außerhalb von Git. Nutzer meldet Bildschirmrandbeschnitt und Zugriffsmeldung beim SSH-Schlüssel.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 / DEV10 · Gerätediagnose | Gezeigte Diagnose: Raspberry Pi 4 Model B Rev. 1.5, aarch64, Kernel 6.18.65+rpt-rpi-v8, Debian GNU/Linux 13 (trixie). free -h zeigt 1,8 GiB OS-sichtbaren RAM; nominelle Kapazität und App-Verbrauch davon unterscheiden |
+| DEV10 · Speicher und installierter Stand | Root-Dateisystem 29G mit 24G frei sichtbar. Buildmarker 0.0.9 mit Full-HD-Vorgaben und passendem Quellfingerabdruck im Foto gelesen; bisherige Zuordnung zu 0.0.5 ist damit historisch. Übertragungszeit und -verfahren des Nutzers nicht durch Codex beobachtet |
+| DEV10 / REL02 · Bild | Deutlicher Randbeschnitt und fehlende Zeilenanfänge; vom Nutzer bestätigt. Samsung-Bildschirmanpassung als erster Schritt erläutert und angefragt. Noch keine Wirkung oder aktive Auflösung gemessen; Image-Vorgabe ist keine vollständige Bildabnahme |
+| DEV01 · Host-Fingerprint und Fehlermeldung | Foto zeigt öffentlichen Hostschlüsselpfad allein als Befehl; Permission denied ist eine Ausführungsfehlermeldung der Shell, kein Nachweis verweigerter Leserechte oder SSH-Anmeldung. Vollständigen lesenden Aufruf mit -l und -f erläutert |
+| DEV01 · Schlüssel und Dienst | Unvollständiger Aufruf führte zur lokalen Benutzerschlüsselerzeugung im Home-Verzeichnis; dessen Fingerabdruck nicht als Server-Host-Fingerprint verwenden. SSH-Dienststatus nur abgeschnittenes Wortende sichtbar, nicht als aktiv/inaktiv bewertet. Vollständigen Status und Host-Fingerprint erneut anfordern |
+| Dokumentation und Quellen | Samsung-Anleitung zur Bildschirmanpassung, Linux-KMS-Ränder und OpenSSH-Handbuch für lesenden Fingerprint-Aufruf geprüft; aktuelle Projekttexte nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 228 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokales Geräteprofil als gültiges JSON und Git-Ausschluss geprüft |
+
+Keine Pi-Befehle, Schlüssel-/Rechte-/SSH-Änderung oder TV-Einstellung durch Codex ausgeführt. Vorhandene Schlüssel unverändert lassen. Keine private Schlüsseldatei gelesen oder angefordert. Kein neues Image gebaut/geschrieben, keine Pakete installiert und kein Push/Merge/Release. DNS/Internet, vollständiger SSH-Zugang samt Neustart, aktive Auflösung und weitere Geräteabnahmen offen. M0 nicht begonnen.
+
+## 20. Konsolenbild akzeptiert und Host-Fingerprint gelesen
+
+Prüfstand: Dokumentationsversion `0.0.14`, 20.12.2026, Branch `feature/raspi-image`, Git-Basis `022b0b2` einschließlich vorheriger Änderungen im Arbeitsbaum. Neue Nutzerfotos IMG_1445/IMG_1446 visuell geprüft, reine Format-/Drehvorschauen und konkrete Vergleichswerte lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV10 / REL02 · aktuelles Konsolenbild | Nutzer bestätigt links/rechts vollständige Anzeige und akzeptiert den verbleibenden oberen/unteren Beschnitt. Für diese Einrichtung keine weitere Korrektur angefordert; spätere UI-/Fokusprüfungen bleiben eigene Abnahmen |
+| DEV01 · öffentlicher Host-Fingerprint | Letzter Aufruf in IMG_1446 erfolgreich, vollständige ED25519-Fingerprint-Zeile lesbar. Als lokaler Vergleichswert erfasst; noch kein Netzwerkvergleich und keine Anmeldung |
+| DEV01 · Zugangsdaten und Ziele | Dienststatus und effektiven Port lesend angefordert. Vorschlag für Quell-/Versions-/Aktivierungspfad und späteren Dienst ausschließlich lokal vorbereitet und Nutzer zur Bestätigung vorgelegt. Nicht angelegt oder als freigegeben markiert |
+| Verbleibende Voraussetzung | Authentisierung, vollständige SSH-Erreichbarkeit, strenger Vergleich des Server-Schlüssels und SSH-Rückkehr nach Neustart noch offen; DEV01/DEV02 nicht vollständig bestanden |
+| Dokumentation | Nutzerakzeptanz, erfolgreicher Fingerprint-Aufruf und offene Bestätigungen nachgeführt. 14 Markdown-Dateien ohne Lint-Befund, 231 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft; Git-Diff ohne Formatfehler. Lokales Geräteprofil, Fingerprint-Format und Git-Ausschluss geprüft |
+
+Kein Netzwerkzugriff auf den Pi, keine Aktivierung oder Änderung des SSH-Dienstes, keine Erzeugung eines Windows-Zugangsschlüssels, kein Lesen privater Schlüsseldateien und keine Pfadanlage durch Codex. Keine Installation oder neues Image, kein Push/Merge/Release. M0 wartet auf den bestätigten Entwicklungszugang.
+
+## 21. SSH-Port, Hostschluessel und Arbeitsziele
+
+Prüfstand: Dokumentationsversion `0.0.15`, 20.12.2026, Branch `feature/raspi-image`, Arbeitsbaum auf Basis von `40f81e3`. Zielkennung development-pi-01; konkrete Verbindungsdaten und bestätigte Pfade ausschließlich lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 · Port und Erreichbarkeit | Nutzer bestätigt Port 22; öffentlicher SSH-Schlüsselabruf vom Windows-Rechner erfolgreich. Frühere Inaktivmeldung damit für den aktuellen Netzwerkzustand überholt; Neustartpersistenz offen |
+| DEV01 · Hostschlüssel | Erste Fotoabschrift enthielt Zeichenfehler. IMG_1446 vergrößert erneut gelesen; korrigierter ED25519-Fingerprint stimmt exakt mit dem Netzwerk-Schlüssel überein. Vor Klärung kein Login versucht |
+| DEV01 · Client | Windows-OpenSSH 9.5: öffentlicher Schlüsselabruf mit KEX-Kompatibilitätsfehler. Vorhandenes Git-OpenSSH 10.2: Abruf erfolgreich; keine Algorithmus- oder Serveränderung |
+| DEV01 · Arbeitsziele | Nutzer bestätigt vorgeschlagene Quell-/Release-/Aktivierungspfade und späteren Dienst. Lokal gespeichert, noch nicht angelegt; M0 ohne Dienst |
+| DEV01 / DEV02 · Authentisierung | Login mit BatchMode und strenger Hostprüfung versucht: Permission denied (publickey,password). Keine erfolgreiche Authentisierung, keine Remote-Befehle. Interaktive Anmeldung und Windows-Schlüsselzugang noch einzurichten |
+| DEV01 · nachfolgender Nutzerlogin | Eingefügtes Terminalprotokoll belegt erfolgreiche Passwortanmeldung vom Windows-PC mit strenger Hostprüfung. Automatische Schlüsselanmeldung und Agent-Verfügbarkeit bleiben offen; noch kein JellyBox-Schlüssel erzeugt oder installiert |
+| DEV01 · nachfolgende Schlüsselerstellung | Nutzer bestätigt eigenen Windows-JellyBox-Schlüssel; öffentliche ED25519-Datei mit ssh-keygen geprüft. Pfad/Fingerprint nur lokal gespeichert. Privater Schlüssel nicht ausgegeben; Eintrag am Pi, Agent-Verfügbarkeit und erfolgreiche Schlüsselanmeldung weiterhin offen |
+| DEV01 · nachfolgender Schlüsseleintrag | Nutzerprotokoll bestätigt Eintrag. Windows-SSH mit strenger Hostprüfung meldet Server accepts key für die öffentliche JellyBox-Identität. Ohne Agent scheitert die Signatur; öffentliche Datei liefert beim privaten Ladeversuch erwartbar invalid format. Keine abgeschlossene Anmeldung oder Remote-Befehle |
+| DEV01 · Windows-Agent | Vorhandener Dienst Disabled/Stopped. Versuch, auf Manual umzustellen und zu starten, bei Set-Service durch Windows mit Zugriff verweigert abgebrochen; Zustand unverändert. Erhöhter Start durch Nutzer und anschließendes ssh-add in normaler Nutzersitzung ausstehend |
+| Verbleibende Nachweise | SSH nach Neustart, DNS/Internet, Rechte und spätere Build-/Updateprüfungen offen; DEV01/DEV02 nicht vollständig bestanden |
+| Dokumentation | 14 Markdown-Dateien ohne Lint-Befund; 232 lokale Verweise samt Ankern, 7 Diagramme und TOML-/JSON-Beispiele erfolgreich geprüft. Git-Diff ohne Formatfehler; lokales JSON lesbar und Geräteprofil/öffentliche Schlüsseldatei von Git ausgeschlossen |
+
+Keine privaten Schlüsseldateien gelesen oder angefordert, keine Schlüssel-/SSH-Konfiguration verändert und keine Verzeichnisse auf dem Pi angelegt. Kein Image-Build, keine Installation und kein Push/Merge/Release. M0 bleibt offen.
+
+## 22. Nichtinteraktive Schluesselanmeldung und Pi-Vorbereitung
+
+Prüfstand: Dokumentationsversion `0.0.15`, 20.12.2026, 15:51–15:53 CET, Fortsetzung desselben offenen Einrichtungspakets auf `feature/raspi-image`, Basis `40f81e3`. Zielkennung development-pi-01; konkrete Verbindungsdaten, Bootkennung und Pfade ausschließlich lokal außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 · Agent und Schlüsselanmeldung | Windows-Agent Running/Automatic; ssh-add-Fingerprint stimmt mit öffentlichem JellyBox-Schlüssel überein. Nichtinteraktive SSH-Aufrufe mit BatchMode, strenger Hostprüfung und festgelegter öffentlicher Identität erfolgreich. Benutzer, Host und Home entsprechen bestätigtem Gerät; DEV01 nachgewiesen |
+| DEV01 · Netzwerk und Dienst | SSH active/enabled; DNS-Auflösung des Debian-Paketservers und HTTPS-Antwort HTTP/2 200 erfolgreich |
+| DEV01 · Arbeitsordner | Bestätigte Quell-/Releaseordner angelegt, Eigentümer Entwicklungsbenutzer und beschreibbar. Aktivierungspfad/Dienst nicht eingerichtet; keine App übertragen |
+| DEV02 · Ausgangspunkt | Bootkennung und Buildmarker vor Neustart lokal erfasst. Remote-Marker bestätigt 0.0.9, bootstrap-only ohne App und bekannten Quellfingerabdruck. SSH nach Neustart noch nicht geprüft |
+| DEV03 · Werkzeuge und Ressourcen | ARM64; 1,8 GiB OS-sichtbarer RAM, 169 MiB benutzt, 1,6 GiB verfügbar; Root-Dateisystem 29G mit 24G frei. Systemmessung vor App-Build. Build-essential installiert, Rust/Cargo/rustfmt/Clippy/Git fehlen |
+| Einrichtung und Rechte | Paketinstallation mit apt-get -s --no-install-recommends erfolgreich simuliert: 16 neue Pakete, keine Entfernung oder Aktualisierung im geprüften Plan. Keine echte Paketinstallation. sudo -n true erfordert Passwort; Nutzer muss Installation/Neustart lokal ausführen. Keine sudo-Änderung |
+| Dokumentation | 14 Markdown-Dateien ohne Lint-Befund; 233 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft. Git-Diff ohne Formatfehler; Geräteprofil und Buildmarker-Vergleichsdatei von Git ausgeschlossen |
+
+Keine App erstellt oder übertragen, kein neuer Image-Build, keine Release-Aktivierung und kein Push/Merge/Release. DEV02/DEV03 und M0 bleiben offen. Nach Nutzerneustart SSH ohne lokalen Login, Bootkennung, Buildmarker und tatsächliche Werkzeugversionen prüfen.
+
+## 23. Neustartnachweis und native M0-Textdemo
+
+Prüfstand: `0.1.0`, 20.12.2026, 15:58–16:14 CET, Branch `feature/raspi-image`, Basis `40f81e3` plus Arbeitsbaum. Zielkennung development-pi-01. Vollständiges SHA-256-Dateimanifest nach SCP geprüft; endgültiger Snapshot `m0-d03c5ce0f8376ed4`. Rust-/Werkzeugquellhash einschließlich Versionswert, ohne Dokumentationsinhalt: `3cbc7bfa9c862a34f0a0109d21e08073eea2ae74ff2b867d16e2fb74e19bf0b2`. Konkrete Zielpfade und Logs lokal erfasst. Abschließende Dokumentationsänderungen verändern diesen geprüften Code nicht.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| DEV01 / DEV02 · Neustart | Nutzer meldet Neustart nach Paketinstallation. Nichtinteraktives SSH mit strenger Hostprüfung erfolgreich, Bootkennung verschieden vom Ausgangspunkt, SSH active/enabled, Grundsystem-Buildmarker weiter 0.0.9 und gleicher Quellfingerabdruck. SSH ohne lokale Neuanmeldung nachgewiesen |
+| DEV03 · native Werkzeuge | aarch64-unknown-linux-gnu; Rust/Cargo 1.85.1, rustfmt 1.8.0, Clippy 0.1.85, Git 2.47.3, Python 3.13.5. Windows dient Bearbeitung und SSH/SCP, keine Windows-/LXC-Rust-Ausführung |
+| DEV03 · Format und Lint | Über tools/cargo.py vorab Versionsprüfung; cargo fmt --all -- --check und cargo clippy --all-targets --locked --offline -- -D warnings erfolgreich |
+| DEV03 · Rust-Tests | cargo test --all-targets --locked --offline: 12 Bibliotheks- und 4 CLI-Integrationstests bestanden. Leere Listen, obere/untere Grenzen ohne Umlauf, Auswahl, Rückkehr mit erhaltenem Fokus, Playerleiste, Pause/Fortsetzen und verschiedene Stopp-/Endereignisse geprüft |
+| DEV03 · Textdemo | Automatischer Durchlauf mit Auswahl, Details, Start, Pause, Fortsetzen, Stopp und regulärem Ende erfolgreich. Unbekannte Befehle, leere Mediathek, quit und EOF in CLI-Tests erfasst. Keine echten Server oder Grafik-/Videoabhängigkeiten |
+| DEV09 · Versionspflege | 14 Python-Tests auf dem Pi bestanden: ungültige/fehlende/mehrfache Quelle, Cargo-Abweichungen, unveränderte Wiederholung, Änderung derselben offenen Etappe, Schutz älterer Einträge, explizite Synchronisierung und Rollback bei simuliertem Dateiersatzfehler |
+| DEV09 · Buildschutz | Abweichende Lockdatei wird vor Cargo abgewiesen, Dateien bleiben unverändert und Cargo wird nicht ausgeführt. Cargo-Fehlerstatus wird weitergegeben. Der schreibfreie Check ist auch in build.rs eingebunden; automatische Versions-/Timeline-Fortschreibung nur durch ausdrücklichen prepare-Aufruf |
+| DEV09 · eingebettete Version | --version und Demo-Start melden JellyBox – Version 0.1.0, gleich version.md/Cargo. Integrationstest startet Binärdatei außerhalb des Repositorys |
+| Artefakt | Optimierter nativer Build erfolgreich, Binärdatei 552 KiB laut du. Separat im bestätigten Releasepfad als M0-Prüfartefakt abgelegt, mit Quellmanifest und Buildnachweis. Binärvergleich identisch; --version und Demo-Start auch dort erfolgreich. Binär-SHA-256: 30703ed95011c55566f25de4fbb2abc0dd64236ba5196a937c9ed4715408e12e |
+| Ressourcen | Wartende Release-Textdemo in /proc gemessen: VmRSS 1668 KiB. Automatischer Kurzablauf ca. 0,012 s. System danach 1,8 GiB OS-RAM, 222 MiB belegt, 1,6 GiB verfügbar. Einzelmessung der kleinen Textdemo, keine Grafik-/Video- oder Dauermessung |
+| Grenzen | Kein Dienst, Autostart oder Aktivierungspfad eingerichtet. DEV04–DEV08, vollständige DEV10-/Image-Abnahme, H1–H7 und Release-/Main-Workflow bleiben offen. Texttests belegen keine TV-Grafik, Decodierung, Ton oder CEC |
+| Dokumentationsabschluss | 16 Markdown-Dateien ohne Lint-Befund; 249 lokale Verweise samt Ankern, 7 Diagramme sowie TOML-/JSON-Beispiele erfolgreich geprüft. Git-Diff ohne Formatfehler. Geräteprofil/Logs von Git ausgeschlossen; endgültiger lokaler Codehash identisch zum nativ geprüften Stand |
+
+DEV01–DEV03 und DEV09 bestanden; M0 damit als Textdemo abgenommen. Anleitung und offene Hardwareversuche in [M0](M0.md) und [Hardwaretests](hardware-tests.md). Kein neues Image gebaut/geschrieben, kein Commit/Push/Merge/Tag/Release. Privilegierte Systemaktionen benötigen weiterhin die lokale sudo-Eingabe des Nutzers.
+
+## 24. M0-Nutzerbestaetigung und H1-Bildvorbereitung
+
+Prüfstand: unverändertes M0-Prüfartefakt `0.1.0`, 20.12.2026, 16:23–16:28 CET. Branch feature/raspi-image auf Basis von 40f81e3 plus bestehendem Arbeitsbaum. Beobachtung und Vorbereitung eines Hardwareversuchs, keine neue Softwareversion.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| M0 · Nutzerbedienung | Nutzer meldet funktionierende Textkommandos in der SSH-Konsole. Einzelne Befehlsfolgen nicht separat benannt; vorherige automatisierte 16 Rust-/14 Werkzeugtests bleiben eigenständige Nachweise |
+| H1 / DEV08 · Gerät | Nutzer bestätigt Monitor ohne Lautsprecher, bereit für Bild. Hörbarer HDMI-Ton an diesem Arbeitsplatz nicht prüfbar; spätere Abnahme an geeignetem Gerät offen |
+| H1 / DEV07 · Inventar | HDMI-A-1 connected/enabled, zweiter HDMI-Port disconnected. Video-/Render-/Audiogruppen vorhanden. BCM2835-Decodergerät und beide HDMI-Audiokarten lesend gefunden; tatsächliche Decodierung, DRM-Master-Zugriff und aktive Auflösung nicht nachgewiesen |
+| H1 · Testclip | Gewählte private Quelldatei: HEVC Main 10, 1728×3072, bt709, ca. 29,97 fps, AAC-Stereo. Separater 15-Sekunden-Clip: H.264 High L3.1, 1280×720, 30 fps, 8 Bit 4:2:0, AAC-Stereo. Hochkantinhalt mit seitlichen Rändern; Originalhash vor/nach Konvertierung identisch |
+| H1 · Datenschutz/Übertragung | Explizit nur primäre Video-/Audiospur übernommen; Datenstreams und Quellmetadaten entfernt, verbleibende Metadatenfelder geprüft. 4.898.792 Byte per SCP übertragen und Hash auf dem Pi verglichen. Pfade/Hashes/Originaldaten nur lokal gespeichert |
+| H1 · Voraussetzungen | GStreamer-/DRM-Diagnoseprogramme noch nicht installiert. Vorhandenes ALSA-Werkzeug listet HDMI-Geräte. Installation von GStreamer tools/base/good/bad/alsa/libav und libdrm-tests mit no-install-recommends schreibfrei geprüft: 251 neue Pakete, keine Entfernung oder Aktualisierung im geprüften Plan. Nutzer muss sudo-Installation ausführen |
+| Ergebnisgrenze | Noch kein Bildversuch gestartet und keine Beobachtung von Bild, hörbarem Ton, Bildverlusten oder Langzeitressourcen. H1/M1 bleiben offen; M0-Code und installiertes Grundsystem unverändert |
+| Protokollprüfung | 16 Markdown-Dateien ohne Lint-Befund; 251 lokale Verweise samt Ankern, Diagramme und TOML-/JSON-Beispiele geprüft. Git-Diff ohne Formatfehler; Clip/Quellnachweis/Inventar-Logs von Git ausgeschlossen. Keine erneuten Rust-Builds für diese Testprotokollierung |
+
+## 25. H1-Bildkurztests und Langzeitlauf
+
+Prüfstand: bestehendes M0-Artefakt `0.1.0`, Grundsystem-Buildmarker `0.0.9` mit zusätzlich installierten Diagnosepaketen, 20.12.2026, ab 16:34 CET. Aktuelle Git-Basis 0a15e8c auf feature/raspi-image plus Testprotokolländerungen. Externe GStreamer-Versuche, unveränderte Rust-Anwendung. Private Quelldatei, konkrete Gerätedaten und Logs nur lokal.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| H1 · Pakete | Installationsmeldung des Nutzers durch dpkg und Elementprüfung bestätigt: GStreamer 1.26.2; tools/base/good/bad/alsa/libav und libdrm-tests installiert |
+| H1 / DEV07 · aktive Kette | qtdemux → h264parse → v4l2h264dec am BCM2835-Decodergerät → fpsdisplaysink/kmssink auf erfasstem HDMI-A-1. Keine automatische Softwaredecoder-Auswahl. Sink-Caps DMA-BUF/DMA_DRM, YU12. Erfolgreicher KMS-Videoausgang aus SSH als Teilnachweis; grafische App und Dienstrechte separat offen |
+| H1 · 720p30 | 15-Sekunden-Referenz H.264 High L3.1, 8 Bit 4:2:0. EOS/Exit 0, tatsächliche Pipeline-Ausführungszeit 15,0007 s. Letzter FPS-Durchschnitt 30,01, periodische Dropmeldungen 0. Max. abgetasteter RSS 14.908 KiB, CPU 0,670 s im gesamten 15,313-s-Prozesslauf (4,37 % eines Kerns). Nutzer bestätigt flüssiges korrektes Bild und Konsole danach |
+| H1 · 1080p30 | Separater 15-Sekunden-Referenzclip H.264 High L4.1, 8 Bit 4:2:0; Quelloriginal unverändert und Transferhash geprüft. EOS/Exit 0, Pipeline 15,0006 s. Letzter FPS-Durchschnitt 30,00, periodische Dropmeldungen 0. Max. abgetasteter RSS 15.404 KiB, CPU 0,735 s im 15,332-s-Prozesslauf (4,80 % eines Kerns). Nutzer bestätigt ebenfalls flüssiges Bild und Rückkehr zur Konsole |
+| H1 · Zählergrenze | Maximal gemeldete Renderzähler 426/428 sind Zwischenstände des regelmäßigen FPS-Reports, keine abschließende Gesamtzählung der jeweils 450 Eingabebilder. Drop-/Ressourcenangaben gelten nur für diese eigenständigen Testprozesse |
+| DEV08 · Anzeige und Ton | KMS meldet Anzeigefläche 1920×1080; modetest liest aktiven CRTC-Modus 1920×1080 mit 60 Hz. Monitor laut Nutzer ohne Lautsprecher. Audiozweig in fakesink, kein Audioausgang geöffnet; hörbarer HDMI-Ton/A-V-Synchronität nicht geprüft |
+| H1 · Langzeitvorbereitung | Nutzer gibt Monitor für 30 Minuten frei, Ton später. Temporäre 1080p30-Datei ohne Audiospur durch Wiederholung des geprüften Videostreams ohne neue Codierung erzeugt; FFprobe 1800 s/54.000 Bilder. 1.080.959.090 Byte per SCP übertragen und Hash geprüft. Originale unverändert; lange Arbeitsdateien nach Test entfernen |
+| H1 · Langzeitlauf | 16:45:08–17:15:08 CET über dieselbe Hardwaredecoder-/KMS-Kette. 1800,0007 s Pipeline-Ausführungszeit, EOS/Exit 0, kein Timeout. Letzter FPS-Durchschnitt 30,00, alle periodischen Dropmeldungen 0. Periodischer Renderzwischenstand zuletzt 53.971; der gesicherte Abschlussgraph PLAYING→PAUSED meldet frames-rendered=54.000 und belegt damit die vollständige Eingabebildzahl |
+| H1 · Langzeitressourcen | Sampling alle fünf Sekunden. Peak-Prozess-RSS 18.768 KiB; nach Warmup 18.448 bis 18.768 KiB, Zunahme 320 KiB. CPU 59,467 s im 1800,677-s-Prozesslauf, ca. 3,30 % eines Kerns. Höchste Sysfs-Temperatur 54,043 °C; get_throttled vor/nach jeweils 0x0. Messung des externen Testprozesses, keine vollständige GPU-/Kernel-/App-RAM-Messung |
+| H1 · Logbefund | Vier Startwarnungen innerhalb der ersten 0,2 s zu KMS-FD/driver-name, V4L2-Compose und Streamparameter-Abfragen; danach keine weiteren WARN-/ERROR-Zeilen. Kein ERROR im ganzen Lauf, reguläres Ende. Rohprotokoll und Messreihe gesichert |
+| H1 · Nutzersicht am Ende | Am 20.12.2026 um 18:24 CET mit ja alles ok auf die Frage nach korrekter Wiedergabe und Rückkehr zur Konsole bestätigt. Damit H1-Bildteil einschließlich Kurz- und Langzeitlauf abgenommen. Hörbarer HDMI-Ton/A-V-Synchronität bleiben am Monitor ohne Lautsprecher offen und werden laut Nutzer später getestet |
+| Testdatenbereinigung | Nach gesicherter Diagnose und Hashvergleich ausschließlich die erzeugten langen Videodateien auf Windows und Pi entfernt, jeweils 1.080.959.090 Byte. Originaldatei, kurze Clips und Logs erhalten. Pi-Root danach ca. 23 GB frei, SSH aktiv |
+| Abschlussprüfung | 16 Markdown-Dateien ohne Lint-Befund; 253 lokale Verweise/Anker, 7 Diagramme sowie TOML-/JSON-Beispiele geprüft. Git-Diff ohne Formatfehler. M0-Quellhash weiter identisch zum nativ geprüften Stand und Versionscheck 0.1.0 erfolgreich. Private Medien/Messlogs von Git ausgeschlossen; keine erneuten Rust-Builds für diese Hardwareprotokollierung |
+
+H1/M1 nicht vollständig abgenommen. Hörbarer HDMI-Ton, A/V-Synchronität, CEC, Menü-/Videowechsel und übrige M1-/Updatekriterien bleiben unabhängig offen. SSH bleibt nach beiden Kurztests erreichbar. Kein neuer Rust-Build, kein Image-Schreiben und keine Veröffentlichung für diese Testdurchführung.
+
+## 26. M1-Grafikkandidat mit lokalem Hardwareplayer
+
+Prüfstand: Version `0.1.1`, 20.12.2026, Basis `0a15e8c` auf `feature/raspi-image` plus Arbeitsbaum. Getrennter nativer Entwicklungskandidat, keine Dienstaktivierung. Nutzer bestätigt Monitor ohne Lautsprecher, USB-Tastatur und installierte Entwicklungspakete. Anleitung und technische Grenzen: [M1](M1.md).
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| Entwicklungsbasis | GStreamer 1.26.2, libinput 1.28.1, libudev 257, xkbcommon 1.13.1 und Fontconfig 2.15.0 über pkg-config erkannt. Slint-/Buildbibliothek 1.10.0, gstreamer-rs 0.24.5 und evdev 0.13.2 festgelegt; Lockdatei nativ mit Rust-1.85-Kompatibilitätsauswahl erzeugt |
+| Kern ohne GUI | Native Formatprüfung und Clippy mit Warnungen als Fehler bestanden; 17 Bibliotheks- und 4 CLI-Tests bestanden. Textdemo mit Pause/Fortsetzen, Stopp, regulärem Ende und Rückkehr durchlaufen |
+| DEV09 · Werkzeugregression | 14 native Python-Tests der Versions-/Timeline-Verwaltung bestanden |
+| DEV04 · isolierter Fehlerbuild | Erste Prüffixture mangels Timeline vor Cargo blockiert. Vollständige zweite Fixture endet mit bewusst eingefügtem Compilerfehler, Exit 101. Getrenntes Target; M0-Artefakthash vorher/nachher unverändert und dessen Versionsabfrage erfolgreich. Kein aktiver Dienst vorhanden; Dienstupdate bleibt offen |
+| Grafikbuild · erster Versuch | Rust 1.85.1 lehnt fontdue 0.9.5 wegen der noch instabilen integer_sign_cast-Methoden ab, Exit 101. Fehlende passende MSRV-Angabe dieser indirekten Abhängigkeit wird vom Resolver-Fallback nicht erkannt. Lockdatei gezielt auf fontdue 0.9.3 zurückgesetzt; Wiederholungsbuild anschließend bestanden. Toolchain und alter M0-Stand unverändert |
+| Grafikbuild · Codeprüfung | Native GUI-Formatprüfung und Clippy über alle Targets mit Warnungen als Fehler bestanden, 19:10 CET. Optimierter Build und 20 Bibliotheks-/5 CLI-Tests bestanden, 19:33 CET. Versionsabfrage korrekt. Physische Nachweise im anschließenden Geräteversuch, siehe unten |
+| Eingefrorener Kandidat | 24-Datei-Manifest geprüft, App-Dateien mit dem nativ getesteten Stand identisch. Quellkennung `4bb93acab74374b1f9e5a8ba08ab19c48b57d4553c3f026b24b3cbebf10f60cd`; aus dem Snapshot nativ gebaut. Binär-SHA256 `dfa3f968348594a2a79bbfaa6b93944d274dd8b7a325babb131fd331e1f79d0e`. Getrenntes Kandidatenartefakt, eingebettetes Logo, Versionsabfrage außerhalb des Quellordners und dynamische Bibliotheken geprüft. Zwei lokale Paketierungsskriptfehler vor Ablage korrigiert; kein App-Codewechsel oder Überschreiben des M0-Artefakts |
+| DEV06 · Fehlstart/Rückfall | Kandidat mit absichtlich fehlendem Eingabegerät endet mit Exit 1 und verständlichem Tastaturfehler. Danach vorhandene M0-Textdemo mit unverändertem Hash erfolgreich gestartet und beendet; SSH weiterhin nutzbar. Separater Rückfallaufruf ohne Dienstaktivierung; vollständige DEV05/DEV06-Dienstprüfung bleibt offen |
+| H3 · zehn reale Wechsel | Elf Slint-Menüstarts und zehn Hardwarevideo-Durchläufe in 36,007 s, Exit 0, kein Timeout oder verbliebener eigener Prozess. Je 49 gerenderte Bilder, 0 Drops, einmal reale Pause und Fortsetzen, anschließend Stopp. Auswahl durchgehend Index 1/Tiefblau. Nutzer bestätigt lesbares korrektes Menü, korrektes Video, sichtbare Rückkehr und abschließende Konsole |
+| H3 · erste Ressourcenmessung | Sampling alle 250 ms, maximale aufsummierte Controller-/Menü-RSS 75.400 KiB (ca. 73,6 MiB; gemeinsame Seiten mehrfach enthalten, keine vollständige GPU-/Kernelmessung). Maximal 55,504 °C, get_throttled vor/nach 0x0. Menüprozess je ca. 54.244 KiB. Controller-Median im ersten Menü 5.712 KiB, nach erstem Video 17.096 KiB, nach zehntem 21.156 KiB. Dieser erste Anstieg erforderte den unten dokumentierten 30-fachen Folgelauf |
+| H3 · Logbefund | 40 bekannte KMS-/V4L2-Startwarnungen, je vier pro Pipeline wie im externen H1-Versuch; kein ERROR. Kein warnungsfreier Lauf behauptet |
+| DEV07 / USB / echtes Ende | Nutzer bestätigt alle manuellen Schritte einschließlich Auswahl, Pause/Fortsetzen, Escape/Stopp, Filmende, Fokus und Beenden. Tatsächlich drei Videos: Nordlicht und Tiefblau jeweils EOS mit 450 Bildern; Tiefblau viermal pausiert/fortgesetzt. Alpenflug manuell gestoppt nach 69 Bildern. Je 0 Drops; Rückkehr mit jeweiliger Auswahl protokolliert, abschließend Exit 0 und Konsole. Physischer Grafik-/USB-Nachweis am 1080p-Monitor, keine TV-/CEC-Abnahme |
+| H3 · Speicher-Folgelauf | Wegen des ersten RSS-Anstiegs gezielt 30 weitere automatische Wechsel: 103,805 s, 30-mal je 49 Bilder/0 Drops, Pause/Fortsetzen und Fokus korrekt, Exit 0, kein eigener Prozess übrig. Controller-Median nach Wechsel 10: 20.824 KiB; nach Wechsel 20: 21.008 KiB; nach Wechsel 30: 21.032 KiB. Über die letzten zehn Rückkehrphasen 20.980–21.108 KiB, also 128 KiB Spannweite und kein fortlaufender Anstieg in dieser Beobachtung. Peak aufsummierter Prozess-RSS 75.352 KiB, 54,530 °C, Throttling vor/nach 0x0. 120 bekannte Startwarnungen, kein ERROR. Begrenztes Warmup im kurzen Wechseltest belegt; kein Langzeitnachweis der vollständigen App |
+| Grenzen | HDMI-Ton/A-V-Synchronität, CEC, Playerleiste, vollständige visuelle Startseite und Dienst-/Updateabnahmen bleiben gesondert offen. Kein Image geschrieben oder veröffentlicht |
+
+## 27. Dauerhafte Ausgabe, Playerleiste und Autostart
+
+Prüfstand: Version `0.1.2`, 20.12.2026, Basis `6c7c62a` auf `feature/raspi-image` plus Arbeitsbaum. Nutzer beauftragt Playerleiste und Autostart und meldet das sichtbare Konsolenbild beim vorherigen Prozesswechsel. Der bestätigte Kandidat `0.1.1` bleibt erhalten. Anleitung: [M1](M1.md).
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| KMS-Voraussetzungen | Aktiver 1080p60-Ausgang und mehrere freie Video-/Alphaebenen am Pi gelesen. Gemeinsamer externer DRM-Deskriptor von kmssink unterstützt; keine Installation eines zusätzlichen Displayservers |
+| Umsetzung | Ein dauerhafter Slint-/Controllerprozess, eigener RGBA-Overlaypuffer und getrennte Hardwarevideoebene. Playerleiste mit Position, Fortschritt, Pause/Fortsetzen, fokussierbarem Stopp, Sprüngen und viersekündigem Ausblenden. SIGTERM stoppt geordnet und sichert lokale Titel-ID/Position; Kioskmodus ohne Beenden-Eintrag |
+| Native Codeprüfungen | Format und Clippy ohne/mit GUI bestanden. 29 Rust-Tests ohne GUI, 33 mit GUI sowie 22 Python-Tests einschließlich Dienstvorschau, Zielschutz, atomarem Versionswechsel und Rückkehr nach Fehlstart bestanden. Ein früher überflüssiger Match-Zweig vor dem bestandenen Lauf entfernt |
+| Früher Ebenenversuch | Zwei Wechsel mit gemeinsamem DRM-Master technisch erfolgreich, aber einzelne Decoder-QoS-Meldungen über verspätete verworfene Bilder trotz Sink-Dropzähler 0. Daher keine verlustfreie Abnahme. RGBA-Direktkopie optimiert und automatische Verspätungsverwerfung im Sink deaktiviert; vollständige Bildzahl und sichtbare Flüssigkeit separat prüfen |
+| Erster eingefrorener Kandidat | Codekennung `d131363020e1a3728bb01afa83e90920069d39c0f11faf802364d7bdf17ef667`, Binär-SHA256 `9d47d65c89eb208f7447a5774d8efe2a0dca9a6948454c10b6aebd349b57b1ad`. Quellen identisch zur nativen Prüffassung; aus eingefrorenem Snapshot gebaut und außerhalb des Quellordners geprüft |
+| H3 · zehn Übergänge | Ein Prozess über 49,120 s, neunmal Stopp mit je 49–51 Bildern und einem Rücksprung, zuletzt EOS mit allen 450 Bildern. Je eine reale Pause/Fortsetzen, Sink-Dropzähler jeweils 0; keine Decoder-QoS-Dropmeldung im neuen Lauf. Leiste mehrfach geschlossen/geöffnet, letzter Durchlauf durch Zeitablauf ausgeblendet. Fokus jeweils Tiefblau. Exit 0, kein eigener Prozess übrig |
+| H3 · Ressourcen/Logs | Peak-RSS 76.328 KiB (ca. 74,5 MiB; keine vollständige GPU-/Kernelmessung), 54,043 °C, Throttling vor/nach 0x0. Drei bekannte V4L2-Startwarnungen je Pipeline, keine alte KMS-FD-Warnung oder ERROR. Native Zähler ersetzen keine Sichtprüfung |
+| Sichtbeobachtung | Ersten Automatiklauf laut Nutzer nicht gesehen. Nach dem tatsächlichen Neustart bestätigt er automatisches Menü, korrekte Darstellung/Bedienung, Leiste mit Aus-/Einblenden, Pause/Fortsetzen, Sprung, Stopp und Übergänge ohne Konsolenbild. Beobachtung am Monitor, keine TV-/CEC-/Tonabnahme |
+| Dienstvorschau | Geprüfte kurze Referenzdatei außerhalb der Versionen gesichert. Vorschau ohne Aktivierung; lokaler Versions-/Unitpfad und Projektroot erfasst, kein privater Quellpfad in Git |
+| Erster Dienststart | Eigene Unit zunächst aktiviert, Start scheitert an drei als Tastaturen erkannten Eingabegeräten: USB plus HDMI-CEC-Geräte. Installer stellt vorherige Unit-/Versionszuordnung automatisch wieder her; kein aktiver Versionslink danach. Keine erfolgreiche Dienstinstallation daraus ableiten |
+| USB-Korrektur | Automatische Wahl auf USB-Tastaturen begrenzt; ohne Tastatur bleibt das Menü sichtbar und späteres Einstecken wird erneut geprüft. Ausdrücklich angegebene fehlerhafte Eingabepfade bleiben Startfehler. Erneut Format, Clippy, 33 GUI-/29 Kern-Rusttests und 22 Python-Tests bestanden. Automatische USB-Auswahl im anschließend erfolgreichen Dienststart nachgewiesen; physisches Ab-/Einstecken noch nicht gesondert abgenommen |
+| Endgültiger Kandidat | Code-SHA256 `0a28f16e6e719d9806dd0aeb0a3c7cbac4987348c40325c936dee79086e22897`, Binär-SHA256 `fcba618e5de018f64b8e8927e74d43892aedd1c267c857f2e1397284fb220553`. Quellen mit nativer Prüffassung verglichen, aus eingefrorenem Snapshot gebaut und Versionsabfrage außerhalb des Quellordners geprüft. Vorgänger-Artefakt `0.1.1` mit unverändertem Hash erhalten |
+| DEV05 · Aktivierung/Stoppen | Bestätigten aktiven Versionslink atomar gesetzt. Benutzerdienst enabled/active mit Type=notify, tatsächlicher PID-Executable-Pfad und erst nach erstem gezeichneten Menü gemeldeter Bereitschaft geprüft. Kontrollierter Dienststopp während Wiedergabe: Prozess beendet, Titel Tiefblau und Position 3 s atomar gesichert; anschließender Start stellt die Titelauswahl wieder her. Kein Jellyfin-Sitzungs- oder echtes Versionsmigrationsupdate damit behauptet |
+| DEV06 · reale Rückkehr | Absichtlich fehlerhafter isolierter Kandidat gibt seine Version aus, beendet den eigentlichen Start aber mit Code 23. Installer meldet Fehler, stellt vorherige Unit, aktiven Versionslink und laufenden geprüften Dienst wieder her. Unitinhalt und Positionsdatei vor/nach unverändert, tatsächliche Binary wieder der geprüfte Kandidat. Nur eigene kleine Fehlerfixture danach entfernt |
+| Autostart/Neustart | Benutzerverwalter mit Linger=yes aktiviert und Unit an default.target gebunden. Nichtinteraktiver Reboot verlangt Administrator-Authentifizierung; Nutzer führt sudo reboot selbst aus. Danach neue Bootkennung, enabled/active/running und tatsächlicher aktiver Executable-Pfad mit Version 0.1.2 geprüft. Dienststart bei ca. 12,260 s nach Boot, bereits vor der SSH-Prüfung bei 38,83 s Uptime; NRestarts=0. Nutzer bestätigt automatisches Menü ohne eingegebenen Startbefehl |
+| Aktive Geräteprobe | Journal nach Neustart belegt vollständige Dateiwiedergaben mit je 450 Bildern/0 Sink-Drops, zeitgesteuertes Ausblenden und Rückkehr zur jeweiligen Auswahl. Zusätzlich manueller Stopp nach 339 Bildern mit einer Pause/Fortsetzen und 0 Drops. Bedienabnahme des Nutzers separat oben erfasst. Letzter protokollierter Zustand wieder Menü, Benutzerdienst weiterhin active/enabled, NRestarts=0; Versions-/Binärnachweise und Vorgängerhash erneut geprüft |
+| Grenzen | Neuer Komplett-App-Langzeitlauf, physischer USB-Hotplug, TV-Layout/720p, hörbarer HDMI-Ton/A-V und CEC bleiben gesonderte Nachweise. M1 insgesamt weiterhin offen. Kein Image geschrieben, kein GitHub-Release erstellt |
+
+## 28. Branchablauf dev und main
+
+Prüfstand `0.1.3`, 20.12.2026. Nutzer wünscht beim nächsten Commit die Übernahme des aktuellen Entwicklungsstands nach main, Umbenennung des Entwicklungsbranches in dev und anschließende Weiterarbeit auf dev. Bestehende ungecommitete App-/Dokumentationsänderungen des vorherigen Pakets bleiben erhalten; installierter Pi-Stand weiterhin `0.1.2`.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Iststand | Aktueller lokaler Branch feature/raspi-image auf 6c7c62a; main auf e08820f und dessen Commit ist Vorfahr von HEAD. Keine Branchumbenennung, kein Commit/Merge/Push in dieser Vorbereitung |
+| Vereinbarter Ablauf | Nächsten Stand committen, Entwicklungsbranch in dev umbenennen, regulär nach main mergen, auf dev wechseln und diesen per Fast-forward an den integrierten Stand angleichen. Vorher tatsächlichen Arbeitsbaum und origin abgleichen; keine erzwungenen Branchzeiger oder Main-Ersetzung |
+| Workflowvorbereitung | Testworkflow um dev als Push-Zweig ergänzt; bisheriger Zweig im Übergang erhalten. Pull Requests nach main und manuelle Läufe bleiben unterstützt; Main-Push weiterhin ohne Release-Automatik |
+| Prüfungen | Workflow-YAML und Branchfilter einschließlich unverändertem Main-PR-/manuellem Trigger und Leserechten geprüft. Zentrale Version/Cargo-Ableitungen konsistent; 17 Markdown-Dateien ohne Lint-Befund, 291 lokale Verweise/Anker, 7 Diagramme und TOML-/JSON-Beispiele geprüft; Git-Diff ohne Formatfehler. Branch/HEAD/main unverändert. Kein neuer App-Build und kein Pi-Dienstwechsel |
+| Offen | Tatsächlicher Commit, Remote-Abgleich, Umbenennung/Merge und Rückkehr nach dev. Keine GitHub-Ausführung oder Veröffentlichung daraus ableiten. Main-Release-Automatik und vollständige Image-/Hardwareabnahmen bleiben separate Aufgaben |
+
+## 29. Drei auswählbare TV-Testvideos
+
+Prüfstand `0.1.4`, 20.12.2026. Nutzer benennt zwei weitere private Videodateien für den TV-Test. Vorhandene ungecommitete Änderungen und vereinbarter späterer Branchablauf bleiben erhalten; kein Commit/Merge in diesem Paket. Ausgangsinstallation ist der geprüfte Autostartstand `0.1.2`.
+
+| Prüfung | Ergebnis |
+| --- | --- |
+| Quellen | Beide primären Videospuren HEVC Main 10, bt709, ca. 29,97 fps, AAC-Stereo mit 48 kHz. Hochkant 1728×3072 und Querformat 3840×2160; zusätzliche Daten- und MJPEG-Vorschauspuren vorhanden. Originalpfade/Quellhashes ausschließlich lokal |
+| Testkopien | Vollständige H.264-High-L4.1-Kopien mit 1920×1080, 30 fps, yuv420p; Seitenränder beim Hochkantinhalt. Zweite Datei 25,466667 s/764 Bilder/6.366.677 Byte, dritte 33,033008 s/991 Bilder/28.258.298 Byte. AAC-Stereospuren unverändert kopiert. Ausschließlich primäres Bild/Ton übernommen, Quellmetadaten und Zusatzstreams entfernt. Originalhash vor/nach jeweils gleich |
+| Übertragung | Beide Dateien zunächst getrennt hochgeladen, Dateigröße und SHA256 am Pi verglichen, erst danach als eigene Medien freigegeben. Bisherige Referenzdatei und bisheriger Dienst unverändert. Private Medien und Prüfsummen von Git ausgeschlossen |
+| Zuordnung | Wiederholtes --test-video ordnet bis zu drei Dateien getrennten Testtiteln zu; Titel-ID und tatsächlicher Dateipfad werden gemeinsam ausgewertet. Ein-Datei-Aufruf behält die bisherige Demo. Installer prüft jede Datei und erzeugt getrennte korrekt zitierte Dienstargumente; ungültige dritte Datei wird vor Aktivierung abgewiesen |
+| Native Prüfungen | Format und Clippy ohne/mit GUI bestanden. 32 Rust-Tests ohne GUI, 36 mit GUI und 24 Python-Tests bestanden. Regressionen prüfen insbesondere echte Menü-/Dateizuordnung, gespeicherte Titel-ID, Ein-Datei-Kompatibilität, fehlende dritte Datei und korrekt zitierte getrennte Dienstargumente |
+| Kandidat | Code-SHA256 `fe4d0686c1c515e2e994cc75087abf838f6b7a35bb9bd91279da568acd8dd5b9`, Binär-SHA256 `65e7a831cc85bfdd971c4a11a7ee306a035582f0eb33e9ff95da60513b65fcfb`. App-/Werkzeugdateien mit nativer Prüffassung verglichen und aus eingefrorenem Snapshot gebaut. Eine falsche Archiv-Zielbezeichnung im lokalen Übertragungsaufruf vor dem erfolgreichen Staging korrigiert; aktiven Dienst dabei nicht verändert |
+| Vollständiger Gerätelauf | Bisherigen Dienst geordnet gestoppt; ein dauerhafter Prozess spielt die drei verschiedenen Dateien bis zum echten Ende, jeweils mit einer Pause/Fortsetzen und zeitgesteuertem Ausblenden der Leiste. Renderzähler genau 450/764/991, entsprechend den Eingabebildzahlen; je 0 Sink-Drops, keine Decoder-Drop-/ERROR-Meldung. Richtige Auswahlen 0/1/2 und Rückkehr protokolliert. 80,233 s, Exit 0, kein eigener Testprozess übrig; vorheriger Dienst anschließend wieder gestartet |
+| Ressourcen/Beobachtung | Peak-Prozess-RSS 73.908 KiB (ca. 72,2 MiB; keine vollständige GPU-/Kernelmessung), maximal 53,556 °C, Throttling vor/nach 0x0. Neun bekannte V4L2-Startwarnungen. Nutzer bestätigt drei unterschiedliche korrekte Inhalte am Monitor; kein hörbarer Ton oder A/V damit abgenommen |
+| Dienstupdate | Vorschau mit drei getrennten Argumenten geprüft. Danach Version 0.1.4 atomar über den bestätigten aktiven Versionslink aktiviert; tatsächliche PID-Executable und Versionsabfrage stimmen, Grafikbereitschaft gemeldet. Dienst active/running/enabled, Linger=yes und NRestarts=0; Vorgängerversion 0.1.2 samt Medienreferenz erhalten. Bestehender Autostart übernommen; kein zusätzlicher Neustart für diese Medienerweiterung durchgeführt |
+| Grenzen | Vorbereitet sind H.264-Testkopien; dies belegt weder native HEVC-/4K-Wiedergabe noch hörbare Tonausgabe. Originale bleiben unverändert und außerhalb von Git. HDMI-Ton/A-V, CEC und tatsächliche Darstellung am Samsung-TV folgen gesondert |

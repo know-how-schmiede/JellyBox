@@ -1,5 +1,7 @@
 # Tasmota · optionale Stromsteuerung und Energie
 
+Aktuelle Projektversion: [version.md](../version.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md#powermanager)
+
 **Stand: 19.12.2026 · Konzept, keine Implementierung oder Hardwarefreigabe.** [Always On und TV Standby](POWER_MANAGER.md#1-funktionsumfang-und-betriebsmodi) funktionieren ohne Tasmota. Eine optionale Steckdose schaltet ausschließlich das Pi-Netzteil; der TV bleibt am Netz. Referenz ist Raspberry Pi 4 Model B mit 2 GB RAM.
 
 ## 1. Zuständigkeit und Hardware
@@ -71,7 +73,7 @@ Dieses Beispiel gehört zum späteren Raumprofil T1.1.03, nicht zum JellyBox-Sta
 
 Nach Netzwiederkehr ist `PowerOnState` für das konkrete Gerät zu prüfen; der Kandidat `1` fordert Einschalten nach Versorgungsausfall an. Andere Einstellungen, Rules und alte MQTT-Befehle müssen im Test berücksichtigt werden. [Tasmota dokumentiert die Startzustände](https://tasmota.github.io/docs/Commands/#control); [retained Power-Nachrichten können sie übersteuern](https://tasmota.github.io/docs/MQTT/#retained-mqtt-messages). Kein pauschales Gerätekommando wird hier freigegeben.
 
-Die Planzeitzone bleibt `Europe/Berlin` mit IANA-Sommer-/Winterzeitregeln. Timer-Zeitzone, tatsächliche Sommerzeitumschaltung, Zeitverlust nach Neustart sowie Timer-Neusynchronisation separat nachweisen; eine feste UTC-Abweichung reicht nicht. Nach Boot alte OFF-Freigaben verwerfen, Zeit und lokalen Plan laden und erst zum Anzeigezeitpunkt CEC aktivieren. JellyBox zeigt Fortsetzen an; die spätere InfoBox startet ihre lokale Playlist.
+Die Planzeitzone bleibt `Europe/Berlin` mit IANA-Sommer-/Winterzeitregeln. Timer-Zeitzone, tatsächliche Sommerzeitumschaltung, Zeitverlust nach Neustart sowie Timer-Neusynchronisation separat nachweisen; eine feste UTC-Abweichung reicht nicht. Nach Boot alte OFF-Freigaben verwerfen, Zeit und lokalen Plan laden und erst zum Anzeigezeitpunkt CEC aktivieren. JellyBox zeigt Fortsetzen an. Die im Variantenentwurf erwähnte InfoBox-Playlist gehört nicht zum JellyBox-Ablauf und wird hier weder umgesetzt noch integriert.
 
 ## 5. Energie und Betriebsstunden
 

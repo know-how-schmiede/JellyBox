@@ -1,5 +1,7 @@
 # JellyBox · Designguide für Codex
 
+Aktuelle Projektversion: [version.md](version.md) · Arbeitsweise: [AGENTS.md](AGENTS.md) · Meilensteine: [ROADMAP.md](ROADMAP.md)
+
 Dieser Leitfaden beschreibt die TV-Oberfläche von JellyBox auf dem Raspberry Pi 4 mit 2 GB RAM. Die [README](README.md) legt Funktionsumfang und Reihenfolge der Entwicklung fest. Dieser Guide bestimmt, wie die Oberfläche aussieht und auf Eingaben reagiert.
 
 ![Freigegebener Entwurf der JellyBox-Startseite mit Fokus auf Fortsetzen](assets/jellybox-ui.png)
@@ -13,7 +15,7 @@ Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgew�
 - Das [Würfellogo](assets/jellybox-logo.png) proportional anzeigen. Daneben „Jelly“ in Weiß und „Box“ in Mint setzen. Den [GitHub-Banner](assets/jellybox-banner.png) ausschließlich für die Projektdarstellung verwenden.
 - Violett und Blau sparsam aus dem Filmmotiv oder dem Logo übernehmen. Keine dauerhaft animierten Lichtspuren.
 - Die Oberfläche verwendet deutsche Texte. Zeichenketten zentral verwalten. Keine Schrift in Vorschaubilder einbetten.
-- Der Entwurf gilt für JellyBox. Die spätere MakerLab-InfoBox hat eine eigene Anzeige ohne Filmnavigation.
+- Der Entwurf gilt ausschließlich für JellyBox. MakerLab-InfoBox ist nur eine mögliche zukünftige Variante; ihre Anzeige wird in diesem Projekt weder umgesetzt noch integriert. Sinnvolle JellyBox-Komponenten dürfen spätere Wiederverwendung erleichtern, ohne vorsorgliche Variantenlogik anzulegen.
 
 ## 2. Layout für 16:9
 
@@ -131,12 +133,13 @@ Für den Vergleich mit der Vorlage die Uhrzeit im Testmodus auf 20:15 setzen und
 - [ ] Eine fehlende Grafik, ein langer deutscher Titel, unbekannte Dauer und eine leere Reihe verursachen weder Überlappungen noch verlorenen Fokus.
 - [ ] Helle und dunkle Motive bleiben aus Sitzentfernung lesbar. Die Navigation funktioniert vollständig mit der TV-Fernbedienung.
 - [ ] Testbilder und Testergebnisse mit Auflösung, Gerät, tatsächlich laufender Projektversion und Git-/Quellstand dokumentieren; Ergebnis in Timeline.md referenzieren. Ungeprüfte Hardwarefälle offen lassen.
-- [ ] Auf dem physischen Arbeitsplatzmonitor Bild und Bedienung prüfen; Ton und CEC-Fähigkeit separat erfassen. SSH-Dienststatus allein gilt nicht als visuelle Abnahme. Später in der Diagnose-/Infoansicht dieselbe zentrale Cargo-Version wie in Versionsabfrage und Startprotokoll anzeigen.
+- [ ] Auf dem physischen Arbeitsplatzmonitor Bild und Bedienung prüfen; Ton und CEC-Fähigkeit separat erfassen. SSH-Dienststatus allein gilt nicht als visuelle Abnahme. Später in der Diagnose-/Infoansicht `JellyBox – Version <Projektversion>` aus derselben eingebetteten Versionskonstante wie Versionsabfrage und Startprotokoll anzeigen. Quelle ist [version.md](version.md), Cargo übernimmt den Wert beim Build. Die Anzeige am Gerät mit dem tatsächlich gebauten Stand vergleichen.
 
 ## 9. Arbeitsauftrag für Codex nach dem Grafiktest
 
 ```text
-Lies README.md, DESIGNGUIDE.md, docs/DEVELOPMENT.md und Timeline.md
+Lies AGENTS.md, version.md, ROADMAP.md, README.md, DESIGNGUIDE.md,
+docs/DEVELOPMENT.md und Timeline.md
 und betrachte assets/jellybox-ui.png. Baue und teste auf dem bestätigten Pi.
 Prüfe, welche Grafiklösung in M1 bestätigt wurde. Implementiere darin
 die Startseite mit separaten Komponenten und den lokalen Testdaten
@@ -145,7 +148,9 @@ Tastenfokus. Verwende die bestehende Aktionslogik und ergänze Tests
 für Fokuswechsel, kurze und leere Reihen sowie Rückkehr aus Details.
 Vergleiche Screenshots in 1080p und 720p mit der Referenz, sofern die
 Umgebung das erlaubt. Dokumentiere Abweichungen und offene Hardwaretests.
-Lasse MakerLab-InfoBox und die Serverimplementierung unverändert.
+Implementiere oder integriere keine MakerLab-InfoBox-Funktionen, Profile,
+Serveranbindungen oder Variantenumschalter. Die Variante bleibt ein
+unverbindlicher Ausblick außerhalb des Projekts JellyBox.
 ```
 
 ## 10. PowerManager · geplante Einstellungen und Statusanzeigen
@@ -158,7 +163,7 @@ Unter „Einstellungen → Strom und Betriebszeiten“ eine Liste mit großen be
 
 | Seite | Geplanter Inhalt und Bedienung |
 | --- | --- |
-| Betriebsmodus | Always On als JellyBox-Standard, TV Standby und Full Shutdown mit verständlicher Wirkung auf TV, Pi und Hintergrunddienste. Full Shutdown bis zur externen Hardwareabnahme gesperrt; fehlende Voraussetzung mit Text erklären. Kein Wechsel zum InfoBox-Projekt im Menü. |
+| Betriebsmodus | Always On als JellyBox-Standard, TV Standby und Full Shutdown mit verständlicher Wirkung auf TV, Pi und Hintergrunddienste. Full Shutdown bis zur externen Hardwareabnahme gesperrt; fehlende Voraussetzung mit Text erklären. Keine InfoBox-Integration oder Variantenwahl. |
 | Wochenzeitplan | Für Montag bis Sonntag mehrere Zeitfenster bearbeiten, Tage kopieren, Wochenenden separat wählen, Ausnahmen und Schließzeiten verwalten. Stunden/Minuten mit Pfeilen ändern; Datum und Zeitzone anzeigen. Vorschau der nächsten sieben Tage samt nächsten Schaltzeiten und Regelquelle. |
 | Ausnahmen und Verlängerung | Feiertage, Ferien, Schließzeiten, Sonderveranstaltungen und einmalige Ausnahmen mit Datum und Endzeit. Zeitlich begrenztes manuelles Ein/Aus und „Heute länger eingeschaltet lassen“ mit sichtbarem Ablauf. Konflikte vor dem Speichern erklären. |
 | TV und HDMI-CEC | Erkanntes Gerät, gewünschte Quelle, gemeldeter TV-Zustand, letzter Kontakt und Testaktionen „TV einschalten“, „HDMI-Eingang wählen“, „TV-Standby“. Vor dem Standby-Test auf das Erlöschen des Bildes hinweisen; Rückkehr über Fernbedienung oder Tastatur erklären. |
@@ -185,4 +190,4 @@ Während „Wiedergabeposition wird gespeichert“ neue Filmstarts sperren. Bei 
 - [ ] Geplanten und gemeldeten Zustand unterscheiden; gespeicherte Position und ausstehenden Jellyfin-Abgleich sichtbar machen.
 - [ ] Screenshots und Nutzerabnahme später mit Git-Stand, Auflösung und Geräten im Testprotokoll erfassen. Sämtliche PowerManager-Hardware- und UI-Abnahmen sind derzeit offen.
 
-Für MakerLab-InfoBox entsteht später eine eigene zentrale Verwaltungsoberfläche mit Raum-/Gerätegruppen, Zeitplanquelle, letztem Kontakt und Energieübersicht. Sie ist kein Bestandteil der JellyBox-TV-Navigation.
+Für eine mögliche zukünftige MakerLab-InfoBox wäre eine zentrale Verwaltungsoberfläche mit Raum-/Gerätegruppen, Zeitplanquelle, letztem Kontakt und Energieübersicht denkbar. Dies ist nur ein Variantenentwurf außerhalb des Projekts; weder diese Oberfläche noch ein InfoBox-Profil oder seine Integration wird in JellyBox umgesetzt oder abgenommen.

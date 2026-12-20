@@ -1,0 +1,19 @@
+# Build outputs and downloaded operating systems
+/.build/
+/.cache/
+/dist/
+
+# Machine-specific settings and credentials
+/.local/
+.env
+.env.*
+!.env.example
+
+# Development caches
+__pycache__/
+*.py[cod]
+/target/
+/.version-update.lock
+/.jellybox-version-*
+.vscode/
+.idea/

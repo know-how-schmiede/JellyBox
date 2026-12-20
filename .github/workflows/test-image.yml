@@ -1,0 +1,52 @@
+name: Raspberry Pi bootstrap image
+
+on:
+  push:
+    branches: [feature/raspi-image, dev]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify complete push or pull request
+        id: changes
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          BEFORE: ${{ github.event.before || github.event.pull_request.base.sha }}
+          AFTER: ${{ github.sha }}
+        run: python3 tools/classify_changes.py --before "$BEFORE" --after "$AFTER"
+      - name: Install image-file build tools
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.build_required == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y mtools xz-utils
+      - name: Test build tools and release classification
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.build_required == 'true'
+        run: python3 -m unittest discover -s tests -v
+      - name: Build and verify credential-free bootstrap image
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.build_required == 'true'
+        run: |
+          python3 tools/build_test_image.py --output .build/bootstrap
+          cd .build/bootstrap
+          sha256sum --check SHA256SUMS
+      - name: Upload test artifact (no release)
+        if: github.event_name == 'workflow_dispatch' || steps.changes.outputs.build_required == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jellybox-arm64-bootstrap-${{ github.run_id }}
+          path: .build/bootstrap/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

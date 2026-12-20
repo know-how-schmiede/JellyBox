@@ -1,0 +1,111 @@
+export component MenuWindow inherits Window {
+    in property <string> version-title;
+    in property <[string]> titles;
+    in property <int> selected-index;
+    in property <string> selected-name;
+    in property <string> status-text;
+    in property <bool> playing: false;
+    in property <bool> controls-visible: true;
+    in property <bool> paused: false;
+    in property <bool> stop-focused: false;
+    in property <float> progress: 0;
+    in property <string> position-text;
+    title: root.version-title;
+    width: 1920px;
+    height: 1080px;
+    background: root.playing ? #00000000 : #040C1B;
+    property <float> unit-scale: min(root.width / 1920px, root.height / 1080px);
+
+    VerticalLayout {
+        visible: !root.playing;
+        padding: 64px * root.unit-scale;
+        spacing: 26px * root.unit-scale;
+        HorizontalLayout {
+            height: 110px * root.unit-scale;
+            spacing: 20px * root.unit-scale;
+            Image {
+                source: @image-url("../assets/jellybox-logo.png");
+                width: 110px * root.unit-scale;
+                image-fit: contain;
+            }
+            Text { text: "Jelly"; color: #F8FAFC; font-size: 58px * root.unit-scale; font-weight: 800; vertical-alignment: center; }
+            Text { text: "Box"; color: #00F5B5; font-size: 58px * root.unit-scale; font-weight: 800; vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; background: transparent; }
+            Text { text: "Lokale Testmediathek"; color: #CBD3DD; font-size: 30px * root.unit-scale; vertical-alignment: center; }
+        }
+        Text { text: "Titel auswählen"; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; }
+        HorizontalLayout {
+            spacing: 52px * root.unit-scale;
+            VerticalLayout {
+                spacing: 18px * root.unit-scale;
+                for item[index] in root.titles : Rectangle {
+                    height: 92px * root.unit-scale;
+                    border-radius: 12px * root.unit-scale;
+                    border-width: index == root.selected-index ? 4px * root.unit-scale : 0px;
+                    border-color: #F8FAFC;
+                    background: index == root.selected-index ? #20394B : #152131;
+                    Text {
+                        x: 28px * root.unit-scale;
+                        width: parent.width - 56px * root.unit-scale;
+                        height: parent.height;
+                        text: item;
+                        color: #F8FAFC;
+                        font-size: 36px * root.unit-scale;
+                        vertical-alignment: center;
+                    }
+                }
+                Rectangle { vertical-stretch: 1; background: transparent; }
+            }
+            Rectangle {
+                width: root.width * 0.39;
+                border-radius: 20px * root.unit-scale;
+                background: #152131;
+                VerticalLayout {
+                    padding: 36px * root.unit-scale;
+                    spacing: 22px * root.unit-scale;
+                    Text { text: root.selected-name; color: #F8FAFC; font-size: 48px * root.unit-scale; font-weight: 700; wrap: word-wrap; }
+                    Rectangle { height: 6px * root.unit-scale; background: #00F5B5; }
+                    Text { text: "Lokale TV-Testvideos.\nEnter startet die ausgewählte Datei."; color: #CBD3DD; font-size: 29px * root.unit-scale; wrap: word-wrap; }
+                    Text { text: "Im Video:\nLeertaste: Pause / Fortsetzen\nEscape: Stopp und zurück"; color: #F8FAFC; font-size: 29px * root.unit-scale; wrap: word-wrap; }
+                    Rectangle { vertical-stretch: 1; background: transparent; }
+                    Text { text: "Bildtest ohne Ton"; color: #00F5B5; font-size: 27px * root.unit-scale; }
+                }
+            }
+        }
+        Text { text: root.status-text; color: #00F5B5; font-size: 28px * root.unit-scale; wrap: word-wrap; }
+        Text { text: "↑ / ↓ Auswählen    Enter: Starten    Beenden: letzter Listeneintrag"; color: #CBD3DD; font-size: 27px * root.unit-scale; }
+        Text { text: root.version-title; color: #CBD3DD; font-size: 22px * root.unit-scale; }
+    }
+    Rectangle {
+        visible: root.playing && root.controls-visible;
+        x: 64px * root.unit-scale;
+        y: root.height - 310px * root.unit-scale;
+        width: root.width - 128px * root.unit-scale;
+        height: 246px * root.unit-scale;
+        background: #152131;
+        border-radius: 20px * root.unit-scale;
+        VerticalLayout {
+            padding: 26px * root.unit-scale;
+            spacing: 14px * root.unit-scale;
+            HorizontalLayout {
+                Text { text: root.selected-name; color: #F8FAFC; font-size: 34px * root.unit-scale; font-weight: 700; }
+                Text { text: root.position-text; color: #F8FAFC; font-size: 30px * root.unit-scale; horizontal-alignment: right; }
+            }
+            Rectangle {
+                height: 8px * root.unit-scale; background: #354152;
+                Rectangle { width: parent.width * root.progress; height: parent.height; background: #00F5B5; }
+            }
+            HorizontalLayout {
+                spacing: 28px * root.unit-scale;
+                for label[index] in [root.paused ? "Fortsetzen" : "Pause", "Stopp"] : Rectangle {
+                    height: 60px * root.unit-scale;
+                    border-width: (index == 1) == root.stop-focused ? 4px * root.unit-scale : 0px;
+                    border-color: #FFFFFF; border-radius: 10px * root.unit-scale;
+                    background: #20394B;
+                    Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
+                }
+                Text { text: "← / → Auswahl   Enter: OK\nEscape: Leiste schließen / Stopp"; color: #CBD3DD; font-size: 25px * root.unit-scale; }
+            }
+        }
+    }
+}

@@ -1,0 +1,22 @@
+# Managed by JellyBox. Generated with confirmed local paths; no credentials.
+[Unit]
+Description=JellyBox TV client
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=20
+ExecStart=@EXECUTABLE@ --gui --kiosk @VIDEOS@ --state-file @STATE@
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+KillMode=control-group
+NoNewPrivileges=true
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=jellybox
+
+[Install]
+WantedBy=default.target

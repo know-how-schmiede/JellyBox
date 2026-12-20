@@ -1,6 +1,8 @@
 # PowerManager · Konzept und Entwicklungsplanung
 
-**Stand: 19.12.2026 · ausschließlich geplant, kein Programmcode implementiert.** Dieses Repository ist **JellyBox**. Vorhanden sind README, Designguide und Projektgrafiken; ein Rust-Projekt, eine separate ROADMAP.md und eine AGENTS.md-Datei sind noch nicht vorhanden. Die im Arbeitsauftrag übergebenen AGENTS.md-Vorgaben wurden berücksichtigt; Fusion-Add-in-Aktionen sind hier nicht betroffen. Die bestehende Roadmap bleibt in der [README](../README.md#meilensteine).
+Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
+
+**Stand: 19.12.2026 · ausschließlich geplant, kein Programmcode implementiert.** Dieses Repository ist **JellyBox**. Vorhanden sind Projektanleitungen, Fachkonzepte, Prüfplan und Grafiken; ein Rust-Projekt ist noch nicht vorhanden. Die Codex-Arbeitsanweisung steht in [AGENTS.md](../AGENTS.md), die verbindliche Roadmap in [ROADMAP.md](../ROADMAP.md). Fusion-Add-in-Aktionen sind hier nicht betroffen.
 
 Referenz bleibt der Raspberry Pi 4 Model B mit **2 GB RAM**, Raspberry Pi OS Lite 64 Bit und der geplante einzelne Rust-Anwendungsdienst mit systemd. Slint/SDL2- und GStreamer-Entscheidungen bleiben von den bisherigen Hardwaretests abhängig. Alle bestehenden Funktionen, Abbildungen und M0–M5 bleiben erhalten. Dieses Konzept erweitert die Planung um P0–P5; es erteilt keine Hardwarefreigabe.
 
@@ -26,7 +28,7 @@ Ein Full-Shutdown-Profil ist nur wählbar, wenn Abschaltnachweis, externe Steuer
 
 ## 2. Architektur und Schnittstellen
 
-Zunächst als abgegrenztes Modul `src/power/` im späteren einzelnen Rust-Paket planen. Fachlogik, Betriebssystem und Hardwareadapter trennen. Keine zweite Anwendung und kein gemeinsames JellyBox-/InfoBox-Laufzeitpaket in M0 anlegen. Erst bei tatsächlichem Bedarf einen neutralen Kern als Rust-Bibliothek auslagern. Er darf weder Jellyfin-Typen noch InfoBox-Servermodelle voraussetzen.
+Zunächst als abgegrenztes Modul `src/power/` im späteren einzelnen Rust-Paket planen. Fachlogik, Betriebssystem und Hardwareadapter trennen. In keinem JellyBox-Meilenstein eine InfoBox-Anwendung, ein InfoBox-Profil oder ein gemeinsames JellyBox-/InfoBox-Laufzeitpaket anlegen. Erst bei tatsächlichem JellyBox-Bedarf einen neutralen Kern als Rust-Bibliothek auslagern; keine Varianteninfrastruktur vorsorglich implementieren. Der Fachkern bleibt unabhängig von Jellyfin-Typen und benötigt keine InfoBox-Servermodelle.
 
 ```mermaid
 flowchart LR
@@ -62,7 +64,7 @@ Die folgenden Bezeichner beschreiben geplante Verträge, noch keine vorhandene A
 | `TasmotaAdapter` | `get_capabilities`, `get_relay_state`, `set_relay_state`, `get_reachability`, `read_energy`, `sync_wake_timers` | Nur explizite Zustände On/Off; OFF am Pi-Relais ausschließlich durch externen Supervisor nach Bestätigung |
 | `ShutdownController` | `prepare_shutdown`, `cancel_shutdown`, `request_os_shutdown`, `request_reboot` | Vorbereitung und OS-Auftrag lokal; vollständiger Halt wird ausschließlich extern bestätigt |
 | `EnergyMonitor` | `ingest_sample`, `get_period_totals`, `get_operating_hours` | Messwert, Einheit, Messbereich, Zeitpunkt und Qualität; keine Abschaltentscheidung |
-| `PlaybackLifecycle` | `prepare_stop`, `persist_position`, `stop_playback`, `resume_after_start` | App-spezifischer Anschluss: Jellyfin-Sync oder InfoBox-Playlist, unabhängig vom Kern |
+| `PlaybackLifecycle` | `prepare_stop`, `persist_position`, `stop_playback`, `resume_after_start` | Anschluss für JellyBox-Wiedergabe und Jellyfin-Sync, unabhängig vom Fachkern; keine InfoBox-Implementierung |
 | `ExternalPowerSupervisor` | `arm_shutdown`, `observe_halt`, `cut_power`, `schedule_wake`, `get_status` | Unabhängig versorgt; alleinige Instanz für automatische Relais-OFF-Freigabe |
 | `Clock` / `EventSink` | Uhrzeit und monotone Dauer / strukturierte Ereignisse | Austauschbar für reproduzierbare Tests ohne echte Wartezeiten |
 
@@ -196,14 +198,14 @@ flowchart TD
     H --> I["Eigene HDMI-Quelle aktivieren; Ergebnis prüfen"]
     I --> J{"TV und Quelle bestätigt?"}
     J -->|Nein| K["Begrenzte Wiederholung; Fehlerstatus; keine Relaiszyklen"]
-    J -->|Ja| L["JellyBox-Mediathek öffnen oder InfoBox-Playlist starten"]
+    J -->|Ja| L["JellyBox-Mediathek mit Fortsetzen öffnen"]
 ```
 
-In Always On gilt der Anwendungsstart als Aktivierung; ein bloßer Dienstneustart darf einen bereits manuell schlafenden TV nicht ungefragt wiederholt wecken. JellyBox zeigt nach Boot die Mediathek mit Fortsetzen an, startet einen Film aber nicht automatisch. Die InfoBox beginnt im eigenen Profil ihre gültige lokale Playlist.
+In Always On gilt der Anwendungsstart als Aktivierung; ein bloßer Dienstneustart darf einen bereits manuell schlafenden TV nicht ungefragt wiederholt wecken. JellyBox zeigt nach Boot die Mediathek mit Fortsetzen an, startet einen Film aber nicht automatisch. Automatischer InfoBox-Playliststart gehört ausschließlich zum unverbindlichen Variantenentwurf in Abschnitt 7 und wird hier nicht implementiert.
 
 Nach Stromausfall startet der Pi bei wiederhergestellter Versorgung automatisch mit systemd. Bei Tasmota ist dafür ein geprüftes Einschaltverhalten nach Netzwiederkehr nötig; Entwurf siehe [Tasmota](TASMOTA_INTEGRATION.md#4-wiederanlauf-und-lokale-timer). Vor TV-Aktivierung den aktuellen Plan auswerten; außerhalb der Anzeigezeit TV im Standby lassen. Der externe Supervisor verwirft nach Neustart alte OFF-Aufträge und bestätigt neu, welcher Boot- und Schaltzyklus aktuell ist.
 
-Ein Full-Shutdown-Pi kann sich selbst weder zeitgesteuert einschalten noch einen Timer nachträglich korrigieren. Wiederanlauf, Zeitquelle und Wake-Plan müssen außerhalb verfügbar sein, selbst wenn Jellyfin, InfoBox-Server oder Internet nicht erreichbar sind. Bei unklarer Uhrzeit bleibt die Pi-Versorgung eingeschaltet; automatische Abschaltung ist gesperrt.
+Ein Full-Shutdown-Pi kann sich selbst weder zeitgesteuert einschalten noch einen Timer nachträglich korrigieren. Wiederanlauf, Zeitquelle und Wake-Plan müssen außerhalb verfügbar sein, selbst wenn Jellyfin oder Internet nicht erreichbar sind. Bei unklarer Uhrzeit bleibt die Pi-Versorgung eingeschaltet; automatische Abschaltung ist gesperrt.
 
 ## 5. Ausschalten und sicherer Shutdown
 
@@ -277,9 +279,11 @@ Alle Schaltanforderungen, Zustandswechsel, manuellen Eingriffe, Verlängerungen,
 | Externer Supervisor | Unabhängige Versorgung und Uhr/Startplan; eigener Beobachtungskanal und autorisierter Zugriff zum Pi-Relais. Netzwerk/Broker dürfen nicht von diesem Relais abhängen. |
 | Optionale Rückmeldehardware | Qualifizierter Haltkanal, elektrisch geeignete GPIO-Anbindung mit definierten Fehlerzuständen; keine Versorgung oder Rückspeisung des Pi über Signalleitungen |
 
-## 7. Separates Profil für MakerLab-InfoBox
+## 7. MakerLab-InfoBox als möglicher Variantenentwurf
 
-**Späteres Folgeprojekt.** Kein InfoBox-Server, kein zweites Image und keine zentrale Verwaltung werden hier implementiert. Der neutrale Kern erhält nur austauschbare Zeitplanquelle und `PlaybackLifecycle`. JellyBox importiert keine InfoBox-Serverbibliotheken; InfoBox benötigt weder Jellyfin-Konto noch Jellyfin-Server.
+**Unverbindlicher Ausblick außerhalb des Projekts JellyBox.** MakerLab-InfoBox ist eine mögliche zukünftige Variante; weder Anwendung noch Profil, Playlist-Anbindung, Serverintegration, Image oder zentrale Verwaltung werden in JellyBox umgesetzt. Die folgenden Ideen sind keine Anforderungen oder Abnahmekriterien für M0–M5 oder P0–P5.
+
+Bei der aktuellen Architektur dürfen klare Modulgrenzen und die für JellyBox benötigte Trennung von Zeitregeln, Wiedergabe und Hardware eine mögliche spätere Wiederverwendung erleichtern. Keine zusätzlichen Variantenadapter, austauschbaren Zeitplanquellen oder gemeinsamen Bibliotheken ausschließlich für InfoBox implementieren. Eine tatsächliche InfoBox-Umsetzung wäre außerhalb dieses Projekts separat zu planen; die folgenden Funktionsbeschreibungen gelten nur als möglicher Entwurf dafür.
 
 - Standardmodus **TV Standby**; der Pi bleibt nachts für Fernwartung, Synchronisation und automatische Updates erreichbar. Full Shutdown erfordert eigene Wartungsfenster und dieselben externen Sicherheitsnachweise.
 - InfoBox-Server verwaltet globale Standards sowie Pläne pro Gerätegruppe, Raum und Gerät. Auflösung: Gerät → Raum → zugewiesene Zeitplangruppe → globaler Standard. Bei mehreren Gruppen eine ausdrückliche Priorität verlangen und Gleichstand ablehnen. Danach gelten die Datums-/Ausnahmeprioritäten aus Abschnitt 3.
@@ -300,13 +304,13 @@ Bei TV Standby läuft der Pi bereits; die Startvorlaufzeit ist nur für Full Shu
 
 | Entscheidung | Begründung |
 | --- | --- |
-| JellyBox zuerst, Always On als Standard | Bestehende interaktive Jellyfin-Planung erhalten; kein zusätzlicher Verwaltungsserver für die Basismodi |
+| Ausschließlich JellyBox, Always On als Standard | Interaktive Jellyfin-Planung umsetzen; MakerLab-InfoBox bleibt ein unverbindlicher Variantenentwurf außerhalb des Projektumfangs |
 | Fachkern plus austauschbare Adapter | Aktuelle Simulationstests auf dem Pi; portable Architektur und spätere Wiederverwendung ohne gegenseitige Projektabhängigkeit erhalten |
 | Ein gemeinsamer CEC-Zugriff | Fernbedienung und PowerManager dürfen keine doppelten Eingaben oder konkurrierenden Buszustände erzeugen |
 | TV bleibt am Netz | Standby/Wake über CEC, optionale Steckdose nur für das Pi-Netzteil |
 | Externe OFF-Freigabe und unabhängiger Wake-Plan | Ein angehaltener Pi kann weder seinen Halt nachträglich bestätigen noch sich selbst starten |
 | Kein OFF durch bloße Zeit-/Netz-/Leistungsheuristik | Versorgung bleibt bei fehlendem Nachweis an |
-| Keine sofortige gemeinsame Bibliothek | Erst reale zweite Nutzung rechtfertigt Auslagerung; M0 bleibt ein einzelnes Rust-Paket |
+| Keine vorsorgliche Variantenbibliothek | Auslagerung nur bei tatsächlichem JellyBox-Bedarf; keine InfoBox-Umsetzung oder -Integration in diesem Projekt |
 
 Offen und vor den jeweils betroffenen Meilensteinen zu entscheiden:
 
@@ -343,9 +347,9 @@ Offen und vor den jeweils betroffenen Meilensteinen zu entscheiden:
 | PM17 | Simulation und Pi: Wartungsmodus und geplanter Reboot | Automatische Abschaltung gesperrt; Reboot sichert Fortschritt, verwendet kein Relais-Off und wird nicht als Haltfreigabe missverstanden |
 | PM18 | UI in 1080p/720p, CEC und Tastatur | [Designguide-Abnahme](../DESIGNGUIDE.md#10-powermanager--geplante-einstellungen-und-statusanzeigen) bestanden; Nutzer bestätigt Bedienung und Warnverhalten |
 | PM19 | Messsteckdose und Simulation ohne Sensor | Watt, Tages-/Monats-/Jahres-kWh und Betriebsstunden samt Qualität korrekt; Lücken/Resets nicht als Null; keine Messung ist kein Funktionsausfall |
-| PM20 | Referenz-Pi mit entbehrlicher Testkarte: Netzausfall und nächster externer Start | Autostart ohne Bedienung, aktuelle Zeitplanentscheidung, keine alten OFF-Aufträge; Boot auch ohne Jellyfin/InfoBox-Server und Internet möglich, sofern lokale Zeitquelle verfügbar |
+| PM20 | Referenz-Pi mit entbehrlicher Testkarte: Netzausfall und nächster externer Start | Autostart ohne Bedienung, aktuelle Zeitplanentscheidung, keine alten OFF-Aufträge; Boot auch ohne Jellyfin und Internet möglich, sofern lokale Zeitquelle verfügbar |
 
-Für Full Shutdown sind PM13–PM17/PM20 und die [Tasmota-Sicherheitsprüfungen](TASMOTA_INTEGRATION.md#8-tests-und-freigabekriterien) zwingende Freigabesperren. Ein unbestätigter Versuch gilt nicht als bestanden. Bis dahin bleiben Always On/TV Standby die nutzbaren Zielmodi. [P0–P5 und ihre Abhängigkeiten](../README.md#powermanager-meilensteine-geplant) legen die spätere Implementierungsreihenfolge fest.
+Für Full Shutdown sind PM13–PM17/PM20 und die [Tasmota-Sicherheitsprüfungen](TASMOTA_INTEGRATION.md#8-tests-und-freigabekriterien) zwingende Freigabesperren. Ein unbestätigter Versuch gilt nicht als bestanden. Bis dahin bleiben Always On/TV Standby die nutzbaren Zielmodi. [P0–P5 und ihre Abhängigkeiten](../ROADMAP.md#powermanager) legen die spätere Implementierungsreihenfolge fest.
 
 ## 10. Weiterführende Dokumentation
 
