@@ -98,6 +98,104 @@ fn session(server: &str) -> Session {
     }
 }
 
+fn movie() -> Item {
+    serde_json::from_value(serde_json::json!({"Id":"aa","Name":"Testfilm","Type":"Movie","RunTimeTicks":9000000000_u64})).unwrap()
+}
+#[test]
+fn media_queries_are_paginated_and_invalid_ids_never_reach_the_server() {
+    let server=Mock::new(vec![(200,serde_json::json!({"Items":[{"Id":"ab","Name":"Serie","Type":"Series","IsFolder":true}],"TotalRecordCount":83}).to_string())]);
+    let client = Client::new(&server.base, "test-device").unwrap();
+    let stored = session(&server.base);
+    assert!(matches!(
+        client.items(&stored, "../escape", 0),
+        Err(Error::Response)
+    ));
+    let result = client.items(&stored, "aa", 40).unwrap();
+    assert_eq!(result.total_record_count, 83);
+    assert!(result.items[0].is_folder);
+    let requests = server.requests.lock().unwrap();
+    assert_eq!(requests.len(), 1);
+    for expected in [
+        "ParentId=aa",
+        "StartIndex=40",
+        "Limit=40",
+        "EnableUserData=true",
+    ] {
+        assert!(requests[0].contains(expected));
+    }
+}
+#[test]
+fn negotiated_direct_stream_has_no_token_in_the_uri() {
+    let server=Mock::new(vec![(200,serde_json::json!({"PlaySessionId":"cc","MediaSources":[{"Id":"bb","SupportsDirectPlay":true}]}).to_string())]);
+    let client = Client::new(&server.base, "test-device").unwrap();
+    let stored = session(&server.base);
+    let plan = client.playback(&stored, &movie(), 17).unwrap();
+    assert!(!plan.transport_stream);
+    assert_eq!(plan.start_seconds, 17);
+    assert!(plan.uri.contains("/base/Videos/aa/stream.mp4?Static=true"));
+    assert!(!plan.uri.contains(&stored.token));
+    assert!(plan.authorization.contains(&stored.token));
+    let requests = server.requests.lock().unwrap();
+    assert!(requests[0].contains("\"StartTimeTicks\":170000000"));
+    assert!(requests[0].contains("\"EnableDirectPlay\":true"));
+}
+#[test]
+fn negotiated_transcode_accepts_only_same_server_progressive_ts() {
+    for supplied in [
+        "Videos/aa/stream.ts?api_key=synthetic&StartTimeTicks=100",
+        "https://other.invalid/stream.ts",
+    ] {
+        let server=Mock::new(vec![(200,serde_json::json!({"PlaySessionId":"cc","MediaSources":[{"Id":"bb","SupportsDirectPlay":false,"TranscodingContainer":"ts","TranscodingSubProtocol":"http","TranscodingUrl":supplied}]}).to_string())]);
+        let client = Client::new(&server.base, "test-device").unwrap();
+        let stored = session(&server.base);
+        let result = client.playback(&stored, &movie(), 10);
+        if supplied.starts_with("https") {
+            assert!(matches!(result, Err(Error::Response)));
+        } else {
+            let plan = result.unwrap();
+            assert!(plan.transport_stream);
+            assert!(!plan.uri.contains("synthetic"));
+            assert_eq!(plan.duration_seconds, 900);
+        }
+    }
+}
+#[test]
+fn playback_reports_start_then_latest_position_then_stop() {
+    let server = Mock::new(vec![(200, "".into()), (200, "".into()), (200, "".into())]);
+    let plan = Playback {
+        title: "Testfilm".into(),
+        start_seconds: 10,
+        duration_seconds: 900,
+        transport_stream: false,
+        uri: String::new(),
+        authorization: String::new(),
+        item_id: "aa".into(),
+        source_id: "bb".into(),
+        play_session_id: "cc".into(),
+        method: "DirectPlay",
+    };
+    let reporter = Reporter::new(session(&server.base), &plan);
+    let wait = |count| {
+        let deadline = Instant::now() + Duration::from_secs(3);
+        while server.requests.lock().unwrap().len() < count {
+            assert!(Instant::now() < deadline);
+            thread::sleep(Duration::from_millis(5));
+        }
+    };
+    wait(1);
+    reporter.progress(20, true);
+    wait(2);
+    reporter.stop(21, true);
+    reporter.finish();
+    let requests = server.requests.lock().unwrap();
+    assert_eq!(requests.len(), 3);
+    assert!(requests[0].starts_with("POST /base/Sessions/Playing "));
+    assert!(requests[1].starts_with("POST /base/Sessions/Playing/Progress "));
+    assert!(requests[1].contains("\"IsPaused\":true"));
+    assert!(requests[2].starts_with("POST /base/Sessions/Playing/Stopped "));
+    assert!(requests[2].contains("\"PositionTicks\":210000000"));
+}
+
 #[test]
 fn addresses_keep_reverse_proxy_prefix_and_reject_credentials_or_non_http() {
     assert_eq!(

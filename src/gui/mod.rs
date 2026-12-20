@@ -117,6 +117,8 @@ struct Session {
     controls: Controls,
     started: Instant,
     auto_step: usize,
+    remote: Option<crate::jellyfin::Reporter>,
+    reported: Instant,
 }
 fn update_menu(window: &MenuWindow, menu: &MenuState) {
     window.set_selected_index(menu.selected() as i32);
@@ -239,6 +241,30 @@ pub fn run(options: Options) -> Result<(), String> {
                 server.poll();
                 server.draw(&window);
             }
+            if active.is_none() {
+                if let Some(plan) = server.as_mut().and_then(|s| s.take_playback()) {
+                    let audio_device = audio::device()?;
+                    let result = Player::stream(
+                        &plan,
+                        display.fd(),
+                        display.video_plane,
+                        audio_device.as_deref(),
+                    );
+                    let connector = server.as_mut().expect("server");
+                    match result {
+                        Ok(player) => {
+                            let reporter=crate::jellyfin::Reporter::new(connector.playback_session().map_err(|e|e.to_string())?,&plan);
+                            active=Some(Session {player,controls:Controls::new(0),started:Instant::now(),auto_step:0,remote:Some(reporter),reported:Instant::now()});
+                            window.set_selected_name(plan.title.into());
+                            window.set_playing(true);
+                            update_player(&window,active.as_ref().expect("stream"));
+                            eprintln!("JELLYBOX_STREAM_START transport={} decoder=v4l2h264dec",if plan.transport_stream {"http-ts"} else {"http-mp4"});
+                        }
+                        Err(_) => connector.playback_done(plan.start_seconds,Some("Stream konnte nicht gestartet werden. Bitte Netzwerk und Server prüfen.")),
+                    }
+                    connector.draw(&window);
+                }
+            }
             let mut actions = Vec::new();
             if let Some(device) = &mut keyboard {
                 match device.poll() {
@@ -317,6 +343,8 @@ pub fn run(options: Options) -> Result<(), String> {
                 actions.push(Action::Select);
             }
             let mut completion = None;
+            let mut stream_error = None;
+            let mut stream_seek = None;
             for action in actions {
                 if let Some(server) = &mut server {
                     if server.visible {
@@ -335,14 +363,29 @@ pub fn run(options: Options) -> Result<(), String> {
                     let was_visible = session.controls.visible;
                     match session.controls.action(action, elapsed) {
                         Some(PlayerCommand::TogglePause) => {
-                            session.player.toggle()?;
+                            if let Err(error) = session.player.toggle() {
+                                if session.remote.is_none() {
+                                    return Err(error);
+                                }
+                                stream_error = Some(error);
+                                completion = Some(Completion::Stopped);
+                            }
+                            if let Some(reporter) = &session.remote {
+                                reporter
+                                    .progress(session.player.timing().0, session.player.paused());
+                            }
                             session
                                 .controls
                                 .set_paused(session.player.paused(), elapsed);
                         }
                         Some(PlayerCommand::Stop) => completion = Some(Completion::Stopped),
                         Some(PlayerCommand::Seek(delta)) => {
-                            if let Err(e) = session.player.seek(delta) {
+                            if session.remote.is_some() {
+                                let (position, duration) = session.player.timing();
+                                stream_seek =
+                                    Some(player_controls::seek_target(position, duration, delta));
+                                completion = Some(Completion::Stopped);
+                            } else if let Err(e) = session.player.seek(delta) {
                                 window.set_status_text(e.into());
                             }
                         }
@@ -380,6 +423,8 @@ pub fn run(options: Options) -> Result<(), String> {
                                         controls: Controls::new(0),
                                         started: Instant::now(),
                                         auto_step: 0,
+                                        remote: None,
+                                        reported: Instant::now(),
                                     });
                                     window.set_status_text("".into());
                                     window.set_playing(true);
@@ -409,9 +454,19 @@ pub fn run(options: Options) -> Result<(), String> {
                     Ok(true) => completion = Some(Completion::Ended),
                     Err(e) => {
                         eprintln!("JELLYBOX_PLAYBACK_ERROR {e}");
-                        return Err(e);
+                        if session.remote.is_none() {
+                            return Err(e);
+                        }
+                        stream_error = Some(e);
+                        completion = Some(Completion::Stopped);
                     }
                     Ok(false) => {}
+                }
+                if let Some(reporter) = &session.remote {
+                    if session.reported.elapsed() >= Duration::from_secs(5) {
+                        reporter.progress(session.player.timing().0, session.player.paused());
+                        session.reported = Instant::now();
+                    }
                 }
                 let before = session.controls.visible;
                 session
@@ -433,15 +488,32 @@ pub fn run(options: Options) -> Result<(), String> {
                 if let Some(session) = &active {
                     save_checkpoint(&options, &menu, session)?;
                 }
+                let session = active.take().expect("completion has player");
+                let position = session.player.timing().0;
+                if let Some(reporter) = session.remote {
+                    reporter.stop(position, session.player.paused());
+                    let connector = server.as_mut().expect("server");
+                    connector.retire_reporter(reporter);
+                    if let Some(target) = stream_seek {
+                        connector.seek(target);
+                    } else {
+                        connector.playback_done(
+                            if completion == Completion::Ended {
+                                0
+                            } else {
+                                position
+                            },
+                            stream_error.as_deref(),
+                        );
+                    }
+                    connector.draw(&window);
+                }
                 window.set_playing(false);
                 display.draw(&software)?;
-                let report = active
-                    .take()
-                    .expect("completion has player")
-                    .player
-                    .finish(completion)?;
+                let report = session.player.finish(completion)?;
+                update_menu(&window, &menu);
                 completed += 1;
-                eprintln!("JELLYBOX_PLAYBACK_DONE cycle={completed} selected={} result={:?} rendered={} dropped={} pauses={} resumes={} seeks={} audio_samples={}",menu.selected(),report.completion,report.rendered,report.dropped,report.pauses,report.resumes,report.seeks,report.audio_samples);
+                eprintln!("JELLYBOX_PLAYBACK_DONE cycle={completed} selected={} result={:?} rendered={} dropped={} pauses={} resumes={} seeks={} audio_samples={} buffer_stalls={}",menu.selected(),report.completion,report.rendered,report.dropped,report.pauses,report.resumes,report.seeks,report.audio_samples,report.buffer_stalls);
                 let expected_end = media.file_count() > 1 || completed == options.cycles;
                 if options.cycles > 0
                     && (report.rendered == 0
@@ -479,6 +551,12 @@ pub fn run(options: Options) -> Result<(), String> {
     })();
     if let Some(session) = active.take() {
         let saved = save_checkpoint(&options, &menu, &session);
+        if let Some(reporter) = &session.remote {
+            reporter.stop(session.player.timing().0, session.player.paused());
+        }
+        if let Some(reporter) = session.remote {
+            reporter.finish();
+        }
         let _ = session.player.finish(Completion::Stopped);
         if let Err(e) = saved {
             eprintln!("Status konnte nicht gesichert werden: {e}");
@@ -495,6 +573,9 @@ pub fn run(options: Options) -> Result<(), String> {
     outcome
 }
 fn save_checkpoint(options: &Options, menu: &MenuState, session: &Session) -> Result<(), String> {
+    if session.remote.is_some() {
+        return Ok(());
+    }
     if let Some(path) = &options.state {
         crate::session_state::Checkpoint {
             title_id: menu

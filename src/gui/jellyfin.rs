@@ -2,7 +2,10 @@
 use super::MenuWindow;
 use crate::{
     input::Action,
-    jellyfin::{self, Client, Connection, Discovered, Error, ServerInfo, Store},
+    jellyfin::{
+        self, Client, Connection, Discovered, Error, Item, Items, Library, Playback, ServerInfo,
+        Session, Store,
+    },
 };
 use slint::{ModelRc, SharedString, VecModel};
 use std::{
@@ -20,6 +23,9 @@ enum Task {
     Probe(String),
     Login(String),
     Logout(String),
+    Browse(String, usize),
+    Detail(String),
+    Prepare(Item, u64),
 }
 enum Event {
     Servers(Vec<Discovered>),
@@ -27,6 +33,9 @@ enum Event {
     Code(String),
     Connected(Box<Connection>),
     SignedOut,
+    Items(Items),
+    Detail(Item),
+    Prepared(Box<Playback>),
     Failed(Error),
 }
 struct Job {
@@ -41,6 +50,9 @@ enum Page {
     Ready,
     Code,
     Connected,
+    Libraries,
+    Items,
+    Detail,
     Error,
 }
 pub struct Connector {
@@ -58,6 +70,13 @@ pub struct Connector {
     job: Option<Job>,
     pending: Option<Task>,
     dirty: bool,
+    libraries: Vec<Library>,
+    items: Vec<Item>,
+    total: usize,
+    folders: Vec<(String, String, usize, usize)>,
+    detail: Option<Item>,
+    playback: Option<Playback>,
+    reports: Vec<crate::jellyfin::Reporter>,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -75,9 +94,28 @@ fn work(
         }
         return Ok(());
     }
+    if matches!(
+        task,
+        Task::Browse(..) | Task::Detail(..) | Task::Prepare(..)
+    ) {
+        let session = store.load()?.ok_or(Error::Unauthorized)?;
+        let client = Client::new(&session.server, &session.device_id)?;
+        let event = match task {
+            Task::Browse(parent, start) => Event::Items(client.items(&session, &parent, start)?),
+            Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
+            Task::Prepare(item, start) => {
+                Event::Prepared(Box::new(client.playback(&session, &item, start)?))
+            }
+            _ => unreachable!(),
+        };
+        if !cancelled(cancel) {
+            let _ = sender.send(event);
+        }
+        return Ok(());
+    }
     let url = match &task {
         Task::Probe(url) | Task::Login(url) | Task::Logout(url) => url,
-        Task::Discover => unreachable!(),
+        _ => unreachable!(),
     };
     let client = Client::new(url, &store.device_id()?)?;
     if matches!(task, Task::Logout(_)) {
@@ -150,7 +188,7 @@ fn work(
             }
         }
         Task::Logout(_) => unreachable!(),
-        Task::Discover => unreachable!(),
+        _ => unreachable!(),
     }
     Ok(())
 }
@@ -178,6 +216,13 @@ impl Connector {
             job: None,
             pending: None,
             dirty: true,
+            libraries: vec![],
+            items: vec![],
+            total: 0,
+            folders: vec![],
+            detail: None,
+            playback: None,
+            reports: vec![],
         };
         if let Some(url) = chosen {
             connector.url = url.clone();
@@ -199,7 +244,7 @@ impl Connector {
     fn start(&mut self, task: Task) {
         self.content(
             Page::Busy,
-            "Jellyfin verbinden",
+            "Jellyfin laden",
             "Bitte warten. Escape bricht ab; die Oberfläche bleibt bedienbar.".into(),
             vec!["Abbrechen".into()],
         );
@@ -212,7 +257,14 @@ impl Connector {
         let cancelled = cancel.clone();
         let store = self.store.clone();
         let (sender, receiver) = mpsc::channel();
+        let reports = std::mem::take(&mut self.reports);
         let handle = thread::spawn(move || {
+            for reporter in reports {
+                reporter.finish();
+            }
+            if cancelled.load(Ordering::Relaxed) {
+                return;
+            }
             if let Err(error) = work(task, store, &sender, &cancelled) {
                 if !cancelled.load(Ordering::Relaxed) {
                     let _ = sender.send(Event::Failed(error));
@@ -314,13 +366,15 @@ impl Connector {
                     names.join(" · ")
                 };
                 let text=format!("{}\nAngemeldet als {}\n\nBibliotheken: {}\n\nDie Anmeldung bleibt nach einem Neustart erhalten.",connection.info.server_name,connection.user.name,libraries);
+                self.libraries = connection.libraries.clone();
                 self.url = connection.session.server.clone();
                 self.content(
                     Page::Connected,
                     "Jellyfin verbunden",
                     text,
                     vec![
-                        "Bibliotheken aktualisieren".into(),
+                        "Bibliotheken öffnen".into(),
+                        "Verbindung aktualisieren".into(),
                         "Abmelden".into(),
                         "Lokale Testvideos".into(),
                     ],
@@ -329,6 +383,20 @@ impl Connector {
                     "JELLYBOX_SERVER connected=true libraries={}",
                     connection.libraries.len()
                 );
+            }
+            Event::Items(result) => {
+                self.items = result.items;
+                self.total = result.total_record_count;
+                self.show_items();
+            }
+            Event::Detail(item) => {
+                self.detail = Some(item);
+                self.show_detail(None);
+            }
+            Event::Prepared(playback) => {
+                self.playback = Some(*playback);
+                self.visible = false;
+                self.dirty = true;
             }
             Event::SignedOut => self.start(Task::Probe(self.url.clone())),
             Event::Failed(error) => {
@@ -347,6 +415,7 @@ impl Connector {
         }
     }
     pub fn poll(&mut self) {
+        self.reports.retain(|reporter| !reporter.finished());
         if let Some(job) = &self.job {
             let events: Vec<_> = if cancelled(&job.cancel) {
                 vec![]
@@ -375,7 +444,7 @@ impl Connector {
             Action::Down => {
                 self.selected = (self.selected + 1).min(self.labels.len().saturating_sub(1))
             }
-            Action::Back => self.hide(),
+            Action::Back => self.back(),
             Action::Select => match self.page {
                 Page::Busy => self.hide(),
                 Page::Servers if self.selected < self.servers.len() => {
@@ -387,17 +456,175 @@ impl Connector {
                 Page::Ready if self.selected == 0 && self.quick_enabled => {
                     self.start(Task::Login(self.url.clone()))
                 }
-                Page::Ready | Page::Connected | Page::Error if self.selected == 0 => {
+                Page::Ready | Page::Error if self.selected == 0 => {
                     self.start(Task::Probe(self.url.clone()))
                 }
                 Page::Ready | Page::Error if self.selected == 1 => self.start(Task::Discover),
-                Page::Connected if self.selected == 1 => self.start(Task::Logout(self.url.clone())),
+                Page::Connected if self.selected == 0 => self.show_libraries(),
+                Page::Connected if self.selected == 1 => self.start(Task::Probe(self.url.clone())),
+                Page::Connected if self.selected == 2 => self.start(Task::Logout(self.url.clone())),
+                Page::Libraries if self.selected < self.libraries.len() => {
+                    let library = &self.libraries[self.selected];
+                    self.folders = vec![(library.id.clone(), library.name.clone(), 0, 0)];
+                    self.load_folder();
+                }
+                Page::Libraries => self.show(),
+                Page::Items => self.select_item(),
+                Page::Detail => self.select_detail(),
                 Page::Code if self.selected == 1 => self.start(Task::Login(self.url.clone())),
                 _ => self.hide(),
             },
             _ => {}
         }
         self.dirty = true;
+    }
+    fn show_libraries(&mut self) {
+        let mut labels: Vec<_> = self.libraries.iter().map(|l| l.name.clone()).collect();
+        labels.push("Zurück zur Verbindung".into());
+        self.content(
+            Page::Libraries,
+            "Bibliotheken",
+            "Filme oder Serien auswählen. Escape geht zurück.".into(),
+            labels,
+        );
+    }
+    fn load_folder(&mut self) {
+        if let Some((id, _, start, _)) = self.folders.last() {
+            self.start(Task::Browse(id.clone(), *start));
+        }
+    }
+    fn show_items(&mut self) {
+        let (_, name, start, focus) = self.folders.last().cloned().expect("folder");
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        if start + self.items.len() < self.total {
+            labels.push("Weitere Titel →".into());
+        }
+        if start > 0 {
+            labels.push("← Vorherige Titel".into());
+        }
+        labels.push("Zurück".into());
+        let body = if self.items.is_empty() {
+            "Keine unterstützten Videoinhalte in diesem Ordner.".into()
+        } else {
+            format!(
+                "Titel {}–{} von {} · Enter öffnet die Auswahl",
+                start + 1,
+                start + self.items.len(),
+                self.total
+            )
+        };
+        self.content(Page::Items, &name, body, labels);
+        self.selected = focus.min(self.labels.len().saturating_sub(1));
+    }
+    fn select_item(&mut self) {
+        if let Some(folder) = self.folders.last_mut() {
+            folder.3 = self.selected;
+        }
+        if let Some(item) = self.items.get(self.selected).cloned() {
+            if item.is_folder {
+                self.folders.push((item.id, item.name, 0, 0));
+                self.load_folder();
+            } else if item.playable() {
+                self.start(Task::Detail(item.id));
+            }
+            return;
+        }
+        let folder = self.folders.last_mut().expect("folder");
+        let next = folder.2 + self.items.len() < self.total;
+        let extra = self.selected - self.items.len();
+        if next && extra == 0 {
+            folder.2 += crate::jellyfin::media_page_size();
+            folder.3 = 0;
+            self.load_folder();
+        } else if folder.2 > 0 && extra == usize::from(next) {
+            folder.2 = folder.2.saturating_sub(crate::jellyfin::media_page_size());
+            folder.3 = 0;
+            self.load_folder();
+        } else {
+            self.back();
+        }
+    }
+    fn show_detail(&mut self, message: Option<&str>) {
+        let Some(item) = &self.detail else {
+            self.show_libraries();
+            return;
+        };
+        let position = item.user_data.playback_position_ticks / 10_000_000;
+        let duration = item.run_time_ticks.unwrap_or(0) / 10_000_000;
+        let title = item.label();
+        let body = format!(
+            "{}\nDauer: {} · Gespeicherte Position: {}\n{}",
+            message.unwrap_or("Bereit zur Wiedergabe"),
+            crate::player_controls::time_label(duration),
+            crate::player_controls::time_label(position),
+            "Pause: Leertaste · Escape: Leiste schließen / Stopp"
+        );
+        let mut labels = vec![];
+        if position > 0 {
+            labels.push(format!(
+                "Fortsetzen bei {}",
+                crate::player_controls::time_label(position)
+            ));
+        }
+        labels.extend([
+            "Von Anfang an abspielen".into(),
+            "Zurück zur Titelliste".into(),
+        ]);
+        self.content(Page::Detail, &title, body, labels);
+    }
+    fn select_detail(&mut self) {
+        let Some(item) = self.detail.clone() else {
+            return;
+        };
+        let resume = item.user_data.playback_position_ticks / 10_000_000;
+        if self.selected == 0 || (resume > 0 && self.selected == 1) {
+            let start = if resume > 0 && self.selected == 0 {
+                resume
+            } else {
+                0
+            };
+            self.start(Task::Prepare(item, start));
+        } else {
+            self.load_folder();
+        }
+    }
+    fn back(&mut self) {
+        match self.page {
+            Page::Detail => self.load_folder(),
+            Page::Items => {
+                self.folders.pop();
+                if self.folders.is_empty() {
+                    self.show_libraries();
+                } else {
+                    self.load_folder();
+                }
+            }
+            Page::Libraries => self.show(),
+            Page::Error if !self.folders.is_empty() => self.load_folder(),
+            _ => self.hide(),
+        }
+    }
+    pub fn retire_reporter(&mut self, reporter: crate::jellyfin::Reporter) {
+        self.reports.push(reporter);
+    }
+    pub fn seek(&mut self, position: u64) {
+        if let Some(item) = self.detail.clone() {
+            self.visible = true;
+            self.start(Task::Prepare(item, position));
+        }
+    }
+    pub fn take_playback(&mut self) -> Option<Playback> {
+        self.playback.take()
+    }
+    pub fn playback_session(&self) -> Result<Session, Error> {
+        self.store.load()?.ok_or(Error::Unauthorized)
+    }
+    pub fn playback_done(&mut self, position: u64, error: Option<&str>) {
+        if let Some(item) = &mut self.detail {
+            item.user_data.playback_position_ticks = position.saturating_mul(10_000_000);
+        }
+        self.visible = true;
+        self.show_detail(error);
     }
     pub fn draw(&mut self, window: &MenuWindow) {
         if !self.dirty {
@@ -415,6 +642,9 @@ impl Connector {
 }
 impl Drop for Connector {
     fn drop(&mut self) {
+        for reporter in self.reports.drain(..) {
+            reporter.finish();
+        }
         if let Some(job) = self.job.take() {
             job.cancel.store(true, Ordering::Relaxed);
             let _ = job.handle.join();

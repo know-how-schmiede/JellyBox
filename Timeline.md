@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:jellyfin-media-streaming version=0.1.8 -->
+## 2026-12-20T23:45:44+01:00 · Version 0.1.8 · Echte Jellyfin-Bibliotheken und Medienwiedergabe
+
+- **Änderung:** Echte Jellyfin-Bibliotheken und Medienwiedergabe
+- **Quellstand:** Basis e16b441 plus Arbeitsbaum; eingefrorener Code 5045b1066d68, Binaerhash e860451bfe6a; vollstaendige Nachweise im Pruefplan Abschnitt 33
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI, 54 regulaere GUI-/34 M0-Rusttests, 26 Python-Tests und Releasebuild bestanden. Live-Test separat zweimal: direktes MP4 und HEVC ueber HTTP-TS/H.264 mit v4l2h264dec, je 160 Bilder plus 80 Bilder nach Neustart bei 30 s, keine Sink-Drops; je Pause/Fortsetzen. Erstbild 201/1527 ms, TS ein Pufferereignis, Wiederaufnahmeposition 32/34 s; Serverposition dabei unveraendert. Soup-Enum sowie HEAD/GET-Startkonflikt vor Aktivierung korrigiert und erneut geprueft. Eingefrorene Quellen mit Prueffassung verglichen. Drei volle lokale Videos: 450/764/991 Bilder ohne Sink-Drops, 80,442 s/Exit 0, Peak-RSS 81332 KiB, maximal 58,426 Grad C, Throttling 0x0, neun bekannte V4L2-Warnungen. Aktivierte App meldet echte DirectPlay-Wiedergabe und laufende Position ueber Sessions-API; sichtbarer Nutzertest laeuft noch
+- **Übertragung/Installation:** 0.1.8 getrennt unter Codekennung gebaut und mit geschuetztem Installer im bestehenden Benutzerdienst aktiviert; enabled/active, Linger=yes, richtige PID-Binaerdatei und 0 automatische Neustarts geprueft. Kontrollierter Dienstneustart erhaelt dieselbe private Sitzung 0600 und vier Bibliotheken ohne neuen Code. 0.1.7 unveraendert erhalten. Keine OS-/Paket-/SSH-/Serverkonfigurationsaenderung, kein OS-Neustart, Commit/Merge/Push oder Release
+- **Offene Nachtests:** Nutzerabnahme am Monitor noch ausstehend. Ein echter Wiederanlauf nach Stopp im pausierten Zustand meldete 0 Bilder; weiterer Start erfolgreich. Hardware-/KMS-Zustandswechsel vor Abnahme klaeren. H4 am TV-Standort/Dashboard, H5 mit tatsaechlichem Box-Neustart, dauerhafte Offline-Positionssicherung/Konfliktaufloesung und H7 je Profil/Netzwerk offen. Server-Wiederaufnahme beginnt hier erst nach 5 Prozent der Laufzeit; kurzer Test belegt nur lokale Fortsetzung innerhalb derselben Sitzung. Ton/A-V, CEC und Langzeit-/vollstaendige TV-Oberflaechenpruefung separat offen
+
+<!-- /jellybox-change:jellyfin-media-streaming -->
+
 <!-- jellybox-change:wlan-jellyfin-connection version=0.1.7 -->
 ## 2026-12-20T22:34:55+01:00 · Version 0.1.7 · WLAN-Vorbereitung und Jellyfin-Serverzugang vor CEC-Abnahme
 

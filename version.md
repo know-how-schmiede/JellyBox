@@ -1,6 +1,6 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.7`
+Projektversion: `0.1.8`
 
 Stand: 20.12.2026. Status: M0-Textdemo und M1-Grafikmenü mit lokaler Mehrdatei-Auswahl; dauerhafte KMS-Ausgabe, Playerleiste und Benutzerdienst implementiert. WLAN ist eingerichtet, M2/Jellyfin-Serverzugang mit Quick Connect und privater Sitzung wird auf Nutzerwunsch vorgezogen. Anleitung und Grenzen: [M1](docs/M1.md) und [M2](docs/M2.md), tatsächliche Build-, Geräte- und Autostartergebnisse im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; App-Kandidaten, aktive Version und Veröffentlichung werden getrennt geführt. Hörbarer HDMI-Ton am TV ist bestätigt; detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen.
 
