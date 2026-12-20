@@ -6,15 +6,15 @@ Aktuelle Projektversion: [version.md](../version.md). Kriterien aus [README](../
 
 Entwicklungs-Pi: Raspberry Pi 4 Model B Rev. 1.5, ARM64, 1,8 GiB OS-sichtbarer RAM. Grundsystem-Buildmarker 0.0.9, Raspberry Pi OS Lite 64 Bit mit Debian 13 (trixie), Kernel 6.18.65+rpt-rpi-v8. Nichtinteraktiver Schlüsselzugang und Rückkehr nach Nutzerneustart sind belegt. Konkrete Netzwerk- und Gerätekennungen verbleiben lokal.
 
-Nutzer akzeptiert das aktuelle Konsolenbild: links/rechts vollständig, oben/unten weiter beschnitten. Daraus keine Abnahme der späteren TV-Grafik ableiten. Aktive HDMI-Auflösung, Ton, Decoder und CEC sind noch nicht gemessen. Die nominelle 2-GB-Referenz und der OS-RAM-Messwert bleiben getrennt.
+Nutzer akzeptiert das aktuelle Konsolenbild: links/rechts vollständig, oben/unten weiter beschnitten. Daraus keine Abnahme der späteren TV-Grafik ableiten. In den folgenden H1-Kurztests sind H.264-Hardwaredecodierung und KMS-Ausgabe 1920×1080 am Monitor belegt; hörbarer Ton und CEC noch offen. Nominelle 2-GB-Referenz und OS-RAM-Messwert bleiben getrennt.
 
 ## Offene Versuche
 
 | ID | Versuch und erforderlicher Nachweis | Ergebnis |
 | --- | --- | --- |
-| H1 | Lokales H.264, 8 Bit, 4:2:0 mit AAC-Stereo: zunächst 720p, dann 1080p30 für 30 Minuten. Aktive Decoderpipeline, synchroner HDMI-Ton, Bildverluste und Ressourcen erfassen | Offen |
+| H1 | Lokales H.264, 8 Bit, 4:2:0 mit AAC-Stereo: zunächst 720p, dann 1080p30 für 30 Minuten. Aktive Decoderpipeline, synchroner HDMI-Ton, Bildverluste und Ressourcen erfassen | Bildteil einschließlich 30-Minuten-Lauf und Endbeobachtung abgenommen; hörbarer Ton/A-V-Abnahme offen |
 | H2 | Pfeile, OK und Zurück über CEC je zehnmal; gehaltene Taste. Codes und Wiederholungen protokollieren | Offen |
-| H3 | Menü/Video zehnmal wechseln und Playerleiste prüfen; sichtbare Rückkehr, Fokus und Speicherverlauf belegen | Offen |
+| H3 | Menü/Video zehnmal wechseln und Playerleiste prüfen; sichtbare Rückkehr, Fokus und Speicherverlauf belegen | Minimales Slint-Menü, zehn reale Hardwarevideo-Wechsel und USB-Bedienung bestätigt; 30-facher Folgelauf zeigt Speicherplateau. Playerleiste offen |
 | H4 | Passenden und umzuwandelnden Titel über das spätere Jellyfin-System starten; Servermodus, Startzeit und Pufferpausen belegen | Offen |
 | H5 | Pause, Sprung, Stopp, Neustart und Wiederaufnahme; gespeicherte Positionen vergleichen | Offen |
 | H6 | Netz-/Server-/Sitzungsfehler und leere Suche; bedienbare Rückkehr ohne Werksreset | Offen |
@@ -22,13 +22,14 @@ Nutzer akzeptiert das aktuelle Konsolenbild: links/rechts vollständig, oben/unt
 
 ## Kleinster naechster Versuch fuer H1
 
-Zuerst den tatsächlich verfügbaren Decoder und DRM-/HDMI-Ausgang aufnehmen; danach eine eigene kurze 720p-H.264/AAC-Datei lokal am angeschlossenen Bildschirm abspielen. Paketverfügbarkeit wurde am Entwicklungs-Pi geprüft; noch nichts davon installiert:
+Decoder und DRM-/HDMI-Ausgang wurden aufgenommen; kurze H.264-Tests folgten. Folgende Diagnosepakete sind inzwischen auf dem Entwicklungs-Pi installiert:
 
 - `gstreamer1.0-tools`
 - `gstreamer1.0-plugins-base`
 - `gstreamer1.0-plugins-good`
 - `gstreamer1.0-plugins-bad`
 - `gstreamer1.0-alsa`
+- `gstreamer1.0-libav` für den [AAC-Audiodecoder](https://gstreamer.freedesktop.org/documentation/libav/avdec_aac.html)
 - `libdrm-tests` für `modetest`
 
 Vor Bildausgabe Anschluss, DRM-/Video-/Audiorechte und Nutzerbereitschaft am Monitor klären. Mit `gst-inspect-1.0` verfügbare V4L2-Decoder, H.264-Parser, AAC-Decoder und `kmssink` prüfen; `modetest -M vc4 -c` liest die Anschlüsse. [kmssink](https://gstreamer.freedesktop.org/documentation/kms/index.html) gibt direkt auf eine DRM-Ebene aus. [V4L2-Codecs](https://gstreamer.freedesktop.org/documentation/v4l2codecs/index.html) werden anhand der tatsächlichen Gerätefähigkeit registriert; einen Plugin-Namen oder Hardwaredecoder nicht allein aus einer Paketinstallation ableiten.
@@ -38,3 +39,64 @@ Die erste Pipeline erst mit den tatsächlich gefundenen Elementen und dem bestä
 ## Protokoll je Versuch
 
 Datum/Zeitzone, Projektversion, Quellmanifest/Commit, tatsächlich gestartete Binärdatei, Grundsystemmarker, Pi-Modell/RAM, OS/Kernel, Paketversionen, Monitor/TV/Anschluss, Auflösung, Testdatei/Profil und Pipeline erfassen. Dazu Startzeit, CPU, RSS/verfügbarer RAM, Bildverluste, hörbarer Ton, Nutzerbeobachtung und Rückkehr zur Konsole aufnehmen. Fehlende Beobachtungen als offen führen; Geräteadressen und Zugangsdaten nicht eintragen.
+
+## Zwischenstand des ersten H1-Versuchs
+
+20.12.2026, Softwarestand 0.1.0: Nutzer bestätigt M0-Textbedienung sowie einen bildbereiten Monitor ohne Lautsprecher. H1 beginnt deshalb mit Bild; hörbarer HDMI-Ton bleibt für einen späteren Versuch an geeignetem Gerät offen.
+
+HDMI-A-1 ist verbunden und enabled. Video-/Render-/Audiogruppen sowie Decoder- und Audiogeräte sind lesend erfasst. Daraus noch keine aktive Auflösung, Decoderpipeline oder erfolgreiche Bildausgabe ableiten. Aus der vom Nutzer benannten privaten HEVC-Datei wurde separat ein 15-Sekunden-H.264/AAC-Clip in 1280×720 bei 30 fps und 8 Bit 4:2:0 erzeugt, am Pi abgelegt und per Hash verglichen. Original unverändert; Dateipfade und Quellmetadaten bleiben außerhalb von Git.
+
+Dieser Vorbereitungsstand wurde mit den folgenden Kurztests fortgesetzt. Die ursprüngliche Paketplanung und Clip-Vorbereitung bleiben im [Prüfplan](TEST_PLAN.md#24-m0-nutzerbestaetigung-und-h1-bildvorbereitung) dokumentiert.
+
+## H1-Kurztests mit Hardwaredecoder
+
+20.12.2026, 16:36/16:39 CET, Softwarestand 0.1.0, bestehendes Grundsystem 0.0.9 plus nachinstallierten Diagnosepaketen. GStreamer 1.26.2. Je 15 Sekunden H.264, 8 Bit 4:2:0 mit 30 fps: 720p High L3.1 und 1080p High L4.1. Keine Änderung des Rust-Programms.
+
+Pipeline explizit: MP4-Demuxer → H.264-Parser → `v4l2h264dec` am BCM2835-Decodergerät → `fpsdisplaysink` mit `kmssink` am erfassten HDMI-A-1. Kein automatischer Softwaredecoder-Fallback. Die Sink-Caps melden DMA-BUF/DMA_DRM mit YU12. AAC-Daten laufen in `fakesink`; es wird kein Audioausgang geöffnet.
+
+| Messung | 720p30 | 1080p30 |
+| --- | ---: | ---: |
+| Pipeline-Ende | EOS, Exit 0 | EOS, Exit 0 |
+| Wiedergabedauer laut Pipeline | 15,0007 s | 15,0006 s |
+| Letzte gemeldete Durchschnittsbildrate | 30,01 fps | 30,00 fps |
+| Verworfene Bilder in laufenden Meldungen | 0 | 0 |
+| Maximal gemeldeter Renderzähler | 426 | 428 |
+| Höchster abgetasteter Prozess-RSS | 14.908 KiB | 15.404 KiB |
+| CPU im gesamten Prozesslauf | 0,670 s | 0,735 s |
+| CPU-Mittel relativ zu einem Kern | 4,37 % | 4,80 % |
+| Nutzerbeobachtung | Flüssig und korrekt, danach Konsole | Flüssig und korrekt, danach Konsole |
+
+Renderzähler sind periodische Zwischenmeldungen und keine abschließende Gesamtzählung aller 450 Eingabebilder. Die Ressourcendaten gelten für den externen Kurztest, nicht für eine spätere grafische JellyBox-App. KMS meldet 1920×1080 Anzeigefläche; modetest liest den aktiven CRTC-Modus mit 60 Hz. SSH bleibt nach beiden Tests erreichbar.
+
+## H1-Langzeitlauf am Monitor
+
+Nutzer hat den Monitor ausdrücklich für 30 Minuten freigegeben; Ton wird später getestet. Ein temporärer Clip wiederholt den geprüften Full-HD-Videostream ohne neue Codierung: FFprobe bestätigt 1800 Sekunden und 54.000 Bilder in 1920×1080 bei 30 fps, ohne Audiospur. Übertragung per Hash geprüft. Lauf mit derselben Hardwaredecoder-/KMS-Kette vom 20.12.2026, 16:45:08 bis 17:15:08 CET.
+
+| Abschlussmessung | Ergebnis |
+| --- | --- |
+| Pipeline-Ausführungszeit | 1800,0007 s; EOS, Exit 0, kein Timeout |
+| Letzter FPS-Durchschnitt | 30,00 fps |
+| Maximal gemeldeter Dropzähler | 0 |
+| Renderzähler | Letzte periodische Meldung 53.971; Abschlussgraph PLAYING→PAUSED meldet frames-rendered=54.000, passend zur Eingabebildzahl |
+| Maximal abgetasteter Prozess-RSS | 18.768 KiB, ca. 18,3 MiB |
+| RSS nach 60 Sekunden / am Ende | 18.448 / 18.768 KiB; Differenz 320 KiB, keine Nullwachstumsbehauptung |
+| CPU im Prozesslauf | 59,467 s, durchschnittlich 3,30 % eines Kerns |
+| Höchste gemeldete Temperatur | 54,043 °C |
+| get_throttled vor / nach Lauf | jeweils 0x0 |
+| Protokoll | 4 Startwarnungen in den ersten 0,2 s, 0 ERROR-Zeilen; reguläres Ende |
+
+Die Startwarnungen betreffen KMS-FD/driver-name sowie V4L2-Abfragen für Compose-Rechteck und Streamparameter. Sie sind im Originalprotokoll erhalten; keine weiteren WARN-/ERROR-Zeilen im vollständigen Lauf. Am 20.12.2026 um 18:24 CET bestätigt der Nutzer auch korrekte Bildwiedergabe und Rückkehr zur Konsole nach dem Langzeitlauf. RSS und CPU gelten für den eigenständigen GStreamer-Prozess; GPU-/Kernelpuffer und die spätere grafische App sind damit nicht vollständig vermessen.
+
+Messprotokolle wurden vor der Bereinigung lokal gesichert. Nur die beiden generierten langen Videodateien auf Windows und Pi nach Hashprüfung entfernt, jeweils ca. 1,08 GB. Originaldatei, beide Kurzclips und Messlogs bleiben erhalten. Pi-Rootdateisystem danach ca. 23 GB frei, SSH aktiv. Der H1-Bildteil ist abgenommen. Vollständige H1-Abnahme bleibt wegen hörbarem Ton/A-V-Synchronität offen; Ton ist ausdrücklich auf später verschoben.
+
+## M1-Menue und lokaler Player
+
+20.12.2026, 19:36–19:41 CET, geprüfter Kandidat `0.1.1`, Basis `0a15e8c` plus Arbeitsbaum; Codekennung `4bb93acab743`. Minimales Slint-Menü mit Software-Renderer direkt über Linux KMS, lokaler GStreamer-Hardwareplayer mit derselben H.264-Referenz und verworfener Audiospur. Der Menüprozess endet vor dem Video vollständig; nach `NULL` und Freigabe des Players wird er mit erhaltener Auswahl neu gestartet. [Bedienung und Build](M1.md), [vollständiger Prüfnachweis](TEST_PLAN.md#26-m1-grafikkandidat-mit-lokalem-hardwareplayer).
+
+Zehn automatische Wechsel bestehen mit je 49 Bildern und 0 gemeldeten Drops, einer tatsächlichen Pause/Fortsetzen und Stopp. Elf Menüstarts einschließlich letzter Rückkehr; Auswahl jeweils Tiefblau. Nutzer bestätigt lesbares korrektes Menü, Video, sichtbare Rückkehr und Konsole. Danach bestätigt er die USB-Bedienung einschließlich Pause/Fortsetzen, Escape, Filmende, Fokus und Beenden. Logs zeigen zwei reguläre Filmenden mit je 450 Bildern und einen manuellen Stopp nach 69 Bildern, jeweils 0 Drops.
+
+Wegen zunächst steigendem Controller-RSS folgte ein eigener 30-facher Automatiklauf: ebenfalls vollständig bestanden. Nach Warmup liegt der Controller bei etwa 20,5 MiB; in den letzten zehn Rückkehrphasen 20.980–21.108 KiB, abschließend 21.032 KiB. Der gemeinsame Spitzen-RSS von Controller und Menü erreicht in den beiden Automatikläufen etwa 73,6 MiB; gemeinsame Seiten werden dabei mehrfach gezählt. Höchste Temperatur 55,504 °C, Throttling vor/nach jeweils 0x0. Kein fortlaufender Speicheranstieg im beobachteten Folgelauf; dies ersetzt keinen Langzeittest der späteren vollständigen Anwendung.
+
+Je Pipeline treten dieselben vier bekannten KMS-/V4L2-Startwarnungen auf wie im H1-Test, keine ERROR-Zeilen. Nach den Läufen bleibt kein eigener Prozess übrig; SSH funktioniert weiter. Ein absichtlich fehlendes Eingabegerät beendet den Kandidaten sauber; das erhaltene M0-Artefakt bleibt unverändert startbar. Kein Dienst oder Autostart aktiviert.
+
+Damit ist der minimale Menü-/Playerpfad als Slint-/GStreamer-Kandidat am 1080p-Monitor bestätigt. H3 insgesamt bleibt wegen der noch fehlenden Playerleiste offen. HDMI-Ton/A-V, CEC am Samsung-TV, vollständiges Layout bei beiden Zielauflösungen und Dienst-/Updateabnahme sind weitere Nachweise.

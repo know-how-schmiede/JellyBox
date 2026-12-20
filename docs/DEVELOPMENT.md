@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md)
 
-**Stand: 20.12.2026 · Entwicklungszugang und native M0-Textdemo geprüft.** JellyBox wird nativ auf dem bestätigten Raspberry Pi 4 gebaut und getestet; Referenzziel ist Pi 4 mit 2 GB RAM. VS Code, Git und Codex bleiben auf Windows, PowerShell mit SSH/SCP steuert den Pi. Hardwareunabhängige Logik und Pi-Adapter bleiben getrennt. LXC-/Windows-Anwendungslaufzeittests sind verschoben. Start und Bedienung: [M0-Anleitung](M0.md).
+**Stand: 20.12.2026 · Entwicklungszugang, M0 und minimales M1-Menü am Monitor geprüft.** JellyBox wird nativ auf dem bestätigten Raspberry Pi 4 gebaut und getestet; Referenzziel ist Pi 4 mit 2 GB RAM. VS Code, Git und Codex bleiben auf Windows, PowerShell mit SSH/SCP steuert den Pi. Hardwareunabhängige Logik und Pi-Adapter bleiben getrennt. LXC-/Windows-Anwendungslaufzeittests sind verschoben. Start und Bedienung: [M0-Anleitung](M0.md), optionales [M1-Menü mit lokalem Video](M1.md). Der M1-Kandidat liegt getrennt vor; noch kein aktiver Versionslink oder Dienst. Sicht-/USB-Abnahme und Speicher-Folgelauf im [Prüfprotokoll](TEST_PLAN.md#26-m1-grafikkandidat-mit-lokalem-hardwareplayer); Ton, CEC und Dienstupdate bleiben offen.
 
 ## 1. Arbeitsplatz und Grundsystem
 
@@ -153,7 +153,7 @@ LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockie
 
 ## 6. Offene Einrichtung und Abnahme
 
-DEV01–DEV03 und DEV09 sind für die native M0-Textdemo nachgewiesen. M0 ist in getrenntem Quellsnapshot gebaut und als Terminal-Prüfartefakt separat abgelegt; kein Dienst oder Aktivierungspfad eingerichtet. Grundsystem-Buildmarker bleibt 0.0.9. DEV04–DEV08, vollständige DEV10-/Image-Abnahme, aktive Auflösung sowie Decoder, Ton, CEC und grafische Oberfläche bleiben offen. Details im [M0-Prüfstand](TEST_PLAN.md#23-neustartnachweis-und-native-m0-textdemo), nächster Versuch unter [H1](hardware-tests.md#kleinster-naechster-versuch-fuer-h1).
+DEV01–DEV03 und DEV09 sind für die native M0-Textdemo nachgewiesen. M0 ist separat gebaut und abgelegt; kein Dienst oder Aktivierungspfad eingerichtet. Zusätzlich sind eigenständige H1-Bildtests mit V4L2/KMS in 720p30, 1080p30 und über 30 Minuten Full HD technisch und durch Nutzerbeobachtung bestätigt. KMS/CRTC melden 1920×1080 bei 60 Hz. Diagnosepakete wurden nachinstalliert, Grundsystem-Buildmarker bleibt 0.0.9. Vollständige DEV04–DEV08/DEV10-/Image-Abnahme, hörbarer HDMI-Ton/A-V-Synchronität, CEC und grafische App bleiben offen. Details in [M0](TEST_PLAN.md#23-neustartnachweis-und-native-m0-textdemo) und den [H1-Hardwaretests](hardware-tests.md#h1-kurztests-mit-hardwaredecoder).
 
 ## 7. Branches und automatische Releases
 

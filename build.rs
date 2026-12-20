@@ -20,4 +20,11 @@ fn main() {
         status.success(),
         "Version check failed; run tools/project_version.py check"
     );
+    #[cfg(feature = "gui")]
+    slint_build::compile_with_config(
+        "ui/menu.slint",
+        slint_build::CompilerConfiguration::new()
+            .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles),
+    )
+    .expect("Slint menu compilation failed");
 }

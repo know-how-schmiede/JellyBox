@@ -12,7 +12,7 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 ## 2. Projektgrenzen und Architektur
 
 - JellyBox ist ein Jellyfin-Client für Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit. Die deutsche TV-Oberfläche folgt dem Designguide; vorhandene Projektgrafiken erhalten.
-- Tatsächlich vorhandenes Testgerät: Laut Nutzer Pi 4 mit Angabe „2018“, 32-GB-MicroSD, LAN, HDMI-Bildschirm und USB-Tastatur; gezeigte Diagnose inzwischen Raspberry Pi 4 Model B Rev. 1.5, aarch64 und 1,8 GiB OS-sichtbares RAM. Die 2-GB-Referenz von diesem angezeigten nutzbaren RAM unterscheiden; noch kein gemessenes App-Ressourcenbudget. Image-Buildmarker 0.0.9 im Foto belegt, vollständiger SSH-Zugang weiterhin offen.
+- Tatsächlich vorhandenes Testgerät: Laut Nutzer Pi 4 mit Angabe „2018“, 32-GB-MicroSD, LAN, HDMI-Bildschirm und USB-Tastatur; Diagnose Raspberry Pi 4 Model B Rev. 1.5, aarch64 und 1,8 GiB OS-sichtbares RAM. Nominelle 2-GB-Referenz vom OS-RAM unterscheiden. Grundsystem-Buildmarker 0.0.9 und SSH nach Neustart belegt; M0-/Testprozess-RSS ist kein vollständiges Grafik-/Videobudget. H1-Bildtests am Monitor ohne Lautsprecher einschließlich 30-Minuten-Lauf vom Nutzer bestätigt; hörbaren HDMI-Ton später an geeignetem Gerät prüfen.
 - Rust mit Cargo, zunächst ein Paket `jellybox`. Hardwareunabhängige Anwendungs-, Eingabe- und Wiedergabelogik von Pi-, CEC-, Player- und Netzwerkadaptern trennen.
 - M0 ist eine Textdemo mit fiktiven Daten und simulierter Eingabe. Für M0 keine Grafik-/Videobibliothek und keinen echten Jellyfin-Server verwenden.
 - Nativ auf dem bestätigten Entwicklungs-Pi bauen und testen. Windows/VS Code dient Quelltextbearbeitung, Git und SSH/SCP-Steuerung. LXC- und Windows-Laufzeittests sind verschoben.
@@ -34,6 +34,7 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 - Bei Dokumentationsänderungen lokale Links und Anker, Markdown-Struktur, widersprüchliche Vorgaben und `git diff --check` prüfen. Geänderte Beispiele und Diagramme passend validieren.
 - Ab vorhandenem Rust-Projekt auf dem Pi mindestens `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets` sowie die betroffene Demo/Funktion prüfen. Versionsabfrage und Startprotokoll mit `version.md` vergleichen.
 - Ergebnisse mit den IDs des [Prüfplans](docs/TEST_PLAN.md) erfassen. Nicht ausgeführte, fehlgeschlagene oder blockierte Prüfungen entsprechend benennen; keine Abnahme aus einem Dienststart ableiten.
+- Bei Änderungen am optionalen Grafikpfad alle Rust-Quellen formatprüfen, zusätzlich Clippy und Tests nativ mit `--features gui` sowie den betroffenen realen Menü-/Playerablauf prüfen; Anleitung und Grenzen in [M1](docs/M1.md). Bestätigte 1080p-/USB-Abnahme nicht als Ton-, CEC-, Playerleisten- oder vollständige TV-Layoutabnahme übertragen.
 - Vor erstem Pi-Zugriff Identität, Zugang, Host-Fingerprint, Projekt-/Installationspfade und Dienst klären. Bestätigte Gerätedaten lokal außerhalb von Git halten; keine Zugangsdaten, privaten Schlüssel oder Sitzungsdaten dokumentieren.
 - Nach eingerichteter und bestätigter Testumgebung sind Routineübertragungen, Builds, Tests und Dienstwechsel im beauftragten Ablauf nach [Entwicklungsanleitung](docs/DEVELOPMENT.md) möglich. Quellstand, konkrete Version und Ziel vorab anzeigen; getrennt vorbereiten, aktive Version schützen und Rückkehr prüfen.
 - SD-Neubeschreiben, OS-Neuinstallation, SSH-Änderungen und Veröffentlichung sind gesonderte Aktionen. Bild, Ton und CEC benötigen tatsächliche Gerätebeobachtung und die vorgesehenen Nutzerabnahmen.
@@ -66,4 +67,5 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Pi-Einrichtung, Entwicklungszugriff, Build- und Updateverfahren |
 | [docs/SD_KARTE_SCHREIBEN.md](docs/SD_KARTE_SCHREIBEN.md) | Anfängeranleitung für das Schreiben der MicroSD; bereitgestellte Original-Screenshots schrittweise ergänzen |
 | [docs/TEST_PLAN.md](docs/TEST_PLAN.md) | Prüffälle, Ergebnisse und offene Abnahmen |
+| [docs/M1.md](docs/M1.md) | Optionales lokales Grafikmenü, USB-Bedienung, Build und Grenzen des Hardwareplayer-Kandidaten |
 | [PowerManager](docs/POWER_MANAGER.md), [HDMI-CEC](docs/HDMI_CEC.md), [Tasmota](docs/TASMOTA_INTEGRATION.md) | Fachliche Verträge, Adapter und Sicherheitskriterien |

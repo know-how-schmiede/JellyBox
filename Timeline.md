@@ -2,6 +2,46 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:m1-gui-local-playback version=0.1.1 -->
+## 2026-12-20T18:44:03+01:00 · Version 0.1.1 · M1-Grafikmenü mit lokaler Hardwarewiedergabe und erhaltener Auswahl
+
+- **Änderung:** M1-Grafikmenü mit lokaler Hardwarewiedergabe und erhaltener Auswahl
+- **Quellstand:** feature/raspi-image; Basis 0a15e8c plus Arbeitsbaum; eingefrorener App-Quellstand 4bb93acab743, vollständige Quell-/Binärnachweise in Prüfplan Abschnitt 26
+- **Prüfungen:** Pi nativ: Format, Clippy ohne/mit GUI, 21 Rust-Tests ohne GUI, 25 mit GUI, 14 Python-Tests und Releasebuild bestanden. 10 plus 30 reale Automatikwechsel ohne ERROR/Drops, Fokus erhalten; Speicherplateau nach Warmup, Peak-RSS-Summe ca. 73,6 MiB. Nutzer bestätigt Sicht und USB-Bedienung mit Pause/Fortsetzen, Stopp, Filmende und Beenden. Fehlerbuild/Fehlstart und M0-Rückfallaufruf geprüft. 17 Markdown-Dateien, 276 lokale Links/Anker, 7 Diagramme und Beispiele sowie Git-Diff geprüft
+- **Übertragung/Installation:** Getrennter Kandidat 0.1.1-m1-4bb93acab743 auf bestätigtem Pi gebaut und getestet; Binärhash dfa3f9683485. Nach Tests Konsole, keine eigenen Prozesse übrig. M0-Artefakt 0.1.0 unverändert; kein aktiver Versionslink oder Dienstwechsel, kein Image-Schreiben und keine Veröffentlichung
+- **Offene Nachtests:** H3-Playerleiste, HDMI-Ton/A-V, CEC am Samsung-TV, vollständiges TV-Layout bei 1080p/720p, App-Langzeitlauf sowie vollständige Dienst-/Update- und Image-/Release-Abnahmen. Minimaler Menü-/Playerauftrag geprüft
+
+<!-- /jellybox-change:m1-gui-local-playback -->
+
+## 20.12.2026 · 18:24 CET (UTC+01:00) · Version 0.1.0 · H1-Bildteil durch Nutzer bestätigt
+
+- **Abnahme:** Nutzer bestätigt korrekte Bildwiedergabe und Rückkehr zur Konsole auch nach dem 30-Minuten-Full-HD-Bildlauf. Zusammen mit den bereits bestätigten Kurztests ist der H1-Bildteil für die getesteten H.264-Profile abgenommen.
+- **Grenzen und Stand:** Hörbarer HDMI-Ton und A/V-Synchronität bleiben wie vereinbart für später offen; vollständige H1-/M1-Abnahme, CEC und grafische App unverändert offen. Bestehendes M0-Artefakt 0.1.0, keine Quell-/Build-/Installationsänderung, lediglich Nutzerbeobachtung zum vorhandenen Test ergänzt. Keine Versionsfortschreibung oder erneuten Hardwaretests für diese Bestätigung. Prüfplan, Roadmap und Hardwareprotokoll nachgeführt; frühere Ereignisse bleiben historisch erhalten.
+- **Protokollprüfung:** 16 Markdown-Dateien ohne Lint-Befund, 253 lokale Verweise/Anker und Diagramme/Beispiele geprüft. Git-Diff ohne Formatfehler. Nutzerabnahme zusätzlich im lokalen Geräteprofil und der Ergebniszusammenfassung erfasst.
+
+## 20.12.2026 · 17:16 CET (UTC+01:00) · Version 0.1.0 · H1-Bildlangzeitlauf technisch abgeschlossen
+
+- **Durchführung:** Freigegebener Full-HD-Bildtest am Monitor ohne Lautsprecher von 16:45:08 bis 17:15:08 CET. 1800,0007 s Pipeline-Ausführungszeit, EOS/Exit 0, kein Timeout. Expliziter V4L2-Hardwaredecoder und KMS, keine Audiospur/-ausgabe.
+- **Messwerte:** Letzter FPS-Durchschnitt 30,00, periodische Dropmeldungen durchgehend 0. Peak-Prozess-RSS 18.768 KiB, nach Warmup Anstieg 18.448→18.768 KiB (320 KiB). CPU 59,467 s bzw. ca. 3,30 % eines Kerns; höchstens 54,043 °C. get_throttled vor/nach jeweils 0x0. Vier Startwarnungen zu KMS/V4L2-Abfragen, keine weiteren WARN-/ERROR-Zeilen; Rohprotokolle erhalten. Periodischer Renderzwischenstand 53.971; nachgelesener Abschlussgraph PLAYING→PAUSED zählt alle 54.000 Bilder als gerendert. Graph als Nachweis lokal gesichert.
+- **Bereinigung:** Messreihe, Ergebnis und Pipelineprotokoll gesichert. Nur eigene temporäre Langdateien auf Pi und Windows nach Hashvergleich gelöscht; Original, Kurzclips und Logs erhalten. Jeweils ca. 1,08 GB freigegeben; Pi danach ca. 23 GB frei und SSH aktiv.
+- **Stand und offen:** Unverändertes M0-Artefakt 0.1.0, Hardware-/Testprotokollfortsetzung auf feature/raspi-image, Git-Basis 0a15e8c. Keine neue App-Version, kein neuer Rust-Build, kein Image/Commit/Push/Release. Endbeobachtung des Nutzers angefragt; hörbarer HDMI-Ton/A-V-Synchronität laut Nutzer später. Vollständige H1-/M1-Abnahme und grafische App/CEC bleiben offen. [Ergebnisse](docs/TEST_PLAN.md#25-h1-bildkurztests-und-langzeitlauf).
+- **Abschlussprüfung:** 16 Markdown-Dateien ohne Lint-Befund, 253 lokale Verweise/Anker sowie Diagramme/Beispiele geprüft. Git-Diff ohne Formatfehler; Medien/Logs von Git ausgeschlossen. M0-Code weiter identisch zum nativen Prüfsnapshot, Versionscheck unverändert 0.1.0.
+
+## 20.12.2026 · 16:45 CET (UTC+01:00) · Version 0.1.0 · H1-Kurzbildtests bestanden, Langzeitlauf gestartet
+
+- **Installationsnachweis:** Nutzer meldet Abschluss der Multimedia-Installation. GStreamer 1.26.2, V4L2-H.264-Decoder, Parser, KMS/FPS-Elemente und DRM-Werkzeuge vorhanden; alle sieben angeforderten Pakete als installiert gelesen. Rust-Programm unverändert; Diagnosepakete ergänzen das bestehende Grundsystem mit Buildmarker 0.0.9.
+- **720p und Full HD:** Je 15 Sekunden H.264 High L3.1/720p30 und High L4.1/1080p30 über explizites BCM2835-V4L2-Decodergerät und kmssink. Beide Läufe EOS/Exit 0; Nutzer bestätigt jeweils flüssiges korrektes Video und Rückkehr zur Konsole. Periodische FPS-Meldungen ca. 30 fps, jeweils 0 Drops. Maximal abgetasteter Prozess-RSS 14.908/15.404 KiB, CPU im Prozesslauf 0,670/0,735 s. KMS meldet 1920×1080; modetest liest aktiven CRTC-Modus 60 Hz. Kein hörbarer Ton geprüft.
+- **30-Minuten-Lauf:** Monitor vom Nutzer ausdrücklich freigegeben, Ton später. Temporäre Full-HD-Videodatei ohne Audiospur aus geprüftem Kurzclip ohne neue Videocodierung erzeugt: 1800 Sekunden, 54.000 Bilder. Transferhash geprüft. Lauf seit 16:45:08 CET mit periodischen FPS-/Drop-/Speicher-/CPU-/Temperaturmessungen. Abschluss noch offen; temporäre lange Dateien werden danach entfernt, kurze Clips und Logs bleiben.
+- **Quellstand und Grenzen:** Bestehendes M0-Artefakt 0.1.0, aktuelle Git-Basis 0a15e8c plus Testprotokolländerungen; keine neue App-Version oder erneuter Rust-Build für diese Hardwareversuche. Keine Grafikadapter, Dienst- oder Imageinstallation und keine Veröffentlichung. H1/M1 bleiben bis zu vollständigen Langzeit-/Audio- und weiteren Meilensteinnachweisen offen. Details in [Abschnitt 25](docs/TEST_PLAN.md#25-h1-bildkurztests-und-langzeitlauf).
+
+## 20.12.2026 · 16:28 CET (UTC+01:00) · Version 0.1.0 · Nutzerbedienung bestätigt und H1 vorbereitet
+
+- **Nutzerbeobachtung:** Textkommandos funktionieren laut Nutzer in der SSH-Konsole. Bestätigung am unveränderten M0-Prüfartefakt; keine neue App-Version oder erneuter Build. Die zuvor automatisiert geprüften Einzelfälle nicht als jeweils manuell bestätigt ausgeben.
+- **H1-Ausgangslage:** Nutzer bestätigt bildbereiten Monitor ohne Lautsprecher und benennt eigene MP4. HDMI-A-1 connected/enabled, Video-/Render-/Audiogruppen sowie Decoder- und Audiogeräte lesend erfasst. Gemeldete Modi sind mögliche Modi, keine gemessene aktive Auflösung. Noch keine aktive Decodierung oder Bild-/Tonbeobachtung.
+- **Testdatei und Paketplan:** Aus der gewählten HEVC-Main-10-Hochkantdatei separat 15 Sekunden H.264 High L3.1, 1280×720, 30 fps, yuv420p mit AAC-Stereo vorbereitet; seitliche Ränder erhalten das Hochkantbild. Original per Hashvergleich unverändert, Datenstreams/Quellmetadaten entfernt. Clip per SCP in separaten Testdatenordner übertragen und Prüfsumme bestätigt. Quellpfad, Hashes und Gerätedaten nur lokal. Multimedia-Paketinstallation schreibfrei simuliert: 251 neue Pakete, keine Entfernung/Aktualisierung im geprüften Plan; nicht ausgeführt.
+- **Quellstand und offen:** Branch feature/raspi-image, Basis 40f81e3 plus unveränderter M0-Code; neue Testbeobachtung zum bestehenden Stand, keine Versionsfortschreibung. GStreamer/DRM-Werkzeuge fehlen; sudo-Installation durch Nutzer erforderlich. Danach Decoder/KMS prüfen und Bildversuch starten. Hörbarer Ton bleibt am Monitor ohne Lautsprecher offen; H1 und M1 nicht abgenommen. Details im [Prüfplan](docs/TEST_PLAN.md#24-m0-nutzerbestaetigung-und-h1-bildvorbereitung).
+- **Protokollprüfung:** 16 Markdown-Dateien ohne Lint-Befund, 251 lokale Verweise/Anker und Diagramme/Beispiele geprüft; Git-Diff ohne Formatfehler. Clip und Quelldaten/Logs von Git ausgeschlossen. M0-Code unverändert; keine erneuten App-Builds oder Installationsbehauptungen.
+
 <!-- jellybox-change:m0-development-base version=0.1.0 -->
 ## 2026-12-20T16:07:38+01:00 · Version 0.1.0 · M0-Textdemo und zentrale Versionspflege
 

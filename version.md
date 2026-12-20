@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.0`
+Projektversion: `0.1.1`
 
-Stand: 20.12.2026. Status: M0-Rust-Textdemo mit fiktiven Daten, Navigation und simulierter Wiedergabe implementiert; native Pi-Prüfungen im Prüfplan. SSH-Schlüsselzugang einschließlich Rückkehr nach Neustart und Rust-Werkzeuge nachgewiesen. Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; M0 ist ein separat gebauter Terminaltest ohne Dienst, Grafik-/Videoanbindung oder Veröffentlichung.
+Stand: 20.12.2026. Status: M0-Textdemo auf dem Pi geprüft; optionales M1-Grafikmenü mit lokaler Hardwarewiedergabe implementiert. Anleitung und Grenzen: [M1](docs/M1.md), tatsächliche Build- und Geräteergebnisse im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; getrennte Anwendungskandidaten ohne Dienstaktivierung oder Veröffentlichung. HDMI-Ton und CEC bleiben offen.
 
 ## Verbindliche Quelle
 

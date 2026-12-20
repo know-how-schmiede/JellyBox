@@ -69,3 +69,18 @@ fn invalid_option_has_a_nonzero_exit_status() {
         .unwrap();
     assert_eq!(output.status.code(), Some(2));
 }
+
+#[cfg(all(feature = "gui", target_os = "linux"))]
+#[test]
+fn missing_local_video_returns_an_error_without_a_display() {
+    let output = Command::new(env!("CARGO_BIN_EXE_jellybox"))
+        .args([
+            "--gui",
+            "--test-video",
+            "/jellybox-missing-cli-test-file.mp4",
+        ])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Testdatei"));
+}
