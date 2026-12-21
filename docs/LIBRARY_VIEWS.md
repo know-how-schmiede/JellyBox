@@ -18,7 +18,12 @@ Fehlende oder nicht ladbare Bilder zeigen eine neutrale Fläche und den Titel. D
 
 ## Einstellungen und Hilfe
 
-Einstellungen sind in den Bibliotheken, auf der Verbindungsseite, unterhalb der Filmliste und im lokalen Menü erreichbar. Im Raster führt Hoch aus der ersten Reihe zur unteren Einstellungsaktion. Links/Rechts ändern Werte, OK schaltet zur nächsten Auswahl. **Speichern** übernimmt die Auswahl, **Verwerfen** oder Zurück erhält den bisherigen Stand. Hilfe und Bedienung öffnet eine eigene Seite, ohne einen Entwurf zu verlieren. Die normalen Menüs, Bestätigung und Playerleiste zeigen keine Tastenlegenden mehr.
+Die neue [Kopfzeile und Serververwaltung](SERVER_NAVIGATION.md) ergänzt die bisherigen
+Ansichten. Hoch aus der ersten Reihe führt jetzt zur Menüzeile; Einstellungen sind
+dort direkt erreichbar. Die Serververwaltung bietet manuelle Adresse, Suche und
+Quick Connect. Auswahl, Seitenmenge und Bildlimits dieser Anleitung bleiben erhalten.
+
+Einstellungen sind über die obere Menüzeile, in den Bibliotheken, auf der Verbindungsseite, unterhalb der Filmliste und im lokalen Menü erreichbar. Im Raster führt Hoch aus der ersten Reihe zur Menüzeile. Links/Rechts ändern Einstellungswerte, OK schaltet zur nächsten Auswahl. **Speichern** übernimmt die Auswahl, **Verwerfen** oder Zurück erhält den bisherigen Stand. Hilfe und Bedienung öffnet eine eigene Seite, ohne einen Entwurf zu verlieren. Die normalen Menüs, Bestätigung und Playerleiste zeigen keine Tastenlegenden mehr.
 
 Die Auswahl **Filme pro Seite** bietet 25, 50, 100 und 200. Sie bestimmt das tatsächliche Jellyfin-Abfragelimit und gilt auch für Ordner, Serien und Episoden. Weitere/Vorherige Titel wechseln die Serverseite; im sichtbaren Raster scrollt der Fokus innerhalb derselben Seite. Beim Ändern der Seitengröße richtet JellyBox die Serverseite am bisher ausgewählten Titel aus. Zurück aus Details erhält Seite und Fokus.
 

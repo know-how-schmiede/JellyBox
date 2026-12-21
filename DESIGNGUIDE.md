@@ -35,7 +35,7 @@ Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwer
 | --- | --- | --- |
 | Kopfzeile | x 64 bis 1856, y 16 bis 96 | Links Logo, mittig Navigation, rechts Suche, Einstellungen und Uhrzeit |
 | Markenbereich | x 64, Breite ca. 304 | Würfel optisch auf 68 px Höhe bringen, transparente Ränder berücksichtigen |
-| Navigation | ab x 496, Mitte bei y 48 | Startseite, Filme, Serien, Favoriten. Aktive Seite mit 7 px hohem, abgerundetem Mintstrich markieren |
+| Navigation | In derselben Zeile nach Logo/Wortmarke; für 1080p und 720p vollständig lesbar | Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen, Ausschalten. Aktive Seite mintfarben unterstreichen; Fokus separat weiß markieren |
 | Titelmotiv | x 0, y 0, Breite 1920, Höhe ca. 544 | Hinter der Kopfzeile beginnen, nach links und unten in die Grundfläche überblenden |
 | Titel und Metadaten | x 72, y 148 bis 312, max. Breite 1056 | Titel groß und fett. Darunter Jahr, Genre und Laufzeit mit Mittelpunkten trennen |
 | Aktionsleiste | x 72, y 348, Höhe 76, Abstand 28 | „Fortsetzen“ oder „Abspielen“, daneben „Details“ |
@@ -76,6 +76,15 @@ Als erste Schrift **Inter** mit einer lokal verfügbaren Sans-Serif-Ersatzschrif
 Für lange Titel zuerst die Schrift bis 64 px verkleinern, dann höchstens zwei Zeilen im Titelbereich verwenden. Die Aktionsleiste bleibt an ihrer Position. Kartentitel einzeilig mit Auslassungspunkten kürzen. In der Detailansicht den vollständigen Namen umbrechen. Fehlende Metadaten samt überflüssigen Trennzeichen entfernen.
 
 ## 4. Wiederverwendbare Komponenten
+
+Der aktuelle Nutzerauftrag ersetzt die frühere Auswahl der Kopfzeile durch
+Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen und Ausschalten.
+Logo links und lokale Uhr rechts bilden dieselbe Zeile; „Mediathek“ entfällt dort.
+Der Navigationspfad steht mit Abstand darunter. Aktive Seite und weißer Fokus
+bleiben getrennt. Aus der ersten Inhaltsreihe führt Hoch zur Kopfzeile, Runter
+kehrt zum erhaltenen Inhaltsfokus zurück. Serververwaltung und Texteingabe sind
+unter [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) beschrieben;
+physische TV-Abnahmen werden separat im Prüfplan geführt.
 
 | Komponente | Inhalt und Verhalten |
 | --- | --- |

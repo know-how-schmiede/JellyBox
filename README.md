@@ -16,10 +16,18 @@ Für den TV-Test sind drei unterschiedliche Dateien als „Testvideo 1–3“ au
 
 ## Vorschau der TV-Oberfläche
 
-Aktuell wird der [Erststart-Bugfix für das SD-Image](docs/TEST_PLAN.md#40-image-erststart-bugfix)
-geprüft: native SSH-Schlüsselerzeugung, vollständiges Imager-Manifest und klare normale
-Benutzereinrichtung. Die [Installationsanleitung](docs/IMAGE_INSTALL.md) beschreibt den
-neuen Versuch; vorhandene Pi-Installationen bleiben unverändert.
+Die aktuelle Bearbeitung ergänzt [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md):
+begrenzte Verbindungswiederholung nach dem Start, manuelle Serveradresse in den
+Einstellungen, Quick Connect und Entfernen der lokalen Serverzuordnung sowie
+Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen, Ausschalten und Uhrzeit
+in der Zeile des Logos. Prüf- und Installationsstand werden getrennt im
+[Prüfplan](docs/TEST_PLAN.md#41-serververwaltung-und-kopfzeile) geführt.
+
+Der [Erststart-Bugfix für das SD-Image](docs/TEST_PLAN.md#40-image-erststart-bugfix)
+wurde veröffentlicht. Der Nutzer bestätigt den Start auf dem zweiten Pi sowie
+Serverzugriff nach manueller Adresse und manuelles Ausschalten nach lokaler Freigabe.
+Der dabei gemeldete Verbindungsfehler unmittelbar nach dem Boot ist Teil der aktuellen
+Bearbeitung. Die [Installationsanleitung](docs/IMAGE_INSTALL.md) beschreibt das Image.
 
 Der nächste Verteilungstest baut den aktuellen Main-Stand als vollständiges SD-Image
 mit JellyBox und Autostart auf GitHub. [Image-Build und Release-Ablauf](docs/IMAGE_BUILD.md),

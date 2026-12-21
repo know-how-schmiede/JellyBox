@@ -270,6 +270,55 @@ impl Client {
         }
         Ok(result)
     }
+    pub fn catalog(
+        &self,
+        session: &Session,
+        kind: &str,
+        search: &str,
+        start: usize,
+        limit: usize,
+    ) -> Result<Items, Error> {
+        if !PAGE_SIZES.contains(&limit)
+            || !matches!(kind, "Movie" | "Series" | "BoxSet" | "Search")
+            || search.len() > 128
+            || search.chars().any(char::is_control)
+        {
+            return Err(Error::Response);
+        }
+        let types = if kind == "Search" {
+            "Movie,Series,BoxSet,Episode,Video"
+        } else {
+            kind
+        };
+        let result: Items = Self::json(
+            self.request(
+                Method::GET,
+                &format!("Users/{}/Items", id(&session.user_id)?),
+                Some(&session.token),
+            )?
+            .query(&[
+                ("Recursive", "true".to_owned()),
+                ("IncludeItemTypes", types.into()),
+                ("StartIndex", start.to_string()),
+                ("Limit", limit.to_string()),
+                ("SearchTerm", search.into()),
+                ("SortBy", "SortName".into()),
+                ("SortOrder", "Ascending".into()),
+                ("EnableImages", "true".into()),
+                ("EnableImageTypes", "Primary,Thumb,Backdrop".into()),
+                ("ImageTypeLimit", "1".into()),
+                ("Fields", "RunTimeTicks".into()),
+                ("EnableUserData", "true".into()),
+            ]),
+        )?;
+        if result.items.len() > limit {
+            return Err(Error::Response);
+        }
+        for item in &result.items {
+            id(&item.id)?;
+        }
+        Ok(result)
+    }
     pub fn item(&self, session: &Session, item_id: &str) -> Result<Item, Error> {
         Self::json(self.request(
             Method::GET,

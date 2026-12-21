@@ -820,3 +820,66 @@ Screenshots. Bestehende Pi-Installationen werden nicht repariert oder aktualisie
 Quelle zur Erststart-Unterscheidung: [systemd machine-id](https://www.freedesktop.org/software/systemd/man/latest/machine-id.html#First%20Boot%20Semantics).
 Geräteadressen und Fotoabschriften bleiben lokal außerhalb von Git; bereitgestellte
 Originalfotos bleiben unverändert und werden nicht ungeprüft veröffentlicht.
+
+## 41. Serververwaltung und Kopfzeile
+
+Prüfstand 0.1.20. Der Nutzer bestätigt für das zuvor geschriebene Image den Start
+der Oberfläche, Serverzugriff nach manueller Adresskonfiguration und manuelles
+Ausschalten nach lokaler Freigabe. SSH-Anmeldung als normaler Benutzer ist vom
+Nutzer belegt. Nach erneutem Boot startet die App, meldet aber zunächst einen
+Verbindungsfehler. Keine daraus abgeleitete vollständige Bild-/Ton-/CEC-Abnahme.
+
+| ID | Änderung und Prüfung |
+| --- | --- |
+| NET20-01 | Begrenzte Startwiederholung bei Netzwerkfehlern; verzögert gestarteter lokaler Testserver und Abbruch prüfen. Anmeldung bei transientem Fehler erhalten |
+| NET20-02 | Serververwaltung in Einstellungen: Suche, Adresse, Quick Connect, Abmelden und bestätigtes Entfernen. Adresse ohne Geheimnisse atomar speichern; entfernte Adresse nicht aus Image/Startargument neu übernehmen |
+| NET20-03 | Adresse per Bildschirmtastatur mit Pfeilen/OK sowie USB-Text, Rücktaste, Enter und Escape. Protokoll, Port, Unterpfad, ungültige Eingaben und begrenzte Länge prüfen |
+| NAV20-01 | Sieben Kopfzeilenaktionen, aktive Seite und Fokus getrennt, kein Fokus auf Logo/Uhr. Hoch zur Menüzeile, Runter/Zurück zum Inhaltsfokus. Ausschalten weiterhin nur über vorhandene Bestätigung |
+| NAV20-02 | Echte Movie-/Series-/BoxSet-Abfragen und Suche, begrenzte Seitengröße und kodierte Suchbegriffe; Ordner, Details und Rückweg erhalten |
+| UI20-01 | 1080p-/720p-Softwarebilder für Kopfzeile, Serververwaltung, Adresse, Suche, Entfernen und Warteanzeige; Pfad unter Menüzeile und lokale Uhr |
+| DEV09 / H1 | Nativ bestanden: Format/Clippy ohne und mit GUI, 36 Core-/88 reguläre GUI-Tests, 48 Softwareansichten, Releasebuild und echter KMS-Menütest mit injizierten CEC-Kernelereignissen. Tatsächlicher Prozess und Hash nach Aktivierung geprüft |
+
+Implementierung und Grenzen: [Serververwaltung und Kopfzeile](SERVER_NAVIGATION.md).
+Geräteadressen und lokale Testzugänge bleiben außerhalb von Git. Vorhandene
+Diagnosefotos werden erhalten. Aktiver Pi-Stand und neue Kandidaten sind getrennt
+zu dokumentieren; noch keine Installation oder neue Release-Veröffentlichung
+allein aus der Implementierung ableiten.
+
+### Ergebnis am 22.12.2026
+
+Quellbasis `d6400d4` plus Arbeitsbaum, Code `b02870edf6cd`, Binärhash `435b4c912e9f`.
+Zehn KMS-Prüfpunkte bestanden: Sitzungswiederherstellung, Filme, Sammlungen,
+Serien, echte Suche, manuelle Adresse über Bildschirmtastatur mit Speichern,
+Abbrechen des Entfernens, Entfernen über einen App-Neustart, Wiederherstellung
+einer Adresse und Abbrechen des Ausschaltdialogs. Die Kategorien und Suche nutzten
+echte Serverdaten. Die ursprüngliche Sitzung blieb unverändert. Höchster
+beobachteter Menü-RSS-Messwert 92872 KiB; kein vollständiges Video-/Grafikbudget.
+
+Die 88 regulären GUI-Tests umfassen einen deterministisch zunächst mit HTTP 503
+antwortenden Testserver, begrenzte Wiederholung, Abbruch, URL-/Dateiprüfungen,
+dauerhaftes Entfernen und Rückkehr vom Aktionsbereich bei einem kurzen Raster.
+Zusätzlich 36 Core-Tests, Format/Clippy ohne und mit GUI sowie 48 gerenderte
+Ansichten bei 1080p und 720p bestanden. Die Kopfzeile wurde nach Sichtprüfung
+verbreitert, bis alle sieben Beschriftungen vollständig lesbar waren. Tests im
+Release-Cfg mit Paket-Optimierung 0; ausgelieferte App regulär mit Optimierung 1.
+
+Vorläufe: Slint-Subtraktionen benötigten explizite Abstände. Ein zuerst zeitabhängig
+angelegter Verzögerungstest fand den Testserver zu früh bereit; durch die gezielte
+HTTP-503-Antwort deterministisch ersetzt und transiente HTTP-Fehler einbezogen.
+Überholte Zwischenbuilds wurden gezielt beendet, ohne ihre Kandidaten zu aktivieren.
+Die abschließenden Prüfungen beziehen sich auf den oben genannten Code.
+
+Aktiviert als `releases/0.1.20-gui-b02870edf6cd` auf dem bestätigten
+Entwicklungs-Pi. Prozessdatei, Binärhash, Version, enabled/active und NRestarts=0
+geprüft. Vier Bibliotheken geladen, kein Startfehler im aktuellen Prozessjournal,
+gespeicherte Serveradresse mit Modus 0600. Sitzung und Anzeigeeinstellungen per
+Hash unverändert; Vorgänger 0.1.17 unverändert erhalten. Nach dem isolierten
+Menütest war dessen Dienst vor der regulären Aktivierung erfolgreich zurückgekehrt.
+Journalnachweis über `journalctl -b _PID=<aktueller MainPID>`; der Benutzerjournal-
+Filter liefert auf diesem Gerät keine Einträge. Keine Journal-/SSH-Systemänderung.
+
+Der zweite Pi bleibt auf dem zuletzt vom Nutzer bestätigten Image 0.1.19.
+Keine neue Veröffentlichung, kein neues SD-Image und kein OS-Neustart. Die
+physische USB-/Fernbedienungsprüfung, Nutzersichtprüfung und der echte Boot mit
+verzögertem Netzwerk bleiben für diesen neuen Stand offen. Quick Connect ist in
+der Serververwaltung gebündelt; keine neue physische Konto-Freigabe behauptet.

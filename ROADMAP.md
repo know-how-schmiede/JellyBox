@@ -8,7 +8,7 @@ Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-**Aktuelle Nutzerpriorität:** Vor weiterer Anwendungsentwicklung das vollständige
+**Vorherige Nutzerpriorität, erster Downloadversuch ausgeführt:** Das vollständige
 SD-Image aus `main` auf GitHub bauen und als Testrelease herunterladen. Manueller
 Action-Start und Build bei Release-Veröffentlichung sind der erste Umfang;
 automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
@@ -16,10 +16,18 @@ automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
 vorzeitig abzunehmen. Zweiter Pi einschließlich Erststart und Neustart bleibt offen.
 
 Der erste Gerätetest des vollständigen Images hat fehlende SSH-Hostschlüssel und
-eine unvollständige Einrichtung des normalen Benutzers gezeigt. Aktuell zuerst den
-[Erststart-Bugfix](docs/TEST_PLAN.md#40-image-erststart-bugfix) als neues Image liefern;
-der Nutzer schreibt und testet die zweite Karte selbst erneut. Keine Reparatur
-der bestehenden Installation und keine vorgezogene weitere GUI-Entwicklung.
+eine unvollständige Einrichtung des normalen Benutzers gezeigt. Der
+[Erststart-Bugfix](docs/TEST_PLAN.md#40-image-erststart-bugfix) wurde als neues Image
+geliefert und vom Nutzer erneut geschrieben. Die damals vorhandene Installation
+wurde nicht repariert.
+
+**Aktuelle Nutzerpriorität nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
+von JellyBox, Serverzugriff über die manuell gesetzte Adresse und manuelles
+Ausschalten nach lokaler Berechtigungseinrichtung. Beim Neustart erfolgt die erste
+Serverprüfung zu früh. Der anschließende ausdrückliche Auftrag zieht jetzt
+[Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) vor: begrenzte
+Startwiederholung, manuelle Adresse/Quick Connect in Einstellungen sowie die neue
+Navigation mit Uhr. Vollständige Image-, Hardware- und M5-Abnahmen bleiben getrennt.
 
 - **Dokumentiert:** Konzept vorhanden und dokumentarisch geprüft; noch kein Funktionsnachweis.
 - **Offen:** Umsetzung oder zugehörige Prüfung fehlt.

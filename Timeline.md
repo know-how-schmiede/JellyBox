@@ -2,6 +2,30 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:server-management-navigation version=0.1.20 -->
+## 2026-12-21T23:45:13+01:00 · Version 0.1.20 · Serververwaltung, Startwiederholung und obere Navigation
+
+- **Änderung:** Serververwaltung, Startwiederholung und obere Navigation
+- **Quellstand:** Basis d6400d4 plus Arbeitsbaum; Code b02870edf6cd, Binaerhash 435b4c912e9f
+- **Prüfungen:** Pi nativ: Formatpruefung, Clippy ohne und mit GUI; 36 Core-/88 regulaere GUI-Tests sowie 48 Softwareansichten bei 1080p/720p bestanden. Optimierter Releasebuild opt-level=1; GUI-Tests release-Cfg mit Projektcrate opt-level=0. Echter KMS-/CEC-Adapter mit injizierten Kernelereignissen: Kategorien, Suche, manuelle Adresse, Speichern, Loeschabbruch, Entfernen ueber App-Neustart, Wiederverbindung und Shutdown-Abbruch bestanden. Originale Sitzung und Anzeigeeinstellungen unveraendert. Aktiver Prozess, Version, Hash, enabled/active, NRestarts=0, vier Bibliotheken und Serverdatei 0600 geprueft
+- **Übertragung/Installation:** Aktiviert auf bestaetigtem Entwicklungs-Pi: 0.1.20, Code b02870edf6cd, Binaerhash 435b4c912e9f. Vorgaenger 0.1.17 erhalten und Rueckkehr nach isoliertem KMS-Test nachgewiesen. Zweiter Pi bleibt beim zuletzt bestaetigten Image 0.1.19. Keine OS-/SSH-/Paket-/Ausschaltrechteaenderung, kein OS-Reboot oder Shutdown, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung der Kopfzeile und neuen Serververwaltung, physische USB-/TV-Fernbedienung und echter OS-Neustart mit verzoegertem Netzwerk offen. Bestehende A/V-, CEC-Power- und M5-Abnahmen bleiben getrennt. Kein neues SD-Image aus dieser Bearbeitung
+
+<!-- /jellybox-change:server-management-navigation -->
+
+## 2026-12-22 · Version 0.1.19 · Zweites Image gestartet und Einrichtung bestätigt
+
+Das Vorabrelease [v0.1.19](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.19)
+stammt aus Main `d6400d4`; [Main-Lauf 50868610497](https://github.com/know-how-schmiede/JellyBox/actions/runs/50868610497)
+erfolgreich. Alle acht Downloads, das vollständig entpackte 6-GiB-Image und 111
+Quelldateien unabhängig geprüft; lokales Imager-Manifest mit dem ausgelieferten
+Helfer erstellt. Vier erfolgreiche lokale Images erhalten, keine Bereinigung nötig.
+Der Nutzer hat das Image auf die zweite Karte geschrieben und bestätigt den Start
+von JellyBox sowie SSH als normaler Benutzer. Nach direkter Serveradresse und
+lokaler Ausschaltfreigabe sind Serverzugriff und manuelles Ausschalten bestätigt.
+Beim erneuten Start erscheint zunächst ein Verbindungsfehler; dieser Befund ist
+Teil des beauftragten Folgepakets. Keine vollständige Bild-/Ton-/CEC-/M5-Abnahme.
+
 <!-- jellybox-change:image-first-boot-fix version=0.1.19 -->
 ## 2026-12-21T18:51:14+01:00 · Version 0.1.19 · Erststart-Bugfix fuer SSH und Imager-Einrichtung
 

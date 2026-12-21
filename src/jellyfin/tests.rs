@@ -125,6 +125,31 @@ fn media_queries_are_paginated_and_invalid_ids_never_reach_the_server() {
     }
 }
 #[test]
+fn navigation_catalogs_and_search_use_bounded_encoded_queries() {
+    let response = serde_json::json!({"Items":[],"TotalRecordCount":0}).to_string();
+    let server = Mock::new(vec![(200, response.clone()), (200, response)]);
+    let client = Client::new(&server.base, "test-device").unwrap();
+    let session = session(&server.base);
+    assert!(matches!(
+        client.catalog(&session, "Unknown", "", 0, 25),
+        Err(Error::Response)
+    ));
+    assert!(matches!(
+        client.catalog(&session, "Movie", "", 0, 999),
+        Err(Error::Response)
+    ));
+    client.catalog(&session, "BoxSet", "", 50, 50).unwrap();
+    client.catalog(&session, "Search", "A & B", 0, 25).unwrap();
+    let requests = server.requests.lock().unwrap();
+    assert_eq!(requests.len(), 2);
+    assert!(
+        requests[0].contains("IncludeItemTypes=BoxSet")
+            && requests[0].contains("Recursive=true")
+            && requests[0].contains("StartIndex=50")
+    );
+    assert!(requests[1].contains("SearchTerm=A+%26+B"));
+}
+#[test]
 fn configured_page_sizes_are_sent_to_the_server_and_other_limits_are_rejected() {
     let server = Mock::new(
         PAGE_SIZES

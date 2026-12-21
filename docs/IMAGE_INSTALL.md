@@ -55,8 +55,13 @@ beim Schreiben überschrieben; die Karte des funktionierenden ersten Pi behalten
    Geräteberechtigungen für Bild, Ton und Eingabe. Die App läuft ohne Rootrechte.
 3. Jellyfin wird im lokalen Netz gesucht. Den eigenen Server wählen und Quick
    Connect im eigenen Jellyfin-Konto freigeben. Die neue Sitzung bleibt auf diesem Pi.
-4. Falls die Serversuche wegen Netzsegmenten nicht funktioniert: vor dem ersten
-   Start auf der sichtbaren Bootpartition `jellybox-config.json` bearbeiten:
+4. Falls die Serversuche keine Antwort liefert: Im aktuellen GUI-Stand unter
+   **Einstellungen → Serververwaltung → Adresse manuell eingeben** die Serveradresse
+   setzen, Verbindung prüfen und dort Quick Connect starten. Der aktuelle
+   [GUI-Prüfstand](TEST_PLAN.md#41-serververwaltung-und-kopfzeile) benennt Version und
+   tatsächliche Aktivierung; ältere Image-Downloads enthalten diese Erweiterung noch nicht.
+   Alternativ vor dem ersten Start auf der sichtbaren Bootpartition
+   `jellybox-config.json` bearbeiten:
 
    ```json
    {"server_url": "http://DEIN-SERVER:8096"}
@@ -64,7 +69,10 @@ beim Schreiben überschrieben; die Karte des funktionierenden ersten Pi behalten
 
    Nur eine Serveradresse, keine Passwörter oder Zugriffstoken eintragen. Nach der
    Ersteinrichtung liegt diese Einstellung im Benutzerverzeichnis unter
-   `~/.config/jellybox/image.json`; Änderungen dort wirken beim nächsten Appstart.
+   `~/.config/jellybox/image.json`; Änderungen dort wirken beim nächsten Appstart,
+   solange noch keine Serverzuordnung über die neue GUI gespeichert wurde. Die
+   [Serververwaltung](SERVER_NAVIGATION.md) hat danach Vorrang und erhält auch das
+   ausdrückliche Entfernen einer Zuordnung über Neustarts hinweg.
 
 ## Prüfen und Hilfe bei Problemen
 

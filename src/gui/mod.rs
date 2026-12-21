@@ -3,11 +3,13 @@ mod artwork;
 mod audio;
 mod cec;
 mod display;
+mod editor;
 mod host;
 mod jellyfin;
 mod keyboard;
 mod player;
 mod preferences;
+mod server_settings;
 
 use crate::{
     gui_model::{MenuCommand, MenuState},
@@ -194,6 +196,7 @@ pub fn run(options: Options) -> Result<(), String> {
         .into(),
     );
     let mut network = host::Network::new();
+    let mut clock = host::Clock::new();
     let mut shutdown = ShutdownMenu::default();
     let mut shutdown_since: Option<Instant> = None;
     let mut shutdown_worker: Option<thread::JoinHandle<Result<(), String>>> = None;
@@ -255,6 +258,9 @@ pub fn run(options: Options) -> Result<(), String> {
                 break;
             }
             slint::platform::update_timers_and_animations();
+            if let Some(time) = clock.poll() {
+                window.set_current_time(time.into());
+            }
             if let Some(addresses) = network.poll() {
                 let line = format!("{} · {addresses}", version_label());
                 if window.get_status_line().as_str() != line {
@@ -292,8 +298,20 @@ pub fn run(options: Options) -> Result<(), String> {
             }
             let mut actions = Vec::new();
             if let Some(device) = &mut keyboard {
-                match device.poll() {
-                    Ok(events) => actions = events,
+                match device.poll(
+                    active.is_none()
+                        && !shutdown.visible
+                        && server.as_ref().is_some_and(|s| s.editing()),
+                ) {
+                    Ok(events) => {
+                        actions = events;
+                        if let Some(server) = &mut server {
+                            for text in device.take_text() {
+                                server.input_text(&text, text == "\u{8}");
+                            }
+                            server.draw(&window);
+                        }
+                    }
                     Err(error) if options.keyboard.is_some() => return Err(error),
                     Err(error) => {
                         eprintln!("JELLYBOX_INPUT disconnected: {error}");
@@ -741,6 +759,7 @@ mod tests {
         window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
         window.set_status_text("Lokale Testvideos bereit.".into());
         window.set_audio_status("Bildtest ohne Ton".into());
+        window.set_current_time("20:15".into());
         window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
         window.show().unwrap();
         for (width, height) in [(1920, 1080), (1280, 720)] {
@@ -748,6 +767,12 @@ mod tests {
             let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
             for mode in [
                 "local",
+                "navigation",
+                "management",
+                "address",
+                "search",
+                "remove",
+                "waiting",
                 "libraries",
                 "list",
                 "poster",
