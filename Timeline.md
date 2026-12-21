@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui-navigation-help version=0.1.14 -->
+## 2026-12-21T11:32:25+01:00 · Version 0.1.14 · Einheitliche Bedien-, Lade- und Fehlerhinweise
+
+- **Änderung:** Einheitliche Bedien-, Lade- und Fehlerhinweise
+- **Quellstand:** Basis 0b423e6 plus Arbeitsbaum; Code db5afb94de93, Binaerhash ad740905f2f9
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI, 36 M0-/ 64 regulaere GUI-Rusttests, zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild bestanden. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferte App mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden; drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder und echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen bestanden. Profilzuordnung der nicht aktivierten Zwischenkandidaten 0.1.10–0.1.13 und des ersten 0.1.14-Artefakts bei finaler Hashkontrolle berichtigt; urspruengliche Metadaten nennen dort faelschlich opt-level=1, tatsaechlich opt-level=0. Ergaenzende PROFILE_CORRECTION.json erhalten die Originale. Details im Pruefplan Abschnitt 36. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops, 80.361 s/Exit 0; Peak-RSS 82012 KiB, maximal 54.530 Grad C, throttled=0x0. Neun bekannte V4L2-Warnungen; Monitor-Bildtest ohne hoerbare Tonabnahme.
+- **Übertragung/Installation:** Aktiviert: /home/rene/jellybox/releases/0.1.14-gui-db5afb94de93-release, Code db5afb94de93, Binaerhash ad740905f2f9. Tatsaechliche Prozessdatei und Hash, enabled/active, NRestarts=0, direkter Bibliotheksstart und Netzwerkzeile nachgewiesen. Vorherigen Stand 0.1.9 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Power-off-Rechte fuer den Dienst bestaetigt, Ignore-inhibit bleibt gesperrt. Keine OS-/Paket-/SSH-/Berechtigungsaenderung, kein Shutdown, Push, Tag oder Release.
+- **Offene Nachtests:** Nutzersichtpruefung aller fuenf GUI-Punkte offen. Kein neuer OS-Reboot- oder hoerbarer Tonnachweis. Software-Render und kuenstliche Eingabe ersetzen keine vollstaendige physische USB-/TV-/CEC-Abnahme; CEC ausdruecklich zurueckgestellt. Bestehende M3-/A-V-/H5-Nachtests unveraendert offen.
+
+<!-- /jellybox-change:gui-navigation-help -->
+
 <!-- jellybox-change:gui-title-details version=0.1.13 -->
 ## 2026-12-21T11:17:14+01:00 · Version 0.1.13 · Strukturierte Detailansicht mit hervorgehobener Wiedergabe
 

@@ -25,7 +25,7 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 
 ## 3. Umsetzung und Versionierung
 
-Aktueller Nutzerauftrag: fünf [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) mit je eigenem lokalen Commit; keine Zwischenrückfragen, Nutzer prüft den Gesamtstand am Ende. CEC ausdrücklich zurückgestellt. Keine Poster-/Coverintegration aus diesem Auftrag ableiten.
+Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit je eigenem lokalen Commit umgesetzt; Gesamtstand auf dem Pi aktiviert, gemeinsame Nutzersichtprüfung offen. CEC ausdrücklich zurückgestellt. Keine Poster-/Coverintegration aus diesem Auftrag ableiten.
 
 1. Eine zusammenhängende beauftragte Änderung umsetzen und betroffene Dokumentation gleichzeitig pflegen. Vorhandene Lösungen und Konventionen bevorzugen.
 2. Die Projektversion ausschließlich in [version.md](version.md) festlegen. Andere Dokumente verlinken den aktuellen Stand; Timeline und Testprotokolle halten die zum Ereignis gehörende konkrete Version dauerhaft fest.

@@ -52,7 +52,7 @@ Fachliche Details und Test-IDs stehen in [PowerManager](docs/POWER_MANAGER.md), 
 
 ## Nächste Schritte und spätere Vorhaben
 
-Nutzerpriorität vom 21.12.2026: Die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) werden als getrennte Versionen und lokale Commits umgesetzt; Sichtprüfung nach Abschluss. CEC ist ausdrücklich zurückgestellt und blockiert die GUI-Arbeit nicht. M4 bleibt bis zu seinen vollständigen Abnahmekriterien offen.
+Nutzerpriorität vom 21.12.2026: Die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind als getrennte Versionen und lokale Commits umgesetzt; Gesamtstand auf dem Pi aktiviert, gemeinsame Nutzersichtprüfung offen. CEC ist ausdrücklich zurückgestellt und blockiert die GUI-Arbeit nicht. M4 bleibt bis zu seinen vollständigen Abnahmekriterien offen.
 
 Aktueller Nutzerauftrag: [manuelles Ausschalten im Menü und aktuelle LAN-/WLAN-Adressen neben der Version](docs/MENU_SYSTEM.md). Implementierung, native Prüfung und Aktivierung sind nachgewiesen; Nutzer bestätigt eingerichtete Systemberechtigung, funktionierendes Ausschalten und IP-Anzeige. Neuer Boot mit aktiver geprüfter App und begrenzter Ausschaltfreigabe ist nachgewiesen; [Prüfplan](docs/TEST_PLAN.md#35-menü-ausschalten-und-netzwerkadressen). Dies schließt weder M4 noch den automatischen Full-Shutdown-Modus ab. CEC-Live-Diagnose bleibt offen; WLAN-SSH ohne LAN am Monitor ist inzwischen nachgewiesen. Der 45-Minuten-WLAN-Stream am TV ist ein H4-Teilnachweis mit anfänglichen Aussetzern.
 

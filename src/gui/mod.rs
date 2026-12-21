@@ -216,7 +216,7 @@ pub fn run(options: Options) -> Result<(), String> {
     );
     window.set_status_text(
         if keyboard.is_some() {
-            "Pfeiltasten wählen einen Titel. Enter startet das Testvideo."
+            "Lokale Testvideos bereit."
         } else {
             "Bitte eine USB-Tastatur anschließen."
         }
@@ -308,9 +308,7 @@ pub fn run(options: Options) -> Result<(), String> {
                 keyboard_retry = Instant::now();
                 if let Ok(device) = keyboard::Keyboard::open(None) {
                     keyboard = Some(device);
-                    window.set_status_text(
-                        "Pfeiltasten wählen einen Titel. Enter startet das Testvideo.".into(),
-                    );
+                    window.set_status_text("Lokale Testvideos bereit.".into());
                     eprintln!("JELLYBOX_INPUT connected=true");
                 }
             }
@@ -318,9 +316,7 @@ pub fn run(options: Options) -> Result<(), String> {
             if let Some(status) = cec.status_change() {
                 window.set_input_status(status.into());
                 if keyboard.is_none() && cec.connected() {
-                    window.set_status_text(
-                        "Pfeiltasten wählen einen Titel. OK startet das Testvideo.".into(),
-                    );
+                    window.set_status_text("Lokale Testvideos bereit.".into());
                 }
             }
             if let Some(session) = &mut active {
@@ -718,6 +714,7 @@ mod tests {
         window.set_local_system_start(3);
         window.set_selected_name("JellyBox ausschalten".into());
         window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
+        window.set_status_text("Lokale Testvideos bereit.".into());
         window.set_audio_status("Bildtest ohne Ton".into());
         window.set_jellyfin_heading("Jellyfin verbunden".into());
         window.set_jellyfin_path("Einstellungen › Verbindung und Konto".into());
@@ -743,6 +740,8 @@ mod tests {
                 "list-actions",
                 "detail-resume",
                 "detail-unknown",
+                "loading",
+                "error",
             ] {
                 let list = mode.starts_with("list-");
                 window.set_jellyfin_list_page(list);
@@ -848,6 +847,40 @@ mod tests {
                     };
                     window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
                     window.set_jellyfin_selected(if resume { 1 } else { 0 });
+                }
+                window.set_jellyfin_error(mode == "error");
+                window.set_jellyfin_help(
+                    if detail {
+                        "←/→ Auswählen · OK/Enter Bestätigen · Zurück/Esc Titelliste"
+                    } else {
+                        "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Lokale Videos"
+                    }
+                    .into(),
+                );
+                if mode == "loading" || mode == "error" {
+                    window.set_jellyfin_heading(
+                        if mode == "loading" {
+                            "Bibliothek laden"
+                        } else {
+                            "Verbindung fehlgeschlagen"
+                        }
+                        .into(),
+                    );
+                    window.set_jellyfin_path("Bibliotheken › Filme".into());
+                    window.set_jellyfin_body(if mode == "loading" { "Bitte warten." } else { "Jellyfin ist nicht erreichbar. Netzwerk und Server prüfen und erneut versuchen." }.into());
+                    window.set_jellyfin_actions(ModelRc::new(VecModel::from(
+                        if mode == "loading" {
+                            vec!["Abbrechen".into(), "JellyBox ausschalten".into()]
+                        } else {
+                            vec![
+                                "Erneut versuchen".into(),
+                                "Server suchen".into(),
+                                "Lokale Testvideos".into(),
+                                "JellyBox ausschalten".into(),
+                            ]
+                        },
+                    )));
+                    window.set_jellyfin_selected(0);
                 }
                 window.set_jellyfin_visible(mode != "local");
                 window.set_shutdown_visible(mode == "confirmation");

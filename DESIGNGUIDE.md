@@ -27,6 +27,8 @@ Die aktuelle Listenansicht zeigt bis zu sechs Bibliotheks- oder Titelzeilen und 
 
 Die aktuelle Titeldetailseite verwendet eine eigene Informationskarte für Dauer, gespeicherte Position und Fortschritt. Bei fehlender Dauer erscheint „Unbekannt“ ohne Fortschrittsbalken. Fortsetzen beziehungsweise Abspielen bleibt als primäre Aktion mintfarben, auch wenn eine andere Aktion ausgewählt ist. Der weiße Rahmen markiert die Auswahl in der horizontalen Aktionsreihe.
 
+Die aktuellen Bedienhinweise verwenden durchgehend „Auswählen“, „Bestätigen“ und „Zurück/Esc“ mit dem konkreten Rücksprungziel. Ladeansichten nennen den laufenden Schritt und „Bitte warten“. Fehler erhalten eine verständliche Überschrift und Hinweistext in der Fehlerfarbe; die normale Folgeseite entfernt diese Kennzeichnung wieder. Farbe ersetzt den Fehlertext nicht.
+
 Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwerte für eine logische Zeichenfläche von **1920 × 1080**. Koordinaten beginnen links oben. Wichtiger als einzelne Pixel sind die durchgehenden Kanten, die vier sichtbaren Karten und der freie Platz für den Fokusrahmen.
 
 | Element | Position und Größe in logischen Pixeln | Verhalten |

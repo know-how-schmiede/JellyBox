@@ -27,6 +27,19 @@ enum Task {
     Detail(String),
     Prepare(Item, u64),
 }
+impl Task {
+    fn heading(&self) -> &'static str {
+        match self {
+            Self::Discover => "Server suchen",
+            Self::Probe(_) => "Verbindung herstellen",
+            Self::Login(_) => "Anmeldung vorbereiten",
+            Self::Logout(_) => "Abmelden",
+            Self::Browse(..) => "Bibliothek laden",
+            Self::Detail(_) => "Titeldetails laden",
+            Self::Prepare(..) => "Wiedergabe vorbereiten",
+        }
+    }
+}
 enum Event {
     Servers(Vec<Discovered>),
     Ready(ServerInfo, bool),
@@ -79,6 +92,7 @@ pub struct Connector {
     reports: Vec<crate::jellyfin::Reporter>,
     shutdown_requested: bool,
     connection_text: Option<String>,
+    error: bool,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -237,11 +251,13 @@ impl Connector {
             reports: vec![],
             shutdown_requested: false,
             connection_text: None,
+            error: false,
         }
     }
     fn content(&mut self, page: Page, title: &str, body: String, labels: Vec<String>) {
         eprintln!("JELLYBOX_PAGE page={page:?} actions={}", labels.len());
         self.page = page;
+        self.error = false;
         self.title = title.into();
         self.body = body;
         self.code.clear();
@@ -255,8 +271,8 @@ impl Connector {
         }
         self.content(
             Page::Busy,
-            "Jellyfin laden",
-            "Bitte warten. Escape bricht ab; die Oberfläche bleibt bedienbar.".into(),
+            task.heading(),
+            "Bitte warten.".into(),
             vec!["Abbrechen".into()],
         );
         if let Some(job) = &self.job {
@@ -363,7 +379,7 @@ impl Connector {
                 );
             }
             Event::Code(code) => {
-                self.content(Page::Code,"Anmeldung bestätigen","In einem bereits angemeldeten Jellyfin-Client:\nEinstellungen → Quick Connect öffnen und diesen Code bestätigen.\nEscape bricht ab.".into(),vec!["Abbrechen".into(),"Neuen Code anfordern".into()]);
+                self.content(Page::Code,"Anmeldung bestätigen","In einem bereits angemeldeten Jellyfin-Client:\nEinstellungen → Quick Connect öffnen und diesen Code bestätigen.".into(),vec!["Abbrechen".into(),"Neuen Code anfordern".into()]);
                 self.code = code;
             }
             Event::Connected(connection) => {
@@ -378,7 +394,7 @@ impl Connector {
                 } else {
                     names.join(" · ")
                 };
-                let text=format!("{}\nAngemeldet als {}\n\nBibliotheken: {}\n\nDie Anmeldung bleibt nach einem Neustart erhalten.",connection.info.server_name,connection.user.name,libraries);
+                let text=format!("{}\nAngemeldet als {}\n\nBibliotheken: {}\n\nSitzung auf diesem Gerät gespeichert.",connection.info.server_name,connection.user.name,libraries);
                 self.libraries = connection.libraries.clone();
                 self.url = connection.session.server.clone();
                 self.connection_text = Some(text);
@@ -413,7 +429,7 @@ impl Connector {
                 eprintln!("JELLYBOX_SERVER request_failed=true");
                 self.content(
                     Page::Error,
-                    "Verbindung prüfen",
+                    "Verbindung fehlgeschlagen",
                     error.to_string(),
                     vec![
                         "Erneut versuchen".into(),
@@ -421,6 +437,7 @@ impl Connector {
                         "Lokale Testvideos".into(),
                     ],
                 );
+                self.error = true;
             }
         }
     }
@@ -505,7 +522,7 @@ impl Connector {
             if self.libraries.is_empty() {
                 "Für dieses Konto sind keine Bibliotheken freigegeben. Verbindung und Konto bleiben erreichbar."
             } else {
-                "Filme oder Serien auswählen. Zurück öffnet Verbindung und Konto."
+                "Filme oder Serien auswählen."
             }.into(),
             labels,
         );
@@ -542,7 +559,7 @@ impl Connector {
             "Keine unterstützten Videoinhalte in diesem Ordner.".into()
         } else {
             format!(
-                "Titel {}–{} von {} · Enter öffnet die Auswahl",
+                "Titel {}–{} von {}",
                 start + 1,
                 start + self.items.len(),
                 self.total
@@ -599,6 +616,7 @@ impl Connector {
             "Zurück zur Titelliste".into(),
         ]);
         self.content(Page::Detail, &title, body, labels);
+        self.error = message.is_some();
     }
     fn select_detail(&mut self) {
         let Some(item) = self.detail.clone() else {
@@ -677,6 +695,18 @@ impl Connector {
             _ => "Jellyfin".into(),
         }
     }
+    fn help(&self) -> &'static str {
+        match self.page {
+            Page::Busy => "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Abbrechen",
+            Page::Detail => "←/→ Auswählen · OK/Enter Bestätigen · Zurück/Esc Titelliste",
+            Page::Libraries => "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Konto",
+            Page::Items => "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Eine Ebene zurück",
+            Page::Error if !self.folders.is_empty() => {
+                "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Titelliste"
+            }
+            _ => "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Lokale Videos",
+        }
+    }
     fn detail_metadata(&self) -> (String, String, Option<f32>) {
         let Some(item) = self.detail.as_ref().filter(|_| self.page == Page::Detail) else {
             return (String::new(), String::new(), None);
@@ -740,6 +770,8 @@ impl Connector {
         window.set_detail_progress_known(progress.is_some());
         window.set_detail_progress(progress.unwrap_or(0.0));
         window.set_jellyfin_primary_index(if self.page == Page::Detail { 0 } else { -1 });
+        window.set_jellyfin_help(self.help().into());
+        window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
         let labels: Vec<SharedString> = self
@@ -898,5 +930,19 @@ mod tests {
             connector.detail_metadata(),
             (String::new(), String::new(), None)
         );
+    }
+    #[test]
+    fn failures_are_distinct_and_navigation_clears_the_alert() {
+        let mut connector = connected(vec![]);
+        connector.event(Event::Failed(Error::Network));
+        assert!(connector.error);
+        assert_eq!(connector.page, Page::Error);
+        assert_eq!(connector.labels[0], "Erneut versuchen");
+        connector.show_libraries();
+        assert!(!connector.error);
+        assert!(connector.help().ends_with("Konto"));
+        connector.page = Page::Detail;
+        assert!(connector.help().starts_with("←/→"));
+        assert!(connector.job.is_none());
     }
 }
