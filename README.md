@@ -16,6 +16,11 @@ Für den TV-Test sind drei unterschiedliche Dateien als „Testvideo 1–3“ au
 
 ## Vorschau der TV-Oberfläche
 
+Der nächste Verteilungstest baut den aktuellen Main-Stand als vollständiges SD-Image
+mit JellyBox und Autostart auf GitHub. [Image-Build und Release-Ablauf](docs/IMAGE_BUILD.md),
+[Installation auf einem zweiten Pi](docs/IMAGE_INSTALL.md). Buildprüfung und tatsächlicher
+erster Gerätestart werden getrennt im [Prüfplan](docs/TEST_PLAN.md#39-github-client-image) erfasst.
+
 ![JellyBox-Startseite mit Nordlicht, der markierten Aktion Fortsetzen und den Reihen Weiterschauen und Neu hinzugefügt](assets/jellybox-ui.png)
 
 Der Entwurf zeigt die Auswahl mit der TV-Fernbedienung. Der weiße Rahmen markiert die Aktion, die OK auslöst. Die mintfarbenen Balken zeigen, wie weit die Filme bereits abgespielt wurden. Die Titel sind fiktive Beispiele.

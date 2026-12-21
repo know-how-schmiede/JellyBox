@@ -8,6 +8,13 @@ Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
+**Aktuelle Nutzerpriorität:** Vor weiterer Anwendungsentwicklung das vollständige
+SD-Image aus `main` auf GitHub bauen und als Testrelease herunterladen. Manueller
+Action-Start und Build bei Release-Veröffentlichung sind der erste Umfang;
+automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
+[Image-Ablauf](docs/IMAGE_BUILD.md) zieht den Verteilungstest vor, ohne M4 oder M5
+vorzeitig abzunehmen. Zweiter Pi einschließlich Erststart und Neustart bleibt offen.
+
 - **Dokumentiert:** Konzept vorhanden und dokumentarisch geprüft; noch kein Funktionsnachweis.
 - **Offen:** Umsetzung oder zugehörige Prüfung fehlt.
 - **Abgenommen:** Abschlusskriterien mit Ergebnissen belegt; Geräte-/Nutzerabnahmen ausdrücklich erfasst.

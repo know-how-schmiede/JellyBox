@@ -141,7 +141,7 @@ Ein neues benanntes Änderungspaket erhöht standardmäßig Patch, bewusst mit M
 
 Der Timeline-Eintrag wird von Codex mit dem tatsächlichen Änderungstext versorgt und im gemeinsamen Ablauf automatisch angelegt beziehungsweise aktualisiert. Er enthält mindestens Datum/Uhrzeit mit Zeitzone, konkrete Projektversion, Änderungen mit Grund, Git-/Quellstand, Prüfungen, Übertragungs-/Installationsstatus, Rückkehrversuch und offene Nachtests. Hostnamen, Adressen und Zugangsdaten durch eine unkritische Zielkennung ersetzen. Automatische Nummerierung ersetzt keine inhaltlich korrekte Änderungsbeschreibung.
 
-Die gebaute Anwendung übernimmt den aus `version.md` synchronisierten und geprüften Cargo-Wert mit `env!("CARGO_PKG_VERSION")` in eine gemeinsame Versionskonstante. `jellybox --version`, Startprotokoll und später die Diagnose-/Infoansicht verwenden diese Konstante; sichtbare Darstellung: `JellyBox – Version <Projektversion>`. Die Binärdatei muss ihre gebaute Version auch ohne Repository melden. Pakete und Images verwenden dieselbe Projektversion plus nachvollziehbare Buildkennung. Die installierte Version wird nach jedem Update aus dem tatsächlich laufenden Programm überprüft; eine lokale Versionsänderung allein ist kein Installationsnachweis. Git-Tags und Release-Publikation sollen künftig im Main-Workflow aus Abschnitt 7 erfolgen; derzeit noch nicht implementiert.
+Die gebaute Anwendung übernimmt den aus `version.md` synchronisierten und geprüften Cargo-Wert mit `env!("CARGO_PKG_VERSION")` in eine gemeinsame Versionskonstante. `jellybox --version`, Startprotokoll und später die Diagnose-/Infoansicht verwenden diese Konstante; sichtbare Darstellung: `JellyBox – Version <Projektversion>`. Die Binärdatei muss ihre gebaute Version auch ohne Repository melden. Pakete und Images verwenden dieselbe Projektversion plus nachvollziehbare Buildkennung. Die installierte Version wird nach jedem Update aus dem tatsächlich laufenden Programm überprüft; eine lokale Versionsänderung allein ist kein Installationsnachweis. Git-Tags und Release-Publikation des ersten vollständigen SD-Images erfolgen im Ablauf aus Abschnitt 7; tatsächliche Ausführungsnachweise im Prüfplan.
 
 ## 5. Frühe Images und spätere Tests
 
@@ -153,7 +153,7 @@ Lokal bleiben die vier letzten erfolgreichen Testimages erhalten; ein erfolgreic
 
 Ein Entwicklungsimage muss den SSH-Dienst bereitstellen und die gerätespezifische Zugangseinrichtung ermöglichen. Benutzer, freigegebener öffentlicher Schlüssel und Netzwerk werden bei der Geräteinbetriebnahme gesetzt; keine privaten Schlüssel, universellen Passwörter oder gemeinsamen SSH-Hostschlüssel in das generische Image aufnehmen. Erstinstallation und Wiederherstellung per Image bleiben vom laufenden SSH-Anwendungsupdate getrennt. A/B-Systemupdates mit Bootprüfung sind eine spätere eigene Entscheidung vor dem endgültigen Partitionslayout.
 
-LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockieren M0–M5 nicht. MakerLab-InfoBox bleibt außerhalb dieses Projekts. Image-Werkzeuge und Branch-Testworkflow sind lokal implementiert; Main-Release-Workflow bleibt offen. Der [M1-Installer](M1.md#autostart-und-updates) bietet geprüfte Vorschau, geschützte Aktivierung und Rückkehr für den Benutzerdienst; kein allgemeines OS-Updateverfahren. Verbindung und Quellmanifeste bleiben lokal.
+LXC-Tests und Windows-Anwendungslaufzeittests werden nicht aufgebaut und blockieren M0–M5 nicht. MakerLab-InfoBox bleibt außerhalb dieses Projekts. Grundsystem-Werkzeuge bleiben erhalten; der neue Client-Image-Workflow ergänzt manuelle Main-Builds und Release-Downloads. Der [M1-Installer](M1.md#autostart-und-updates) bietet geprüfte Vorschau, geschützte Aktivierung und Rückkehr für den Benutzerdienst; kein allgemeines OS-Updateverfahren. Verbindung und Quellmanifeste bleiben lokal.
 
 ## 6. Offene Einrichtung und Abnahme
 
@@ -167,7 +167,7 @@ Die Nutzerpriorität stellt [WLAN und M2/Jellyfin](M2.md) vor die verbleibende C
 
 ## 7. Branches und automatische Releases
 
-**Image-Build und Branch-Testworkflow lokal implementiert; Main-Release-Workflow noch offen.** Die Entwicklung läuft auf `dev`; die vereinbarte lokale Umbenennung, reguläre Übernahme des ersten GUI-Commits nach `main` und Rückkehr auf `dev` sind ausgeführt. Die vorhandenen Pi-Nachweise bleiben von vollständigen Image-/Release-Abnahmen getrennt. Stand des Images: [IMAGE_BUILD.md](IMAGE_BUILD.md).
+**Vollständiger Client-Image-Workflow in Prüfung; Grundsystem-Workflow getrennt erhalten.** Die Entwicklung läuft auf `dev`; die vereinbarte lokale Umbenennung, reguläre Übernahme des ersten GUI-Commits nach `main` und Rückkehr auf `dev` sind ausgeführt. Die vorhandenen Pi-Nachweise bleiben von vollständigen Image-/Release-Abnahmen getrennt. Stand des Images: [IMAGE_BUILD.md](IMAGE_BUILD.md).
 
 ### Vereinbarter Wechsel auf dev
 
@@ -196,6 +196,19 @@ Der Testworkflow unterstützt während des Übergangs beide Namen `feature/raspi
 4. Den geprüften Entwicklungsstand gemäß [vereinbartem Wechsel auf dev](#vereinbarter-wechsel-auf-dev) nach `main` übernehmen. `main` wird weder zurückgesetzt noch durch Force-Push oder Branch-Umbenennung ersetzt. Die Main-Release-Automatik bleibt bis zu ihrer eigenen Implementierung und Prüfung offen.
 
 ### Releases für relevante Main-Änderungen
+
+**Aktueller erster Umfang nach Nutzerauftrag:**
+`release: published` und `workflow_dispatch` auf `main`, außerdem prüfende Pull
+Requests ohne Veröffentlichung. Anleitung und Grenzen im [Image-Build](IMAGE_BUILD.md).
+App-Prüfungen laufen dafür zusätzlich auf einem nativen ARM64-GitHub-Runner in
+Debian Trixie; das ersetzt keinen Pi-Hardwaretest und ändert den bestätigten
+Entwicklungs-Pi nicht. Alle Jobs bauen denselben zuvor festgehaltenen Commit.
+Nach einem fehlgeschlagenen Upload nur den ursprünglichen Publish-Job wiederholen;
+vorhandene Tags/Assets werden nicht ersetzt. Nach erfolgreicher regulärer PR-Übernahme
+bleibt `dev` der Entwicklungsbranch und wird per Fast-forward an Main angeglichen.
+
+**Späterer Zielablauf, noch nicht implementiert: automatische Tags bei Main-Pushes.**
+Die folgenden Kriterien beschreiben diesen weiteren Ausbau:
 
 - GitHub Actions soll bei `push` auf `main` zunächst die Änderungen des gesamten Pushes klassifizieren. Reine Dokumentationsänderungen überspringen Image-Build, Tag und Release-Veröffentlichung; Dokumentationsprüfungen dürfen weiterhin laufen. Release-relevant sind Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren. Gemischte Pushes mit solchen Änderungen durchlaufen den Release-Ablauf und erzeugen ein Release für den auslösenden Endcommit. Grundlage für den Trigger: [GitHub-Workflow-Ereignisse](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#push).
 - Als reine Dokumentation Änderungen an Markdown-Dateien im Projektstamm und unter `docs/` ausnehmen, einschließlich `version.md` und Timeline; zusätzlich reine PNG-/JPG-/JPEG-/WebP-Anleitungsbilder ausschließlich unter `docs/screenshots/`. Der Branch-Filter implementiert diese Einteilung seit 0.0.7. Ein allgemeines Muster wie `docs/**` darf keine dort abgelegten ausführbaren Werkzeuge ausblenden. Laufzeitressourcen und Workflow-Dateien sind keine Dokumentationsausnahme. Neue oder unbekannte Dateipfade bleiben release-relevant, bis ihre Rolle geklärt ist. Die Einteilung muss auch Hinzufügungen, Löschungen und Umbenennungen sowie den gesamten Push-Vergleich berücksichtigen; bei nicht ermittelbarem Vergleich abbrechen statt fälschlich als Dokumentation einzustufen.

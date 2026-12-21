@@ -1,0 +1,121 @@
+name: JellyBox SD image and release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'ui/**'
+      - 'assets/**'
+      - 'Cargo.*'
+      - 'build.rs'
+      - '.cargo/**'
+      - '.github/workflows/**'
+      - 'tools/**'
+      - 'tests/**'
+      - 'image/**'
+      - 'packaging/**'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-24.04
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+      version: ${{ steps.source.outputs.version }}
+      publish: ${{ steps.source.outputs.publish }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Pin and validate source
+        id: source
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: python3 tools/release_image.py resolve
+
+  client:
+    needs: source
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+      - name: Build and test ARM64 client on Debian Trixie
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            debian:trixie-20261218-slim bash tools/ci_client_bundle.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: client-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/client.tar.gz
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+
+  image:
+    needs: [source, client]
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: client-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/download
+      - name: Install image build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y xz-utils e2fsprogs util-linux
+          mkdir -p .build/client
+          tar -xzf .build/download/client.tar.gz -C .build/client
+      - name: Assemble and verify complete image
+        run: |
+          sudo env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0="$PWD" \
+            python3 tools/build_client_image.py --bundle .build/client --output .build/sd-image
+          cd .build/sd-image
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sd-image-${{ github.run_id }}
+          path: .build/sd-image/*
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
+
+  publish:
+    needs: [source, image]
+    if: github.event_name != 'pull_request' && needs.source.outputs.publish == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-${{ needs.source.outputs.version }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: ${{ needs.source.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sd-image-${{ github.run_id }}
+          path: .build/sd-image
+      - name: Publish verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release_image.py publish --directory .build/sd-image

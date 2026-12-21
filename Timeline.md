@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:github-client-image version=0.1.18 -->
+## 2026-12-21T15:04:19+01:00 · Version 0.1.18 · Vollstaendiges SD-Image und GitHub-Release-Build
+
+- **Änderung:** Vollstaendiges SD-Image und GitHub-Release-Build
+- **Quellstand:** Entwicklungsstand mit bestaetigter GUI und CEC; Image-Ablauf in Vorbereitung
+- **Prüfungen:** Noch offen: lokale Werkzeugtests und echter GitHub-Build
+- **Übertragung/Installation:** Keine Aenderung am laufenden Pi; neues Image fuer einen zweiten Pi
+- **Offene Nachtests:** GitHub-Release, Downloadpruefung und erster Start auf zweitem Pi
+
+<!-- /jellybox-change:github-client-image -->
+
 <!-- jellybox-change:cec-tv-routing version=0.1.17 -->
 ## 2026-12-21T14:24:06+01:00 · Version 0.1.17 · CEC-Fernbedienung am aktiven TV-Anschluss anbinden
 

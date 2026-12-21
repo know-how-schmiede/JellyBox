@@ -728,4 +728,20 @@ Pi nativ: Format/Clippy ohne und mit GUI; 36 Core-/ 80 reguläre GUI-Rusttests b
 
 Nutzer bestätigt grundlegende Fernsteuerung nach einmaliger Quellenanmeldung bereits am Ausgangsstand 0.1.16; diese Tastenzuordnung bleibt erhalten. Neue App-Anmeldung und Menü-Neuverbindung des 0.1.17-Artefakts maschinell am TV geprüft, keine neue physische Detail-Tastenserie oder OS-Neustartabnahme behauptet. Vollständige CEC01–CEC07/P2-, TV-Wake-/Standby-, Quellenwechsel-/Hotplug- und A/V-Nachtests bleiben getrennt offen; weitere Bedienverbesserungen auf Nutzerwunsch später.
 
+## 39. GitHub-Client-Image
+
+Auftrag vom 21.12.2026, eigenständiger Prüfstand 0.1.18: vollständiges SD-Image
+aus `main`, herunterladbar am Release, vor weiterer App-Entwicklung. Manueller
+Action-Start ausdrücklich zugelassen. Getesteter Anwendungsstand 0.1.17 bleibt
+am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
+
+| Prüfung | Stand |
+| --- | --- |
+| REL01 / Quelle und Version | Version/Cargo/Timeline gemeinsam vorbereitet; Main-/Tag-Validierung und feste Commitweitergabe implementiert. Tatsächlicher PR/Merge und Main-Build noch offen |
+| REL02 / Image | Vollständiger Client statt Bootstrap, feste verifizierte OS-Basis, native ARM64-Prüfungen und Chroot-Prüfung implementiert; echter Image-Lauf noch offen |
+| REL03 / Veröffentlichung | Release-published und manueller Main-Start implementiert; Veröffentlichung nach erfolgreichen Jobs, ohne Tag-/Assetersatz. Tatsächlicher Download noch offen |
+| DEV10 / Neues Gerät | Imager-Benutzer/Netzwerk, neuer privater Jellyfin-Zustand und einmaliger Benutzer-Autostart vorbereitet. Zweiter Pi, Boot, Neustart, Bild, Ton und CEC noch offen |
+| Lokale Werkzeugtests | Neue Validierungstests bestanden; Gesamtlauf unter Windows durch bestehende Unix-Rechte-/Symlinkfälle eingeschränkt. Linux-Lauf folgt vor Merge |
+| Grenzen | Kein SD-Schreiben, kein Reboot oder Dienstwechsel des vorhandenen Pi. Keine neue H1/H2/H4/H5/H7-, M4-/M5- oder Full-Shutdown-Abnahme |
+
 Der Diagnoseversuch im Monitor-Modus scheiterte an den dafür benötigten zusätzlichen Rechten; normaler Follower-Empfang funktionierte ohne Rechteänderung. Ein erster noch nicht aktivierter nativer Prüflauf wurde für die endgültige Statusbeschriftung gezielt beendet; der endgültige Stand wurde vollständig neu geprüft. Erfolgreicher Source-Sendeaufruf, vorhandenes Eingabegerät und echte empfangene Tasten sind getrennte Nachweise. Beim Videolauf bleiben die bekannten V4L2-/ALSA-Startwarnungen von einer hörbaren Tonabnahme getrennt; die Audiokonfiguration wurde nicht verändert.

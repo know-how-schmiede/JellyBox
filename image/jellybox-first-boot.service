@@ -1,0 +1,16 @@
+[Unit]
+Description=Configure JellyBox for the Raspberry Pi Imager user
+After=cloud-final.service systemd-user-sessions.service
+Wants=cloud-final.service
+ConditionPathExists=!/var/lib/jellybox/ready
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/lib/jellybox/jellybox-first-boot.py
+Restart=on-failure
+RestartSec=15
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

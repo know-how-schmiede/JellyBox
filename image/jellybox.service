@@ -1,0 +1,21 @@
+[Unit]
+Description=JellyBox TV client
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=20
+ExecStart=/usr/bin/python3 /usr/lib/jellybox/jellybox_session.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=10
+KillMode=control-group
+NoNewPrivileges=true
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=jellybox
+
+[Install]
+WantedBy=default.target
