@@ -43,7 +43,7 @@ struct Job {
     cancel: Arc<AtomicBool>,
     receiver: mpsc::Receiver<Event>,
 }
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Page {
     Busy,
     Servers,
@@ -78,6 +78,7 @@ pub struct Connector {
     playback: Option<Playback>,
     reports: Vec<crate::jellyfin::Reporter>,
     shutdown_requested: bool,
+    connection_text: Option<String>,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -195,14 +196,24 @@ fn work(
 }
 impl Connector {
     pub fn new(url: Option<String>, path: PathBuf) -> Self {
-        let store = Store::new(path);
-        let chosen = store
+        let mut connector = Self::idle(path);
+        let chosen = connector
+            .store
             .load()
             .ok()
             .flatten()
             .map(|session| session.server)
             .or(url);
-        let mut connector = Self {
+        if let Some(url) = chosen {
+            connector.url = url.clone();
+            connector.start(Task::Probe(url));
+        } else {
+            connector.start(Task::Discover);
+        }
+        connector
+    }
+    fn idle(path: PathBuf) -> Self {
+        Self {
             visible: true,
             page: Page::Busy,
             title: String::new(),
@@ -213,7 +224,7 @@ impl Connector {
             servers: vec![],
             url: String::new(),
             quick_enabled: false,
-            store,
+            store: Store::new(path),
             job: None,
             pending: None,
             dirty: true,
@@ -225,16 +236,11 @@ impl Connector {
             playback: None,
             reports: vec![],
             shutdown_requested: false,
-        };
-        if let Some(url) = chosen {
-            connector.url = url.clone();
-            connector.start(Task::Probe(url));
-        } else {
-            connector.start(Task::Discover);
+            connection_text: None,
         }
-        connector
     }
     fn content(&mut self, page: Page, title: &str, body: String, labels: Vec<String>) {
+        eprintln!("JELLYBOX_PAGE page={page:?} actions={}", labels.len());
         self.page = page;
         self.title = title.into();
         self.body = body;
@@ -244,6 +250,9 @@ impl Connector {
         self.dirty = true;
     }
     fn start(&mut self, task: Task) {
+        if matches!(&task, Task::Probe(_) | Task::Login(_) | Task::Logout(_)) {
+            self.connection_text = None;
+        }
         self.content(
             Page::Busy,
             "Jellyfin laden",
@@ -290,7 +299,9 @@ impl Connector {
     }
     pub fn show(&mut self) {
         self.visible = true;
-        if self.url.is_empty() {
+        if self.connection_text.is_some() {
+            self.show_connection();
+        } else if self.url.is_empty() {
             self.start(Task::Discover);
         } else {
             self.start(Task::Probe(self.url.clone()));
@@ -370,17 +381,10 @@ impl Connector {
                 let text=format!("{}\nAngemeldet als {}\n\nBibliotheken: {}\n\nDie Anmeldung bleibt nach einem Neustart erhalten.",connection.info.server_name,connection.user.name,libraries);
                 self.libraries = connection.libraries.clone();
                 self.url = connection.session.server.clone();
-                self.content(
-                    Page::Connected,
-                    "Jellyfin verbunden",
-                    text,
-                    vec![
-                        "Bibliotheken öffnen".into(),
-                        "Verbindung aktualisieren".into(),
-                        "Abmelden".into(),
-                        "Lokale Testvideos".into(),
-                    ],
-                );
+                self.connection_text = Some(text);
+                self.folders.clear();
+                self.items.clear();
+                self.show_libraries();
                 eprintln!(
                     "JELLYBOX_SERVER connected=true libraries={}",
                     connection.libraries.len()
@@ -400,7 +404,11 @@ impl Connector {
                 self.visible = false;
                 self.dirty = true;
             }
-            Event::SignedOut => self.start(Task::Probe(self.url.clone())),
+            Event::SignedOut => {
+                self.connection_text = None;
+                self.libraries.clear();
+                self.start(Task::Probe(self.url.clone()));
+            }
             Event::Failed(error) => {
                 eprintln!("JELLYBOX_SERVER request_failed=true");
                 self.content(
@@ -484,12 +492,29 @@ impl Connector {
     }
     fn show_libraries(&mut self) {
         let mut labels: Vec<_> = self.libraries.iter().map(|l| l.name.clone()).collect();
-        labels.push("Zurück zur Verbindung".into());
+        labels.push("Verbindung und Konto".into());
         self.content(
             Page::Libraries,
             "Bibliotheken",
-            "Filme oder Serien auswählen. Escape geht zurück.".into(),
+            if self.libraries.is_empty() {
+                "Für dieses Konto sind keine Bibliotheken freigegeben. Verbindung und Konto bleiben erreichbar."
+            } else {
+                "Filme oder Serien auswählen. Zurück öffnet Verbindung und Konto."
+            }.into(),
             labels,
+        );
+    }
+    fn show_connection(&mut self) {
+        self.content(
+            Page::Connected,
+            "Verbindung und Konto",
+            self.connection_text.clone().unwrap_or_default(),
+            vec![
+                "Bibliotheken öffnen".into(),
+                "Verbindung aktualisieren".into(),
+                "Abmelden".into(),
+                "Lokale Testvideos".into(),
+            ],
         );
     }
     fn load_folder(&mut self) {
@@ -664,5 +689,63 @@ impl Drop for Connector {
             job.cancel.store(true, Ordering::Relaxed);
             let _ = job.handle.join();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::jellyfin::User;
+    fn connected(libraries: Vec<Library>) -> Connector {
+        let mut connector =
+            Connector::idle(PathBuf::from("/nonexistent-jellybox-ui-test/session.json"));
+        let session: Session = serde_json::from_value(serde_json::json!({
+            "schema":1,"server":"http://example.test/","server_id":"synthetic-server",
+            "device_id":"synthetic-device","user_id":"synthetic-user","user_name":"Testkonto","token":"synthetic-token"
+        })).unwrap();
+        connector.event(Event::Connected(Box::new(Connection {
+            info: ServerInfo {
+                id: "synthetic-server".into(),
+                server_name: "Testserver".into(),
+                version: "test".into(),
+                product_name: "Jellyfin".into(),
+            },
+            user: User {
+                id: "synthetic-user".into(),
+                name: "Testkonto".into(),
+            },
+            session,
+            libraries,
+        })));
+        connector
+    }
+    #[test]
+    fn successful_connection_opens_libraries_and_back_keeps_account_controls_reachable() {
+        let mut connector = connected(vec![Library {
+            id: "aa".into(),
+            name: "Filme".into(),
+        }]);
+        assert_eq!(connector.page, Page::Libraries);
+        assert_eq!(connector.selected, 0);
+        assert_eq!(connector.labels[0], "Filme");
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Connected);
+        assert!(connector.labels.iter().any(|label| label == "Abmelden"));
+        assert!(connector.job.is_none());
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Libraries);
+    }
+    #[test]
+    fn an_empty_library_list_still_has_connection_controls_and_shutdown() {
+        let mut connector = connected(vec![]);
+        assert_eq!(connector.page, Page::Libraries);
+        assert_eq!(connector.labels, vec!["Verbindung und Konto"]);
+        connector.action(Action::Down);
+        connector.action(Action::Select);
+        assert!(connector.take_shutdown_request());
+        connector.action(Action::Up);
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Connected);
+        assert!(connector.job.is_none());
     }
 }
