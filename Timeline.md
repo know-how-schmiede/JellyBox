@@ -6,10 +6,10 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 ## 2026-12-21T15:04:19+01:00 · Version 0.1.18 · Vollstaendiges SD-Image und GitHub-Release-Build
 
 - **Änderung:** Vollstaendiges SD-Image und GitHub-Release-Build
-- **Quellstand:** Basis 327e7ca (getestete App 0.1.17); erster Image-Commit 6e683b6, PR #3 nach main; weitere Korrekturen im selben offenen Paket
-- **Prüfungen:** 59 Linux-Pythonpruefungen einschliesslich echter FAT-Images bestanden; Bash und systemd-Einheiten geprueft. GitHub-Grundsystemlauf 50819737959 erfolgreich; vollstaendiger ARM64-Clientlauf und native Pi-Pruefungen laufen
-- **Übertragung/Installation:** Keine Aktivierung auf dem laufenden Pi; isolierter nativer Pruefordner mit geprueftem Archiv. Erste Extraktion begann vor Transferende und wurde nach vollstaendigem Transfer mit SHA256-Kontrolle wiederholt
-- **Offene Nachtests:** Vollstaendiger GitHub-Image-Build, regulaerer Main-Merge, Release/Download/Wiederholung und erster Start auf zweitem Pi
+- **Quellstand:** Basis 327e7ca, Image-Commits 6e683b6/03be5de im PR 3 nach main; weitere Korrekturen im selben offenen Paket
+- **Prüfungen:** 59 Linux-Pythonpruefungen einschliesslich echter FAT-Images, Bash/systemd-Pruefung; nativ Pi Format/Clippy und 36 Core-/80 GUI-Tests sowie Version 0.1.18 bestanden. GitHub-Grundsystemlauf 50819737959 erfolgreich; vollstaendiger Clientlauf offen
+- **Übertragung/Installation:** Isolierter nativer Pruefordner mit SHA256-geprueftem Archiv; aktiver Pi-Dienst weiterhin 0.1.17. Kein Dienstwechsel, OS-Eingriff oder SD-Schreiben
+- **Offene Nachtests:** GitHub-Client/Image, regulaerer Main-Merge, Release/Download/Wiederholung und erster Start auf zweitem Pi
 
 <!-- /jellybox-change:github-client-image -->
 

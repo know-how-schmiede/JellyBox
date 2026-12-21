@@ -744,6 +744,19 @@ am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
 | Lokale Werkzeugtests | 59 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung und abweichende Assets |
 | Grenzen | Kein SD-Schreiben, kein Reboot oder Dienstwechsel des vorhandenen Pi. Keine neue H1/H2/H4/H5/H7-, M4-/M5- oder Full-Shutdown-Abnahme |
 
+Native Prüfung des isolierten 0.1.18-Quellstands `6e683b6`: Format und Clippy ohne/mit
+GUI bestanden; 36 Core- und 80 reguläre GUI-Tests erfolgreich, zwei explizite
+Hardware-/Sichttests wie vorgesehen nicht ausgeführt. Versionsabfrage 0.1.18.
+Aktiver Dienst danach weiterhin 0.1.17, tatsächliche Prozessdatei unverändert.
+Kein Menü-/Videostart des neuen Builds, kein Gerätestopp und kein Installationswechsel.
+Erste Archiveinlesung begann vor Ende des SCP-Transfers und scheiterte; nach Ende
+des Transfers SHA256 geprüft und dieselben Quellen erfolgreich vollständig entpackt.
+
+CI-Nachbesserung im selben offenen Paket: Release-Profil für Core und GUI gemeinsam
+verwenden, Cargo-Abhängigkeiten zwischenspeichern, Debian-Container zusätzlich per
+Registry-Digest festlegen. Vorläufigen Lauf 50821184903 dafür abgebrochen; dies ist
+kein fehlgeschlagener Funktionstest. Erster Lauf bleibt zur Auswertung erhalten.
+
 Der Diagnoseversuch im Monitor-Modus scheiterte an den dafür benötigten zusätzlichen Rechten; normaler Follower-Empfang funktionierte ohne Rechteänderung. Ein erster noch nicht aktivierter nativer Prüflauf wurde für die endgültige Statusbeschriftung gezielt beendet; der endgültige Stand wurde vollständig neu geprüft. Erfolgreicher Source-Sendeaufruf, vorhandenes Eingabegerät und echte empfangene Tasten sind getrennte Nachweise. Beim Videolauf bleiben die bekannten V4L2-/ALSA-Startwarnungen von einer hörbaren Tonabnahme getrennt; die Audiokonfiguration wurde nicht verändert.
 
 Erste GitHub-Ausführung vor Merge: [Grundsystemlauf 50819737959](https://github.com/know-how-schmiede/JellyBox/actions/runs/50819737959)

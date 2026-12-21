@@ -4,6 +4,7 @@ set -euo pipefail
 test "$(uname -m)" = aarch64
 export DEBIAN_FRONTEND=noninteractive CARGO_BUILD_JOBS=2
 export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
+export CARGO_HOME=/src/.cache/cargo
 apt-get update
 apt-get install --no-install-recommends -y build-essential cargo rustc rustfmt rust-clippy \
   ca-certificates git python3 pkg-config ffmpeg mtools xz-utils libgstreamer1.0-dev \
@@ -13,10 +14,10 @@ git config --global --add safe.directory "$PWD"
 python3 tools/project_version.py check
 python3 -m unittest discover -s tests -v
 python3 tools/cargo.py fmt --all -- --check
-python3 tools/cargo.py clippy --locked --all-targets -- -D warnings
-python3 tools/cargo.py test --locked --all-targets
-python3 tools/cargo.py clippy --locked --all-targets --features gui -- -D warnings
-python3 tools/cargo.py test --locked --all-targets --features gui
+python3 tools/cargo.py clippy --release --locked --all-targets -- -D warnings
+python3 tools/cargo.py test --release --locked --all-targets
+python3 tools/cargo.py clippy --release --locked --all-targets --features gui -- -D warnings
+python3 tools/cargo.py test --release --locked --all-targets --features gui
 python3 tools/cargo.py build --locked --release --features gui
 mkdir -p .build/client/media
 cp target/release/jellybox .build/client/jellybox

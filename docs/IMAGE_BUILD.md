@@ -23,7 +23,7 @@ getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
   und sein Commit bereits in `main` enthalten sein. Ein Main-Push allein erstellt
   in diesem ersten Versuch noch keinen Tag; die weitergehende Push-Automatik bleibt offen.
 - [ci_client_bundle.sh](../tools/ci_client_bundle.sh) baut und prüft auf einem
-  nativen ARM64-Runner in einem datierten Debian-Trixie-Container. Core und GUI
+  nativen ARM64-Runner in einem per Datum und Digest fixierten Debian-Trixie-Container. Core und GUI
   durchlaufen Formatprüfung, Clippy und Tests; der Releasebuild wird zuletzt gebaut.
   Drei kurze Testbild-/Testton-Clips werden synthetisch erzeugt. Private Medien fehlen.
 - [build_client_image.py](../tools/build_client_image.py) verifiziert die feste
@@ -38,7 +38,7 @@ getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
   GStreamer-Plugins werden vor dem Komprimieren geprüft. Das ist keine Boot-/TV-Abnahme.
 - Downloads: `.img.xz`, `build-info.json`, `source-manifest.json`, exaktes `source.tar.gz`,
   `runtime-packages.txt`, `SHA256SUMS`, Imager-Hilfe und Installation. Paketversionen
-  werden aufgezeichnet. Trotz fester OS-Basis, Lockdatei und Containerdatum werden
+  werden aufgezeichnet. Trotz fester OS-Basis, Lockdatei und Container-Digest werden
   APT-Updates bezogen; ein Neubau ist daher nicht als bytegleich zugesagt.
 - Veröffentlichung hat nur im abschließenden Job Schreibrechte. Tags und vorhandene
   Assets werden niemals ersetzt. Nach einem unterbrochenen Upload den ursprünglichen
@@ -49,6 +49,8 @@ getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
 
 Tatsächliche Läufe und Downloadnachweise stehen im [Prüfplan](TEST_PLAN.md#39-github-client-image).
 Der zweite Pi und dessen Neustart/Bild/Ton/CEC bleiben bis zur Nutzerbeobachtung offen.
+
+## Historische Grundsystem-Versuche
 
 Am 19.12.2026 wurde im Branch `feature/raspi-image` erstmals ein ARM64-Grundsystem-Testimage lokal gebaut und auf Dateiebene geprüft. Das Grundsystem-Image enthält **keine JellyBox-App**, keinen Player und keine automatische Abschaltung. Einrichtung, Startfolge, Diagnose, SSH nach Neustart und DNS/HTTPS sind belegt. Remote-Buildmarker: Full-HD-Testimage 0.0.9 mit passendem Quellfingerabdruck. Konsolenbild bei verbleibendem vertikalem Beschnitt vom Nutzer akzeptiert. Spätere H1-Diagnose nach Multimedia-Paketinstallation liest aktiven Modus 1920×1080/60 Hz und bestätigt H.264-Kurzbildtests; vollständige Hardware-/Audio-/Grafikabnahmen bleiben offen. M0 wurde separat per SSH/SCP als Terminalprogramm gebaut und geprüft; dafür kein neues Image erstellt. Das Image ist kein veröffentlichtes Release und keine M5-Abnahme.
 
