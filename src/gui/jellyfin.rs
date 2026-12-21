@@ -1,5 +1,9 @@
 //! Nonblocking onboarding. One worker owns all API calls; cancelled replies are discarded.
-use super::MenuWindow;
+use super::{
+    artwork::Artwork,
+    preferences::{self, Preferences, View},
+    MediaCard, MenuWindow,
+};
 use crate::{
     input::Action,
     jellyfin::{
@@ -23,7 +27,7 @@ enum Task {
     Probe(String),
     Login(String),
     Logout(String),
-    Browse(String, usize),
+    Browse(String, usize, usize),
     Detail(String),
     Prepare(Item, u64),
 }
@@ -58,6 +62,9 @@ struct Job {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Page {
+    Local,
+    Settings,
+    Help,
     Busy,
     Servers,
     Ready,
@@ -93,6 +100,16 @@ pub struct Connector {
     shutdown_requested: bool,
     connection_text: Option<String>,
     error: bool,
+    enabled: bool,
+    preferences: Preferences,
+    draft: Preferences,
+    preference_path: PathBuf,
+    preference_notice: Option<&'static str>,
+    settings_origin: Page,
+    settings_focus: usize,
+    media_focus: usize,
+    media_first: usize,
+    artwork: Artwork,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -117,7 +134,9 @@ fn work(
         let session = store.load()?.ok_or(Error::Unauthorized)?;
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
-            Task::Browse(parent, start) => Event::Items(client.items(&session, &parent, start)?),
+            Task::Browse(parent, start, limit) => {
+                Event::Items(client.items(&session, &parent, start, limit)?)
+            }
             Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
             Task::Prepare(item, start) => {
                 Event::Prepared(Box::new(client.playback(&session, &item, start)?))
@@ -209,8 +228,306 @@ fn work(
     Ok(())
 }
 impl Connector {
+    #[cfg(test)]
+    pub(super) fn layout_fixture(mode: &str) -> Self {
+        let mut value = Self::idle(PathBuf::from("/nonexistent-jellybox-layout/session.json"));
+        value.enabled = true;
+        value.libraries = vec![
+            Library {
+                id: "aa".into(),
+                name: "Filme".into(),
+            },
+            Library {
+                id: "bb".into(),
+                name: "Serien".into(),
+            },
+        ];
+        value.connection_text = Some("Testserver · Testkonto".into());
+        value.show_libraries();
+        if mode == "settings" || mode == "help" {
+            value.open_settings();
+            if mode == "help" {
+                value.selected = 5;
+                value.settings_action(Action::Select);
+            }
+            return value;
+        }
+        if mode == "error" {
+            value.event(Event::Failed(Error::Network));
+            return value;
+        }
+        if mode == "libraries" || mode == "local" || mode == "confirmation" {
+            return value;
+        }
+        value.preferences.view = if mode == "list" {
+            View::List
+        } else if mode.starts_with("poster") {
+            View::Poster
+        } else {
+            View::Cards
+        };
+        value.preferences.columns = if mode.ends_with("dense") {
+            10
+        } else if mode.ends_with("large") {
+            2
+        } else {
+            4
+        };
+        value.preferences.page_size = 200;
+        value.folders = vec![("aa".into(), "Filme".into(), 0, 0)];
+        let count: usize = if mode == "empty" { 0 } else { 200 };
+        let items=(0..count).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("{i:08x}"),"Name":if i==3 {"Ein besonders langer Filmtitel für die Prüfung der Textbegrenzung".to_owned()} else {format!("Film {}",i+1)},"Type":"Movie","RunTimeTicks":60000000000_u64,"ProductionYear":2026,"UserData":{"PlaybackPositionTicks":i as u64*1000000000},"ImageTags":if mode=="posters-missing" {serde_json::json!({})} else {serde_json::json!({"Primary":"fixture","Thumb":"fixture"})}})).unwrap()).collect();
+        value.event(Event::Items(Items {
+            items,
+            total_record_count: 413,
+        }));
+        value.media_focus = if mode == "cards-last" {
+            199
+        } else {
+            3.min(count.saturating_sub(1))
+        };
+        value.selected = value.media_focus;
+        if mode == "detail" {
+            value.detail = value.items.get(3).cloned();
+            value.show_detail(None);
+            return value;
+        }
+        let (cols, rows) = value.preferences.grid();
+        let start = (value.media_focus / cols).saturating_sub(rows - 1) * cols;
+        let end = (start + cols * rows + 1).min(value.items.len());
+        let width = ((1824 - 16 * (cols - 1)) / cols) as u32;
+        for (index, item) in value.items[start..end].iter().enumerate() {
+            if let Some(request) = item.artwork(value.preferences.view == View::Cards, width) {
+                let (w, h) = if value.preferences.view == View::Poster {
+                    (160, 240)
+                } else {
+                    (320, 180)
+                };
+                let mut pixels = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(w, h);
+                for (offset, pixel) in pixels.make_mut_slice().iter_mut().enumerate() {
+                    let y = offset as u32 / w;
+                    let x = offset as u32 % w;
+                    *pixel = slint::Rgba8Pixel {
+                        r: ((x + index as u32 * 37) % 140 + 15) as u8,
+                        g: ((y + index as u32 * 23) % 130 + 25) as u8,
+                        b: ((x / 2 + y / 2) % 140 + 70) as u8,
+                        a: 255,
+                    };
+                }
+                value
+                    .artwork
+                    .seed(&request, slint::Image::from_rgba8(pixels));
+            }
+        }
+        value
+    }
+    pub fn local(path: PathBuf) -> Self {
+        let mut connector = Self::idle(path.with_file_name("jellyfin-session.json"));
+        connector.preference_path = path;
+        connector.visible = false;
+        connector.page = Page::Local;
+        connector
+    }
+    pub fn release_artwork(&mut self) {
+        self.artwork.clear();
+    }
+    fn settings_index(&self) -> Option<usize> {
+        match self.page {
+            Page::Items => Some(self.labels.len().saturating_sub(1)),
+            Page::Libraries => Some(self.libraries.len()),
+            Page::Connected => Some(4),
+            _ => None,
+        }
+    }
+    pub fn open_settings(&mut self) {
+        self.settings_origin = if self.visible { self.page } else { Page::Local };
+        self.settings_focus = if self.page == Page::Items {
+            self.media_focus
+        } else {
+            self.selected
+        };
+        self.draft = self.preferences;
+        self.visible = true;
+        self.show_settings();
+    }
+    fn show_settings(&mut self) {
+        let selected = if self.page == Page::Settings {
+            self.selected
+        } else {
+            0
+        };
+        self.content(
+            Page::Settings,
+            "Anzeige",
+            self.preference_notice
+                .unwrap_or(
+                    "Ansicht und Seitengröße wählen. Änderungen werden mit Speichern übernommen.",
+                )
+                .into(),
+            vec![
+                format!("Ansicht: {}", self.draft.view.label()),
+                format!("Elemente pro Zeile: {}", self.draft.columns),
+                format!("Filme pro Seite: {}", self.draft.page_size),
+                "Speichern".into(),
+                "Verwerfen".into(),
+                "Hilfe und Bedienung".into(),
+            ],
+        );
+        self.selected = selected;
+    }
+    fn return_from_settings(&mut self, changed_page: bool) {
+        match self.settings_origin {
+            Page::Items => {
+                if let Some(folder) = self.folders.last_mut() {
+                    let absolute = folder.2 + self.settings_focus;
+                    if changed_page {
+                        folder.2 =
+                            absolute / self.preferences.page_size * self.preferences.page_size;
+                    }
+                    folder.3 = absolute.saturating_sub(folder.2);
+                }
+                if changed_page {
+                    self.load_folder();
+                } else {
+                    self.show_items();
+                }
+            }
+            Page::Libraries => {
+                self.show_libraries();
+                self.selected = self.settings_focus.min(self.labels.len());
+            }
+            Page::Connected => {
+                self.show_connection();
+                self.selected = self.settings_focus.min(self.labels.len());
+            }
+            _ => {
+                self.visible = false;
+                self.page = Page::Local;
+                self.dirty = true;
+            }
+        }
+    }
+    fn settings_action(&mut self, action: Action) {
+        if self.page == Page::Help {
+            match action {
+                Action::Back | Action::Select if self.selected == 0 || action == Action::Back => {
+                    self.show_settings();
+                    self.selected = 5;
+                }
+                Action::Up => self.selected = 0,
+                Action::Down => self.selected = 1,
+                Action::Select => self.shutdown_requested = true,
+                _ => {}
+            }
+            return;
+        }
+        match action {
+            Action::Up => self.selected = self.selected.saturating_sub(1),
+            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Left | Action::Right if self.selected < 3 => {
+                self.draft
+                    .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
+                self.show_settings();
+            }
+            Action::Back => self.return_from_settings(false),
+            Action::Select if self.selected < 3 => {
+                self.draft.cycle(self.selected);
+                self.show_settings();
+            }
+            Action::Select if self.selected == 3 => {
+                match preferences::save(&self.preference_path, self.draft) {
+                    Ok(()) => {
+                        let changed = self.draft.page_size != self.preferences.page_size;
+                        self.preferences = self.draft;
+                        self.preference_notice = None;
+                        self.return_from_settings(changed);
+                        eprintln!(
+                            "JELLYBOX_PREFERENCES saved=true view={} columns={} page_size={}",
+                            self.preferences.view.index(),
+                            self.preferences.columns,
+                            self.preferences.page_size
+                        );
+                    }
+                    Err(message) => {
+                        self.body = message.into();
+                        self.error = true;
+                    }
+                }
+            }
+            Action::Select if self.selected == 4 => self.return_from_settings(false),
+            Action::Select if self.selected == 5 => self.content(
+                Page::Help,
+                "Hilfe und Bedienung",
+                concat!(
+                    "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
+                    "Poster und Karten: ←/→ Nachbar · ↑/↓ Reihe; oben ↑ öffnet Einstellungen\n",
+                    "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
+                    "OK am Film öffnet Details; dort OK auf Abspielen/Fortsetzen startet\n\n",
+                    "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
+                    "OK zeigt die Leiste; dort ←/→ Aktion wählen, OK führt sie aus\n",
+                    "Ohne Leiste: ← 10 Sekunden zurück · → 30 Sekunden vor\n",
+                    "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
+                    "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
+                    "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
+                )
+                .into(),
+                vec!["Zurück".into()],
+            ),
+            Action::Select => self.shutdown_requested = true,
+            _ => {}
+        }
+    }
+    fn media_direction(&mut self, action: Action) {
+        let count = self.items.len();
+        let (columns, _) = self.preferences.grid();
+        if self.selected < count {
+            self.media_focus = self.selected;
+        }
+        if self.preferences.view == View::List {
+            match action {
+                Action::Up if self.selected == 0 => self.selected = self.labels.len() - 1,
+                Action::Up => self.selected = self.selected.saturating_sub(1),
+                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Left if self.selected >= count => {
+                    self.selected = self.selected.saturating_sub(1).max(count)
+                }
+                Action::Right if self.selected >= count => {
+                    self.selected = (self.selected + 1).min(self.labels.len())
+                }
+                _ => {}
+            }
+        } else if self.selected < count {
+            match action {
+                Action::Up if self.selected < columns => self.selected = self.labels.len() - 1,
+                Action::Up => self.selected -= columns,
+                Action::Down if self.selected + columns < count => self.selected += columns,
+                Action::Down if self.selected / columns < (count - 1) / columns => {
+                    self.selected = count - 1
+                }
+                Action::Down => self.selected = count,
+                Action::Left if self.selected % columns > 0 => self.selected -= 1,
+                Action::Right
+                    if self.selected % columns + 1 < columns && self.selected + 1 < count =>
+                {
+                    self.selected += 1
+                }
+                _ => {}
+            }
+        } else {
+            match action {
+                Action::Up if count > 0 => self.selected = self.media_focus.min(count - 1),
+                Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
+                Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
+                _ => {}
+            }
+        }
+        if self.selected < count {
+            self.media_focus = self.selected;
+        }
+    }
     pub fn new(url: Option<String>, path: PathBuf) -> Self {
         let mut connector = Self::idle(path);
+        connector.enabled = true;
         let chosen = connector
             .store
             .load()
@@ -227,6 +544,9 @@ impl Connector {
         connector
     }
     fn idle(path: PathBuf) -> Self {
+        let preference_path = preferences::state_path(Some(&path));
+        let loaded = preferences::load(&preference_path);
+        let preferences = loaded.unwrap_or_default();
         Self {
             visible: true,
             page: Page::Busy,
@@ -252,9 +572,22 @@ impl Connector {
             shutdown_requested: false,
             connection_text: None,
             error: false,
+            enabled: false,
+            preferences,
+            draft: preferences,
+            preference_path,
+            preference_notice: loaded.err(),
+            settings_origin: Page::Local,
+            settings_focus: 0,
+            media_focus: 0,
+            media_first: 0,
+            artwork: Artwork::new(),
         }
     }
     fn content(&mut self, page: Page, title: &str, body: String, labels: Vec<String>) {
+        if page != Page::Items {
+            self.artwork.request(self.store.clone(), vec![]);
+        }
         eprintln!("JELLYBOX_PAGE page={page:?} actions={}", labels.len());
         self.page = page;
         self.error = false;
@@ -268,6 +601,7 @@ impl Connector {
     fn start(&mut self, task: Task) {
         if matches!(&task, Task::Probe(_) | Task::Login(_) | Task::Logout(_)) {
             self.connection_text = None;
+            self.artwork.clear();
         }
         self.content(
             Page::Busy,
@@ -314,6 +648,10 @@ impl Connector {
         self.dirty = true;
     }
     pub fn show(&mut self) {
+        if !self.enabled {
+            self.open_settings();
+            return;
+        }
         self.visible = true;
         if self.connection_text.is_some() {
             self.show_connection();
@@ -334,7 +672,7 @@ impl Connector {
                 let body = if servers.is_empty() {
                     "Kein Server gefunden. Netzwerk prüfen oder die Serveradresse bei der Einrichtung angeben."
                 } else {
-                    "Server mit den Pfeiltasten auswählen und mit OK verbinden."
+                    "Verfügbaren Jellyfin-Server auswählen."
                 };
                 self.servers = servers;
                 self.content(
@@ -383,6 +721,8 @@ impl Connector {
                 self.code = code;
             }
             Event::Connected(connection) => {
+                self.enabled = true;
+                self.artwork.clear();
                 let names: Vec<_> = connection
                     .libraries
                     .iter()
@@ -416,6 +756,7 @@ impl Connector {
                 self.show_detail(None);
             }
             Event::Prepared(playback) => {
+                self.artwork.clear();
                 self.playback = Some(*playback);
                 self.visible = false;
                 self.dirty = true;
@@ -442,6 +783,9 @@ impl Connector {
         }
     }
     pub fn poll(&mut self) {
+        if self.artwork.poll() {
+            self.dirty = true;
+        }
         self.reports.retain(|reporter| !reporter.finished());
         if let Some(job) = &self.job {
             let events: Vec<_> = if cancelled(&job.cancel) {
@@ -466,8 +810,27 @@ impl Connector {
         }
     }
     pub fn action(&mut self, action: Action) {
+        if matches!(self.page, Page::Settings | Page::Help) {
+            self.settings_action(action);
+            self.dirty = true;
+            return;
+        }
         if action == Action::Select && self.selected == self.labels.len() {
             self.shutdown_requested = true;
+            return;
+        }
+        if action == Action::Select && self.settings_index() == Some(self.selected) {
+            self.open_settings();
+            return;
+        }
+        if self.page == Page::Items
+            && matches!(
+                action,
+                Action::Up | Action::Down | Action::Left | Action::Right
+            )
+        {
+            self.media_direction(action);
+            self.dirty = true;
             return;
         }
         match action {
@@ -515,6 +878,7 @@ impl Connector {
     }
     fn show_libraries(&mut self) {
         let mut labels: Vec<_> = self.libraries.iter().map(|l| l.name.clone()).collect();
+        labels.push("Einstellungen".into());
         labels.push("Verbindung und Konto".into());
         self.content(
             Page::Libraries,
@@ -537,12 +901,13 @@ impl Connector {
                 "Verbindung aktualisieren".into(),
                 "Abmelden".into(),
                 "Lokale Testvideos".into(),
+                "Einstellungen".into(),
             ],
         );
     }
     fn load_folder(&mut self) {
         if let Some((id, _, start, _)) = self.folders.last() {
-            self.start(Task::Browse(id.clone(), *start));
+            self.start(Task::Browse(id.clone(), *start, self.preferences.page_size));
         }
     }
     fn show_items(&mut self) {
@@ -555,6 +920,7 @@ impl Connector {
             labels.push("← Vorherige Titel".into());
         }
         labels.push("Zurück".into());
+        labels.push("Einstellungen".into());
         let body = if self.items.is_empty() {
             "Keine unterstützten Videoinhalte in diesem Ordner.".into()
         } else {
@@ -566,7 +932,16 @@ impl Connector {
             )
         };
         self.content(Page::Items, &name, body, labels);
-        self.selected = focus.min(self.labels.len().saturating_sub(1));
+        eprintln!(
+            "JELLYBOX_LIBRARY items={} start={} limit={} view={} columns={}",
+            self.items.len(),
+            start,
+            self.preferences.page_size,
+            self.preferences.view.index(),
+            self.preferences.columns
+        );
+        self.selected = focus.min(self.items.len().saturating_sub(1));
+        self.media_focus = self.selected;
     }
     fn select_item(&mut self) {
         if let Some(folder) = self.folders.last_mut() {
@@ -585,11 +960,11 @@ impl Connector {
         let next = folder.2 + self.items.len() < self.total;
         let extra = self.selected - self.items.len();
         if next && extra == 0 {
-            folder.2 += crate::jellyfin::media_page_size();
+            folder.2 += self.preferences.page_size;
             folder.3 = 0;
             self.load_folder();
         } else if folder.2 > 0 && extra == usize::from(next) {
-            folder.2 = folder.2.saturating_sub(crate::jellyfin::media_page_size());
+            folder.2 = folder.2.saturating_sub(self.preferences.page_size);
             folder.3 = 0;
             self.load_folder();
         } else {
@@ -680,6 +1055,8 @@ impl Connector {
     }
     fn navigation_path(&self) -> String {
         match self.page {
+            Page::Settings => "Einstellungen › Anzeige".into(),
+            Page::Help => "Einstellungen › Hilfe und Bedienung".into(),
             Page::Libraries => "Mediathek".into(),
             Page::Connected => "Einstellungen › Verbindung und Konto".into(),
             Page::Items | Page::Detail | Page::Busy | Page::Error if !self.folders.is_empty() => {
@@ -758,6 +1135,99 @@ impl Connector {
             return;
         }
         window.set_jellyfin_visible(self.visible);
+        window.set_media_page(self.page == Page::Items);
+        window.set_help_page(self.page == Page::Help);
+        window.set_settings_page(self.page == Page::Settings);
+        if self.page == Page::Items {
+            let (columns, rows) = self.preferences.grid();
+            let focus = self.media_focus.min(self.items.len().saturating_sub(1));
+            self.media_first = self.media_first / columns * columns;
+            if focus < self.media_first {
+                self.media_first = focus / columns * columns;
+            } else if focus >= self.media_first + columns * rows {
+                self.media_first = (focus / columns + 1 - rows) * columns;
+            }
+            let first = self.media_first;
+            let end = (first + columns * rows).min(self.items.len());
+            let width = ((1824 - 16 * (columns.saturating_sub(1))) / columns.max(1)) as u32;
+            let landscape = self.preferences.view == View::Cards;
+            let requests = if self.preferences.view == View::List {
+                vec![]
+            } else {
+                self.items[first..(end + 1).min(self.items.len())]
+                    .iter()
+                    .filter_map(|item| item.artwork(landscape, width))
+                    .collect()
+            };
+            self.artwork.request(self.store.clone(), requests);
+            let cards: Vec<MediaCard> = self.items[first..end]
+                .iter()
+                .enumerate()
+                .map(|(index, item)| {
+                    let image = item
+                        .artwork(landscape, width)
+                        .map(|request| self.artwork.image(&request.key()))
+                        .unwrap_or_default();
+                    let seconds = item.run_time_ticks.unwrap_or(0) / 10_000_000;
+                    let metadata = [
+                        item.production_year.map(|v| v.to_string()),
+                        (seconds > 0).then(|| crate::player_controls::time_label(seconds)),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+                    MediaCard {
+                        index: (first + index) as i32,
+                        title: item.label().into(),
+                        metadata: metadata.into(),
+                        has_image: image.size().width > 0,
+                        image,
+                        progress: if seconds > 0 {
+                            (item.user_data.playback_position_ticks as f64
+                                / 10_000_000.0
+                                / seconds as f64)
+                                .clamp(0.0, 1.0) as f32
+                        } else {
+                            0.0
+                        },
+                    }
+                })
+                .collect();
+            window.set_media_cards(ModelRc::new(VecModel::from(cards)));
+            window.set_media_count(self.items.len() as i32);
+            let actions: Vec<SharedString> = self
+                .labels
+                .iter()
+                .skip(self.items.len())
+                .map(|v| v.as_str().into())
+                .chain(std::iter::once("JellyBox ausschalten".into()))
+                .collect();
+            window.set_media_actions(ModelRc::new(VecModel::from(actions)));
+            window.set_media_view(self.preferences.view.index());
+            window.set_media_columns(columns as i32);
+            window.set_media_rows(rows as i32);
+            let summary = self
+                .items
+                .get(focus)
+                .map(Item::label)
+                .unwrap_or_else(|| "Keine Videoinhalte in diesem Ordner.".into());
+            window.set_media_summary(summary.into());
+            let (start, total) = (self.folders.last().map_or(0, |folder| folder.2), self.total);
+            window.set_media_position(
+                format!(
+                    "{}–{} von {} · Seite {} / {}",
+                    if self.items.is_empty() { 0 } else { start + 1 },
+                    start + self.items.len(),
+                    total,
+                    start / self.preferences.page_size + 1,
+                    total.div_ceil(self.preferences.page_size).max(1)
+                )
+                .into(),
+            );
+        } else {
+            window.set_media_cards(ModelRc::new(VecModel::<MediaCard>::default()));
+        }
         window.set_jellyfin_heading(self.title.clone().into());
         window.set_jellyfin_path(self.navigation_path().into());
         window.set_jellyfin_list_page(matches!(self.page, Page::Libraries | Page::Items));
@@ -774,12 +1244,15 @@ impl Connector {
         window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> = self
-            .labels
-            .iter()
-            .map(|s| s.as_str().into())
-            .chain(std::iter::once("JellyBox ausschalten".into()))
-            .collect();
+        let labels: Vec<SharedString> = if self.page == Page::Items {
+            vec![]
+        } else {
+            self.labels
+                .iter()
+                .map(|s| s.as_str().into())
+                .chain(std::iter::once("JellyBox ausschalten".into()))
+                .collect()
+        };
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
         window.set_jellyfin_selected(self.selected as i32);
         self.dirty = false;
@@ -844,7 +1317,11 @@ mod tests {
     fn an_empty_library_list_still_has_connection_controls_and_shutdown() {
         let mut connector = connected(vec![]);
         assert_eq!(connector.page, Page::Libraries);
-        assert_eq!(connector.labels, vec!["Verbindung und Konto"]);
+        assert_eq!(
+            connector.labels,
+            vec!["Einstellungen", "Verbindung und Konto"]
+        );
+        connector.action(Action::Down);
         connector.action(Action::Down);
         connector.action(Action::Select);
         assert!(connector.take_shutdown_request());
@@ -881,6 +1358,7 @@ mod tests {
             name: "Filme".into(),
         }]);
         assert_eq!(connector.selection_position(), "Bibliothek 1 von 1");
+        connector.preferences.view = View::List;
         assert_eq!(connector.system_start(), 1);
         connector.folders = vec![("aa".into(), "Filme".into(), 40, 0)];
         let items = (0..8).map(|i| serde_json::from_value(serde_json::json!({"Id":format!("{i:02x}"),"Name":format!("Titel {i}"),"Type":"Movie"})).unwrap()).collect();
@@ -944,5 +1422,69 @@ mod tests {
         connector.page = Page::Detail;
         assert!(connector.help().starts_with("←/→"));
         assert!(connector.job.is_none());
+    }
+    #[test]
+    fn grid_navigation_keeps_partial_rows_actions_and_return_focus_reachable() {
+        let mut connector = Connector::layout_fixture("cards");
+        connector.items.truncate(7);
+        connector.show_items();
+        connector.selected = 3;
+        connector.action(Action::Down);
+        assert_eq!(connector.selected, 6);
+        connector.action(Action::Right);
+        assert_eq!(connector.selected, 6);
+        connector.action(Action::Down);
+        assert_eq!(connector.selected, 7);
+        connector.action(Action::Right);
+        assert_eq!(connector.selected, 8);
+        connector.action(Action::Up);
+        assert_eq!(connector.selected, 6);
+        connector.action(Action::Up);
+        assert_eq!(connector.selected, 2);
+        connector.action(Action::Up);
+        assert_eq!(Some(connector.selected), connector.settings_index());
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Settings);
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Items);
+        assert_eq!(connector.selected, 2);
+    }
+    #[test]
+    fn help_retains_draft_and_discard_does_not_change_saved_preferences() {
+        let mut connector = Connector::layout_fixture("libraries");
+        let original = connector.preferences;
+        connector.open_settings();
+        connector.action(Action::Left);
+        assert_ne!(connector.draft.view, original.view);
+        connector.selected = 5;
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Help);
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Settings);
+        assert_eq!(connector.selected, 5);
+        assert_ne!(connector.draft.view, original.view);
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Libraries);
+        assert_eq!(connector.preferences, original);
+        assert!(connector.job.is_none());
+    }
+    #[test]
+    fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {
+        let dir = std::env::temp_dir().join(format!("jellybox-controller-{}", std::process::id()));
+        let path = dir.join("ui-settings.json");
+        let mut connector = Connector::layout_fixture("cards-last");
+        connector.preference_path = path.clone();
+        connector.folders[0].2 = 200;
+        connector.open_settings();
+        connector.draft.page_size = 50;
+        connector.selected = 3;
+        connector.action(Action::Select);
+        assert_eq!((connector.folders[0].2, connector.folders[0].3), (350, 49));
+        assert_eq!(connector.page, Page::Busy);
+        drop(connector);
+        let restored = Connector::local(path.clone());
+        assert_eq!(restored.preferences.page_size, 50);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
     }
 }

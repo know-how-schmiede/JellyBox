@@ -4,8 +4,15 @@ use serde_json::{json, Value};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 
-pub const PAGE_SIZE: usize = 40;
+pub const PAGE_SIZES: [usize; 4] = [25, 50, 100, 200];
 const TICKS: u64 = 10_000_000;
+fn empty_if_null<'de, D, T>(deserializer: D) -> Result<T, D::Error>
+where
+    D: serde::Deserializer<'de>,
+    T: Deserialize<'de> + Default,
+{
+    Ok(Option::<T>::deserialize(deserializer)?.unwrap_or_default())
+}
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "PascalCase")]
 pub struct UserData {
@@ -27,8 +34,48 @@ pub struct Item {
     pub series_name: Option<String>,
     pub index_number: Option<u32>,
     pub parent_index_number: Option<u32>,
+    pub production_year: Option<u32>,
+    #[serde(default, deserialize_with = "empty_if_null")]
+    pub image_tags: std::collections::HashMap<String, String>,
+    #[serde(default, deserialize_with = "empty_if_null")]
+    pub backdrop_image_tags: Vec<String>,
 }
 impl Item {
+    pub fn artwork(&self, landscape: bool, width: u32) -> Option<Artwork> {
+        let (kind, tag) = if landscape {
+            self.image_tags
+                .get("Thumb")
+                .map(|tag| ("Thumb", tag))
+                .or_else(|| {
+                    self.backdrop_image_tags
+                        .first()
+                        .map(|tag| ("Backdrop", tag))
+                })
+                .or_else(|| self.image_tags.get("Primary").map(|tag| ("Primary", tag)))?
+        } else {
+            ("Primary", self.image_tags.get("Primary")?)
+        };
+        if tag.is_empty()
+            || tag.len() > 128
+            || !tag
+                .bytes()
+                .all(|v| v.is_ascii_alphanumeric() || matches!(v, b'-' | b'_'))
+        {
+            return None;
+        }
+        let width = width.clamp(80, if landscape { 512 } else { 384 });
+        Some(Artwork {
+            item: self.id.clone(),
+            kind: kind.into(),
+            tag: tag.clone(),
+            width,
+            height: if landscape {
+                width * 9 / 16
+            } else {
+                width * 3 / 2
+            },
+        })
+    }
     pub fn label(&self) -> String {
         if self.kind == "Episode" {
             format!(
@@ -46,6 +93,22 @@ impl Item {
     }
     pub fn playable(&self) -> bool {
         !self.is_folder && matches!(self.kind.as_str(), "Movie" | "Episode" | "Video")
+    }
+}
+#[derive(Clone, PartialEq, Eq)]
+pub struct Artwork {
+    pub item: String,
+    pub kind: String,
+    pub tag: String,
+    pub width: u32,
+    pub height: u32,
+}
+impl Artwork {
+    pub fn key(&self) -> String {
+        format!(
+            "{}:{}:{}:{}:{}",
+            self.item, self.kind, self.tag, self.width, self.height
+        )
     }
 }
 #[derive(Deserialize)]
@@ -109,6 +172,52 @@ fn stream_url(base: &Url, supplied: &str) -> Result<Url, Error> {
     Ok(url)
 }
 impl Client {
+    pub fn artwork(&self, session: &Session, image: &Artwork) -> Result<Vec<u8>, Error> {
+        if !matches!(image.kind.as_str(), "Primary" | "Thumb" | "Backdrop")
+            || image.tag.is_empty()
+            || image.tag.len() > 128
+            || !image
+                .tag
+                .bytes()
+                .all(|v| v.is_ascii_alphanumeric() || matches!(v, b'-' | b'_'))
+            || image.width == 0
+            || image.height == 0
+            || image.width > 512
+            || image.height > 768
+        {
+            return Err(Error::Response);
+        }
+        let mut response = Self::send(
+            self.request(
+                Method::GET,
+                &format!(
+                    "Items/{}/Images/{}{}",
+                    id(&image.item)?,
+                    image.kind,
+                    if image.kind == "Backdrop" { "/0" } else { "" }
+                ),
+                Some(&session.token),
+            )?
+            .header("Accept", "image/png")
+            .timeout(std::time::Duration::from_secs(2))
+            .query(&[
+                ("tag", image.tag.clone()),
+                ("maxWidth", image.width.to_string()),
+                ("maxHeight", image.height.to_string()),
+                ("format", "Png".into()),
+            ]),
+        )?;
+        let mut bytes = Vec::new();
+        response
+            .by_ref()
+            .take(2_097_153)
+            .read_to_end(&mut bytes)
+            .map_err(|_| Error::Network)?;
+        if bytes.len() > 2_097_152 {
+            return Err(Error::Response);
+        }
+        Ok(bytes)
+    }
     pub fn stop_encoding(&self, session: &Session, playback: &Playback) -> Result<(), Error> {
         Self::send(
             self.request(
@@ -123,14 +232,26 @@ impl Client {
         )?;
         Ok(())
     }
-    pub fn items(&self, session: &Session, parent: &str, start: usize) -> Result<Items, Error> {
+    pub fn items(
+        &self,
+        session: &Session,
+        parent: &str,
+        start: usize,
+        limit: usize,
+    ) -> Result<Items, Error> {
+        if !PAGE_SIZES.contains(&limit) {
+            return Err(Error::Response);
+        }
         let path = format!("Users/{}/Items", id(&session.user_id)?);
         let result: Items = Self::json(
             self.request(Method::GET, &path, Some(&session.token))?
                 .query(&[
                     ("ParentId", id(parent)?.to_owned()),
                     ("StartIndex", start.to_string()),
-                    ("Limit", PAGE_SIZE.to_string()),
+                    ("Limit", limit.to_string()),
+                    ("EnableImages", "true".into()),
+                    ("EnableImageTypes", "Primary,Thumb,Backdrop".into()),
+                    ("ImageTypeLimit", "1".into()),
                     ("SortBy", "SortName".into()),
                     ("SortOrder", "Ascending".into()),
                     ("Fields", "RunTimeTicks".into()),
@@ -141,7 +262,7 @@ impl Client {
                     ),
                 ]),
         )?;
-        if result.items.len() > PAGE_SIZE {
+        if result.items.len() > limit {
             return Err(Error::Response);
         }
         for item in &result.items {

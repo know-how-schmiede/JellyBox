@@ -1,4 +1,5 @@
 //! A single persistent display owns menu, transparent player controls and KMS video.
+mod artwork;
 mod audio;
 mod cec;
 mod display;
@@ -6,6 +7,7 @@ mod host;
 mod jellyfin;
 mod keyboard;
 mod player;
+mod preferences;
 
 use crate::{
     gui_model::{MenuCommand, MenuState},
@@ -201,7 +203,9 @@ pub fn run(options: Options) -> Result<(), String> {
             options.session_file.clone().ok_or("Sitzungspfad fehlt")?,
         ))
     } else {
-        None
+        Some(jellyfin::Connector::local(preferences::state_path(
+            options.state.as_deref(),
+        )))
     };
     if let Some(server) = &mut server {
         server.draw(&window);
@@ -427,6 +431,12 @@ pub fn run(options: Options) -> Result<(), String> {
                     update_player(&window, session);
                 } else {
                     match menu.action(action) {
+                        Some(MenuCommand::Settings) => {
+                            if let Some(server) = &mut server {
+                                server.open_settings();
+                                server.draw(&window);
+                            }
+                        }
                         Some(MenuCommand::Quit) => return Ok(()),
                         Some(MenuCommand::Shutdown) => {
                             shutdown.open();
@@ -434,6 +444,9 @@ pub fn run(options: Options) -> Result<(), String> {
                             window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
                         }
                         Some(MenuCommand::Play(_)) => {
+                            if let Some(server) = &mut server {
+                                server.release_artwork();
+                            }
                             let path = media
                                 .path(menu.selected())
                                 .ok_or("Keine Testdatei zur Auswahl")?;
@@ -687,12 +700,15 @@ mod tests {
     #[ignore = "explicit software-rendered layout inspection; never opens DRM or requests shutdown"]
     fn render_menu_layouts() {
         use slint::platform::software_renderer::PremultipliedRgbaColor;
+        use slint::Model;
         use std::{fs, io::Write};
         let destination = PathBuf::from(
             std::env::var_os("JELLYBOX_LAYOUT_OUT").expect("layout output directory"),
         );
         fs::create_dir_all(&destination).unwrap();
-        let software = display::software_window();
+        let software = slint::platform::software_renderer::MinimalSoftwareWindow::new(
+            slint::platform::software_renderer::RepaintBufferType::NewBuffer,
+        );
         slint::platform::set_platform(Box::new(display::Backend(software.clone()))).unwrap();
         let window = MenuWindow::new().unwrap();
         window.set_version_title(version_label().into());
@@ -703,30 +719,25 @@ mod tests {
             )
             .into(),
         );
-        window.set_titles(ModelRc::new(VecModel::from(vec![
-            "Testvideo 1".into(),
-            "Testvideo 2".into(),
-            "Testvideo 3".into(),
-            "JellyBox ausschalten".into(),
-            "Beenden".into(),
-        ])));
-        window.set_selected_index(3);
+        window.set_titles(ModelRc::new(VecModel::from(
+            [
+                "Testvideo 1",
+                "Testvideo 2",
+                "Testvideo 3",
+                "JellyBox ausschalten",
+                "Einstellungen",
+                "Beenden",
+            ]
+            .into_iter()
+            .map(Into::into)
+            .collect::<Vec<_>>(),
+        )));
+        window.set_selected_index(4);
         window.set_local_system_start(3);
-        window.set_selected_name("JellyBox ausschalten".into());
+        window.set_selected_name("Einstellungen".into());
         window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
         window.set_status_text("Lokale Testvideos bereit.".into());
         window.set_audio_status("Bildtest ohne Ton".into());
-        window.set_jellyfin_heading("Jellyfin verbunden".into());
-        window.set_jellyfin_path("Einstellungen › Verbindung und Konto".into());
-        window.set_jellyfin_body("Verbindung und Bibliotheken sind verfügbar.".into());
-        window.set_jellyfin_actions(ModelRc::new(VecModel::from(vec![
-            "Bibliotheken öffnen".into(),
-            "Verbindung prüfen".into(),
-            "Abmelden".into(),
-            "Lokale Testvideos".into(),
-            "JellyBox ausschalten".into(),
-        ])));
-        window.set_jellyfin_selected(4);
         window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
         window.show().unwrap();
         for (width, height) in [(1920, 1080), (1280, 720)] {
@@ -734,155 +745,33 @@ mod tests {
             let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
             for mode in [
                 "local",
-                "jellyfin",
-                "confirmation",
-                "list-selection",
-                "list-actions",
-                "detail-resume",
-                "detail-unknown",
-                "loading",
+                "libraries",
+                "list",
+                "poster",
+                "poster-dense",
+                "poster-large",
+                "cards",
+                "cards-dense",
+                "cards-large",
+                "cards-last",
+                "posters-missing",
+                "empty",
+                "settings",
+                "help",
+                "detail",
                 "error",
+                "confirmation",
             ] {
-                let list = mode.starts_with("list-");
-                window.set_jellyfin_list_page(list);
-                window.set_jellyfin_system_start(if list { 8 } else { 1 });
-                window.set_jellyfin_heading(
-                    if list {
-                        "Filme"
-                    } else {
-                        "Verbindung und Konto"
-                    }
-                    .into(),
-                );
-                window.set_jellyfin_path(
-                    if list {
-                        "Bibliotheken › Filme"
-                    } else {
-                        "Einstellungen › Verbindung und Konto"
-                    }
-                    .into(),
-                );
-                window.set_jellyfin_body(
-                    if list {
-                        "Titel 1–8 von 80"
-                    } else {
-                        "Verbindung und Bibliotheken sind verfügbar."
-                    }
-                    .into(),
-                );
-                let labels: Vec<SharedString> = if list {
-                    (1..=8)
-                        .map(|i| format!("Titel {i} mit einem langen Beispielnamen").into())
-                        .chain([
-                            "Weitere Titel →".into(),
-                            "Zurück".into(),
-                            "JellyBox ausschalten".into(),
-                        ])
-                        .collect()
-                } else {
-                    [
-                        "Bibliotheken öffnen",
-                        "Verbindung prüfen",
-                        "Abmelden",
-                        "Lokale Testvideos",
-                        "JellyBox ausschalten",
-                    ]
-                    .into_iter()
-                    .map(Into::into)
-                    .collect()
-                };
-                window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
-                window.set_jellyfin_selected(if mode == "list-selection" {
-                    7
-                } else if list {
-                    10
-                } else {
-                    4
-                });
-                window.set_jellyfin_position(
-                    if mode == "list-selection" {
-                        "Eintrag 8 von 80"
-                    } else if list {
-                        "Weitere Aktionen"
-                    } else {
-                        ""
-                    }
-                    .into(),
-                );
-                let detail = mode.starts_with("detail-");
-                window.set_jellyfin_detail(detail);
-                window.set_jellyfin_primary_index(if detail { 0 } else { -1 });
-                if detail {
-                    window.set_jellyfin_heading(
-                        "Ein langer Filmtitel mit weiteren Informationen zur ausgewählten Episode"
-                            .into(),
+                let mut connector = jellyfin::Connector::layout_fixture(mode);
+                connector.draw(&window);
+                if window.get_media_page() {
+                    assert_eq!(window.get_jellyfin_actions().row_count(), 0);
+                    assert!(
+                        window.get_media_cards().row_count()
+                            <= (window.get_media_columns() * window.get_media_rows()) as usize
                     );
-                    window.set_jellyfin_path("Bibliotheken › Filme › Ein langer Filmtitel".into());
-                    window.set_jellyfin_body("".into());
-                    let resume = mode == "detail-resume";
-                    window.set_detail_duration(if resume { "1:40:00" } else { "Unbekannt" }.into());
-                    window.set_detail_position(
-                        if resume {
-                            "32:00"
-                        } else {
-                            "Noch nicht begonnen"
-                        }
-                        .into(),
-                    );
-                    window.set_detail_progress_known(resume);
-                    window.set_detail_progress(0.32);
-                    let labels: Vec<SharedString> = if resume {
-                        vec![
-                            "Fortsetzen bei 32:00".into(),
-                            "Von Anfang an abspielen".into(),
-                            "Zurück zur Titelliste".into(),
-                            "JellyBox ausschalten".into(),
-                        ]
-                    } else {
-                        vec![
-                            "Von Anfang an abspielen".into(),
-                            "Zurück zur Titelliste".into(),
-                            "JellyBox ausschalten".into(),
-                        ]
-                    };
-                    window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
-                    window.set_jellyfin_selected(if resume { 1 } else { 0 });
                 }
-                window.set_jellyfin_error(mode == "error");
-                window.set_jellyfin_help(
-                    if detail {
-                        "←/→ Auswählen · OK/Enter Bestätigen · Zurück/Esc Titelliste"
-                    } else {
-                        "↑/↓ Auswählen · OK/Enter Bestätigen · Zurück/Esc Lokale Videos"
-                    }
-                    .into(),
-                );
-                if mode == "loading" || mode == "error" {
-                    window.set_jellyfin_heading(
-                        if mode == "loading" {
-                            "Bibliothek laden"
-                        } else {
-                            "Verbindung fehlgeschlagen"
-                        }
-                        .into(),
-                    );
-                    window.set_jellyfin_path("Bibliotheken › Filme".into());
-                    window.set_jellyfin_body(if mode == "loading" { "Bitte warten." } else { "Jellyfin ist nicht erreichbar. Netzwerk und Server prüfen und erneut versuchen." }.into());
-                    window.set_jellyfin_actions(ModelRc::new(VecModel::from(
-                        if mode == "loading" {
-                            vec!["Abbrechen".into(), "JellyBox ausschalten".into()]
-                        } else {
-                            vec![
-                                "Erneut versuchen".into(),
-                                "Server suchen".into(),
-                                "Lokale Testvideos".into(),
-                                "JellyBox ausschalten".into(),
-                            ]
-                        },
-                    )));
-                    window.set_jellyfin_selected(0);
-                }
-                window.set_jellyfin_visible(mode != "local");
+                window.set_jellyfin_visible(mode != "local" && mode != "confirmation");
                 window.set_shutdown_visible(mode == "confirmation");
                 window.window().request_redraw();
                 assert!(software.draw_if_needed(|r| {

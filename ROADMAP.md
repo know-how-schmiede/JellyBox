@@ -52,7 +52,9 @@ Fachliche Details und Test-IDs stehen in [PowerManager](docs/POWER_MANAGER.md), 
 
 ## Nächste Schritte und spätere Vorhaben
 
-Die vom Nutzer gemeldete Verzerrung anamorpher Videos ist im gemeinsamen Hardwareplayer korrigiert; tatsächliche DRM-Geometrie und Wiedergabewege sind geprüft, der Kandidat ist auf dem Pi aktiviert. Sichtprüfung der betroffenen Nutzervideos bleibt offen. [Nachweis und Grenzen](docs/TEST_PLAN.md#37-video-seitenverhältnis).
+Ausdrücklicher GUI-Folgeauftrag: [wählbare Liste, Poster und Posterkarten, Spalten-/Seitengrößen und eigene Hilfe](docs/LIBRARY_VIEWS.md). Native Umsetzung und Geräteprüfung werden im [Prüfplan](docs/TEST_PLAN.md#38-bibliotheksansichten-und-einstellungen) getrennt von der Nutzersichtprüfung erfasst. M4 bleibt bis zu seinen vollständigen Kriterien offen. Der Nutzer meldet eine korrekte Darstellung der zuvor auffälligen Videos; CEC bleibt zurückgestellt.
+
+Die vom Nutzer gemeldete Verzerrung anamorpher Videos ist im gemeinsamen Hardwareplayer korrigiert; tatsächliche DRM-Geometrie und Wiedergabewege sind geprüft, der Kandidat ist auf dem Pi aktiviert. Der Nutzer meldet die zuvor auffälligen Videos nun als richtig dargestellt; vollständige A/V-Abnahme bleibt getrennt. [Nachweis und Grenzen](docs/TEST_PLAN.md#37-video-seitenverhältnis).
 
 Nutzerpriorität vom 21.12.2026: Die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind als getrennte Versionen und lokale Commits umgesetzt; Gesamtstand auf dem Pi aktiviert, gemeinsame Nutzersichtprüfung offen. CEC ist ausdrücklich zurückgestellt und blockiert die GUI-Arbeit nicht. M4 bleibt bis zu seinen vollständigen Abnahmekriterien offen.
 

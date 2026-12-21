@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md). Gestaltung: [Designguide](../DESIGNGUIDE.md). Prüfungen: [Prüfplan](TEST_PLAN.md#36-gui-verbesserungen).
 
-Der Nutzer beauftragt fünf getrennte Änderungen mit jeweils eigenem lokalen Commit. CEC wird ausdrücklich zurückgestellt. Alle fünf Punkte werden ohne Zwischenabnahme umgesetzt; die Sichtprüfung folgt am Ende. Die vorhandenen Grafiken bleiben erhalten, Cover und Poster sind ein späterer eigener Schritt.
+Der Nutzer beauftragt fünf getrennte Änderungen mit jeweils eigenem lokalen Commit. CEC wird ausdrücklich zurückgestellt. Alle fünf Punkte werden ohne Zwischenabnahme umgesetzt; die Sichtprüfung folgt am Ende. Die vorhandenen Grafiken bleiben erhalten. Die später ausdrücklich beauftragten [Bibliotheksansichten mit Postern und Karten](LIBRARY_VIEWS.md) sind ein eigenes Folgepaket.
 
 | Version | Änderung | Stand |
 | --- | --- | --- |

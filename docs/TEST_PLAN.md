@@ -666,3 +666,36 @@ HTTP-Pufferereignisse: MP4 0, TS 1; beide Profile ohne verworfene Bilder.
 ### Vorversuche und Entwicklungsdateien
 
 Der erste PAR-Ansatz wurde nicht aktiviert: Der KMS-Sink verwendete die entzerrte Darstellungsgröße zugleich als Quellgröße und wies die DRM-Plane zurück. Der ergänzte Crop-Metadatenpfad trennt Quellpixel und Zielgröße. Ein vorheriger Bindings-API-Prüffehler wurde im selben offenen Änderungspaket korrigiert. Die danach ergänzten GStreamer-Video-Bindings konnten zunächst wegen fehlender Entwicklungsmetadaten nicht gebaut werden. Passende GStreamer- und ORC-Entwicklungsarchive wurden versionsgleich zur vorhandenen Laufzeit ausschließlich in einer getrennten Benutzer-Buildablage entpackt; pkg-config-Prüfung und Link gegen die vorhandenen Systembibliotheken danach erfolgreich. Keine Systempakete installiert, keine Versionsprüfung umgangen. Der vollständige finale Stand wurde erneut nativ geprüft.
+
+### Nutzerrückmeldung nach Aktivierung
+
+Am 21.12.2026 berichtet der Nutzer für den installierten Stand 0.1.15 (Code `4332e169b34c`, Binärhash `345cb5e7d3f9`, Commit `8f1b9f1`), dass die bei früheren Tests auffälligen Videos nun richtig dargestellt erscheinen. AR05 hat damit einen positiven Sichtprüfungs-Teilnachweis für diese Videos; keine pauschale Abnahme aller Formate, H4/H5, A/V oder CEC.
+
+## 38. Bibliotheksansichten und Einstellungen
+
+Auftrag: Version 0.1.16, [drei Ansichten, Spalten-/Seitengrößen und eigene Hilfe](LIBRARY_VIEWS.md). Ausgangsinstallation 0.1.15 bleibt bis zum geprüften Kandidaten erhalten.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| VIEW01 | Liste, Hochformatposter und Querformatkarten; 2–10 Spalten, lange Titel, fehlende Bilder und leere Seite | Nativ und in 34 Softwarebildern mit 1080p/720p geprüft; drei Ansichten, 2/4/10 Spalten, lange Titel, fehlende Bilder, leerer Ordner und 200 Titel. Nutzersichtprüfung offen |
+| VIEW02 | Echte Serverlimits 25/50/100/200, Vor/Zurück, Detailrückkehr und unvollständige letzte Rasterreihe | Native API-/Rastertests und echter KMS-Menüpfad bestanden. Erste Bibliothek 2596 Titel; genau 25/50/100/200 Einträge geladen, nächste und vorherige Seite sowie Detailrückkehr geprüft |
+| VIEW03 | Speichern, Verwerfen, Hilfe/Zurück, dauerhafte Einstellungen nach App-Neustart; Fehler beim Schreiben erhalten bisherigen Stand | Speichern aller Ansichten und Seitengrößen, Verwerfen über Zurück, Hilfe/Zurück und App-Neustart mit gespeicherten Werten am KMS bestanden. Native Prüfungen für Schema/Werte, ungültige Dateien und Erhalt des letzten gültigen Stands bestanden; Datei 0600 |
+| VIEW04 | Bilder nur sichtbarer Ausschnitt, begrenzte Abmessungen/Bytes/Cache, Abbruch beim Verlassen, Headerauth ohne Weiterleitung | Native Bilddecoder-/Headerauth-/Weiterleitungs- und Nullwerttests bestanden; echte PNG-Bilder vom vorhandenen Server geladen. Cache maximal 33 Bilder / 10141836 Bytes; Menü-Peak-RSS 92136 KiB. Keine 200 gleichzeitigen Bildanfragen |
+| VIEW05 | Keine Tastenlegenden außerhalb der Hilfe; 1080p/720p, Fokus und untere Aktionen | 34 unabhängige Softwarebilder bei 1080p/720p geprüft; Tastenlegenden auf eigener Hilfeseite. Fußzeile in den neuen Ansichten sichtbar. Fokus, Hilfe und untere Aktionen mit künstlicher evdev-Eingabe geprüft; physische Sichtprüfung offen |
+| VIEW06 | Regulärer Releasebuild, Playerübergänge, geschützte Aktivierung, private Sitzung und Rückkehr | Regulärer Releasebuild opt-level=1, drei volle lokale Hardwarevideos ohne Drops, geschützte Aktivierung und unveränderte private Sitzung bestanden. Code `fc638407c318`, Binärhash `a7625bc55769`. Nutzerabnahme des neuen GUI-Stands offen |
+
+### Nachweise zum aktivierten Stand
+
+Aktiviert auf bestätigtem Entwicklungs-Pi: Version 0.1.16, Code fc638407c318, Binärhash a7625bc55769. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprüft. Vorherigen Stand 0.1.15 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Keine OS-/Paket-/SSH-/Netzwerkänderung, kein Reboot oder Shutdown, keine Veröffentlichung.
+
+Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 77 reguläre GUI-Rusttests bestanden. Zusätzlicher Software-Render mit 34 Ansichten bei 1080p/720p, lange/fehlende Titelbilder, 2/4/10 Spalten und 200 synthetische Titel geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Menüpfad: alle Ansichten, Seitengrößen 25/50/100/200, Hilfe/Verwerfen, Seitenwechsel, Detailrückkehr und gespeicherte Auswahl nach App-Neustart bestanden. Vorhandener Server: erste Bibliothek 2596 Titel, echte Bilder geladen. Bildcache maximal 33 Bilder / 10141836 Bytes, Menü-Peak-RSS 92136 KiB. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.411 s, Peak-RSS 128192 KiB, throttled=0x0. Maximaltemperatur 51.121 °C. Monitor-Bildtest ohne hörbare Tonabnahme. Die schon vorhandene private Anmeldung wurde unverändert weiterverwendet.
+
+Nutzersichtprüfung der neuen Ansichten auf Monitor/TV offen. Künstliche Eingabe und Softwarebilder ersetzen keine physische USB-/TV-/CEC-Abnahme; CEC zurückgestellt. Keine neue hörbare Ton- oder OS-Neustartabnahme; bestehende H4/H5/H7-/A/V-Nachtests bleiben offen. Nutzer bestätigt die zuvor auffälligen Videos für 0.1.15 als nun richtig dargestellt.
+
+### Korrekturen innerhalb des offenen Pakets
+
+Erste native Anläufe fanden fehlende Leerzeichen bei Slint-Subtraktionen und eine uneindeutige Ganzzahl in den synthetischen Testdaten. Beide Fehler wurden korrigiert. Die erste vollständige Renderprüfung zeigte eine zu knapp bemessene neue Fußzeile; deren Höhe wurde angepasst. Unabhängige Renderbilder verwenden einen frischen Bildpuffer, damit der Vergleich verschiedener Auflösungen und Seiten keine alten Teilbilder übernimmt. Die endgültigen Quellen wurden danach vollständig neu nativ geprüft und regulär gebaut. Kein Zwischenstand wurde als aktive Version installiert.
+
+Der lokale Videolauf meldet zusätzlich neun bekannte V4L2-Warnungen und neun ALSA-Konfigurations-/Öffnungswarnungen, bei weiterlaufender Pipeline und gezählten Audiosamples. Daraus wird keine hörbare Tonabnahme abgeleitet; Audioeinstellungen wurden in diesem GUI-Paket nicht verändert.
+
+Ein zusätzlicher Laufzeit-Renderer-Versuch wurde verworfen: Die tatsächlichen Bilddateien enthielten Kopfzeile und Aktionen vollständig; nur der Vorschauvergleich hatte unveränderte Bereiche ausgelassen. Die Bildinhaltsprüfung ist für alle Medienansichten bestanden. Der ursprüngliche Laufzeit-Renderer bleibt erhalten. Der wiederhergestellte Quellhash `3a10933adef22dafcae0f2bd4e9698af7868646041bb570e29b4fcb46764b881` stimmt exakt mit dem Eingang des bestandenen GUI-Prüflaufs überein; dessen Format-/Clippy-/77 Rusttests und Renderprüfung wurden zugeordnet, anschließend der reguläre Releasebuild sowie Core-/Pythonprüfungen ausgeführt. Zwischenbuilds wurden gezielt abgebrochen, keiner davon aktiviert.

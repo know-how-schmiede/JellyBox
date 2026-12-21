@@ -2,6 +2,21 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:library-views-settings version=0.1.16 -->
+## 2026-12-21T13:25:58+01:00 · Version 0.1.16 · Wählbare Bibliotheksansichten, Seitengrößen und eigene Hilfe
+
+- **Änderung:** Wählbare Bibliotheksansichten, Seitengrößen und eigene Hilfe
+- **Quellstand:** Basis 8f1b9f1 plus Arbeitsbaum; Code fc638407c318, Binärhash a7625bc55769
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 77 reguläre GUI-Rusttests bestanden. Zusätzlicher Software-Render mit 34 Ansichten bei 1080p/720p, lange/fehlende Titelbilder, 2/4/10 Spalten und 200 synthetische Titel geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Menüpfad: alle Ansichten, Seitengrößen 25/50/100/200, Hilfe/Verwerfen, Seitenwechsel, Detailrückkehr und gespeicherte Auswahl nach App-Neustart bestanden. Vorhandener Server: erste Bibliothek 2596 Titel, echte Bilder geladen. Bildcache maximal 33 Bilder / 10141836 Bytes, Menü-Peak-RSS 92136 KiB. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.411 s, Peak-RSS 128192 KiB, throttled=0x0.
+- **Übertragung/Installation:** Aktiviert auf bestätigtem Entwicklungs-Pi: Version 0.1.16, Code fc638407c318, Binärhash a7625bc55769. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprüft. Vorherigen Stand 0.1.15 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Keine OS-/Paket-/SSH-/Netzwerkänderung, kein Reboot oder Shutdown, keine Veröffentlichung.
+- **Offene Nachtests:** Nutzersichtprüfung der neuen Ansichten auf Monitor/TV offen. Künstliche Eingabe und Softwarebilder ersetzen keine physische USB-/TV-/CEC-Abnahme; CEC zurückgestellt. Keine neue hörbare Ton- oder OS-Neustartabnahme; bestehende H4/H5/H7-/A/V-Nachtests bleiben offen. Nutzer bestätigt die zuvor auffälligen Videos für 0.1.15 als nun richtig dargestellt.
+
+<!-- /jellybox-change:library-views-settings -->
+
+## 2026-12-21 · Version 0.1.15 · Nutzerrückmeldung zum Videoformat
+
+Der Nutzer berichtet, dass die bei früheren Tests auffälligen Videos nun richtig dargestellt erscheinen. Bezug: installierter Stand, Code `4332e169b34c`, Binärhash `345cb5e7d3f9`, Basiscommit `8f1b9f1`. Damit liegt eine positive Sichtprüfung dieser Videos vor; keine vollständige Format-, A/V-, TV- oder CEC-Abnahme. Kein neuer Build oder Gerätewechsel für diese Rückmeldung.
+
 <!-- jellybox-change:video-pixel-aspect version=0.1.15 -->
 ## 2026-12-21T12:04:31+01:00 · Version 0.1.15 · Seitenverhältnis anamorpher Videos nach Hardwaredecodierung erhalten
 

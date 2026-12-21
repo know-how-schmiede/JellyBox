@@ -107,22 +107,98 @@ fn media_queries_are_paginated_and_invalid_ids_never_reach_the_server() {
     let client = Client::new(&server.base, "test-device").unwrap();
     let stored = session(&server.base);
     assert!(matches!(
-        client.items(&stored, "../escape", 0),
+        client.items(&stored, "../escape", 0, 50),
         Err(Error::Response)
     ));
-    let result = client.items(&stored, "aa", 40).unwrap();
+    let result = client.items(&stored, "aa", 50, 50).unwrap();
     assert_eq!(result.total_record_count, 83);
     assert!(result.items[0].is_folder);
     let requests = server.requests.lock().unwrap();
     assert_eq!(requests.len(), 1);
     for expected in [
         "ParentId=aa",
-        "StartIndex=40",
-        "Limit=40",
+        "StartIndex=50",
+        "Limit=50",
         "EnableUserData=true",
     ] {
         assert!(requests[0].contains(expected));
     }
+}
+#[test]
+fn configured_page_sizes_are_sent_to_the_server_and_other_limits_are_rejected() {
+    let server = Mock::new(
+        PAGE_SIZES
+            .iter()
+            .map(|_| {
+                (
+                    200,
+                    serde_json::json!({"Items":[],"TotalRecordCount":500}).to_string(),
+                )
+            })
+            .collect(),
+    );
+    let client = Client::new(&server.base, "test-device").unwrap();
+    let stored = session(&server.base);
+    assert!(matches!(
+        client.items(&stored, "aa", 0, 199),
+        Err(Error::Response)
+    ));
+    for limit in PAGE_SIZES {
+        client.items(&stored, "aa", limit, limit).unwrap();
+    }
+    let requests = server.requests.lock().unwrap();
+    assert_eq!(requests.len(), 4);
+    for (request, limit) in requests.iter().zip(PAGE_SIZES) {
+        assert!(request.contains(&format!("Limit={limit}&")));
+        assert!(request.contains(&format!("StartIndex={limit}&")));
+    }
+}
+#[test]
+fn image_requests_keep_auth_in_headers_and_never_follow_redirects() {
+    for (status, body) in [(200, "pngbytes"), (302, "")] {
+        let server = Mock::new(vec![(status, body.into())]);
+        let client = Client::new(&server.base, "test-device").unwrap();
+        let stored = session(&server.base);
+        let request = Artwork {
+            item: "aa".into(),
+            kind: "Backdrop".into(),
+            tag: "test-tag".into(),
+            width: 320,
+            height: 180,
+        };
+        let result = client.artwork(&stored, &request);
+        if status == 200 {
+            assert_eq!(result.unwrap(), b"pngbytes");
+        } else {
+            assert!(result.is_err());
+        }
+        let requests = server.requests.lock().unwrap();
+        assert_eq!(requests.len(), 1);
+        let line = requests[0].lines().next().unwrap();
+        assert!(line.starts_with("GET /base/Items/aa/Images/Backdrop/0?"));
+        assert!(line.contains("format=Png"));
+        assert!(!line.contains(&stored.token));
+        assert!(requests[0].contains(&stored.token));
+    }
+}
+#[test]
+fn absent_null_and_landscape_artwork_use_safe_fallbacks() {
+    let mut item: Item = serde_json::from_value(
+        serde_json::json!({"Id":"aa","Name":"Film","ImageTags":null,"BackdropImageTags":null}),
+    )
+    .unwrap();
+    assert!(item.artwork(false, 300).is_none());
+    assert!(item.artwork(true, 300).is_none());
+    item.image_tags
+        .insert("Primary".into(), "primary-tag".into());
+    let portrait = item.artwork(false, 900).unwrap();
+    assert_eq!((portrait.width, portrait.height), (384, 576));
+    item.backdrop_image_tags.push("backdrop-tag".into());
+    assert_eq!(item.artwork(true, 300).unwrap().kind, "Backdrop");
+    item.image_tags.insert("Thumb".into(), "thumb-tag".into());
+    assert_eq!(item.artwork(true, 300).unwrap().kind, "Thumb");
+    item.image_tags.insert("Primary".into(), "../bad".into());
+    assert!(item.artwork(false, 300).is_none());
 }
 #[test]
 fn negotiated_direct_stream_has_no_token_in_the_uri() {
