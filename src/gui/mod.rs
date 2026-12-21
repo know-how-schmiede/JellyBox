@@ -2,6 +2,7 @@
 mod audio;
 mod cec;
 mod display;
+mod host;
 mod jellyfin;
 mod keyboard;
 mod player;
@@ -10,6 +11,7 @@ use crate::{
     gui_model::{MenuCommand, MenuState},
     input::Action,
     player_controls::{self, Command as PlayerCommand, Controls},
+    shutdown_menu::ShutdownMenu,
     test_media::TestMedia,
     version_label,
 };
@@ -181,6 +183,17 @@ pub fn run(options: Options) -> Result<(), String> {
     let labels: Vec<SharedString> = menu.labels().into_iter().map(Into::into).collect();
     window.set_titles(ModelRc::new(VecModel::from(labels)));
     window.set_version_title(version_label().into());
+    window.set_status_line(
+        format!(
+            "{} · LAN: wird geprüft · WLAN: wird geprüft",
+            version_label()
+        )
+        .into(),
+    );
+    let mut network = host::Network::new();
+    let mut shutdown = ShutdownMenu::default();
+    let mut shutdown_since: Option<Instant> = None;
+    let mut shutdown_worker: Option<thread::JoinHandle<Result<(), String>>> = None;
     let mut server = if options.jellyfin {
         Some(jellyfin::Connector::new(
             options.server.clone(),
@@ -237,11 +250,18 @@ pub fn run(options: Options) -> Result<(), String> {
                 break;
             }
             slint::platform::update_timers_and_animations();
+            if let Some(addresses) = network.poll() {
+                let line = format!("{} · {addresses}", version_label());
+                if window.get_status_line().as_str() != line {
+                    window.set_status_line(line.into());
+                    eprintln!("JELLYBOX_NETWORK updated=true");
+                }
+            }
             if let Some(server) = &mut server {
                 server.poll();
                 server.draw(&window);
             }
-            if active.is_none() {
+            if active.is_none() && !shutdown.visible {
                 if let Some(plan) = server.as_mut().and_then(|s| s.take_playback()) {
                     let audio_device = audio::device()?;
                     let result = Player::stream(
@@ -346,9 +366,22 @@ pub fn run(options: Options) -> Result<(), String> {
             let mut stream_error = None;
             let mut stream_seek = None;
             for action in actions {
+                if shutdown.visible {
+                    if shutdown.action(action) {
+                        shutdown_since = Some(Instant::now());
+                        window.set_shutdown_message("Ausschalten wird vorbereitet …".into());
+                        eprintln!("JELLYBOX_POWER confirmed=true");
+                    }
+                    continue;
+                }
                 if let Some(server) = &mut server {
                     if server.visible {
                         server.action(action);
+                        if server.take_shutdown_request() {
+                            shutdown.open();
+                            eprintln!("JELLYBOX_POWER dialog=true");
+                            window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
+                        }
                         server.draw(&window);
                         continue;
                     }
@@ -398,6 +431,11 @@ pub fn run(options: Options) -> Result<(), String> {
                 } else {
                     match menu.action(action) {
                         Some(MenuCommand::Quit) => return Ok(()),
+                        Some(MenuCommand::Shutdown) => {
+                            shutdown.open();
+                            eprintln!("JELLYBOX_POWER dialog=true");
+                            window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
+                        }
                         Some(MenuCommand::Play(_)) => {
                             let path = media
                                 .path(menu.selected())
@@ -449,6 +487,40 @@ pub fn run(options: Options) -> Result<(), String> {
                     update_menu(&window, &menu);
                 }
             }
+            if let Some(started) = shutdown_since {
+                if active.is_none() && server.as_ref().is_none_or(|s| s.shutdown_ready()) {
+                    shutdown_since = None;
+                    shutdown_worker = Some(host::poweroff());
+                } else if started.elapsed() >= Duration::from_secs(15) {
+                    shutdown_since = None;
+                    shutdown.failed();
+                    window.set_shutdown_message("Vorbereitung noch nicht abgeschlossen. Ausschalten wurde abgebrochen; bitte nach dem Speichern erneut versuchen.".into());
+                }
+            }
+            if shutdown_worker
+                .as_ref()
+                .is_some_and(|worker| worker.is_finished())
+            {
+                let result = shutdown_worker
+                    .take()
+                    .expect("shutdown worker")
+                    .join()
+                    .unwrap_or_else(|_| Err("Ausschalten konnte nicht angefordert werden.".into()));
+                match result {
+                    Ok(()) => {
+                        eprintln!("JELLYBOX_POWER accepted=true");
+                        window.set_shutdown_message("Der Raspberry Pi fährt herunter. Bitte das Ende des Herunterfahrens abwarten, bevor du den Strom trennst.".into());
+                    }
+                    Err(error) => {
+                        eprintln!("JELLYBOX_POWER accepted=false");
+                        shutdown.failed();
+                        window.set_shutdown_message(error.into());
+                    }
+                }
+            }
+            window.set_shutdown_visible(shutdown.visible);
+            window.set_shutdown_confirm(shutdown.confirm_selected);
+            window.set_shutdown_busy(shutdown.busy);
             if let Some(session) = &mut active {
                 match session.player.poll() {
                     Ok(true) => completion = Some(Completion::Ended),
@@ -614,6 +686,71 @@ fn notify_ready(path: &std::ffi::OsStr) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    #[ignore = "explicit software-rendered layout inspection; never opens DRM or requests shutdown"]
+    fn render_menu_layouts() {
+        use slint::platform::software_renderer::PremultipliedRgbaColor;
+        use std::{fs, io::Write};
+        let destination = PathBuf::from(
+            std::env::var_os("JELLYBOX_LAYOUT_OUT").expect("layout output directory"),
+        );
+        fs::create_dir_all(&destination).unwrap();
+        let software = display::software_window();
+        slint::platform::set_platform(Box::new(display::Backend(software.clone()))).unwrap();
+        let window = MenuWindow::new().unwrap();
+        window.set_version_title(version_label().into());
+        window.set_status_line(
+            format!(
+                "{} · LAN: nicht verbunden · WLAN: 192.0.2.7",
+                version_label()
+            )
+            .into(),
+        );
+        window.set_titles(ModelRc::new(VecModel::from(vec![
+            "Testvideo 1".into(),
+            "Testvideo 2".into(),
+            "Testvideo 3".into(),
+            "JellyBox ausschalten".into(),
+            "Beenden".into(),
+        ])));
+        window.set_selected_index(3);
+        window.set_selected_name("JellyBox ausschalten".into());
+        window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
+        window.set_audio_status("Bildtest ohne Ton".into());
+        window.set_jellyfin_heading("Jellyfin verbunden".into());
+        window.set_jellyfin_body("Verbindung und Bibliotheken sind verfügbar.".into());
+        window.set_jellyfin_actions(ModelRc::new(VecModel::from(vec![
+            "Bibliotheken öffnen".into(),
+            "Verbindung prüfen".into(),
+            "Abmelden".into(),
+            "Lokale Testvideos".into(),
+            "JellyBox ausschalten".into(),
+        ])));
+        window.set_jellyfin_selected(4);
+        window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
+        window.show().unwrap();
+        for (width, height) in [(1920, 1080), (1280, 720)] {
+            software.set_size(slint::PhysicalSize::new(width, height));
+            let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
+            for mode in ["local", "jellyfin", "confirmation"] {
+                window.set_jellyfin_visible(mode != "local");
+                window.set_shutdown_visible(mode == "confirmation");
+                window.window().request_redraw();
+                assert!(software.draw_if_needed(|r| {
+                    r.render(&mut pixels, width as usize);
+                }));
+                let mut file = std::io::BufWriter::new(
+                    fs::File::create(destination.join(format!("{mode}-{width}.ppm"))).unwrap(),
+                );
+                write!(file, "P6\n{width} {height}\n255\n").unwrap();
+                let rgba: &[u8] = bytemuck::cast_slice(&pixels);
+                for pixel in rgba.chunks_exact(4) {
+                    file.write_all(&pixel[..3]).unwrap();
+                }
+                file.flush().unwrap();
+            }
+        }
+    }
     #[test]
     fn invalid_options_fail_without_opening_a_window() {
         for args in [

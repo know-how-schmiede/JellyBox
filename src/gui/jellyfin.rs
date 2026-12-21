@@ -77,6 +77,7 @@ pub struct Connector {
     detail: Option<Item>,
     playback: Option<Playback>,
     reports: Vec<crate::jellyfin::Reporter>,
+    shutdown_requested: bool,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -223,6 +224,7 @@ impl Connector {
             detail: None,
             playback: None,
             reports: vec![],
+            shutdown_requested: false,
         };
         if let Some(url) = chosen {
             connector.url = url.clone();
@@ -439,11 +441,13 @@ impl Connector {
         }
     }
     pub fn action(&mut self, action: Action) {
+        if action == Action::Select && self.selected == self.labels.len() {
+            self.shutdown_requested = true;
+            return;
+        }
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => {
-                self.selected = (self.selected + 1).min(self.labels.len().saturating_sub(1))
-            }
+            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
             Action::Back => self.back(),
             Action::Select => match self.page {
                 Page::Busy => self.hide(),
@@ -607,6 +611,12 @@ impl Connector {
     pub fn retire_reporter(&mut self, reporter: crate::jellyfin::Reporter) {
         self.reports.push(reporter);
     }
+    pub fn take_shutdown_request(&mut self) -> bool {
+        std::mem::take(&mut self.shutdown_requested)
+    }
+    pub fn shutdown_ready(&self) -> bool {
+        self.reports.is_empty() && self.job.is_none() && self.pending.is_none()
+    }
     pub fn seek(&mut self, position: u64) {
         if let Some(item) = self.detail.clone() {
             self.visible = true;
@@ -634,7 +644,12 @@ impl Connector {
         window.set_jellyfin_heading(self.title.clone().into());
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> = self.labels.iter().map(|s| s.as_str().into()).collect();
+        let labels: Vec<SharedString> = self
+            .labels
+            .iter()
+            .map(|s| s.as_str().into())
+            .chain(std::iter::once("JellyBox ausschalten".into()))
+            .collect();
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
         window.set_jellyfin_selected(self.selected as i32);
         self.dirty = false;

@@ -4,6 +4,7 @@ use crate::{catalog::Title, input::Action};
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuCommand {
     Play(usize),
+    Shutdown,
     Quit,
 }
 
@@ -19,9 +20,9 @@ impl MenuState {
     }
     pub fn with_exit(titles: Vec<Title>, selected: usize, allow_exit: bool) -> Self {
         let last = if allow_exit {
-            titles.len()
+            titles.len() + 1
         } else {
-            titles.len().saturating_sub(1)
+            titles.len()
         };
         Self {
             titles,
@@ -41,12 +42,15 @@ impl MenuState {
         self.titles
             .iter()
             .map(|title| title.name.clone())
+            .chain(std::iter::once("JellyBox ausschalten".into()))
             .chain(self.allow_exit.then(|| "Beenden".into()))
             .collect()
     }
     pub fn selected_name(&self) -> &str {
         self.titles.get(self.selected).map_or(
-            if self.allow_exit {
+            if self.selected == self.titles.len() {
+                "JellyBox ausschalten"
+            } else if self.allow_exit {
                 "JellyBox schließen"
             } else {
                 "Keine Titel verfügbar"
@@ -59,12 +63,15 @@ impl MenuState {
             Action::Up => self.selected = self.selected.saturating_sub(1),
             Action::Down => {
                 self.selected = self.selected.saturating_add(1).min(if self.allow_exit {
-                    self.titles.len()
+                    self.titles.len() + 1
                 } else {
-                    self.titles.len().saturating_sub(1)
+                    self.titles.len()
                 })
             }
-            Action::Select if self.allow_exit && self.selected == self.titles.len() => {
+            Action::Select if self.selected == self.titles.len() => {
+                return Some(MenuCommand::Shutdown)
+            }
+            Action::Select if self.allow_exit && self.selected == self.titles.len() + 1 => {
                 return Some(MenuCommand::Quit)
             }
             Action::Select | Action::PlayPause if self.selected < self.titles.len() => {
@@ -133,14 +140,14 @@ mod tests {
     #[test]
     fn kiosk_has_no_exit_or_invisible_focus_target() {
         let mut menu = MenuState::with_exit(demo_servers().remove(0).titles, 99, false);
-        assert_eq!(menu.labels().len(), 3);
+        assert_eq!(menu.labels().len(), 4);
         for _ in 0..10 {
             menu.action(Action::Down);
         }
-        assert_eq!(menu.selected(), 2);
-        assert_eq!(menu.action(Action::Select), Some(MenuCommand::Play(2)));
+        assert_eq!(menu.selected(), 3);
+        assert_eq!(menu.action(Action::Select), Some(MenuCommand::Shutdown));
         let mut empty = MenuState::with_exit(vec![], 0, false);
-        assert_eq!(empty.action(Action::Select), None);
+        assert_eq!(empty.action(Action::Select), Some(MenuCommand::Shutdown));
     }
 
     #[test]
@@ -151,7 +158,7 @@ mod tests {
         for _ in 0..10 {
             menu.action(Action::Down);
         }
-        assert_eq!(menu.selected(), 3);
+        assert_eq!(menu.selected(), 4);
         assert_eq!(menu.action(Action::Back), None);
         assert_eq!(menu.action(Action::PlayPause), None);
         assert_eq!(menu.action(Action::Select), Some(MenuCommand::Quit));
@@ -167,7 +174,7 @@ mod tests {
     #[test]
     fn an_empty_menu_still_has_an_explicit_exit() {
         let mut menu = MenuState::new(vec![], usize::MAX);
-        assert_eq!(menu.labels(), vec!["Beenden"]);
+        assert_eq!(menu.labels(), vec!["JellyBox ausschalten", "Beenden"]);
         assert_eq!(menu.action(Action::Select), Some(MenuCommand::Quit));
     }
     #[test]

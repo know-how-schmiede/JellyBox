@@ -8,6 +8,7 @@ pub mod jellyfin;
 pub mod playback;
 pub mod player_controls;
 pub mod session_state;
+pub mod shutdown_menu;
 pub mod test_media;
 pub mod text_demo;
 

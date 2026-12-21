@@ -10,6 +10,8 @@ Dieser Leitfaden beschreibt die TV-Oberfläche von JellyBox auf dem Raspberry Pi
 
 ## 1. Gestaltungsprinzip
 
+Die aktuelle Menüergänzung bietet „JellyBox ausschalten“ mit einem Bestätigungsfenster und vorausgewähltem „Abbrechen“. Version, LAN- und WLAN-IPv4 stehen gemeinsam in der bisherigen Fußzeile und werden bei Netzwerkänderungen aktualisiert. Während eines Films bleibt diese Diagnosezeile ausgeblendet. Verhalten und Abnahme: [Menüfunktionen](docs/MENU_SYSTEM.md).
+
 Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgewählt? Welche Taste hat den Fokus? Wie weit wurde ein Film bereits angesehen? Darum bleibt das Filmmotiv rechts sichtbar und der Text steht links auf einer dunklen Fläche. Mint kennzeichnet Aktionen, Fortschritt und aktive Navigation. Nur der **weiße Außenring** signalisiert, welches Element beim Druck auf OK ausgelöst wird.
 
 - Das [Würfellogo](assets/jellybox-logo.png) proportional anzeigen. Daneben „Jelly“ in Weiß und „Box“ in Mint setzen. Den [GitHub-Banner](assets/jellybox-banner.png) ausschließlich für die Projektdarstellung verwenden.

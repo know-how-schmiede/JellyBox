@@ -209,6 +209,8 @@ Ein Full-Shutdown-Pi kann sich selbst weder zeitgesteuert einschalten noch einen
 
 ## 5. Ausschalten und sicherer Shutdown
 
+Die ausdrücklich bestätigte [manuelle Menüaktion](MENU_SYSTEM.md) für das OS-Herunterfahren ist von diesem automatischen Ablauf getrennt. Sie schaltet keine Steckdose, benötigt keinen CEC-Standby und erteilt keine Freigabe für den automatischen Full-Shutdown-Modus oder einen externen Stromaus-/Wiedereinschaltzyklus.
+
 **Sicherheitsinvariante:** Der automatische OFF-Befehl für das Pi-Relais darf erst nach positivem Nachweis des vollständigen OS-Halts durch die externe Steuerung erfolgen. Shutdown-Anforderung, erfolgreiche Rückgabe des OS-Aufrufs, letzte App-Meldung, Timeout, fehlender Ping und niedrige Wattzahl sind dafür keine ausreichenden Nachweise, auch nicht zusammen. Bei fehlender Bestätigung oder widersprüchlichem Zustand bleibt die Versorgung eingeschaltet.
 
 ```mermaid

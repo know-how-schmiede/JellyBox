@@ -7,6 +7,8 @@ fn main() {
         "Cargo.toml",
         "Cargo.lock",
         "tools/project_version.py",
+        "ui/menu.slint",
+        "assets/jellybox-logo.png",
     ] {
         println!("cargo:rerun-if-changed={path}");
     }

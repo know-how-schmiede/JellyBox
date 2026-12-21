@@ -1,5 +1,10 @@
 export component MenuWindow inherits Window {
     in property <string> version-title;
+    in property <string> status-line;
+    in property <bool> shutdown-visible: false;
+    in property <bool> shutdown-confirm: false;
+    in property <bool> shutdown-busy: false;
+    in property <string> shutdown-message;
     in property <[string]> titles;
     in property <int> selected-index;
     in property <string> selected-name;
@@ -19,8 +24,10 @@ export component MenuWindow inherits Window {
     in property <float> progress: 0;
     in property <string> position-text;
     title: root.version-title;
-    width: 1920px;
-    height: 1080px;
+    preferred-width: 1920px;
+    preferred-height: 1080px;
+    min-width: 0px;
+    min-height: 0px;
     background: root.playing ? #00000000 : #040C1B;
     property <float> unit-scale: min(root.width / 1920px, root.height / 1080px);
 
@@ -45,9 +52,9 @@ export component MenuWindow inherits Window {
         HorizontalLayout {
             spacing: 52px * root.unit-scale;
             VerticalLayout {
-                spacing: 18px * root.unit-scale;
+                spacing: 14px * root.unit-scale;
                 for item[index] in root.titles : Rectangle {
-                    height: 92px * root.unit-scale;
+                    height: 76px * root.unit-scale;
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.selected-index ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
@@ -73,8 +80,8 @@ export component MenuWindow inherits Window {
                     spacing: 22px * root.unit-scale;
                     Text { text: root.selected-name; color: #F8FAFC; font-size: 48px * root.unit-scale; font-weight: 700; wrap: word-wrap; }
                     Rectangle { height: 6px * root.unit-scale; background: #00F5B5; }
-                    Text { text: "Lokale TV-Testvideos.\nEnter startet die ausgewählte Datei."; color: #CBD3DD; font-size: 29px * root.unit-scale; wrap: word-wrap; }
-                    Text { text: "Im Video:\nLeertaste: Pause / Fortsetzen\nEscape: Stopp und zurück"; color: #F8FAFC; font-size: 29px * root.unit-scale; wrap: word-wrap; }
+                    Text { text: root.selected-name == "JellyBox ausschalten" ? "Fährt den Raspberry Pi geordnet herunter. Vorher erscheint eine Bestätigung." : "Lokale TV-Testvideos.\nEnter startet die ausgewählte Datei."; color: #CBD3DD; font-size: 29px * root.unit-scale; wrap: word-wrap; }
+                    Text { text: root.selected-name == "JellyBox ausschalten" ? "Zum erneuten Starten ist ein manueller Einschaltvorgang nötig." : "Im Video:\nLeertaste: Pause / Fortsetzen\nEscape: Stopp und zurück"; color: #F8FAFC; font-size: 29px * root.unit-scale; wrap: word-wrap; }
                     Rectangle { vertical-stretch: 1; background: transparent; }
                     Text { text: root.audio-status; color: #00F5B5; font-size: 27px * root.unit-scale; }
                 }
@@ -82,7 +89,7 @@ export component MenuWindow inherits Window {
         }
         Text { text: root.status-text; color: #00F5B5; font-size: 28px * root.unit-scale; wrap: word-wrap; }
         Text { text: root.input-status; color: #CBD3DD; font-size: 27px * root.unit-scale; wrap: word-wrap; }
-        Text { text: root.version-title; color: #CBD3DD; font-size: 22px * root.unit-scale; }
+        Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
     }
     Rectangle {
         visible: root.jellyfin-visible;
@@ -123,7 +130,7 @@ export component MenuWindow inherits Window {
             }
             Rectangle { vertical-stretch: 1; background: transparent; }
             Text { text: "↑ / ↓ Auswählen    OK / Enter: Bestätigen    Escape: Zurück"; color: #CBD3DD; font-size: 27px * root.unit-scale; }
-            Text { text: root.version-title; color: #CBD3DD; font-size: 22px * root.unit-scale; }
+            Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
         }
     }
     Rectangle {
@@ -155,6 +162,40 @@ export component MenuWindow inherits Window {
                     Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
                 }
                 Text { text: "← / → Auswahl   Enter: OK\nEscape: Leiste schließen / Stopp"; color: #CBD3DD; font-size: 25px * root.unit-scale; }
+            }
+        }
+    }
+    Rectangle {
+        visible: root.shutdown-visible;
+        width: parent.width;
+        height: parent.height;
+        background: #040C1BEF;
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: 1300px * root.unit-scale;
+            height: 520px * root.unit-scale;
+            border-radius: 20px * root.unit-scale;
+            background: #152131;
+            VerticalLayout {
+                padding: 48px * root.unit-scale;
+                spacing: 28px * root.unit-scale;
+                Text { text: "JellyBox ausschalten"; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; }
+                Text { text: root.shutdown-message; color: #CBD3DD; font-size: 30px * root.unit-scale; wrap: word-wrap; }
+                Rectangle { vertical-stretch: 1; background: transparent; }
+                HorizontalLayout {
+                    visible: !root.shutdown-busy;
+                    spacing: 28px * root.unit-scale;
+                    for label[index] in ["Abbrechen", "Jetzt ausschalten"] : Rectangle {
+                        height: 76px * root.unit-scale;
+                        border-width: (index == 1) == root.shutdown-confirm ? 4px * root.unit-scale : 0px;
+                        border-color: #F8FAFC;
+                        border-radius: 10px * root.unit-scale;
+                        background: #20394B;
+                        Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
+                    }
+                }
+                Text { visible: !root.shutdown-busy; text: "← / → Auswählen    OK / Enter: Bestätigen    Zurück: Abbrechen"; color: #CBD3DD; font-size: 25px * root.unit-scale; }
             }
         }
     }

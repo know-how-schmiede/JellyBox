@@ -2,6 +2,51 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+## 2026-12-21T10:32:46+01:00 · Prüfstand 0.1.9 · Nutzer bestätigt Ausschalten und IP-Anzeige
+
+- **Nutzerabnahme:** Ausschalten funktioniert, Systemberechtigung eingetragen, IP-Adressen-Anzeige funktioniert. Bestätigung dem zuvor aktivierten Kandidaten mit Code `4314c896545e` und Binärhash `8ccf728a8690` zugeordnet; kein neuer App-Code oder Build.
+- **Nachprüfung:** SSH über bestätigten WLAN-Zugang mit strenger Hostprüfung erfolgreich. Neue Bootkennung gegenüber dem Installationslauf, tatsächliche PID-Binärdatei und Hash weiterhin 0.1.9; enabled/active, NRestarts=0, UI bereit und Netzwerkzeile aktualisiert. Beide benötigten Power-off-Rechte am GUI-Prozess autorisiert, Ignore-inhibit nicht autorisiert. Keine erneute Abschaltung oder Dienste-/Systemänderung durch Codex.
+- **Jellyfin / Grenzen:** Erster Serverauftrag nach Boot fehlgeschlagen, später wieder vier Bibliotheken verbunden. Private Sitzung vorhanden und 0600; Hash weicht vom Installationsvergleich ab. Ursache und mögliche Nutzerinteraktion nicht ermittelt, keine identische Sitzung oder vollständige H5-Abnahme behauptet. Nutzerbestätigung und maschineller neuer Boot ersetzen keinen externen P4-/Relaisnachweis.
+- **Fortsetzung:** Menüfunktion und sichtbare IP-Zeile abgenommen. Spezifischer LAN-Wechsel, vollständige TV-/Fokusprüfung, CEC-Live-Diagnose und übrige M1-/M3-Nachweise offen. [Prüfplan](docs/TEST_PLAN.md#35-menü-ausschalten-und-netzwerkadressen). Fortsetzung derselben Geräteprüfung ohne neue Projektversion, Installation oder Veröffentlichung.
+
+<!-- jellybox-change:menu-poweroff-network-status version=0.1.9 -->
+## 2026-12-21T09:44:14+01:00 · Version 0.1.9 · Manuelles Ausschalten im Menü und aktuelle LAN-/WLAN-Adressen neben der Version
+
+- **Änderung:** Manuelles Ausschalten im Menü und aktuelle LAN-/WLAN-Adressen neben der Version
+- **Quellstand:** Basis 28d3b56 plus Arbeitsbaum; Code 4314c896545e, Binaerhash 8ccf728a8690; Nachweise im Pruefplan Abschnitt 35
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI, 36 M0-/58 regulaere GUI-Rusttests, zusaetzlicher Layouttest und Releasebuild bestanden. 48 Python-Tests: 45 bestanden, drei Image-Pruefungen mangels mtools/xz uebersprungen. Sechs 1080p-/720p-Menueansichten nach Korrektur von Archivzeitstempeln, UI-Buildabhaengigkeiten und Fenstermassen geprueft. Polkit-Regel lokal mit synthetischen Subjekten getestet. Realer KMS-Menuepfad mit kuenstlichen evdev-Ereignissen: Default-Abbrechen/Zurueck, einmalige Bestaetigung, sichere Rechteverweigerung und danach Video mit 74 Bildern ohne Drops. Drei volle Videos 450/764/991 Bilder ohne Drops, 80,421 s/Exit 0, Peak-RSS 81616 KiB, 58,913 Grad C, Throttling 0x0; neun bekannte V4L2-Warnungen. Nutzerabnahme fuer manuelles Ausschalten und sichtbare IP-Anzeige erhalten; erneuter Boot mit App-Autostart geprueft
+- **Übertragung/Installation:** 0.1.9 um 10:16 Europe/Berlin im bestehenden Benutzerdienst aktiviert; richtige PID-Binaerdatei und Hash, enabled/active, NRestarts=0, erhaltene private Sitzung 0600 und vier Bibliotheken verifiziert. WLAN-Zugriff und Statusaktualisierung bestaetigt. 0.1.8 erhalten. Kein OS-Neustart, keine Paket-/SSH-/Netzwerkaenderung, Commit/Push oder Release. Anschliessend Nutzer bestaetigt eingetragene Systemberechtigung, funktionierendes Ausschalten und IP-Anzeige. Neuer Boot mit aktiver identischer App und benoetigten Ausschaltrechten nachgewiesen; Ignore-inhibit bleibt nicht autorisiert
+- **Offene Nachtests:** Spezifischer physischer LAN-Wechsel und vollstaendiger TV-/Fokus-/720p-Ablauf offen. Nach neuem Boot zunaechst Jellyfin-Anfrage fehlgeschlagen, spaeter vier Bibliotheken verbunden; private Sitzung 0600, Hash gegenueber Installationsvergleich geaendert. Ursache und eventuelle Nutzerinteraktion offen, keine identische Sitzung oder H5-Abnahme behauptet. CEC-Live-Diagnose am TV, detaillierte A/V-, M3-Wiederanlauf- und uebrige Meilensteinabnahmen separat offen. Kein externer Halt-/Relais-/P4-Nachweis
+
+<!-- /jellybox-change:menu-poweroff-network-status -->
+
+## 2026-12-21T09:34:22+01:00 · Prüfstand 0.1.8 · SSH ausschließlich über WLAN nachgewiesen
+
+- **Durchführung:** Nutzer bestätigt physisch abgezogenes LAN-Kabel am laufenden Pi am Monitor. Anschließendes SSH zur bekannten WLAN-Adresse mit strenger Hostprüfung erfolgreich; eth0 ohne IPv4-Adresse/Route, Rückweg zur Windows-Gegenstelle über wlan0, einzige Standardroute ebenfalls wlan0. NetworkManager verbunden; JellyBox-Benutzerdienst weiterhin active, NRestarts=0.
+- **Zuordnung:** HEAD `28d3b56` mit laufender Prüfprotokoll-Ergänzung, installierter Prüfstand 0.1.8. DEV01/Fernzugriff ohne LAN am Monitor nachgewiesen; aktuelles bevorzugtes SSH-Ziel und tatsächliche Verkabelung nur lokal gespeichert. Keine Erklärung für den früheren WLAN-Timeout am TV allein daraus abgeleitet. [Prüfung](docs/TEST_PLAN.md#wlan-streaming-und-zugriff-ohne-lan).
+- **Fortsetzung / Änderungen:** Nutzer um erneuten direkten TV-Anschluss an HDMI3 ohne LAN für CEC-Live-Diagnose gebeten. Keine Netzwerkkonfiguration, App-Änderung, Installation oder Dienstunterbrechung; keine neue Projektversion. H2/CEC03 und frühere Streaming-Aussetzer offen.
+
+## 2026-12-21T09:33:19+01:00 · Prüfstand 0.1.8 · 45 Minuten WLAN-Streaming und gezielte WLAN-Adressprüfung
+
+- **Nutzerbeobachtung:** Am TV etwa 45 Minuten ohne LAN-Kabel über WLAN gestreamt; anfangs kurze Aussetzer, später ohne Probleme. Ping zur LAN-Adresse erst nach Wiederanschluss des LAN-Kabels erfolgreich. WLAN-Zugriff von Windows ohne LAN dadurch noch nicht beurteilt.
+- **Prüfung / Stand:** HEAD `28d3b56` mit laufenden Testprotokoll-Ergänzungen, installierter Prüfstand weiterhin 0.1.8. SSH gezielt zur gespeicherten WLAN-Adresse mit strenger Hostprüfung erfolgreich; Rückweg zur tatsächlichen Windows-Gegenstelle laut Route dennoch über angeschlossenes eth0. WLAN laut NetworkManager verbunden, Dienst active, NRestarts=0. [Nachweise](docs/TEST_PLAN.md#wlan-streaming-und-zugriff-ohne-lan).
+- **Offen / nächster Schritt:** Nutzer um Abziehen nur des LAN-Kabels am eingeschalteten Monitor-Pi gebeten; danach WLAN-SSH und Rückweg erneut prüfen. H4-Teilbeobachtung erfasst, kein vollständiger H4/H7-Nachweis oder Nachweis zur Aussetzerursache. CEC-Live-Diagnose weiterhin am TV erforderlich; frühere Timeouts auf beiden Adressen nicht allein durch den Ping zur LAN-Adresse erklärt.
+- **Änderungen:** Nur lesende Netzwerk-/Dienstprüfung, keine Netzwerkkonfiguration, App-Änderung, Installation oder Dienstunterbrechung. Fortsetzung derselben Geräteprüfung ohne neue Projektversion.
+
+## 2026-12-21T09:28:30+01:00 · Prüfstand 0.1.8 · Pi wieder am Monitor und LAN erreichbar
+
+- **Rückmeldung:** Nutzer hat den Pi wieder an Monitor und LAN angeschlossen. Vorheriger direkter TV-Anschluss war HDMI3; TV-Information meldet laut Nutzer die Aktivierung der als CEC verstandenen Funktion seit gestern.
+- **Stand / Prüfungen:** HEAD `28d3b56` mit laufender Prüfprotokoll-Ergänzung. SSH über bestätigten LAN-Zugang erfolgreich; laufende PID-Binärdatei, Versionsabfrage 0.1.8 und Buildnachweis entsprechen dem bekannten M3-Kandidaten. Benutzerdienst active, NRestarts=0. CEC als JellyBox-Wiedergabegerät mit RC-Passthrough eingerichtet, USB-/CEC-Eingabegeräte offen. Netzwerk-/MAC-Daten lokal erfasst. [Details](docs/TEST_PLAN.md#wieder-erreichbarer-pi-am-monitor).
+- **Grenzen / offen:** Journal enthält nur aktuellen Monitor-Boot, keine Protokolle des TV-Versuchs und keine aktuelle CEC-Tastenaktion. Ursache deshalb weiter offen; TV-Eingang HDMI3 bestätigt, Modell/Firmware offen. Netzwerkverbindung für erneute Live-Diagnose am TV angefragt. H2/CEC03, detaillierte A/V- und übrige Abnahmen weiter offen.
+- **Übertragung / Installation:** Nur lesende Diagnose. Transport-CR am Ende des ersten Aufrufs vor ergänzender erfolgreicher Abfrage korrigiert; kein App-Code, Build, Dienststopp, Installation oder Systemeingriff. Fortsetzung derselben Geräteprüfung ohne neue Projektversion.
+
+## 2026-12-21T07:51:36+01:00 · Prüfstand 0.1.8 · TV-Bild und Ton bestätigt, Fernbedienung ohne Funktion
+
+- **Rückmeldung:** Nutzer bestätigt Videowiedergabe mit Ton am TV; TV-Fernbedienung bedient JellyBox nicht, CEC-Funktion laut Nutzer am TV aktiviert. Pi direkt per HDMI am TV. H2/CEC03 werden wieder aufgenommen.
+- **Quellstand / Version:** HEAD `28d3b56`, Arbeitsbaum zu Beginn sauber. Fortsetzung der Geräteprüfung des zuletzt installierten Stands 0.1.8; kein neuer App-Code oder Build, keine Versionsfortschreibung. Laufenden Stand wegen fehlender SSH-Verbindung nicht erneut verifiziert.
+- **Diagnose:** Bestehenden Kernel-RC-/evdev-Pfad gelesen. SSH-Diagnose über beide lokal gespeicherten LAN-/WLAN-Adressen mit strenger Hostprüfung versucht; jeweils Timeout vor Ausführung eines Pi-Befehls. Keine aktuellen CEC-Adressen, Empfangsereignisse oder Dienstlogs verfügbar; Ursache nicht eingegrenzt. [Prüfbefund](docs/TEST_PLAN.md#34-tv-rückmeldung-und-blockierte-cec-diagnose).
+- **Installation / offen:** Keine Übertragung, Installation, Dienständerung oder TV-Steuerkommandos. Aktuelle Pi-Adresse angefragt. Danach tatsächlichen Dienst-/Versionsstand, CEC-Anmeldung und Tasteneingang prüfen; H2/CEC03 nicht bestanden. TV-Modell/Firmware, HDMI-Port, detaillierte A/V-Synchronität, Wiederanlaufbefund aus Prüfplan Abschnitt 33 und vollständige M1-/M3-Abnahmen bleiben offen.
+
 <!-- jellybox-change:jellyfin-media-streaming version=0.1.8 -->
 ## 2026-12-20T23:45:44+01:00 · Version 0.1.8 · Echte Jellyfin-Bibliotheken und Medienwiedergabe
 
