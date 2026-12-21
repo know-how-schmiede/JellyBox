@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 import struct
+import subprocess
+import shutil
 import sys
 import tempfile
 import unittest
@@ -13,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_client_image as image
 import release_image as release
-from build_test_image import sha256, write_json
+from build_test_image import sha256, write_json, write_checksums
 
 spec = importlib.util.spec_from_file_location("image_session", ROOT / "image/jellybox-session.py")
 session = importlib.util.module_from_spec(spec)
@@ -25,6 +27,23 @@ first_spec.loader.exec_module(first_boot)
 
 
 class ImageValidation(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("sha256sum"), "GNU checksum verifier required")
+    def test_artifact_checksums_pass_external_verifier_without_hashing_themselves(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            (folder / "image.img.xz").write_bytes(b"compressed image fixture")
+            (folder / "build-info.json").write_text("{}\n")
+            write_checksums(folder)
+            original = (folder / "SHA256SUMS").read_bytes()
+            write_checksums(folder)
+            self.assertEqual((folder / "SHA256SUMS").read_bytes(), original)
+            result = subprocess.run(["sha256sum", "--check", "SHA256SUMS"], cwd=folder, capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn(b"  SHA256SUMS", original)
+            (folder / "image.img.xz").write_bytes(b"changed")
+            result = subprocess.run(["sha256sum", "--check", "SHA256SUMS"], cwd=folder, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+
     def test_only_the_official_locked_placeholder_is_allowed(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

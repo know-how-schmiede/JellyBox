@@ -6,10 +6,10 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 ## 2026-12-21T15:04:19+01:00 · Version 0.1.18 · Vollstaendiges SD-Image und GitHub-Release-Build
 
 - **Änderung:** Vollstaendiges SD-Image und GitHub-Release-Build
-- **Quellstand:** Basis 327e7ca; regulaerer PR 3 mit Image-Commits 6e683b6 bis 997ebf7 und Korrekturen im selben offenen Paket
-- **Prüfungen:** 61 Linux-Pythonpruefungen und native Pi-Pruefungen (Format/Clippy, 36 Core-/80 GUI-Tests, Version) bestanden. GitHub-ARM64-Client in 50819737968 und 50821781874 erfolgreich. Erster Image-Abbruch EXDEV bei DNS-Sicherung analysiert und korrigiert; OS-Platzhalter und Cloud-Init-Reihenfolge direkt am Basisimage geprueft
-- **Übertragung/Installation:** Aktiver Pi weiterhin unveraenderte 0.1.17. Client-Image und regulaere Main-Uebernahme in Pruefung; keine Speicherkarte beschrieben
-- **Offene Nachtests:** Korrigierter GitHub-Image-Lauf, Main-Merge, Release/Download/Wiederholung und erster Start auf zweitem Pi
+- **Quellstand:** Basis 327e7ca; regulaerer PR 3 mit Image-Commits 6e683b6 bis e3559ca und Korrekturen im selben offenen Paket
+- **Prüfungen:** 62 Linux-Pythonpruefungen und native Pi-Pruefungen bestanden. GitHub-ARM64-Client mehrfach erfolgreich; vollstaendiges Image mit Rootfs/App/Bibliotheken/Plugins geprueft. EXDEV-DNS-Sicherung korrigiert; Eigenpruefsumme aus SHA256SUMS entfernt und externen Regressionstest ergaenzt. Release-API-Draft-Upload samt Digest erfolgreich
+- **Übertragung/Installation:** Aktiver Pi weiterhin unveraenderte 0.1.17. Probe-Draft wieder entfernt, keine Probe-Tags. Noch kein Client-Release und keine Speicherkarte beschrieben
+- **Offene Nachtests:** Korrigierter GitHub-Gesamtlauf, Main-Merge, Release/Download/Wiederholung und erster Start auf zweitem Pi
 
 <!-- /jellybox-change:github-client-image -->
 

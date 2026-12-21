@@ -163,6 +163,17 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
+def write_checksums(directory):
+    entries = []
+    for path in sorted(directory.iterdir()):
+        if path.name == "SHA256SUMS":
+            continue
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Expected a regular release asset: {path.name}")
+        entries.append(f"{sha256(path)}  {path.name}\n")
+    (directory / "SHA256SUMS").write_text("".join(entries), encoding="ascii", newline="\n")
+
+
 def build(root, recipe_path, output, cache, base=None):
     root = root.resolve(strict=True)
     output = output.resolve()
@@ -245,10 +256,7 @@ def build(root, recipe_path, output, cache, base=None):
                     archive.add(root / entry["path"], arcname=entry["path"], recursive=False)
         write_json(publish / "build-info.json", build_info)
         write_json(publish / "source-manifest.json", source)
-        with (publish / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as stream:
-            for path in sorted(publish.iterdir()):
-                if path.name != "SHA256SUMS":
-                    stream.write(f"{sha256(path)}  {path.name}\n")
+        write_checksums(publish)
         # Disallow a changing source tree during a long download/build.
         if source_manifest(root) != source:
             raise ValueError("Source tree changed during build; build again from a fixed stand")

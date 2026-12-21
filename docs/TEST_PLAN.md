@@ -741,7 +741,7 @@ am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
 | REL02 / Image | Vollständiger Client statt Bootstrap, feste verifizierte OS-Basis, native ARM64-Prüfungen und Chroot-Prüfung implementiert; echter Image-Lauf noch offen |
 | REL03 / Veröffentlichung | Release-published und manueller Main-Start implementiert; Veröffentlichung nach erfolgreichen Jobs, ohne Tag-/Assetersatz. Tatsächlicher Download noch offen |
 | DEV10 / Neues Gerät | Imager-Benutzer/Netzwerk, neuer privater Jellyfin-Zustand und einmaliger Benutzer-Autostart vorbereitet. Zweiter Pi, Boot, Neustart, Bild, Ton und CEC noch offen |
-| Lokale Werkzeugtests | 61 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung, abweichende Assets, gesperrter OS-Platzhalter und unterbrochenes Draft-Release |
+| Lokale Werkzeugtests | 62 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung, abweichende Assets, gesperrter OS-Platzhalter, unterbrochenes Draft-Release und externe Prüfsummenprüfung |
 | Grenzen | Kein SD-Schreiben, kein Reboot oder Dienstwechsel des vorhandenen Pi. Keine neue H1/H2/H4/H5/H7-, M4-/M5- oder Full-Shutdown-Abnahme |
 
 Native Prüfung des isolierten 0.1.18-Quellstands `6e683b6`: Format und Clippy ohne/mit
@@ -770,6 +770,19 @@ Image-Datei erfolgreich geladen, geprüft, partitioniert, erweitert und eingehä
 Abbruch vor APT/Veröffentlichung wegen `EXDEV` beim Sichern von `resolv.conf` außerhalb
 des Image-Dateisystems. Alle Mounts und das eigene Loopgerät geordnet gelöst. Korrektur:
 temporäre Sicherung auf demselben Image-Dateisystem, danach unveränderte Rückkehr.
+
+Lauf 50823698342 (`e3559ca`, PR-Mergequellen): Client einschließlich 61 damaliger
+Pythonfälle erfolgreich. Vollständiges 6-GiB-Image gebaut; APT-Laufzeitpakete,
+systemd-Einheiten im Zielsystem, App-Version, Binärhash, auflösbare Bibliotheken,
+fünf GStreamer-Plugins und ext4-Konsistenz bestanden. Anschließendes `sha256sum --check`
+brach wegen einer fälschlich aufgenommenen Eigenprüfsumme von `SHA256SUMS` ab;
+Image und übrige Dateien stimmten. Keine Veröffentlichung. Gemeinsamer Schreiber
+für Bootstrap und Client sowie externer Prüfsummen-/Manipulationsfall ergänzen die Korrektur.
+
+Release-API vorab mit kleinem temporärem Draft-Asset geprüft: Größe und von GitHub
+gelieferter SHA256-Digest stimmten. Tag-Abfrage findet Drafts tatsächlich nicht;
+Fallback über Release-Liste ist implementiert und getestet. Entwurf 491352478
+im selben Versuch gelöscht; kein Probe-Tag und kein veröffentlichtes Probe-Release.
 
 Direkte schreibgeschützte Prüfung der festen OS-Basis: offizieller gesperrter
 `pi`-Platzhalter UID 1000 mit `nologin`, ausschließlich drei Shell-Skelettdateien und

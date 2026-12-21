@@ -15,7 +15,7 @@ import tempfile
 
 from build_test_image import (
     ROOT, HDMI_VIDEO, boot_offset, checked_base, extract_base, full_hd_cmdline,
-    load_recipe, project_version, sha256, source_manifest, write_json,
+    load_recipe, project_version, sha256, source_manifest, write_json, write_checksums,
 )
 from prune_test_images import prune
 
@@ -293,9 +293,7 @@ def build(root, bundle, output, cache):
             for entry in source["files"]:
                 if entry["sha256"] is not None:
                     archive.add(root / entry["path"], arcname=entry["path"], recursive=False)
-        with (publish / "SHA256SUMS").open("w", encoding="ascii", newline="\n") as sums:
-            for path in sorted(publish.iterdir()):
-                sums.write(f"{sha256(path)}  {path.name}\n")
+        write_checksums(publish)
         if source_manifest(root) != source:
             raise ValueError("Source checkout changed during image assembly")
         publish.rename(output)
