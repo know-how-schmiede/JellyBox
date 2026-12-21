@@ -9,14 +9,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import prune_test_images as retention
 
 
-def make_artifact(root, number):
+def make_artifact(root, number, kind="bootstrap-only"):
     directory = root / ".build" / f"test-{number}"
     directory.mkdir(parents=True)
     fingerprint = f"{number:064x}"
-    image = directory / f"jellybox-0.0.{number}-{fingerprint[:12]}-arm64-bootstrap.img.xz"
+    suffix = "client" if kind == "jellybox-client" else "bootstrap"
+    image = directory / f"jellybox-0.0.{number}-{fingerprint[:12]}-arm64-{suffix}.img.xz"
     image.write_bytes(f"test image {number}".encode())
     info = {
-        "project": "JellyBox", "kind": "bootstrap-only", "schema_version": 1,
+        "project": "JellyBox", "kind": kind, "schema_version": 1,
         "project_version": f"0.0.{number}", "source_sha256": fingerprint,
         "image": image.name, "download_size": image.stat().st_size,
         "download_sha256": retention.sha256(image), "source_archive": "source.tar.gz",
@@ -33,6 +34,15 @@ def make_artifact(root, number):
 
 
 class ImageRetentionTest(unittest.TestCase):
+    def test_client_and_bootstrap_images_share_the_same_four_image_limit(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            images = [make_artifact(root, number, "jellybox-client" if number % 2 else "bootstrap-only")
+                      for number in range(1, 7)]
+            result = retention.prune(root, apply=True)
+            self.assertEqual(set(result["deleted"]), set(map(str, images[:2])))
+            self.assertTrue(all(path.is_file() for path in images[2:]))
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)

@@ -741,7 +741,12 @@ am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
 | REL02 / Image | Vollständiger Client statt Bootstrap, feste verifizierte OS-Basis, native ARM64-Prüfungen und Chroot-Prüfung implementiert; echter Image-Lauf noch offen |
 | REL03 / Veröffentlichung | Release-published und manueller Main-Start implementiert; Veröffentlichung nach erfolgreichen Jobs, ohne Tag-/Assetersatz. Tatsächlicher Download noch offen |
 | DEV10 / Neues Gerät | Imager-Benutzer/Netzwerk, neuer privater Jellyfin-Zustand und einmaliger Benutzer-Autostart vorbereitet. Zweiter Pi, Boot, Neustart, Bild, Ton und CEC noch offen |
-| Lokale Werkzeugtests | Neue Validierungstests bestanden; Gesamtlauf unter Windows durch bestehende Unix-Rechte-/Symlinkfälle eingeschränkt. Linux-Lauf folgt vor Merge |
+| Lokale Werkzeugtests | 59 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung und abweichende Assets |
 | Grenzen | Kein SD-Schreiben, kein Reboot oder Dienstwechsel des vorhandenen Pi. Keine neue H1/H2/H4/H5/H7-, M4-/M5- oder Full-Shutdown-Abnahme |
 
 Der Diagnoseversuch im Monitor-Modus scheiterte an den dafür benötigten zusätzlichen Rechten; normaler Follower-Empfang funktionierte ohne Rechteänderung. Ein erster noch nicht aktivierter nativer Prüflauf wurde für die endgültige Statusbeschriftung gezielt beendet; der endgültige Stand wurde vollständig neu geprüft. Erfolgreicher Source-Sendeaufruf, vorhandenes Eingabegerät und echte empfangene Tasten sind getrennte Nachweise. Beim Videolauf bleiben die bekannten V4L2-/ALSA-Startwarnungen von einer hörbaren Tonabnahme getrennt; die Audiokonfiguration wurde nicht verändert.
+
+Erste GitHub-Ausführung vor Merge: [Grundsystemlauf 50819737959](https://github.com/know-how-schmiede/JellyBox/actions/runs/50819737959)
+erfolgreich (55 damalige Pythonfälle, Image und Prüfsummen). Der neue vollständige
+[ARM64-Lauf 50819737968](https://github.com/know-how-schmiede/JellyBox/actions/runs/50819737968)
+läuft noch; daraus noch keinen Client-Image- oder Downloadnachweis ableiten.

@@ -17,13 +17,13 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
-def configure_user():
+def configure_user(home=None, boot_config=Path("/boot/firmware/jellybox-config.json")):
     if os.getuid() == 0:
         raise ValueError("User configuration must run without root privileges")
-    home = Path.home()
+    home = home or Path.home()
     config = home / ".config/jellybox/image.json"
     config.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-    options = json.loads(Path("/boot/firmware/jellybox-config.json").read_text())
+    options = json.loads(boot_config.read_text())
     if not isinstance(options, dict) or set(options) != {"server_url"}:
         raise ValueError("Invalid boot configuration")
     address = server_url(options["server_url"])

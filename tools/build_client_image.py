@@ -217,6 +217,7 @@ def build(root, bundle, output, cache):
         loop = run("losetup", "--find", "--show", "--partscan", image,
                    capture_output=True, text=True).stdout.strip()
         verify_loop(loop, image)
+        run("udevadm", "settle", "--timeout=30")
         fsck(loop + "p2")
         run("resize2fs", loop + "p2")
         mounted = work / "root"
@@ -230,6 +231,8 @@ def build(root, bundle, output, cache):
             target = mounted / name
             run("mount", "--bind", f"/{name}", target)
             mounts.append(target)
+            if name in ("proc", "sys"):
+                run("mount", "-o", "remount,bind,ro", target)
         packages = provision(root, bundle, mounted, boot, source, version, work)
         marker = {
             "schema_version": 1, "project": "JellyBox", "project_version": version,
@@ -276,7 +279,10 @@ def build(root, bundle, output, cache):
         publish.rename(output)
         print(f"Verified client image: {output / image_name}", flush=True)
         if output.parent == root / ".build":
-            print(json.dumps(prune(root, apply=True, protect=output)))
+            try:
+                print(json.dumps(prune(root, apply=True, protect=output)))
+            except (OSError, ValueError) as error:
+                print(f"Image cleanup skipped: {error}", flush=True)
     finally:
         # Never recursively remove a directory while a host bind mount remains.
         try:

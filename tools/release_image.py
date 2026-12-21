@@ -13,13 +13,14 @@ import urllib.parse
 import urllib.request
 
 from build_test_image import ROOT, project_version, sha256
+from classify_changes import changed_files, documentation_only
 
 
 def git(*args):
     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True).strip()
 
 
-def resolve(event, ref, release_tag=""):
+def resolve(event, ref, release_tag="", check_remote=False):
     commit = git("rev-parse", "HEAD")
     version = project_version(ROOT)
     if event == "pull_request":
@@ -39,7 +40,20 @@ def resolve(event, ref, release_tag=""):
         publish = True
     else:
         raise ValueError("Unsupported workflow event")
-    return {"commit": commit, "version": version, "publish": str(publish).lower()}
+    build = True
+    if event == "pull_request" and os.environ.get("PR_BASE"):
+        build = any(not documentation_only(path) for path in
+                    changed_files(os.environ["PR_BASE"], commit))
+    if publish and check_remote:
+        completed = completed_release("v" + version, version, commit)
+        if completed:
+            build = False
+            print(f"Complete matching release already exists: {completed}")
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                    summary.write(f"Unveränderter Stand bereits vollständig veröffentlicht: [Download]({completed}). Kein Neubau.\n")
+    return {"commit": commit, "version": version, "publish": str(publish).lower(),
+            "build": str(build).lower()}
 
 
 def api(route, method="GET", body=None, raw=None, content_type="application/json"):
@@ -65,6 +79,51 @@ def release_for(tag):
         if error.code != 404:
             raise
         return None
+
+
+def completed_release(tag, version, commit):
+    """A complete unchanged rerun succeeds without rebuilding mutable APT inputs."""
+    release = release_for(tag)
+    if not release:
+        return None
+    if git("rev-parse", f"refs/tags/{tag}^{{commit}}") != commit:
+        raise ValueError("Existing release tag points to another source commit")
+    if release["draft"]:
+        return None
+    assets = {asset["name"]: asset for asset in api(f"/releases/{release['id']}/assets?per_page=100")}
+    if not {"SHA256SUMS", "build-info.json"} <= set(assets):
+        return None
+    payloads = {}
+    for name in ("SHA256SUMS", "build-info.json"):
+        asset = assets[name]
+        expected = (f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/"
+                    f"{tag}/{name}")
+        if asset["browser_download_url"] != expected or asset["size"] > 1024**2:
+            raise ValueError("Invalid existing release metadata asset")
+        with urllib.request.urlopen(expected, timeout=60) as response:
+            data = response.read(1024**2 + 1)
+        if (len(data) != asset["size"]
+                or asset.get("digest") != "sha256:" + hashlib.sha256(data).hexdigest()):
+            raise ValueError("Existing release metadata checksum mismatch")
+        payloads[name] = data
+    info = json.loads(payloads["build-info.json"])
+    if (info.get("project_version") != version or info.get("git_commit") != commit
+            or info.get("kind") != "jellybox-client" or info.get("git_dirty") is not False):
+        raise ValueError("Existing release build record differs from the requested source")
+    expected_names = set()
+    for line in payloads["SHA256SUMS"].decode("ascii").splitlines():
+        digest, name = line.split("  ", 1)
+        if (not re.fullmatch(r"[0-9a-f]{64}", digest)
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+", name) or name in expected_names):
+            raise ValueError("Invalid existing release checksum manifest")
+        expected_names.add(name)
+        if name not in assets or assets[name].get("digest") != "sha256:" + digest:
+            return None
+    if not {"build-info.json", "source.tar.gz", "source-manifest.json", info["image"]} <= expected_names:
+        return None
+    if assets[info["image"]]["size"] != info["download_size"]:
+        return None
+    return release["html_url"]
 
 
 def verified_assets(folder):
@@ -164,7 +223,7 @@ def main():
     args = parser.parse_args()
     if args.command == "resolve":
         values = resolve(os.environ["GITHUB_EVENT_NAME"], os.environ["GITHUB_REF"],
-                         os.environ.get("RELEASE_TAG", ""))
+                         os.environ.get("RELEASE_TAG", ""), check_remote=True)
         print(json.dumps(values))
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             for key, value in values.items():

@@ -44,6 +44,8 @@ getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
   Assets werden niemals ersetzt. Nach einem unterbrochenen Upload den ursprünglichen
   fehlgeschlagenen Publish-Job erneut ausführen, damit die gleichen Image-Bytes benutzt
   werden. Abweichende vorhandene Assets führen zum Abbruch.
+  Ein bereits vollständiges, zum selben Quellstand passendes Release wird vor dem
+  Neubau erkannt; der Wiederholungslauf endet erfolgreich mit dem vorhandenen Download.
 
 Tatsächliche Läufe und Downloadnachweise stehen im [Prüfplan](TEST_PLAN.md#39-github-client-image).
 Der zweite Pi und dessen Neustart/Bild/Ton/CEC bleiben bis zur Nutzerbeobachtung offen.

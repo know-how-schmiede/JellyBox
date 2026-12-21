@@ -3,6 +3,7 @@
 set -euo pipefail
 test "$(uname -m)" = aarch64
 export DEBIAN_FRONTEND=noninteractive CARGO_BUILD_JOBS=2
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0
 apt-get update
 apt-get install --no-install-recommends -y build-essential cargo rustc rustfmt rust-clippy \
   ca-certificates git python3 pkg-config ffmpeg mtools xz-utils libgstreamer1.0-dev \

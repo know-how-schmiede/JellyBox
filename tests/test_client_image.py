@@ -18,6 +18,10 @@ from build_test_image import sha256, write_json
 spec = importlib.util.spec_from_file_location("image_session", ROOT / "image/jellybox-session.py")
 session = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(session)
+sys.modules["jellybox_session"] = session
+first_spec = importlib.util.spec_from_file_location("image_first_boot", ROOT / "image/jellybox-first-boot.py")
+first_boot = importlib.util.module_from_spec(first_spec)
+first_spec.loader.exec_module(first_boot)
 
 
 class ImageValidation(unittest.TestCase):
@@ -79,6 +83,25 @@ class ImageValidation(unittest.TestCase):
 
 
 class ImageSession(unittest.TestCase):
+    def test_user_setup_is_repeatable_and_preserves_a_foreign_service(self):
+        with tempfile.TemporaryDirectory() as temporary, patch.object(first_boot.os, "getuid", return_value=1000):
+            home = Path(temporary)
+            boot = home / "boot.json"
+            boot.write_text('{"server_url":"http://server:8096"}')
+            first_boot.configure_user(home, boot)
+            config = home / ".config/jellybox/image.json"
+            self.assertEqual(json.loads(config.read_text())["server_url"], "http://server:8096")
+            link = home / ".config/systemd/user/default.target.wants/jellybox.service"
+            self.assertEqual(link.readlink().as_posix(), "/usr/lib/systemd/user/jellybox.service")
+            config.write_text('{"server_url":"http://changed:8096"}')
+            first_boot.configure_user(home, boot)
+            self.assertIn("changed", config.read_text())
+            link.unlink()
+            link.write_text("foreign service")
+            with self.assertRaises(FileExistsError):
+                first_boot.configure_user(home, boot)
+            self.assertEqual(link.read_text(), "foreign service")
+
     def test_no_shell_or_credentials_and_private_per_user_state(self):
         for value in ("http://user:pass@server:8096", "file:///etc/passwd",
                       "https://server/?api_key=secret", "https://server/#secret", "http://server\n"):
@@ -99,6 +122,32 @@ class ImageSession(unittest.TestCase):
 
 
 class ReleaseValidation(unittest.TestCase):
+    def test_completed_release_skips_rebuild_and_publication_inputs_stay_pinned(self):
+        with patch.object(release, "git", return_value="a" * 40), \
+                patch.object(release, "project_version", return_value="0.1.18"), \
+                patch.object(release, "completed_release", return_value="https://github.com/example/repo/releases/tag/v0.1.18"):
+            result = release.resolve("workflow_dispatch", "refs/heads/main", check_remote=True)
+            self.assertEqual(result["build"], "false")
+            self.assertEqual(result["commit"], "a" * 40)
+
+    def test_conflicting_asset_stops_before_upload_or_release_mutation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            path = folder / "image.img.xz"
+            path.write_bytes(b"new image")
+            info = {"project_version": "0.1.18", "git_commit": "a" * 40}
+            old_release = {"id": 123, "draft": False}
+            with patch.object(release, "verified_assets", return_value=(info, {path.name: sha256(path)})), \
+                    patch.object(release, "project_version", return_value="0.1.18"), \
+                    patch.object(release, "git", return_value="a" * 40), \
+                    patch.object(release, "release_for", return_value=old_release), \
+                    patch.object(release, "api", return_value=[{"name": path.name, "size": 1,
+                                                               "digest": "sha256:" + "b" * 64}]) as remote:
+                with self.assertRaises(ValueError):
+                    release.publish(folder)
+                self.assertEqual(remote.call_count, 1)
+                self.assertEqual(remote.call_args.args, ("/releases/123/assets?per_page=100",))
+
     def test_manual_requires_main_and_release_requires_matching_tag(self):
         with patch.object(release, "git", return_value="a" * 40), \
                 patch.object(release, "project_version", return_value="0.1.18"):
