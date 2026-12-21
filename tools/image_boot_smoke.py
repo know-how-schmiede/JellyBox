@@ -44,6 +44,7 @@ def smoke_test(mounted, work):
             path.symlink_to("/dev/null")
         preset = root / "etc/systemd/system-preset/00-jellybox-smoke.preset"
         preset.write_text("enable ssh.service\n")
+        (root / "etc/ssh/sshd_not_to_be_run").unlink(missing_ok=True)
         command("systemctl", "--root", root, "enable", "ssh.service")
         # Replace only the test overlay's player with a notify-capable process.
         # The real user unit, launcher, account setup, permissions and SSH run.
@@ -70,7 +71,7 @@ while True:time.sleep(30)
                 process = subprocess.Popen([
                     "systemd-nspawn", "--quiet", "--boot", "--directory", str(root),
                     "--machine", machine, "--register=yes", "--private-users=no",
-                    "--network-private", "--console=read-only", "--settings=no", "--link-journal=no",
+                    "--private-network", "--console=read-only", "--settings=no", "--link-journal=no",
                 ], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
                    start_new_session=True)
                 deadline = time.monotonic() + 100

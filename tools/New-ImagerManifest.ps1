@@ -27,6 +27,11 @@ if ($info.kind -eq 'jellybox-client') {
     $description = 'Raspberry Pi OS Lite mit JellyBox und Autostart; erster Start am zweiten Pi noch zu pruefen'
 }
 $osName = "JellyBox $($info.project_version) - $label (ARM64)"
+$imageUri = [System.UriBuilder]::new()
+$imageUri.Scheme = 'file'
+$imageUri.Host = ''
+$imageUri.Port = -1
+$imageUri.Path = $image
 $manifest = @{
     imager = @{
         default_os = $osName
@@ -47,7 +52,7 @@ $manifest = @{
         devices = @('pi4-64bit')
         architecture = 'armv8'
         capabilities = @()
-        url = ([Uri]$image).AbsoluteUri
+        url = $imageUri.Uri.AbsoluteUri
         release_date = $info.base.release_date
         image_download_size = $info.download_size
         image_download_sha256 = $info.download_sha256

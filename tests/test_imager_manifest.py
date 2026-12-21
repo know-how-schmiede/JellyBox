@@ -16,7 +16,8 @@ POWERSHELL = shutil.which("pwsh") or shutil.which("powershell")
 class ImagerManifestTests(unittest.TestCase):
     def test_local_repository_keeps_customization_and_the_image_version(self):
         with tempfile.TemporaryDirectory() as temporary:
-            folder = Path(temporary)
+            folder = Path(temporary) / "download folder #1"
+            folder.mkdir()
             image = folder / "jellybox-0.1.18-abcdef123456-arm64-client.img.xz"
             image.write_bytes(b"manifest test fixture, never a storage device")
             info = {"kind": "jellybox-client", "project_version": "0.1.18",
