@@ -51,6 +51,7 @@ def setup():
     account = pwd.getpwuid(1000)
     if (not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", account.pw_name)
             or Path(account.pw_dir) != Path("/home") / account.pw_name
+            or account.pw_shell not in ("/bin/bash", "/bin/sh", "/usr/bin/bash", "/usr/bin/sh")
             or not Path(account.pw_dir).is_dir()):
         raise ValueError("Expected the ordinary UID 1000 account created by Imager")
     run("usermod", "-a", "-G", "video,render,input,audio", account.pw_name)

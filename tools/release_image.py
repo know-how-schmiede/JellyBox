@@ -78,7 +78,28 @@ def release_for(tag):
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
-        return None
+        # The tag endpoint can omit drafts. Recover our pinned draft after an
+        # interrupted upload instead of accidentally creating another release.
+        for page in range(1, 101):
+            entries = api(f"/releases?per_page=100&page={page}")
+            matches = [entry for entry in entries if entry["tag_name"] == tag]
+            if len(matches) > 1:
+                raise ValueError("Multiple existing releases use this tag")
+            if matches:
+                return matches[0]
+            if len(entries) < 100:
+                return None
+        raise ValueError("Release listing exceeded the supported page limit")
+
+
+def validate_release_source(release, tag, commit):
+    result = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify",
+                             f"refs/tags/{tag}^{{commit}}"], capture_output=True, text=True)
+    if result.returncode == 0:
+        if result.stdout.strip() != commit:
+            raise ValueError("Existing tag points to another source commit")
+    elif not release["draft"] or release.get("target_commitish") != commit:
+        raise ValueError("Existing draft has no matching pinned source commit")
 
 
 def completed_release(tag, version, commit):
@@ -86,8 +107,7 @@ def completed_release(tag, version, commit):
     release = release_for(tag)
     if not release:
         return None
-    if git("rev-parse", f"refs/tags/{tag}^{{commit}}") != commit:
-        raise ValueError("Existing release tag points to another source commit")
+    validate_release_source(release, tag, commit)
     if release["draft"]:
         return None
     assets = {asset["name"]: asset for asset in api(f"/releases/{release['id']}/assets?per_page=100")}
@@ -168,9 +188,7 @@ def publish(folder, prerelease=True):
     tag = "v" + version
     release = release_for(tag)
     if release:
-        tagged = git("rev-parse", f"refs/tags/{tag}^{{commit}}")
-        if tagged != commit:
-            raise ValueError("Existing tag points to another commit; refusing replacement")
+        validate_release_source(release, tag, commit)
     else:
         # A conflicting tag can exist without a release. Never move it.
         found = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--verify",

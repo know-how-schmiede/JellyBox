@@ -25,6 +25,23 @@ first_spec.loader.exec_module(first_boot)
 
 
 class ImageValidation(unittest.TestCase):
+    def test_only_the_official_locked_placeholder_is_allowed(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "etc").mkdir()
+            (root / "home/pi").mkdir(parents=True)
+            (root / "etc/passwd").write_text("pi:x:1000:1000::/home/pi:/usr/sbin/nologin\n")
+            shadow = root / "etc/shadow"
+            shadow.write_text("pi:!:1:0:99999:7:::\n")
+            image.verify_placeholder(root)
+            (root / "home/pi/.ssh").mkdir()
+            with self.assertRaises(ValueError):
+                image.verify_placeholder(root)
+            (root / "home/pi/.ssh").rmdir()
+            shadow.write_text("pi:$6$example:1:0:99999:7:::\n")
+            with self.assertRaises(ValueError):
+                image.verify_placeholder(root)
+
     def test_partition_growth_preserves_boot_and_rejects_bad_layout(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "test.img"
@@ -140,6 +157,7 @@ class ReleaseValidation(unittest.TestCase):
             with patch.object(release, "verified_assets", return_value=(info, {path.name: sha256(path)})), \
                     patch.object(release, "project_version", return_value="0.1.18"), \
                     patch.object(release, "git", return_value="a" * 40), \
+                    patch.object(release, "validate_release_source"), \
                     patch.object(release, "release_for", return_value=old_release), \
                     patch.object(release, "api", return_value=[{"name": path.name, "size": 1,
                                                                "digest": "sha256:" + "b" * 64}]) as remote:
@@ -147,6 +165,21 @@ class ReleaseValidation(unittest.TestCase):
                     release.publish(folder)
                 self.assertEqual(remote.call_count, 1)
                 self.assertEqual(remote.call_args.args, ("/releases/123/assets?per_page=100",))
+
+    def test_interrupted_pinned_draft_is_recovered_without_a_tag(self):
+        from urllib.error import HTTPError
+        draft = {"tag_name": "v0.1.18", "draft": True, "target_commitish": "a" * 40}
+        error = HTTPError("https://api.github.com", 404, "missing", {}, None)
+        try:
+            with patch.object(release, "api", side_effect=[error, [draft]]):
+                self.assertEqual(release.release_for("v0.1.18"), draft)
+        finally:
+            error.close()
+        missing_tag = type("Result", (), {"returncode": 1, "stdout": ""})()
+        with patch.object(release.subprocess, "run", return_value=missing_tag):
+            release.validate_release_source(draft, "v0.1.18", "a" * 40)
+            with self.assertRaises(ValueError):
+                release.validate_release_source({**draft, "target_commitish": "main"}, "v0.1.18", "a" * 40)
 
     def test_manual_requires_main_and_release_requires_matching_tag(self):
         with patch.object(release, "git", return_value="a" * 40), \

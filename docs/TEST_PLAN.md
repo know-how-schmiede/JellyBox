@@ -741,7 +741,7 @@ am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
 | REL02 / Image | Vollständiger Client statt Bootstrap, feste verifizierte OS-Basis, native ARM64-Prüfungen und Chroot-Prüfung implementiert; echter Image-Lauf noch offen |
 | REL03 / Veröffentlichung | Release-published und manueller Main-Start implementiert; Veröffentlichung nach erfolgreichen Jobs, ohne Tag-/Assetersatz. Tatsächlicher Download noch offen |
 | DEV10 / Neues Gerät | Imager-Benutzer/Netzwerk, neuer privater Jellyfin-Zustand und einmaliger Benutzer-Autostart vorbereitet. Zweiter Pi, Boot, Neustart, Bild, Ton und CEC noch offen |
-| Lokale Werkzeugtests | 59 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung und abweichende Assets |
+| Lokale Werkzeugtests | 61 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung, abweichende Assets, gesperrter OS-Platzhalter und unterbrochenes Draft-Release |
 | Grenzen | Kein SD-Schreiben, kein Reboot oder Dienstwechsel des vorhandenen Pi. Keine neue H1/H2/H4/H5/H7-, M4-/M5- oder Full-Shutdown-Abnahme |
 
 Native Prüfung des isolierten 0.1.18-Quellstands `6e683b6`: Format und Clippy ohne/mit
@@ -763,3 +763,18 @@ Erste GitHub-Ausführung vor Merge: [Grundsystemlauf 50819737959](https://github
 erfolgreich (55 damalige Pythonfälle, Image und Prüfsummen). Der neue vollständige
 [ARM64-Lauf 50819737968](https://github.com/know-how-schmiede/JellyBox/actions/runs/50819737968)
 läuft noch; daraus noch keinen Client-Image- oder Downloadnachweis ableiten.
+
+Auswertung des ersten vollständigen Laufs 50819737968: Client erfolgreich (36 Core-,
+80 GUI-Rusttests, 55 damalige Pythonfälle, regulärer Releasebuild mit korrekter Version).
+Image-Datei erfolgreich geladen, geprüft, partitioniert, erweitert und eingehängt;
+Abbruch vor APT/Veröffentlichung wegen `EXDEV` beim Sichern von `resolv.conf` außerhalb
+des Image-Dateisystems. Alle Mounts und das eigene Loopgerät geordnet gelöst. Korrektur:
+temporäre Sicherung auf demselben Image-Dateisystem, danach unveränderte Rückkehr.
+
+Direkte schreibgeschützte Prüfung der festen OS-Basis: offizieller gesperrter
+`pi`-Platzhalter UID 1000 mit `nologin`, ausschließlich drei Shell-Skelettdateien und
+keine persönliche Konfiguration. Dieser verifizierte Platzhalter darf im Image bleiben;
+ein personalisierter Benutzer oder zusätzliche Heimdaten führen zum Abbruch. Erststart
+verlangt nach Imager-Einrichtung eine normale Shell. `cloud-final.service` ist nach
+`multi-user.target` geordnet; JellyBox-Setup daher über einen Boot-Timer statt als
+abhängiger Dienst vor diesem Target einplanen. Damit kein zyklisches Warten auf Cloud-Init.

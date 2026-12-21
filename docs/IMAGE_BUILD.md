@@ -31,6 +31,9 @@ getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
   Image-Datei auf 6 GiB, prüft Partitionen und Loop-Zuordnung, installiert Laufzeitpakete
   im ARM64-Chroot und bindet am ersten Start den Imager-Benutzer mit UID 1000 ein.
   Hostschlüssel, Rechnerkennung, Benutzer, WLAN und Jellyfin-Sitzungen werden nicht übernommen.
+  Der gesperrte offizielle `pi`-Platzhalter mit Shell-Skelett bleibt für Imager erhalten;
+  personalisierte OS-Basen werden abgewiesen. Ein Boot-Timer wartet für das Setup auf
+  Cloud-Init, ohne das normale Bootziel durch eine zyklische Abhängigkeit zu blockieren.
 - JellyBox läuft als Benutzerdienst mit Linger, Gerätgruppen, privaten Zustandsdateien
   und unverändertem getesteten Anwendungscode. Keine Root-GUI. Ausschaltberechtigung
   bleibt eine ausdrückliche Einrichtung pro Gerät; siehe Installationsanleitung.

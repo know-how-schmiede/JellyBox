@@ -108,15 +108,38 @@ def copy_file(source, destination, mode=0o644):
     destination.chmod(mode)
 
 
+def verify_placeholder(mounted):
+    """The official image has one locked, nologin pi skeleton for Imager to rename."""
+    users = [line.split(":") for line in (mounted / "etc/passwd").read_text().splitlines()]
+    ordinary = [user for user in users if 1000 <= int(user[2]) < 60000]
+    if (len(ordinary) != 1 or ordinary[0][0] != "pi" or ordinary[0][2] != "1000"
+            or ordinary[0][5:] != ["/home/pi", "/usr/sbin/nologin"]):
+        raise ValueError("Unexpected configured ordinary account in upstream image")
+    shadow = [line.split(":") for line in (mounted / "etc/shadow").read_text().splitlines()]
+    pi = [entry for entry in shadow if entry[0] == "pi"]
+    if len(pi) != 1 or not pi[0][1].startswith(("!", "*")):
+        raise ValueError("The upstream placeholder must be locked")
+    home = mounted / "home"
+    if {path.name for path in home.iterdir()} != {"pi"} or (home / "pi").is_symlink():
+        raise ValueError("Unexpected upstream home directory")
+    skeleton = home / "pi"
+    if {path.name for path in skeleton.iterdir()} - {".bashrc", ".profile", ".bash_logout"}:
+        raise ValueError("Upstream placeholder contains non-skeleton user data")
+    if any(path.is_symlink() or not path.is_file() for path in skeleton.iterdir()):
+        raise ValueError("Unexpected linked placeholder data")
+
+
 def provision(root, bundle, mounted, boot, source, version, work):
     """Install into the mounted image; no identity, account or session is baked in."""
     if (mounted / "opt/jellybox").exists():
         raise ValueError("Upstream image already contains JellyBox")
     resolver = mounted / "etc/resolv.conf"
-    backup = work / "upstream-resolv.conf"
+    backup = mounted / "etc/.jellybox-build-resolv.conf"
     policy = mounted / "usr/sbin/policy-rc.d"
     if policy.exists() or policy.is_symlink():
         raise ValueError("Unexpected upstream service-start policy")
+    if backup.exists() or backup.is_symlink():
+        raise ValueError("Unexpected resolver backup in upstream image")
     resolver.rename(backup)
     try:
         copy_file(Path("/etc/resolv.conf"), resolver)
@@ -142,9 +165,12 @@ def provision(root, bundle, mounted, boot, source, version, work):
         copy_file(root / "image" / name, mounted / "usr/lib/jellybox" / target)
     copy_file(root / "tools/poweroff_policy.py", mounted / "usr/lib/jellybox/poweroff_policy.py")
     copy_file(root / "image/jellybox.service", mounted / "usr/lib/systemd/user/jellybox.service")
-    copy_file(root / "image/jellybox-first-boot.service",
-              mounted / "etc/systemd/system/jellybox-first-boot.service")
-    run("systemctl", "--root", mounted, "enable", "jellybox-first-boot.service")
+    for name in ("jellybox-first-boot.service", "jellybox-first-boot.timer"):
+        copy_file(root / "image" / name, mounted / "etc/systemd/system" / name)
+    run("systemctl", "--root", mounted, "enable", "jellybox-first-boot.timer")
+    run("chroot", mounted, "systemd-analyze", "verify",
+        "/etc/systemd/system/jellybox-first-boot.timer",
+        "/etc/systemd/system/jellybox-first-boot.service")
     # An empty public address selects Jellyfin discovery. No account data is embedded.
     write_json(boot / "jellybox-config.json", {"server_url": ""})
     cmdline = boot / "cmdline.txt"
@@ -153,12 +179,8 @@ def provision(root, bundle, mounted, boot, source, version, work):
     for name in ("config.txt", "user-data", "meta-data", "network-config"):
         if not (boot / name).is_file():
             raise ValueError(f"Missing upstream Imager configuration: {name}")
-    # A release image must not contain a preconfigured ordinary account or host identity.
-    passwd = (mounted / "etc/passwd").read_text().splitlines()
-    if any(1000 <= int(line.split(":")[2]) < 60000 for line in passwd):
-        raise ValueError("Upstream image contains a configured ordinary user")
-    if any((mounted / "home").iterdir()):
-        raise ValueError("Upstream /home is not empty")
+    # Preserve only the official locked skeleton; reject a personalized base.
+    verify_placeholder(mounted)
     for key in (mounted / "etc/ssh").glob("ssh_host_*_key*"):
         if key.is_symlink() or not key.is_file():
             raise ValueError("Unexpected SSH host-key file")
