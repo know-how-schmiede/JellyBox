@@ -735,6 +735,12 @@ aus `main`, herunterladbar am Release, vor weiterer App-Entwicklung. Manueller
 Action-Start ausdrücklich zugelassen. Getesteter Anwendungsstand 0.1.17 bleibt
 am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
 
+Dauerhafte Nachweise zum Abschluss dieses Pakets: [Pull Request 3](https://github.com/know-how-schmiede/JellyBox/pull/3),
+[Image-Workflow und seine Läufe](https://github.com/know-how-schmiede/JellyBox/actions/workflows/release-image.yml)
+und [Release v0.1.18 mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.18).
+Die folgenden Ergebnisse beschreiben den Stand vor der abschließenden Veröffentlichung;
+der Release-Build hält seinen Main-Commit zusätzlich in `build-info.json` fest.
+
 | Prüfung | Stand |
 | --- | --- |
 | REL01 / Quelle und Version | Version/Cargo/Timeline gemeinsam vorbereitet; Main-/Tag-Validierung und feste Commitweitergabe implementiert. Tatsächlicher PR/Merge und Main-Build noch offen |

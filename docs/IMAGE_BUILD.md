@@ -169,7 +169,7 @@ Auswertung und Nutzerbeobachtungen werden mit DEV01/DEV02/DEV10 und REL02 protok
 
 ## Früherer Grundsystem-Workflow
 
-Der [Branch-Testworkflow](../.github/workflows/test-image.yml) unterstützt Pushes auf `feature/raspi-image` und `dev`, Pull Requests nach main und manuelle Läufe; nur Leserechte, Tests, Image-Dateibuild, Artefakt mit sieben Tagen Aufbewahrung. Der zusätzliche Branchfilter bereitet die [vereinbarte Umbenennung beim nächsten Commit](DEVELOPMENT.md#vereinbarter-wechsel-auf-dev) vor. Reine Markdown-Dokumentationsänderungen werden anhand des gesamten Push-Vergleichs erkannt und überspringen den Image-Build. Unbekannte Dateipfade bleiben relevant. Ein manueller Lauf ist ein ausdrücklicher Buildversuch. Kein tatsächlicher GitHub-Lauf nachgewiesen.
+Der [Branch-Testworkflow](../.github/workflows/test-image.yml) unterstützt Pushes auf `feature/raspi-image` und `dev`, Pull Requests nach main und manuelle Läufe; nur Leserechte, Tests, Image-Dateibuild, Artefakt mit sieben Tagen Aufbewahrung. Der zusätzliche Branchfilter begleitete den [Wechsel auf dev](DEVELOPMENT.md#vereinbarter-wechsel-auf-dev). Reine Markdown-Dokumentationsänderungen werden anhand des gesamten Push-Vergleichs erkannt und überspringen den Image-Build. Unbekannte Dateipfade bleiben relevant. Ein manueller Lauf ist ein ausdrücklicher Buildversuch. Tatsächliche Grundsystem-GitHub-Läufe sind inzwischen belegt; neue Nachweise im [Image-Prüfstand](TEST_PLAN.md#39-github-client-image).
 
 Der Grundsystem-Workflow bleibt vom neuen vollständigen Client-Image getrennt. Er
 hat keinen Release-Schritt. Historische Nachweise im
