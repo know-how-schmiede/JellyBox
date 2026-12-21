@@ -50,6 +50,7 @@ jobs:
             .cache/cargo/git
             target
           key: arm64-trixie-20261218-release-${{ hashFiles('Cargo.lock') }}
+          restore-keys: arm64-trixie-20261218-release-
       - name: Build and test ARM64 client on Debian Trixie
         run: |
           docker run --rm -v "$PWD:/src" -w /src \
@@ -80,7 +81,7 @@ jobs:
       - name: Install image build tools
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y xz-utils e2fsprogs util-linux
+          sudo apt-get install --no-install-recommends -y xz-utils e2fsprogs util-linux systemd-container
           mkdir -p .build/client
           tar -xzf .build/download/client.tar.gz -C .build/client
       - name: Assemble and verify complete image

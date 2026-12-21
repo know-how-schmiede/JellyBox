@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:image-first-boot-fix version=0.1.19 -->
+## 2026-12-21T18:51:14+01:00 · Version 0.1.19 · Erststart-Bugfix fuer SSH und Imager-Einrichtung
+
+- **Änderung:** Erststart-Bugfix fuer SSH und Imager-Einrichtung
+- **Quellstand:** Basis f9aa891; Kandidat 30527d5, PR-Mergequellen ae219f3; Fehler im Image 0.1.18 an Nutzerfotos bestaetigt
+- **Prüfungen:** 65 Linux-CI-Pythonfaelle bestanden; PowerShell-Manifest unter Windows und Linux geprueft. Pi nativ Format/Clippy und 36 Core-Tests sowie Version 0.1.19 bestanden. GitHub-Lauf 50865614205: ARM64-Format/Clippy, 36 Core-/80 GUI-Tests, vollstaendiges Image, doppelte Container-Bootpruefung mit SSH-Banner und stabilen Hostschluesseln, ext4/Laufzeit/SHA256SUMS erfolgreich; Bootstrap 50865614200 ebenfalls erfolgreich. Vorversuche und Korrekturen im Pruefplan
+- **Übertragung/Installation:** Keine Reparatur, keine SSH- oder Kontenaenderung an vorhandenen Pi-Installationen. Aktiver Pi-Prozess unveraendert 0.1.17. Neues Image fuer erneutes Schreiben durch den Nutzer
+- **Offene Nachtests:** Abschliessender PR-/Main-Release-Lauf und unabhaengige Downloadpruefung folgen; echter Pi-Erststart/Neustart mit normalem Imager-Benutzer und Hardwareabnahme bleiben offen
+
+<!-- /jellybox-change:image-first-boot-fix -->
+
 <!-- jellybox-change:github-client-image version=0.1.18 -->
 ## 2026-12-21T15:04:19+01:00 · Version 0.1.18 · Vollstaendiges SD-Image und GitHub-Release-Build
 

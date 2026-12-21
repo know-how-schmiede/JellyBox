@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Boot a disposable COW copy of the image with systemd; never modify its rootfs."""
+
+import json
+import os
+from pathlib import Path
+import signal
+import subprocess
+import time
+import uuid
+
+
+def command(*args, check=True, **kwargs):
+    return subprocess.run(list(map(str, args)), check=check, **kwargs)
+
+
+def smoke_test(mounted, work):
+    """Exercise first boot and reboot without a real display or network identity."""
+    test = work / "boot-smoke"
+    test.mkdir()
+    for name in ("upper", "overlay-work", "root"):
+        (test / name).mkdir()
+    root = test / "root"
+    command("mount", "-t", "overlay", "overlay", "-o",
+            f"lowerdir={mounted},upperdir={test / 'upper'},workdir={test / 'overlay-work'}", root)
+    machine = "jellybox-test-" + uuid.uuid4().hex[:12]
+    process = None
+    try:
+        # Simulate the ordinary Imager-created user. No credentials or fixture
+        # changes reach the lower filesystem which will become the SD image.
+        command("chroot", root, "usermod", "-s", "/bin/bash", "pi")
+        (root / "etc/cloud/cloud-init.disabled").touch()
+        (root / "etc/fstab").write_text("# Container test: no Raspberry Pi block devices.\n")
+        config = root / "boot/firmware/jellybox-config.json"
+        config.write_text('{"server_url":""}\n')
+        config.chmod(0o644)
+        # Isolate tests from hardware discovery, network wait and interactive
+        # OS prompts. Cloud-init's user creation is simulated above; Pi testing
+        # still has to verify the real Imager/Cloud-init path.
+        for name in ("systemd-firstboot.service", "NetworkManager-wait-online.service",
+                     "systemd-networkd-wait-online.service"):
+            path = root / "etc/systemd/system" / name
+            path.unlink(missing_ok=True)
+            path.symlink_to("/dev/null")
+        preset = root / "etc/systemd/system-preset/00-jellybox-smoke.preset"
+        preset.write_text("enable ssh.service\n")
+        (root / "etc/ssh/sshd_not_to_be_run").unlink(missing_ok=True)
+        command("systemctl", "--root", root, "enable", "ssh.service")
+        # Replace only the test overlay's player with a notify-capable process.
+        # The real user unit, launcher, account setup, permissions and SSH run.
+        fake = root / "opt/jellybox/current/jellybox"
+        fake.write_text('''#!/usr/bin/python3
+import json, os, signal, socket, time
+from pathlib import Path
+assert os.getuid() == 1000 and os.geteuid() == 1000
+Path(os.environ['XDG_RUNTIME_DIR'], 'jellybox-smoke.json').write_text(
+    json.dumps({'uid':os.getuid(), 'home':str(Path.home())}))
+address=os.environ['NOTIFY_SOCKET']
+if address.startswith('@'):address='\\0'+address[1:]
+with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as sender:
+    sender.connect(address)
+    sender.sendall(b'READY=1')
+while True:time.sleep(30)
+''')
+        fake.chmod(0o755)
+        log_path = test / "container.log"
+        keys = None
+        records = []
+        for boot in (1, 2):
+            with log_path.open("ab") as log:
+                process = subprocess.Popen([
+                    "systemd-nspawn", "--quiet", "--boot", "--directory", str(root),
+                    "--machine", machine, "--register=yes", "--private-users=no",
+                    "--private-network", "--console=read-only", "--settings=no", "--link-journal=no",
+                ], stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                   start_new_session=True)
+                deadline = time.monotonic() + 100
+                leader = ""
+                while time.monotonic() < deadline:
+                    if process.poll() is not None:
+                        raise ValueError(f"Test container exited: {process.returncode}")
+                    result = command("machinectl", "show", machine, "--property=Leader", "--value",
+                                     check=False, capture_output=True, text=True)
+                    leader = result.stdout.strip()
+                    if leader.isdigit() and int(leader) > 1:
+                        guest = Path("/proc") / leader / "root"
+                        observed = guest / "run/user/1000/jellybox-smoke.json"
+                        if observed.is_file():
+                            break
+                    time.sleep(1)
+                else:
+                    raise ValueError("User service did not become ready in the test boot")
+                def inside(*args):
+                    return command("nsenter", "--target", leader, "--mount", "--pid", "--net",
+                                   "--root", "--wd=/", *args, capture_output=True, text=True)
+                inside("/usr/bin/systemctl", "is-active", "ssh.service", "user@1000.service")
+                record = json.loads(observed.read_text())
+                if record != {"uid": 1000, "home": "/home/pi"}:
+                    raise ValueError("User launcher ran with an unexpected account")
+                inside("/usr/bin/python3", "-c",
+                       "import socket; s=socket.create_connection(('127.0.0.1',22),3); "
+                       "assert s.recv(128).startswith(b'SSH-2.0-'); s.close()")
+                from build_test_image import sha256
+                public_keys = {p.name: sha256(p) for p in (guest / "etc/ssh").glob("ssh_host_*_key.pub")}
+                if not public_keys:
+                    raise ValueError("No device SSH host keys were generated")
+                if keys is not None and keys != public_keys:
+                    raise ValueError("SSH host keys changed on reboot")
+                keys = public_keys
+                condition = inside("/usr/bin/systemctl", "show", "regenerate_ssh_host_keys.service",
+                                   "--property=ConditionResult", "--value").stdout.strip()
+                if condition != ("yes" if boot == 1 else "no"):
+                    raise ValueError(f"Unexpected first-boot condition on boot {boot}: {condition}")
+                records.append({"boot": boot, "ssh": "active; banner verified",
+                                "user_uid": 1000, "native_key_unit_condition": condition})
+                command("machinectl", "terminate", machine)
+                process.wait(timeout=20)
+                process = None
+        return {"scope": "systemd container; simulated Imager user and player; no Pi hardware",
+                "boots": records, "host_keys_stable_after_reboot": True}
+    except Exception:
+        log = test / "container.log"
+        if log.exists():
+            print(log.read_text(errors="replace")[-16000:], flush=True)
+        raise
+    finally:
+        if process:
+            command("machinectl", "terminate", machine, check=False,
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                process.wait(timeout=20)
+            except subprocess.TimeoutExpired:
+                os.killpg(process.pid, signal.SIGKILL)
+                process.wait(timeout=10)
+        command("umount", root)

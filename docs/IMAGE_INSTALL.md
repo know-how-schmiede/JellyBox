@@ -27,17 +27,30 @@ beim Schreiben überschrieben; die Karte des funktionierenden ersten Pi behalten
    nicht zuordnet: Imager über seine Programmdatei mit dem Manifestpfad als
    Argument starten. Das Manifest ist nötig, damit Imager die Einrichtung dieses
    Cloud-Init-Images anbietet; die bloße Auswahl als beliebiges Image kann diese
-   Einrichtung überspringen.
-4. Raspberry Pi 4 und die **für den zweiten Pi bestimmte Karte** wählen. In Imager
-   einen neuen Hostnamen, Benutzer und Passwort sowie bei Bedarf WLAN und SSH
-   einrichten. WLAN-Zugangsdaten ausschließlich dort eingeben. Keine Geräte- oder
-   Sitzungskonfiguration des ersten Pi kopieren. Schreiben und Verifizieren abwarten.
+   Einrichtung überspringen. Das Manifest bietet ausschließlich Raspberry Pi 4 an
+   und wählt den JellyBox-Eintrag bereits aus.
+4. **Raspberry Pi 4** wählen. Bei **Betriebssystem** muss **JellyBox mit der Version
+   dieses Downloads** stehen. Den angebotenen JellyBox-Eintrag verwenden. Eine erneute
+   Dateiauswahl über **Eigenes Image / Benutzerdefiniertes Image** entfernt die Angaben
+   zur Einrichtung; in diesem Fall Imager schließen und das Manifest erneut öffnen.
+5. Die **für den zweiten Pi bestimmte Karte** wählen. Danach die Anpassung durchlaufen:
+   Hostname, **normaler Benutzer**, Passwort, WLAN und SSH. Als Benutzer beispielsweise
+   **pi** wählen und ein eigenes Passwort vergeben. **root ist hierfür ungeeignet**:
+   JellyBox startet als normaler Benutzer mit UID 1000; ein Root-Konto ersetzt diesen
+   Benutzer nicht. Zur späteren Diagnose **SSH aktivieren** und die gewünschte
+   Anmeldemethode wählen. Zugangsdaten ausschließlich im Imager eingeben.
+6. In der Zusammenfassung Benutzer, WLAN und aktiviertes SSH kontrollieren. Falls diese
+   Anpassungsschritte fehlen, noch nicht schreiben: zurück zur Betriebssystemauswahl
+   gehen und den JellyBox-Eintrag prüfen. Keine Geräte- oder Sitzungskonfiguration des
+   ersten Pi kopieren. Anschließend Schreiben und Verifizieren abwarten.
 
 ## Erster Start
 
 1. Karte einsetzen, HDMI und bei Bedarf USB-Tastatur anschließen. Für die erste
    Einrichtung ist LAN hilfreich; eingerichtetes WLAN ist ebenfalls möglich.
    Der erste Start richtet das System und den Benutzerdienst ein und dauert länger.
+   Das Betriebssystem erzeugt dabei für diesen Pi eigene SSH-Hostschlüssel. Diese
+   Schlüssel bleiben bei weiteren Neustarts erhalten und werden nicht mitgeliefert.
 2. JellyBox startet automatisch. Der Imager-Benutzer mit UID 1000 erhält die
    Geräteberechtigungen für Bild, Ton und Eingabe. Die App läuft ohne Rootrechte.
 3. Jellyfin wird im lokalen Netz gesucht. Den eigenen Server wählen und Quick
@@ -64,6 +77,9 @@ beim Schreiben überschrieben; die Karte des funktionierenden ersten Pi behalten
   `journalctl --user -u jellybox.service -b` zeigen den Appzustand. Die einmalige
   Einrichtung protokolliert `journalctl -u jellybox-first-boot.service -b`.
   `bash /boot/firmware/jellybox-diagnose.sh` liest den Image-Buildmarker aus.
+- Wenn auf der Konsole eine fehlende Benutzer-Einrichtung gemeldet wird, fehlt der
+  normale Imager-Benutzer. Die Meldung nennt den nächsten Schritt; JellyBox startet
+  nicht als root. Die erste Systemeinrichtung und die App müssen getrennt geprüft werden.
 - Die Menüfunktion Ausschalten benötigt auf jedem neuen Pi eine eng begrenzte
   Polkit-Freigabe. Diese wird im Image nicht stillschweigend erteilt. Zunächst mit
   `python3 /usr/lib/jellybox/poweroff_policy.py --help` die Vorschau-/Installationsoptionen

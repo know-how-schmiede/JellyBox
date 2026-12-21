@@ -797,3 +797,26 @@ ein personalisierter Benutzer oder zusätzliche Heimdaten führen zum Abbruch. E
 verlangt nach Imager-Einrichtung eine normale Shell. `cloud-final.service` ist nach
 `multi-user.target` geordnet; JellyBox-Setup daher über einen Boot-Timer statt als
 abhängiger Dienst vor diesem Target einplanen. Damit kein zyklisches Warten auf Cloud-Init.
+
+## 40. Image-Erststart-Bugfix
+
+Prüfstand 0.1.19, Auftrag vom 21.12.2026: neues korrigiertes Release-Image erstellen;
+der Nutzer schreibt und testet die zweite Karte erneut und liefert später Imager-
+Screenshots. Bestehende Pi-Installationen werden nicht repariert oder aktualisiert.
+
+| ID / Bereich | Befund und Korrektur |
+| --- | --- |
+| REL02 / 0.1.18-Gerätebefund | Nutzerfotos zeigen erfolgreichen OS-Boot, WLAN und Internet; SSH scheitert mit `no hostkeys available`, JellyBox-Setup mit UID-1000-Platzhalter und `nologin`. Kein vollständiger erfolgreicher Client-Erststart |
+| DEV10 / Erststartkennung | Builder hatte die native Kennzeichnung `uninitialized` durch eine leere `machine-id` ersetzt. systemd wertet die leere Datei nicht als Erststart; Pi-OS-Schlüsseldienst mit `ConditionFirstBoot=yes` wurde übersprungen. Kennzeichnung und aktivierter nativer Dienst werden jetzt geprüft und erhalten |
+| DEV10 / Benutzer | Ein normaler Benutzer ist weiterhin erforderlich; Root-GUI bleibt ausgeschlossen. Fehlende Einrichtung wird verständlich auf der Konsole gemeldet, ohne dauernde Traceback-Neustarts. Anleitung nennt normalen Benutzer und aktiviertes SSH ausdrücklich |
+| REL02 / Startregression | Neuer Container-Test auf wegwerfbarer Overlay-Kopie: echtes systemd, native Schlüsselerzeugung, SSH-Banner, echtes Benutzer-Setup und Launcher mit Test-Spieler, zweiter Boot mit stabilen Schlüsseln. Imager/Cloud-Init und Pi-Hardware sind dabei nicht abgenommen |
+| REL03 / Imager | Standalone-Helfer liefert Pi-4-Gerätedaten, kompatiblen OS-Tag und vorausgewählten JellyBox-Eintrag. Version stammt aus dem heruntergeladenen Image. Tatsächlicher PowerShell-Test unter Windows bestanden |
+| Werkzeugprüfungen | 65 Pythonfälle im Linux-CI vollständig bestanden, einschließlich PowerShell-Manifest mit Leerzeichen und `#` im lokalen Dateipfad; derselbe PowerShell-Fall unter Windows bestanden. Lokaler WSL-Lauf: 64 bestanden, PowerShell-Fall dort mangels PowerShell übersprungen |
+| Native Prüfung | Entwicklungs-Pi, getrennte Quellen 56903e1: Format, Clippy, 36 Core-Tests und Versionsabfrage 0.1.19 bestanden. Tatsächlicher aktiver Prozess bleibt unverändert 0.1.17; kein Dienstwechsel oder Eingriff in das Grundsystem |
+| GitHub / Kandidat | Quellstand 30527d5, PR-Mergequellen ae219f3: [vollständiger ARM64-Client-/Image-Lauf 50865614205](https://github.com/know-how-schmiede/JellyBox/actions/runs/50865614205) erfolgreich, einschließlich Format/Clippy, 36 Core-/80 regulärer GUI-Tests, zwei Container-Boots, ext4-/Laufzeitprüfung und SHA256SUMS. [Bootstrap-Lauf 50865614200](https://github.com/know-how-schmiede/JellyBox/actions/runs/50865614200) mit 65 Werkzeugfällen ebenfalls erfolgreich |
+| Vorversuche | Erste CI-Läufe 50864456220/50864456233 brachen im neuen Container-Test wegen eines falschen nspawn-Optionsnamens beziehungsweise im PowerShell-Test wegen einer Unix-Datei-URL ab. `--private-network` und portable UriBuilder-URL korrigiert; erfolgreiche Folgeläufe oben. Keine Veröffentlichung dieser fehlgeschlagenen Versuche |
+| Offen | Abschließender PR-/Main-Release-Lauf, Downloadprüfung und erneuter echter Pi-Erststart durch den Nutzer. Veröffentlichungsnachweise stehen nach Abschluss am unveränderlichen Release und im lokalen Download-Prüfbericht |
+
+Quelle zur Erststart-Unterscheidung: [systemd machine-id](https://www.freedesktop.org/software/systemd/man/latest/machine-id.html#First%20Boot%20Semantics).
+Geräteadressen und Fotoabschriften bleiben lokal außerhalb von Git; bereitgestellte
+Originalfotos bleiben unverändert und werden nicht ungeprüft veröffentlicht.

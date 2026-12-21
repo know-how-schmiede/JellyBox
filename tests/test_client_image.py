@@ -10,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -27,6 +28,26 @@ first_spec.loader.exec_module(first_boot)
 
 
 class ImageValidation(unittest.TestCase):
+    def test_device_identity_reset_preserves_native_first_boot_key_generation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            unit = root / "usr/lib/systemd/system/regenerate_ssh_host_keys.service"
+            unit.parent.mkdir(parents=True)
+            unit.write_text("[Unit]\nConditionFirstBoot=yes\n[Service]\nExecStart=/usr/bin/ssh-keygen -A\n")
+            enabled = root / "etc/systemd/system/sysinit.target.wants" / unit.name
+            enabled.parent.mkdir(parents=True)
+            enabled.symlink_to("/usr/lib/systemd/system/" + unit.name)
+            (root / "etc/ssh").mkdir()
+            (root / "etc/ssh/ssh_host_ed25519_key").write_text("disposable fixture")
+            (root / "etc/machine-id").write_text("")
+            image.prepare_first_boot(root)
+            self.assertEqual((root / "etc/machine-id").read_bytes(), b"uninitialized\n")
+            self.assertEqual(list((root / "etc/ssh").iterdir()), [])
+            image.prepare_first_boot(root)
+            enabled.unlink()
+            with self.assertRaises(ValueError):
+                image.prepare_first_boot(root)
+
     @unittest.skipUnless(shutil.which("sha256sum"), "GNU checksum verifier required")
     def test_artifact_checksums_pass_external_verifier_without_hashing_themselves(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -119,6 +140,15 @@ class ImageValidation(unittest.TestCase):
 
 
 class ImageSession(unittest.TestCase):
+    def test_missing_normal_user_is_reported_without_running_as_root_or_unlocking_pi(self):
+        user = SimpleNamespace(pw_uid=1000, pw_name="pi", pw_dir="/home/pi", pw_shell="/bin/bash")
+        first_boot.validate_account(user)
+        for changes in ({"pw_uid": 0}, {"pw_shell": "/usr/sbin/nologin"},
+                        {"pw_dir": "/root"}, {"pw_name": "root"}):
+            bad = SimpleNamespace(**(vars(user) | changes))
+            with self.subTest(changes=changes), self.assertRaises(first_boot.UserSetupRequired):
+                first_boot.validate_account(bad)
+
     def test_user_setup_is_repeatable_and_preserves_a_foreign_service(self):
         with tempfile.TemporaryDirectory() as temporary, patch.object(first_boot.os, "getuid", return_value=1000):
             home = Path(temporary)

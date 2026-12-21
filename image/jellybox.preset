@@ -1,0 +1,2 @@
+# Keep JellyBox setup enabled when systemd applies first-boot presets.
+enable jellybox-first-boot.timer

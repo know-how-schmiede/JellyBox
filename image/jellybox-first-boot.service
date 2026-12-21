@@ -10,4 +10,7 @@ Type=oneshot
 ExecStart=/usr/bin/python3 /usr/lib/jellybox/jellybox-first-boot.py
 Restart=on-failure
 RestartSec=15
+RestartPreventExitStatus=78
 RemainAfterExit=yes
+StandardOutput=journal+console
+StandardError=journal+console

@@ -16,6 +16,11 @@ Für den TV-Test sind drei unterschiedliche Dateien als „Testvideo 1–3“ au
 
 ## Vorschau der TV-Oberfläche
 
+Aktuell wird der [Erststart-Bugfix für das SD-Image](docs/TEST_PLAN.md#40-image-erststart-bugfix)
+geprüft: native SSH-Schlüsselerzeugung, vollständiges Imager-Manifest und klare normale
+Benutzereinrichtung. Die [Installationsanleitung](docs/IMAGE_INSTALL.md) beschreibt den
+neuen Versuch; vorhandene Pi-Installationen bleiben unverändert.
+
 Der nächste Verteilungstest baut den aktuellen Main-Stand als vollständiges SD-Image
 mit JellyBox und Autostart auf GitHub. [Image-Build und Release-Ablauf](docs/IMAGE_BUILD.md),
 [Installation auf einem zweiten Pi](docs/IMAGE_INSTALL.md). Buildprüfung und tatsächlicher
@@ -56,13 +61,13 @@ Der Entwicklungs-Pi bietet einen nach Neustart funktionsfähigen SSH-Schlüsselz
 
 Testupdates erfolgen über SSH/SCP, ohne die SD-Karte für jede Änderung neu zu beschreiben. Neue Versionen werden getrennt vorbereitet und geprüft, vor Aktivierung wird eine laufende Wiedergabe geordnet beendet. Einstellungen bleiben erhalten; die vorherige funktionierende Version dient der Rückkehr. SSH selbst und das Grundsystem werden bei normalen Anwendungsupdates nicht ersetzt. Bild-, Ton- und Fernbedienungstests erfolgen am Arbeitsplatzgerät.
 
-Die zentrale Projektversion steht in [version.md](version.md) und gilt für Dokumentation und App. Das M0-Werkzeug synchronisiert daraus `Cargo.toml`, `Cargo.lock` und den zugehörigen Timeline-Eintrag; eine Paket-ID verhindert erneute Erhöhung bei Wiederholung. Die Textdemo übernimmt die geprüfte Cargo-Version für Versionsabfrage und Startprotokoll. Build-/CI-Läufe erhöhen keine Version. Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben getrennt nachweisbar; noch kein veröffentlichtes Release.
+Die zentrale Projektversion steht in [version.md](version.md) und gilt für Dokumentation und App. Das M0-Werkzeug synchronisiert daraus `Cargo.toml`, `Cargo.lock` und den zugehörigen Timeline-Eintrag; eine Paket-ID verhindert erneute Erhöhung bei Wiederholung. Die Textdemo übernimmt die geprüfte Cargo-Version für Versionsabfrage und Startprotokoll. Build-/CI-Läufe erhöhen keine Version. Version, Quellstand, Prüfergebnis und tatsächlich installierter Stand bleiben getrennt nachweisbar. Ein erstes Client-Vorabrelease wurde veröffentlicht; der beim Gerätetest festgestellte Erststartfehler wird im aktuellen Bugfix korrigiert.
 
 Die Entwicklung läuft auf `dev`. Der vereinbarte lokale Wechsel mit regulärer Übernahme nach `main` und anschließender Weiterarbeit auf `dev` wurde ausgeführt; die Historie blieb erhalten. [Ablauf](docs/DEVELOPMENT.md#vereinbarter-wechsel-auf-dev). Der Testworkflow unterstützt beide Entwicklungsbranch-Namen. Automatische GitHub-Releases für release-relevante Main-Pushes sind weiterhin vorgesehen und noch umzusetzen; reine Dokumentationsänderungen bleiben ohne Release, Tag und Image-Build. Merge, GitHub-Veröffentlichung und vollständige Pi-/Image-Abnahme werden getrennt geführt. Versionsquelle bleibt `version.md`; späterer Release-Tag ist `v<Projektversion>`.
 
 Für die Übertragung auf die Speicherkarte gibt es die [Schritt-für-Schritt-Anleitung für Anfänger](docs/SD_KARTE_SCHREIBEN.md), einschließlich Verifikation und sicherem Entfernen. Image-Build und Einrichtung sind in [IMAGE_BUILD.md](docs/IMAGE_BUILD.md) beschrieben. Der Nutzer hat eine 32-GB-Karte, LAN, Bildschirm und Tastatur bestätigt. Inzwischen zeigt die Diagnose Pi 4 Model B Rev. 1.5 und 1,8 GiB OS-sichtbares RAM; dieser Messwert ist von der nominellen 2-GB-Referenz und späteren App-Ressourcenmessungen zu unterscheiden.
 
-Details zu Zugang, Updateablauf, Versionsregeln und [Branches/Release-Automatik](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Image-Build und Branch-Testworkflow sind lokal vorbereitet, noch nicht auf GitHub ausgeführt. Der Main-Release-Workflow bleibt umzusetzen. Ein gebautes Image ersetzt keine Abnahme am Pi.
+Details zu Zugang, Updateablauf, Versionsregeln und [Branches/Release-Automatik](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md). Image-Build und Testworkflows sind auf GitHub ausgeführt; der Main-Release-Workflow ist manuell erfolgreich erprobt. Automatische Tags bei Main-Pushes bleiben offen. Ein gebautes Image ersetzt keine Abnahme am Pi.
 
 ## Was die erste Version können soll
 
