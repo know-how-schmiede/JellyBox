@@ -25,6 +25,8 @@ Die aktuelle Menüoberfläche verwendet dieselbe Kopfzeile mit proportionalem Pr
 
 Die aktuelle Listenansicht zeigt bis zu sechs Bibliotheks- oder Titelzeilen und führt den Fokus beim Scrollen mit. Eine eigene Positionszeile nennt den ausgewählten Eintrag über die Listenseite hinweg. Weitere Aktionen verwenden dunklere Flächen; zwischen Medien und Aktionen erscheint ein Trennstrich, wenn beide Gruppen sichtbar sind. Der weiße Rahmen bleibt das Fokusmerkmal.
 
+Die aktuelle Titeldetailseite verwendet eine eigene Informationskarte für Dauer, gespeicherte Position und Fortschritt. Bei fehlender Dauer erscheint „Unbekannt“ ohne Fortschrittsbalken. Fortsetzen beziehungsweise Abspielen bleibt als primäre Aktion mintfarben, auch wenn eine andere Aktion ausgewählt ist. Der weiße Rahmen markiert die Auswahl in der horizontalen Aktionsreihe.
+
 Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwerte für eine logische Zeichenfläche von **1920 × 1080**. Koordinaten beginnen links oben. Wichtiger als einzelne Pixel sind die durchgehenden Kanten, die vier sichtbaren Karten und der freie Platz für den Fokusrahmen.
 
 | Element | Position und Größe in logischen Pixeln | Verhalten |

@@ -456,6 +456,12 @@ impl Connector {
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
             Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Left if self.page == Page::Detail => {
+                self.selected = self.selected.saturating_sub(1)
+            }
+            Action::Right if self.page == Page::Detail => {
+                self.selected = (self.selected + 1).min(self.labels.len())
+            }
             Action::Back => self.back(),
             Action::Select => match self.page {
                 Page::Busy => self.hide(),
@@ -579,15 +585,8 @@ impl Connector {
             return;
         };
         let position = item.user_data.playback_position_ticks / 10_000_000;
-        let duration = item.run_time_ticks.unwrap_or(0) / 10_000_000;
         let title = item.label();
-        let body = format!(
-            "{}\nDauer: {} · Gespeicherte Position: {}\n{}",
-            message.unwrap_or("Bereit zur Wiedergabe"),
-            crate::player_controls::time_label(duration),
-            crate::player_controls::time_label(position),
-            "Pause: Leertaste · Escape: Leiste schließen / Stopp"
-        );
+        let body = message.unwrap_or_default().to_owned();
         let mut labels = vec![];
         if position > 0 {
             labels.push(format!(
@@ -678,6 +677,26 @@ impl Connector {
             _ => "Jellyfin".into(),
         }
     }
+    fn detail_metadata(&self) -> (String, String, Option<f32>) {
+        let Some(item) = self.detail.as_ref().filter(|_| self.page == Page::Detail) else {
+            return (String::new(), String::new(), None);
+        };
+        let duration = item.run_time_ticks.unwrap_or(0) / 10_000_000;
+        let position = item.user_data.playback_position_ticks / 10_000_000;
+        (
+            if duration > 0 {
+                crate::player_controls::time_label(duration)
+            } else {
+                "Unbekannt".into()
+            },
+            if position > 0 {
+                crate::player_controls::time_label(position)
+            } else {
+                "Noch nicht begonnen".into()
+            },
+            (duration > 0).then(|| (position as f64 / duration as f64).clamp(0.0, 1.0) as f32),
+        )
+    }
     fn system_start(&self) -> usize {
         match self.page {
             Page::Libraries => self.libraries.len(),
@@ -714,6 +733,13 @@ impl Connector {
         window.set_jellyfin_list_page(matches!(self.page, Page::Libraries | Page::Items));
         window.set_jellyfin_system_start(self.system_start() as i32);
         window.set_jellyfin_position(self.selection_position().into());
+        let (duration, position, progress) = self.detail_metadata();
+        window.set_jellyfin_detail(self.page == Page::Detail);
+        window.set_detail_duration(duration.into());
+        window.set_detail_position(position.into());
+        window.set_detail_progress_known(progress.is_some());
+        window.set_detail_progress(progress.unwrap_or(0.0));
+        window.set_jellyfin_primary_index(if self.page == Page::Detail { 0 } else { -1 });
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
         let labels: Vec<SharedString> = self
@@ -842,5 +868,35 @@ mod tests {
         connector.action(Action::Select);
         assert!(connector.take_shutdown_request());
         assert!(connector.job.is_none());
+    }
+    #[test]
+    fn detail_handles_unknown_duration_and_clamps_progress_with_independent_focus() {
+        let mut connector = connected(vec![]);
+        let item: Item =
+            serde_json::from_value(serde_json::json!({"Id":"aa","Name":"Film","Type":"Movie"}))
+                .unwrap();
+        connector.event(Event::Detail(item));
+        assert_eq!(
+            connector.detail_metadata(),
+            ("Unbekannt".into(), "Noch nicht begonnen".into(), None)
+        );
+        assert_eq!(connector.labels[0], "Von Anfang an abspielen");
+        let item = connector.detail.as_mut().unwrap();
+        item.run_time_ticks = Some(60 * 10_000_000);
+        item.user_data.playback_position_ticks = 90 * 10_000_000;
+        connector.show_detail(None);
+        assert_eq!(connector.detail_metadata().2, Some(1.0));
+        assert!(connector.labels[0].starts_with("Fortsetzen bei"));
+        connector.action(Action::Right);
+        assert_eq!(connector.selected, 1);
+        connector.action(Action::Left);
+        connector.action(Action::Left);
+        assert_eq!(connector.selected, 0);
+        assert!(connector.job.is_none());
+        connector.show_libraries();
+        assert_eq!(
+            connector.detail_metadata(),
+            (String::new(), String::new(), None)
+        );
     }
 }

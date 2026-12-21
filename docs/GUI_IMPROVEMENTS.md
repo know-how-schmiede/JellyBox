@@ -9,7 +9,7 @@ Der Nutzer beauftragt fünf getrennte Änderungen mit jeweils eigenem lokalen Co
 | 0.1.10 | Direkt nach der Anmeldung in die Bibliotheken | Nativ und am KMS-Menü geprüft; Nutzersichtprüfung am Ende |
 | 0.1.11 | Einheitliche Kopfzeile und Navigationspfad | Nativ und am KMS-Menü geprüft; Nutzersichtprüfung am Ende |
 | 0.1.12 | Übersichtlichere Titelliste | Nativ und am KMS-Menü geprüft; Nutzersichtprüfung am Ende |
-| 0.1.13 | Strukturierte Detailansicht mit hervorgehobener Wiedergabe | Geplant |
+| 0.1.13 | Strukturierte Detailansicht mit hervorgehobener Wiedergabe | Nativ und am KMS-Menü geprüft; Nutzersichtprüfung am Ende |
 | 0.1.14 | Einheitliche Bedien-, Lade- und Fehlerhinweise | Geplant |
 
 ## Verhalten

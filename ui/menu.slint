@@ -41,6 +41,12 @@ export component MenuWindow inherits Window {
     in property <bool> jellyfin-list-page: false;
     in property <int> jellyfin-system-start;
     in property <string> jellyfin-position;
+    in property <bool> jellyfin-detail: false;
+    in property <string> detail-duration;
+    in property <string> detail-position;
+    in property <float> detail-progress;
+    in property <bool> detail-progress-known: false;
+    in property <int> jellyfin-primary-index: -1;
     property <int> jellyfin-rows: root.jellyfin-list-page ? 6 : 4;
     property <int> jellyfin-first: max(0, root.jellyfin-selected - root.jellyfin-rows + 1);
     property <bool> jellyfin-gap: root.jellyfin-system-start > root.jellyfin-first && root.jellyfin-system-start < min(root.jellyfin-actions.length, root.jellyfin-first + root.jellyfin-rows);
@@ -117,8 +123,8 @@ export component MenuWindow inherits Window {
             spacing: 18px * root.unit-scale;
             BrandHeader { ui-scale: root.unit-scale; section: "Jellyfin"; }
             Text { text: root.jellyfin-path; color: #CBD3DD; font-size: 24px * root.unit-scale; height: 32px * root.unit-scale; overflow: elide; }
-            Text { text: root.jellyfin-heading; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; }
-            Text { text: root.jellyfin-body; color: #CBD3DD; font-size: 28px * root.unit-scale; wrap: word-wrap; max-height: (root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
+            Text { text: root.jellyfin-heading; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; max-height: 108px * root.unit-scale; overflow: elide; }
+            if root.jellyfin-body != "": Text { text: root.jellyfin-body; color: #CBD3DD; font-size: 28px * root.unit-scale; wrap: word-wrap; max-height: (root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
             if root.jellyfin-position != "": Text { text: root.jellyfin-position; color: #00F5B5; font-size: 24px * root.unit-scale; }
             if root.jellyfin-code != "": Text {
                 text: root.jellyfin-code;
@@ -126,7 +132,48 @@ export component MenuWindow inherits Window {
                 font-size: 96px * root.unit-scale;
                 font-weight: 800;
             }
-            Rectangle {
+            if root.jellyfin-detail: Rectangle {
+                height: 156px * root.unit-scale;
+                background: #152131;
+                border-radius: 12px * root.unit-scale;
+                VerticalLayout {
+                    padding: 24px * root.unit-scale;
+                    spacing: 16px * root.unit-scale;
+                    HorizontalLayout {
+                        spacing: 40px * root.unit-scale;
+                        VerticalLayout {
+                            spacing: 8px * root.unit-scale;
+                            Text { text: "Dauer"; color: #CBD3DD; font-size: 24px * root.unit-scale; }
+                            Text { text: root.detail-duration; color: #F8FAFC; font-size: 34px * root.unit-scale; font-weight: 700; }
+                        }
+                        VerticalLayout {
+                            spacing: 8px * root.unit-scale;
+                            Text { text: "Gespeicherte Position"; color: #CBD3DD; font-size: 24px * root.unit-scale; }
+                            Text { text: root.detail-position; color: #F8FAFC; font-size: 34px * root.unit-scale; font-weight: 700; }
+                        }
+                    }
+                    if root.detail-progress-known: Rectangle {
+                        height: 8px * root.unit-scale;
+                        background: #354152;
+                        Rectangle { x: 0px; width: parent.width * root.detail-progress; height: parent.height; background: #00F5B5; }
+                    }
+                }
+            }
+            if root.jellyfin-detail: Rectangle {
+                height: 76px * root.unit-scale;
+                background: transparent;
+                HorizontalLayout {
+                    spacing: 18px * root.unit-scale;
+                    for item[index] in root.jellyfin-actions: Rectangle {
+                        border-radius: 12px * root.unit-scale;
+                        border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
+                        border-color: #F8FAFC;
+                        background: index == root.jellyfin-primary-index ? #00F5B5 : index == root.jellyfin-selected ? #20394B : #111C28;
+                        Text { x: 18px * root.unit-scale; width: parent.width - 36px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-primary-index ? #040C1B : #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow: elide; }
+                    }
+                }
+            }
+            if !root.jellyfin-detail: Rectangle {
                 height: max(0px, (min(root.jellyfin-rows, root.jellyfin-actions.length) * 76px - 12px + (root.jellyfin-gap ? 14px : 0px)) * root.unit-scale);
                 clip: true;
                 background: transparent;

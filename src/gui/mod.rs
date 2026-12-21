@@ -741,6 +741,8 @@ mod tests {
                 "confirmation",
                 "list-selection",
                 "list-actions",
+                "detail-resume",
+                "detail-unknown",
             ] {
                 let list = mode.starts_with("list-");
                 window.set_jellyfin_list_page(list);
@@ -808,6 +810,45 @@ mod tests {
                     }
                     .into(),
                 );
+                let detail = mode.starts_with("detail-");
+                window.set_jellyfin_detail(detail);
+                window.set_jellyfin_primary_index(if detail { 0 } else { -1 });
+                if detail {
+                    window.set_jellyfin_heading(
+                        "Ein langer Filmtitel mit weiteren Informationen zur ausgewählten Episode"
+                            .into(),
+                    );
+                    window.set_jellyfin_path("Bibliotheken › Filme › Ein langer Filmtitel".into());
+                    window.set_jellyfin_body("".into());
+                    let resume = mode == "detail-resume";
+                    window.set_detail_duration(if resume { "1:40:00" } else { "Unbekannt" }.into());
+                    window.set_detail_position(
+                        if resume {
+                            "32:00"
+                        } else {
+                            "Noch nicht begonnen"
+                        }
+                        .into(),
+                    );
+                    window.set_detail_progress_known(resume);
+                    window.set_detail_progress(0.32);
+                    let labels: Vec<SharedString> = if resume {
+                        vec![
+                            "Fortsetzen bei 32:00".into(),
+                            "Von Anfang an abspielen".into(),
+                            "Zurück zur Titelliste".into(),
+                            "JellyBox ausschalten".into(),
+                        ]
+                    } else {
+                        vec![
+                            "Von Anfang an abspielen".into(),
+                            "Zurück zur Titelliste".into(),
+                            "JellyBox ausschalten".into(),
+                        ]
+                    };
+                    window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
+                    window.set_jellyfin_selected(if resume { 1 } else { 0 });
+                }
                 window.set_jellyfin_visible(mode != "local");
                 window.set_shutdown_visible(mode == "confirmation");
                 window.window().request_redraw();
