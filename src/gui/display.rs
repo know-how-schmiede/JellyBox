@@ -86,6 +86,9 @@ fn prop(
 }
 
 impl Display {
+    pub fn connector_id(&self) -> u32 {
+        self.connector.into()
+    }
     pub fn open(connector_id: Option<i32>) -> Result<Self, String> {
         for n in 0..8 {
             let Ok(file) = OpenOptions::new()

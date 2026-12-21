@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.4`
+Projektversion: `0.1.9`
 
-Stand: 20.12.2026. Status: M0-Textdemo und M1-Grafikmenü mit lokaler Mehrdatei-Auswahl; dauerhafte KMS-Ausgabe, Playerleiste und Benutzerdienst implementiert. Anleitung und Grenzen: [M1](docs/M1.md), tatsächliche Build-, Geräte- und Autostartergebnisse im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9; App-Kandidaten, aktive Version und Veröffentlichung werden getrennt geführt. Hörbarer HDMI-Ton/A-V und CEC bleiben offen.
+Stand: 21.12.2026. Status: M0-Textdemo, M1-Grafikmenü mit dauerhafter KMS-Ausgabe, Playerleiste und Benutzerdienst sowie erste M2-/M3-Serveranbindung implementiert. Aktuelles Änderungspaket: [manuelles Ausschalten im Menü und aktuelle LAN-/WLAN-Adressen neben der Version](docs/MENU_SYSTEM.md). Anleitung und Grenzen: [M1](docs/M1.md), [M2](docs/M2.md) und [M3](docs/M3.md); tatsächliche Build-, Geräte- und Installationsstände im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9. Hörbarer HDMI-Ton und etwa 45 Minuten WLAN-Streaming am TV sind vom Nutzer bestätigt; anfängliche Aussetzer, detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen. Manueller Menü-Shutdown und automatischer Full-Shutdown-Modus bleiben getrennt.
 
 ## Verbindliche Quelle
 

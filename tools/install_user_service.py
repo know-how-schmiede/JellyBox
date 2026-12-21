@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from urllib.parse import urlsplit
 
 UNIT = "jellybox.service"
 
@@ -44,7 +45,7 @@ def activate(root: Path, release: str | None) -> None:
         link.symlink_to(target, target_is_directory=True)
         os.replace(link, current)
 
-def plan(root: Path, release: Path, video: Path | list[Path], config_home: Path) -> dict:
+def plan(root: Path, release: Path, video: Path | list[Path], config_home: Path, server: str | None = None, jellyfin: bool = False) -> dict:
     root = root.resolve(strict=True)
     release = release.resolve(strict=True)
     videos = [video] if isinstance(video, Path) else video
@@ -70,8 +71,17 @@ def plan(root: Path, release: Path, video: Path | list[Path], config_home: Path)
     template = (Path(__file__).resolve().parent.parent / "packaging/jellybox.service.in").read_text(encoding="utf-8")
     content = template.replace("@EXECUTABLE@", quote(str(current / "jellybox")))
     content = content.replace("@VIDEOS@", " ".join("--test-video " + quote(str(item)) for item in videos)).replace("@STATE@", quote(str(root / "state/playback.state")))
+    jellyfin = jellyfin or server is not None
+    arguments = "--jellyfin --session-file " + quote(str(root / "state/jellyfin-session.json")) if jellyfin else ""
+    if server is not None:
+        address = urlsplit(server)
+        if address.scheme not in ("http", "https") or not address.hostname or address.username is not None or address.password is not None or address.query or address.fragment or any(c in server for c in "\r\n\x00"):
+            raise ValueError("Ungültige Jellyfin-Serveradresse")
+        _ = address.port
+        arguments += " --server-url " + quote(server)
+    content = content.replace("@JELLYFIN@", arguments)
     return {"root": root, "release": release, "binary": binary, "videos": videos, "unit": unit,
-            "content": content, "version": record["version"]}
+            "content": content, "version": record["version"], "jellyfin": jellyfin, "server": server}
 
 def systemctl(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(["systemctl", "--user", *args], check=check, capture_output=True, text=True, timeout=25)
@@ -133,9 +143,11 @@ def main() -> None:
     parser.add_argument("--release", type=Path, required=True)
     parser.add_argument("--video", type=Path, required=True, action="append", help="Für bis zu drei Testvideos wiederholen")
     parser.add_argument("--apply", action="store_true", help="Geprüften Benutzerdienst tatsächlich aktivieren")
+    parser.add_argument("--jellyfin", action="store_true", help="Jellyfin-Serverzugang beim Start öffnen")
+    parser.add_argument("--server", help="Anfängliche Jellyfin-HTTP-/HTTPS-Adresse; sonst Discovery")
     args = parser.parse_args()
     config = Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config")))
-    p = plan(args.root, args.release, args.video, config)
+    p = plan(args.root, args.release, args.video, config, server=args.server, jellyfin=args.jellyfin)
     print(f"Version: {p['version']}\nQuelle: {p['release']}\nAktivierung: {p['root'] / 'current'}\nUnit: {p['unit']}")
     print(p["content"])
     if args.apply:

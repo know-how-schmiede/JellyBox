@@ -2,6 +2,19 @@ use std::{env, io, process::ExitCode};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
+    #[cfg(feature = "jellyfin")]
+    if args
+        .first()
+        .is_some_and(|arg| matches!(arg.as_str(), "--jellyfin-discover" | "--jellyfin-check"))
+    {
+        return match jellyfin_check(&args) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
     if args.first().is_some_and(|arg| arg == "--gui") {
         #[cfg(all(feature = "gui", target_os = "linux"))]
         {
@@ -43,4 +56,27 @@ fn main() -> ExitCode {
         }
     }
     ExitCode::SUCCESS
+}
+
+#[cfg(feature = "jellyfin")]
+fn jellyfin_check(args: &[String]) -> Result<(), String> {
+    match args {
+        [arg] if arg == "--jellyfin-discover" => {
+            for server in jellybox::jellyfin::discover().map_err(|e| e.to_string())? {
+                println!("{} | {}", server.name, server.address);
+            }
+        }
+        [arg, url] if arg == "--jellyfin-check" => {
+            let client = jellybox::jellyfin::Client::new(url, "jellybox-public-check")
+                .map_err(|e| e.to_string())?;
+            let info = client.info().map_err(|e| e.to_string())?;
+            println!(
+                "Jellyfin {} | Quick Connect: {}",
+                info.version,
+                client.quick_enabled().map_err(|e| e.to_string())?
+            );
+        }
+        _ => return Err("Aufruf: --jellyfin-discover oder --jellyfin-check SERVERADRESSE".into()),
+    }
+    Ok(())
 }

@@ -31,6 +31,19 @@ class UserServiceTests(unittest.TestCase):
     def test_bad_binary_hash_is_rejected(self):
         self.binary.write_bytes(b"modified")
         with self.assertRaises(ValueError):self.plan()
+    def test_jellyfin_mode_has_private_session_outside_release_and_optional_manual_address(self):
+        p=service.plan(self.root,self.release,self.video,self.config,server='https://example.test/jellyfin')
+        self.assertIn('--jellyfin',p['content'])
+        self.assertIn('--session-file '+service.quote(str(self.root/'state/jellyfin-session.json')),p['content'])
+        self.assertIn('--server-url "https://example.test/jellyfin"',p['content'])
+        discovered=service.plan(self.root,self.release,self.video,self.config,jellyfin=True)
+        self.assertIn('--jellyfin',discovered['content'])
+        self.assertNotIn('--server-url',discovered['content'])
+        self.assertNotIn('--jellyfin',self.plan()['content'])
+    def test_invalid_or_secret_bearing_server_address_creates_no_targets(self):
+        for server in ['file:///tmp/x','http://user:password@example.test','http://example.test/?token=hidden','http://example.test/#x','http://example.test/\nnext']:
+            with self.assertRaises(ValueError):service.plan(self.root,self.release,self.video,self.config,server=server)
+        self.assertFalse(self.config.exists())
     def test_three_files_remain_three_distinct_service_arguments(self):
         second=self.root/'second clip.mp4';third=self.root/'third.mp4'
         second.write_bytes(b'second');third.write_bytes(b'third')
