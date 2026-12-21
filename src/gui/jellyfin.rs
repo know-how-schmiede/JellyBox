@@ -678,6 +678,32 @@ impl Connector {
             _ => "Jellyfin".into(),
         }
     }
+    fn system_start(&self) -> usize {
+        match self.page {
+            Page::Libraries => self.libraries.len(),
+            Page::Items => self.items.len(),
+            Page::Servers => self.servers.len(),
+            Page::Connected | Page::Ready | Page::Error => 1.min(self.labels.len()),
+            Page::Detail => self.labels.len().saturating_sub(1),
+            _ => self.labels.len(),
+        }
+    }
+    fn selection_position(&self) -> String {
+        match self.page {
+            Page::Libraries if self.selected < self.libraries.len() => format!(
+                "Bibliothek {} von {}",
+                self.selected + 1,
+                self.libraries.len()
+            ),
+            Page::Items if self.selected < self.items.len() => format!(
+                "Eintrag {} von {}",
+                self.folders.last().map_or(0, |folder| folder.2) + self.selected + 1,
+                self.total
+            ),
+            Page::Libraries | Page::Items => "Weitere Aktionen".into(),
+            _ => String::new(),
+        }
+    }
     pub fn draw(&mut self, window: &MenuWindow) {
         if !self.dirty {
             return;
@@ -685,6 +711,9 @@ impl Connector {
         window.set_jellyfin_visible(self.visible);
         window.set_jellyfin_heading(self.title.clone().into());
         window.set_jellyfin_path(self.navigation_path().into());
+        window.set_jellyfin_list_page(matches!(self.page, Page::Libraries | Page::Items));
+        window.set_jellyfin_system_start(self.system_start() as i32);
+        window.set_jellyfin_position(self.selection_position().into());
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
         let labels: Vec<SharedString> = self
@@ -786,5 +815,32 @@ mod tests {
             connector.navigation_path(),
             "Einstellungen › Verbindung und Konto"
         );
+    }
+    #[test]
+    fn list_position_tracks_pages_and_extra_actions_without_losing_shutdown() {
+        let mut connector = connected(vec![Library {
+            id: "aa".into(),
+            name: "Filme".into(),
+        }]);
+        assert_eq!(connector.selection_position(), "Bibliothek 1 von 1");
+        assert_eq!(connector.system_start(), 1);
+        connector.folders = vec![("aa".into(), "Filme".into(), 40, 0)];
+        let items = (0..8).map(|i| serde_json::from_value(serde_json::json!({"Id":format!("{i:02x}"),"Name":format!("Titel {i}"),"Type":"Movie"})).unwrap()).collect();
+        connector.event(Event::Items(Items {
+            items,
+            total_record_count: 80,
+        }));
+        connector.selected = 7;
+        assert_eq!(connector.selection_position(), "Eintrag 48 von 80");
+        assert_eq!(connector.system_start(), 8);
+        connector.action(Action::Down);
+        assert_eq!(connector.selection_position(), "Weitere Aktionen");
+        for _ in 0..30 {
+            connector.action(Action::Down);
+        }
+        assert_eq!(connector.selected, connector.labels.len());
+        connector.action(Action::Select);
+        assert!(connector.take_shutdown_request());
+        assert!(connector.job.is_none());
     }
 }

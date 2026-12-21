@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui-library-list version=0.1.12 -->
+## 2026-12-21T11:10:35+01:00 · Version 0.1.12 · Übersichtlichere Titelliste
+
+- **Änderung:** Übersichtlichere Titelliste
+- **Quellstand:** Basis 5bebf39 plus Arbeitsbaum; Code f6d4d2190439, Binaerhash 432939975080
+- **Prüfungen:** Pi nativ: alle Rust-Quellen formatgeprueft, Clippy und Tests ohne/mit GUI bestanden (36 M0-/ 62 regulaere GUI-Rusttests), zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferter Kandidat mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden, drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder geprueft. Echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen und privater vorhandener Sitzung bestanden; vorherigen Dienst danach wiederhergestellt
+- **Übertragung/Installation:** Kandidat 0.1.12 getrennt vorbereitet, Code f6d4d2190439, Binaerhash 432939975080. Nicht aktiviert; aktiver Pi-Stand bleibt 0.1.9 bis zum Abschluss der fuenf Punkte. Kein OS-/Paket-/SSH-/Berechtigungseingriff, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung des Gesamtstands nach 0.1.14 offen. Software-Render und kuenstliche Eingabe sind keine vollstaendige physische USB-/TV-/CEC-Abnahme. CEC ausdruecklich zurueckgestellt; bestehende M3-/A-V-/H5-Nachtests bleiben offen
+
+<!-- /jellybox-change:gui-library-list -->
+
 <!-- jellybox-change:gui-header-navigation version=0.1.11 -->
 ## 2026-12-21T10:58:08+01:00 · Version 0.1.11 · Einheitliche Kopfzeile und Navigationspfad
 

@@ -25,6 +25,7 @@ export component MenuWindow inherits Window {
     in property <bool> shutdown-busy: false;
     in property <string> shutdown-message;
     in property <[string]> titles;
+    in property <int> local-system-start;
     in property <int> selected-index;
     in property <string> selected-name;
     in property <string> status-text;
@@ -37,6 +38,12 @@ export component MenuWindow inherits Window {
     in property <string> jellyfin-code;
     in property <[string]> jellyfin-actions;
     in property <int> jellyfin-selected;
+    in property <bool> jellyfin-list-page: false;
+    in property <int> jellyfin-system-start;
+    in property <string> jellyfin-position;
+    property <int> jellyfin-rows: root.jellyfin-list-page ? 6 : 4;
+    property <int> jellyfin-first: max(0, root.jellyfin-selected - root.jellyfin-rows + 1);
+    property <bool> jellyfin-gap: root.jellyfin-system-start > root.jellyfin-first && root.jellyfin-system-start < min(root.jellyfin-actions.length, root.jellyfin-first + root.jellyfin-rows);
     in property <bool> playing: false;
     in property <bool> controls-visible: true;
     in property <bool> paused: false;
@@ -66,14 +73,15 @@ export component MenuWindow inherits Window {
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.selected-index ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
-                    background: index == root.selected-index ? #20394B : #152131;
+                    background: index == root.selected-index ? #20394B : index >= root.local-system-start ? #111C28 : #152131;
+                    Rectangle { visible: index == root.local-system-start && index > 0; x: 12px * root.unit-scale; y: 5px * root.unit-scale; width: parent.width - 24px * root.unit-scale; height: 1px * root.unit-scale; background: #354152; }
                     Text {
                         x: 28px * root.unit-scale;
                         width: parent.width - 56px * root.unit-scale;
                         height: parent.height;
                         text: item;
                         color: #F8FAFC;
-                        font-size: 36px * root.unit-scale;
+                        font-size: (index >= root.local-system-start ? 30px : 36px) * root.unit-scale;
                         vertical-alignment: center;
                     }
                 }
@@ -106,11 +114,12 @@ export component MenuWindow inherits Window {
         background: #040C1B;
         VerticalLayout {
             padding: 64px * root.unit-scale;
-            spacing: 24px * root.unit-scale;
+            spacing: 18px * root.unit-scale;
             BrandHeader { ui-scale: root.unit-scale; section: "Jellyfin"; }
             Text { text: root.jellyfin-path; color: #CBD3DD; font-size: 24px * root.unit-scale; height: 32px * root.unit-scale; overflow: elide; }
             Text { text: root.jellyfin-heading; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; }
-            Text { text: root.jellyfin-body; color: #CBD3DD; font-size: 30px * root.unit-scale; wrap: word-wrap; max-height: 240px * root.unit-scale; overflow: elide; }
+            Text { text: root.jellyfin-body; color: #CBD3DD; font-size: 28px * root.unit-scale; wrap: word-wrap; max-height: (root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
+            if root.jellyfin-position != "": Text { text: root.jellyfin-position; color: #00F5B5; font-size: 24px * root.unit-scale; }
             if root.jellyfin-code != "": Text {
                 text: root.jellyfin-code;
                 color: #00F5B5;
@@ -118,17 +127,18 @@ export component MenuWindow inherits Window {
                 font-weight: 800;
             }
             Rectangle {
-                height: max(0px, (min(4, root.jellyfin-actions.length) * 86px - 14px) * root.unit-scale);
+                height: max(0px, (min(root.jellyfin-rows, root.jellyfin-actions.length) * 76px - 12px + (root.jellyfin-gap ? 14px : 0px)) * root.unit-scale);
                 clip: true;
                 background: transparent;
                 for item[index] in root.jellyfin-actions: Rectangle {
-                    y: (index - max(0, root.jellyfin-selected - 3)) * 86px * root.unit-scale;
+                    y: ((index - root.jellyfin-first) * 76px + (root.jellyfin-gap && index >= root.jellyfin-system-start ? 14px : 0px)) * root.unit-scale;
                     width: parent.width;
-                    height: 72px * root.unit-scale;
+                    height: 64px * root.unit-scale;
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
-                    background: index == root.jellyfin-selected ? #20394B : #152131;
+                    background: index == root.jellyfin-selected ? #20394B : index >= root.jellyfin-system-start ? #111C28 : #152131;
+                    Rectangle { visible: root.jellyfin-gap && index == root.jellyfin-system-start; y: -8px * root.unit-scale; width: parent.width; height: 1px * root.unit-scale; background: #354152; }
                     Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
                 }
             }

@@ -182,6 +182,7 @@ pub fn run(options: Options) -> Result<(), String> {
     );
     let labels: Vec<SharedString> = menu.labels().into_iter().map(Into::into).collect();
     window.set_titles(ModelRc::new(VecModel::from(labels)));
+    window.set_local_system_start(media.titles().len() as i32);
     window.set_version_title(version_label().into());
     window.set_status_line(
         format!(
@@ -714,6 +715,7 @@ mod tests {
             "Beenden".into(),
         ])));
         window.set_selected_index(3);
+        window.set_local_system_start(3);
         window.set_selected_name("JellyBox ausschalten".into());
         window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
         window.set_audio_status("Bildtest ohne Ton".into());
@@ -733,7 +735,79 @@ mod tests {
         for (width, height) in [(1920, 1080), (1280, 720)] {
             software.set_size(slint::PhysicalSize::new(width, height));
             let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
-            for mode in ["local", "jellyfin", "confirmation"] {
+            for mode in [
+                "local",
+                "jellyfin",
+                "confirmation",
+                "list-selection",
+                "list-actions",
+            ] {
+                let list = mode.starts_with("list-");
+                window.set_jellyfin_list_page(list);
+                window.set_jellyfin_system_start(if list { 8 } else { 1 });
+                window.set_jellyfin_heading(
+                    if list {
+                        "Filme"
+                    } else {
+                        "Verbindung und Konto"
+                    }
+                    .into(),
+                );
+                window.set_jellyfin_path(
+                    if list {
+                        "Bibliotheken › Filme"
+                    } else {
+                        "Einstellungen › Verbindung und Konto"
+                    }
+                    .into(),
+                );
+                window.set_jellyfin_body(
+                    if list {
+                        "Titel 1–8 von 80"
+                    } else {
+                        "Verbindung und Bibliotheken sind verfügbar."
+                    }
+                    .into(),
+                );
+                let labels: Vec<SharedString> = if list {
+                    (1..=8)
+                        .map(|i| format!("Titel {i} mit einem langen Beispielnamen").into())
+                        .chain([
+                            "Weitere Titel →".into(),
+                            "Zurück".into(),
+                            "JellyBox ausschalten".into(),
+                        ])
+                        .collect()
+                } else {
+                    [
+                        "Bibliotheken öffnen",
+                        "Verbindung prüfen",
+                        "Abmelden",
+                        "Lokale Testvideos",
+                        "JellyBox ausschalten",
+                    ]
+                    .into_iter()
+                    .map(Into::into)
+                    .collect()
+                };
+                window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
+                window.set_jellyfin_selected(if mode == "list-selection" {
+                    7
+                } else if list {
+                    10
+                } else {
+                    4
+                });
+                window.set_jellyfin_position(
+                    if mode == "list-selection" {
+                        "Eintrag 8 von 80"
+                    } else if list {
+                        "Weitere Aktionen"
+                    } else {
+                        ""
+                    }
+                    .into(),
+                );
                 window.set_jellyfin_visible(mode != "local");
                 window.set_shutdown_visible(mode == "confirmation");
                 window.window().request_redraw();

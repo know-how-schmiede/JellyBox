@@ -23,6 +23,8 @@ Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgew�
 
 Die aktuelle Menüoberfläche verwendet dieselbe Kopfzeile mit proportionalem Projektlogo und weißer/mintfarbener Wortmarke für lokale und Jellyfin-Seiten. Unter der Jellyfin-Kopfzeile zeigt ein eigener Navigationspfad Bibliothek und geöffnete Ordner; auf der Kontoseite „Einstellungen › Verbindung und Konto“. Langer Pfadtext wird innerhalb der Zeile gekürzt, ohne Seitentitel oder Fokusrahmen zu verschieben. Fortschritt und Abnahme der aktuellen Umsetzung: [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md).
 
+Die aktuelle Listenansicht zeigt bis zu sechs Bibliotheks- oder Titelzeilen und führt den Fokus beim Scrollen mit. Eine eigene Positionszeile nennt den ausgewählten Eintrag über die Listenseite hinweg. Weitere Aktionen verwenden dunklere Flächen; zwischen Medien und Aktionen erscheint ein Trennstrich, wenn beide Gruppen sichtbar sind. Der weiße Rahmen bleibt das Fokusmerkmal.
+
 Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwerte für eine logische Zeichenfläche von **1920 × 1080**. Koordinaten beginnen links oben. Wichtiger als einzelne Pixel sind die durchgehenden Kanten, die vier sichtbaren Karten und der freie Platz für den Fokusrahmen.
 
 | Element | Position und Größe in logischen Pixeln | Verhalten |
