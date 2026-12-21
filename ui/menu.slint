@@ -1,3 +1,22 @@
+component BrandHeader inherits Rectangle {
+    in property <float> ui-scale: 1;
+    in property <string> section;
+    height: 88px * root.ui-scale;
+    background: transparent;
+    HorizontalLayout {
+        spacing: 20px * root.ui-scale;
+        Image { source: @image-url("../assets/jellybox-logo.png"); width: 88px * root.ui-scale; image-fit: contain; }
+        HorizontalLayout {
+            spacing: 0px;
+            horizontal-stretch: 0;
+            Text { text: "Jelly"; color: #F8FAFC; font-size: 48px * root.ui-scale; font-weight: 800; vertical-alignment: center; horizontal-stretch: 0; }
+            Text { text: "Box"; color: #00F5B5; font-size: 48px * root.ui-scale; font-weight: 800; vertical-alignment: center; horizontal-stretch: 0; }
+        }
+        Rectangle { horizontal-stretch: 1; background: transparent; }
+        Text { text: root.section; color: #CBD3DD; font-size: 26px * root.ui-scale; vertical-alignment: center; horizontal-alignment: right; max-width: root.width * 0.45; overflow: elide; }
+    }
+}
+
 export component MenuWindow inherits Window {
     in property <string> version-title;
     in property <string> status-line;
@@ -13,6 +32,7 @@ export component MenuWindow inherits Window {
     in property <string> input-status;
     in property <bool> jellyfin-visible: false;
     in property <string> jellyfin-heading;
+    in property <string> jellyfin-path;
     in property <string> jellyfin-body;
     in property <string> jellyfin-code;
     in property <[string]> jellyfin-actions;
@@ -35,19 +55,7 @@ export component MenuWindow inherits Window {
         visible: !root.playing && !root.jellyfin-visible;
         padding: 64px * root.unit-scale;
         spacing: 26px * root.unit-scale;
-        HorizontalLayout {
-            height: 110px * root.unit-scale;
-            spacing: 20px * root.unit-scale;
-            Image {
-                source: @image-url("../assets/jellybox-logo.png");
-                width: 110px * root.unit-scale;
-                image-fit: contain;
-            }
-            Text { text: "Jelly"; color: #F8FAFC; font-size: 58px * root.unit-scale; font-weight: 800; vertical-alignment: center; }
-            Text { text: "Box"; color: #00F5B5; font-size: 58px * root.unit-scale; font-weight: 800; vertical-alignment: center; }
-            Rectangle { horizontal-stretch: 1; background: transparent; }
-            Text { text: "Lokale Testmediathek"; color: #CBD3DD; font-size: 30px * root.unit-scale; vertical-alignment: center; }
-        }
+        BrandHeader { ui-scale: root.unit-scale; section: "Lokale Testmediathek"; }
         Text { text: "Titel auswählen"; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; }
         HorizontalLayout {
             spacing: 52px * root.unit-scale;
@@ -99,12 +107,8 @@ export component MenuWindow inherits Window {
         VerticalLayout {
             padding: 64px * root.unit-scale;
             spacing: 24px * root.unit-scale;
-            HorizontalLayout {
-                height: 82px * root.unit-scale;
-                spacing: 24px * root.unit-scale;
-                Image { source: @image-url("../assets/jellybox-logo.png"); width: 82px * root.unit-scale; image-fit: contain; }
-                Text { text: "JellyBox · Jellyfin"; color: #F8FAFC; font-size: 46px * root.unit-scale; font-weight: 800; vertical-alignment: center; }
-            }
+            BrandHeader { ui-scale: root.unit-scale; section: "Jellyfin"; }
+            Text { text: root.jellyfin-path; color: #CBD3DD; font-size: 24px * root.unit-scale; height: 32px * root.unit-scale; overflow: elide; }
             Text { text: root.jellyfin-heading; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; }
             Text { text: root.jellyfin-body; color: #CBD3DD; font-size: 30px * root.unit-scale; wrap: word-wrap; max-height: 240px * root.unit-scale; overflow: elide; }
             if root.jellyfin-code != "": Text {

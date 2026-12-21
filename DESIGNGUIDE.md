@@ -21,6 +21,8 @@ Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgew�
 
 ## 2. Layout für 16:9
 
+Die aktuelle Menüoberfläche verwendet dieselbe Kopfzeile mit proportionalem Projektlogo und weißer/mintfarbener Wortmarke für lokale und Jellyfin-Seiten. Unter der Jellyfin-Kopfzeile zeigt ein eigener Navigationspfad Bibliothek und geöffnete Ordner; auf der Kontoseite „Einstellungen › Verbindung und Konto“. Langer Pfadtext wird innerhalb der Zeile gekürzt, ohne Seitentitel oder Fokusrahmen zu verschieben. Fortschritt und Abnahme der aktuellen Umsetzung: [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md).
+
 Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwerte für eine logische Zeichenfläche von **1920 × 1080**. Koordinaten beginnen links oben. Wichtiger als einzelne Pixel sind die durchgehenden Kanten, die vier sichtbaren Karten und der freie Platz für den Fokusrahmen.
 
 | Element | Position und Größe in logischen Pixeln | Verhalten |

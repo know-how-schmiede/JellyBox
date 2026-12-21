@@ -661,12 +661,30 @@ impl Connector {
         self.visible = true;
         self.show_detail(error);
     }
+    fn navigation_path(&self) -> String {
+        match self.page {
+            Page::Libraries => "Mediathek".into(),
+            Page::Connected => "Einstellungen › Verbindung und Konto".into(),
+            Page::Items | Page::Detail | Page::Busy | Page::Error if !self.folders.is_empty() => {
+                let mut parts = vec!["Bibliotheken".to_owned()];
+                parts.extend(self.folders.iter().map(|folder| folder.1.clone()));
+                if self.page == Page::Detail {
+                    if let Some(item) = &self.detail {
+                        parts.push(item.name.clone());
+                    }
+                }
+                parts.join(" › ")
+            }
+            _ => "Jellyfin".into(),
+        }
+    }
     pub fn draw(&mut self, window: &MenuWindow) {
         if !self.dirty {
             return;
         }
         window.set_jellyfin_visible(self.visible);
         window.set_jellyfin_heading(self.title.clone().into());
+        window.set_jellyfin_path(self.navigation_path().into());
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
         let labels: Vec<SharedString> = self
@@ -747,5 +765,26 @@ mod tests {
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::Connected);
         assert!(connector.job.is_none());
+    }
+    #[test]
+    fn navigation_path_tracks_parent_folders_and_account_page() {
+        let mut connector = connected(vec![]);
+        assert_eq!(connector.navigation_path(), "Mediathek");
+        connector.folders = vec![
+            ("aa".into(), "Serien".into(), 0, 0),
+            ("bb".into(), "Eine Serie".into(), 0, 0),
+        ];
+        connector.page = Page::Items;
+        assert_eq!(
+            connector.navigation_path(),
+            "Bibliotheken › Serien › Eine Serie"
+        );
+        connector.folders.pop();
+        assert_eq!(connector.navigation_path(), "Bibliotheken › Serien");
+        connector.show_connection();
+        assert_eq!(
+            connector.navigation_path(),
+            "Einstellungen › Verbindung und Konto"
+        );
     }
 }

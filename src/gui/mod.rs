@@ -718,6 +718,7 @@ mod tests {
         window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
         window.set_audio_status("Bildtest ohne Ton".into());
         window.set_jellyfin_heading("Jellyfin verbunden".into());
+        window.set_jellyfin_path("Einstellungen › Verbindung und Konto".into());
         window.set_jellyfin_body("Verbindung und Bibliotheken sind verfügbar.".into());
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(vec![
             "Bibliotheken öffnen".into(),

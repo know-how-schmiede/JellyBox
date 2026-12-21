@@ -614,7 +614,7 @@ Auftrag vom 21.12.2026: [fünf GUI-Punkte](GUI_IMPROVEMENTS.md), jeweils eigene 
 | ID / Version | Änderung | Prüfstand |
 | --- | --- | --- |
 | GUI01 / 0.1.10 | Direkt nach der Anmeldung in die Bibliotheken | Format/Clippy ohne und mit GUI; 36 M0-/ 60 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `05723ee34113`, Binärhash `21080c80caac`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
-| GUI02 / 0.1.11 | Einheitliche Kopfzeile und Navigationspfad | Geplant |
+| GUI02 / 0.1.11 | Einheitliche Kopfzeile und Navigationspfad | Format/Clippy ohne und mit GUI; 36 M0-/ 61 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `80da2de81e9e`, Binärhash `85d0e96ce9b5`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
 | GUI03 / 0.1.12 | Übersichtlichere Titelliste | Geplant |
 | GUI04 / 0.1.13 | Strukturierte Detailansicht mit hervorgehobener Wiedergabe | Geplant |
 | GUI05 / 0.1.14 | Einheitliche Bedien-, Lade- und Fehlerhinweise | Geplant |

@@ -2,6 +2,22 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui-header-navigation version=0.1.11 -->
+## 2026-12-21T10:58:08+01:00 · Version 0.1.11 · Einheitliche Kopfzeile und Navigationspfad
+
+- **Änderung:** Einheitliche Kopfzeile und Navigationspfad
+- **Quellstand:** Basis 7821e44 plus Arbeitsbaum; Code 80da2de81e9e, Binaerhash 85d0e96ce9b5
+- **Prüfungen:** Pi nativ: alle Rust-Quellen formatgeprueft, Clippy und Tests ohne/mit GUI bestanden (36 M0-/ 61 regulaere GUI-Rusttests), zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferter Kandidat mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden, drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder geprueft. Echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen und privater vorhandener Sitzung bestanden; vorherigen Dienst danach wiederhergestellt
+- **Übertragung/Installation:** Kandidat 0.1.11 getrennt vorbereitet, Code 80da2de81e9e, Binaerhash 85d0e96ce9b5. Nicht aktiviert; aktiver Pi-Stand bleibt 0.1.9 bis zum Abschluss der fuenf Punkte. Kein OS-/Paket-/SSH-/Berechtigungseingriff, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung des Gesamtstands nach 0.1.14 offen. Software-Render und kuenstliche Eingabe sind keine vollstaendige physische USB-/TV-/CEC-Abnahme. CEC ausdruecklich zurueckgestellt; bestehende M3-/A-V-/H5-Nachtests bleiben offen
+
+<!-- /jellybox-change:gui-header-navigation -->
+
+## 2026-12-21T10:56:25+01:00 · Prüfstand 0.1.10 · Vereinbarter lokaler Wechsel auf dev ausgeführt
+
+- **Git-Ablauf:** Erster GUI-Punkt separat als `2418587` committet; mit origin abgeglichen. Branch `feature/raspi-image` in `dev` umbenannt, Main-Stand an origin/main angeglichen und per regulärem Merge mit erhaltener Historie integriert. Merge `7821e44`, anschließend Rückkehr auf `dev` und Fast-forward an den integrierten Stand. Geerbte alte Upstream-Zuordnung entfernt.
+- **Grenzen:** Kein Reset, Force-Push, Löschen fremder Änderungen, Remote-Push, Tag oder Release. Auf `dev` folgen die vier weiteren separat beauftragten GUI-Commits. Aktive Pi-Installation weiterhin unverändert 0.1.9; Kandidat 0.1.10 separat geprüft.
+
 <!-- jellybox-change:gui-library-start version=0.1.10 -->
 ## 2026-12-21T10:47:10+01:00 · Version 0.1.10 · Direkt nach der Anmeldung in die Bibliotheken
 
