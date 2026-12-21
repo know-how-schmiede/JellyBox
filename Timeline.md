@@ -6,10 +6,10 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 ## 2026-12-21T18:51:14+01:00 · Version 0.1.19 · Erststart-Bugfix fuer SSH und Imager-Einrichtung
 
 - **Änderung:** Erststart-Bugfix fuer SSH und Imager-Einrichtung
-- **Quellstand:** Basis f9aa891; Fehler im Erststart des Images 0.1.18 an Nutzerfotos bestaetigt
-- **Prüfungen:** 64 Linux-Pythonfaelle bestanden; PowerShell-Manifestfall separat unter Windows bestanden. Native Pi-OS-Unit und systemd-Erststartsemantik geprueft. Doppelter Container-Boot und GitHub-Gesamtlauf folgen
-- **Übertragung/Installation:** Keine Reparatur, keine SSH- oder Kontenaenderung an vorhandenen Pi-Installationen. Neuer Build fuer erneutes Schreiben durch den Nutzer
-- **Offene Nachtests:** Korrigierter GitHub-Build, Release-Download und echter erneuter Pi-Erststart mit normalem Imager-Benutzer
+- **Quellstand:** Basis f9aa891; Kandidat 30527d5, PR-Mergequellen ae219f3; Fehler im Image 0.1.18 an Nutzerfotos bestaetigt
+- **Prüfungen:** 65 Linux-CI-Pythonfaelle bestanden; PowerShell-Manifest unter Windows und Linux geprueft. Pi nativ Format/Clippy und 36 Core-Tests sowie Version 0.1.19 bestanden. GitHub-Lauf 50865614205: ARM64-Format/Clippy, 36 Core-/80 GUI-Tests, vollstaendiges Image, doppelte Container-Bootpruefung mit SSH-Banner und stabilen Hostschluesseln, ext4/Laufzeit/SHA256SUMS erfolgreich; Bootstrap 50865614200 ebenfalls erfolgreich. Vorversuche und Korrekturen im Pruefplan
+- **Übertragung/Installation:** Keine Reparatur, keine SSH- oder Kontenaenderung an vorhandenen Pi-Installationen. Aktiver Pi-Prozess unveraendert 0.1.17. Neues Image fuer erneutes Schreiben durch den Nutzer
+- **Offene Nachtests:** Abschliessender PR-/Main-Release-Lauf und unabhaengige Downloadpruefung folgen; echter Pi-Erststart/Neustart mit normalem Imager-Benutzer und Hardwareabnahme bleiben offen
 
 <!-- /jellybox-change:image-first-boot-fix -->
 

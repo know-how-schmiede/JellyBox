@@ -65,6 +65,8 @@ und mit unverändertem App-Binärhash. Gerätetests bleiben erforderlich.
   Neubau erkannt; der Wiederholungslauf endet erfolgreich mit dem vorhandenen Download.
 
 Tatsächliche Läufe und Downloadnachweise stehen im [Prüfplan](TEST_PLAN.md#39-github-client-image).
+Der [Bugfix-Prüfstand](TEST_PLAN.md#40-image-erststart-bugfix) hält zusätzlich die
+bestandenen Container-Erststart-/Neustarttests und den noch offenen echten Kartentest fest.
 Der zweite Pi und dessen Neustart/Bild/Ton/CEC bleiben bis zur Nutzerbeobachtung offen.
 
 ## Historische Grundsystem-Versuche
