@@ -699,3 +699,33 @@ Erste native Anläufe fanden fehlende Leerzeichen bei Slint-Subtraktionen und ei
 Der lokale Videolauf meldet zusätzlich neun bekannte V4L2-Warnungen und neun ALSA-Konfigurations-/Öffnungswarnungen, bei weiterlaufender Pipeline und gezählten Audiosamples. Daraus wird keine hörbare Tonabnahme abgeleitet; Audioeinstellungen wurden in diesem GUI-Paket nicht verändert.
 
 Ein zusätzlicher Laufzeit-Renderer-Versuch wurde verworfen: Die tatsächlichen Bilddateien enthielten Kopfzeile und Aktionen vollständig; nur der Vorschauvergleich hatte unveränderte Bereiche ausgelassen. Die Bildinhaltsprüfung ist für alle Medienansichten bestanden. Der ursprüngliche Laufzeit-Renderer bleibt erhalten. Der wiederhergestellte Quellhash `3a10933adef22dafcae0f2bd4e9698af7868646041bb570e29b4fcb46764b881` stimmt exakt mit dem Eingang des bestandenen GUI-Prüflaufs überein; dessen Format-/Clippy-/77 Rusttests und Renderprüfung wurden zugeordnet, anschließend der reguläre Releasebuild sowie Core-/Pythonprüfungen ausgeführt. Zwischenbuilds wurden gezielt abgebrochen, keiner davon aktiviert.
+
+### Nutzerabnahme der Bibliotheksansichten
+
+Am 21.12.2026 bestätigt der Nutzer den aktivierten Stand 0.1.16 (Commit `575565f`, Code `fc638407c318`, Binärhash `a7625bc55769`) als funktionierend, auch nach Neustart. VIEW01/VIEW03/VIEW05/VIEW06 erhalten damit die positive Nutzer-Funktions-/Sichtprüfung einschließlich Neustart. Die anschließende WLAN-Abfrage zeigt denselben aktiven Stand im aktuellen Boot und NRestarts=0. Keine vollständige H4/H5/H7-/A/V- oder CEC-Abnahme daraus ableiten.
+
+## 39. CEC-Fernbedienung am TV
+
+Auftrag: Version 0.1.17, Pi direkt am TV an HDMI 1, CEC laut Nutzer eingeschaltet, WLAN erreichbar. Ausgangsinstallation 0.1.16 bleibt während der Diagnose erhalten. TV-Modell/Firmware noch nicht bestätigt; konkrete Netzwerk-/Geräteadressen ausschließlich lokal.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| CEC17-01 | Aktiver Anschluss, Besitz, RC-Eingabe und TV-Antworten | Passender DRM-Anschluss, gültige physische Adresse und JellyBox-Wiedergabeadresse mit RC-Passthrough vorhanden. App hält USB und CEC-evdev offen; TV bestätigt On und OSD-Namen |
+| CEC17-02 | Echte Fernbedienung vor/nach Quellenanmeldung | Vorher: Nutzer meldet keine Reaktion, keine CEC-Tasten im App-Log. TV meldet sich selbst als aktive CEC-Quelle. Einmalige Quellenanmeldung nach frischer On-Prüfung gesendet; Nutzer bestätigt danach sofort die Funktion. Select (352), Right (106), Down (108) und Back (174) im App-Log beobachtet |
+| CEC17-03 | Richtung, OK, Zurück, Play/Pause und gehaltene Richtung ohne Doppelaktionen | Nutzer bestätigt „Fernsteuerung funktioniert soweit“ und erklärt den jetzigen Stand als ausreichend. Einzelne Zehnerserien, Haltezeit und jede Transporttaste nicht separat aufgeschlüsselt; keine weitergehende Detailabnahme daraus abgeleitet |
+| CEC17-04 | Dienstneustart, TV-Quellenwechsel und erneute Verbindung ohne Übernahmeschleife | Echter Kandidat am TV: je eine Quellenanmeldung beim Start und bei expliziter Menü-Neuverbindung; nach zwölf Sekunden kein periodisches Zurückholen. Neues App-Starten ist eine neue Aktivierung. Physischer TV-Quellenwechsel, Hotplug und vollständige CEC04-Serie bleiben offen |
+| CEC17-05 | Native Regression, geschützte Aktivierung und unveränderte Sitzung/Einstellungen | Native Format-/Clippy-Prüfungen, 36 Core-/ 80 GUI-Rusttests, 36 Softwarebilder und regulärer Releasebuild bestanden. KMS-Menü-/CEC-Anmeldung und drei volle Videos ohne Drops bestanden. Code `985d4b6df6c3`, Binärhash `4419f8a5d95b` aktiviert; Vorgänger, Sitzung und GUI-Einstellungen erhalten |
+
+Monitor-Modus ist ohne CAP_NET_ADMIN am Gerät nicht erlaubt; dafür keine Rechte erweitert. Normaler Follower-Empfang mit cec-ctl funktioniert ohne Root und wird nur zur Diagnose verwendet. Der produktive Tasteneingabepfad bleibt zunächst Kernel-RC/evdev. Reine Helper-Exitcodes gelten nicht als TV-/Tastennachweis.
+
+Die Bestätigung der Fernsteuerung erfolgte mit der aktiven Ausgangsversion 0.1.16 nach genau einer diagnostischen Quellenanmeldung. Version 0.1.17 übernimmt diesen Handshake in die App; Geräte-/Aktivierungsnachweis des neuen Artefakts folgt separat. Die bestehende Tastenzuordnung bleibt auf Nutzerwunsch unverändert.
+
+### Nachweise zum aktivierten CEC-Stand
+
+Aktiviert auf bestätigtem Entwicklungs-Pi am TV: Version 0.1.17, Code 985d4b6df6c3, Binärhash 4419f8a5d95b. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart, Netzwerkzeile und automatische CEC-Quellenanmeldung nachgewiesen. Vorherigen Stand 0.1.16 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Kein OS-/Paket-/SSH-/Netzwerkeingriff, Reboot oder Shutdown und keine Veröffentlichung.
+
+Pi nativ: Format/Clippy ohne und mit GUI; 36 Core-/ 80 reguläre GUI-Rusttests bestanden. Neue Prüfungen für gültige eigene Adressen, frische TV-On-Antworten, explizite Neuverbindung und getrennte CEC-/Ausschaltaktion. 36 Softwarebilder bei 1080p/720p einschließlich fokussierter CEC-Einstellung geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Test: automatische Quellenanmeldung beim Start und exakt eine weitere nach Menüaktion; nach zwölf Sekunden keine weitere Quellenmeldung. Sitzung und Anzeigeeinstellungen unverändert. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.345 s, Peak-RSS 127776 KiB, maximal 52.582 °C, throttled=0x0.
+
+Nutzer bestätigt grundlegende Fernsteuerung nach einmaliger Quellenanmeldung bereits am Ausgangsstand 0.1.16; diese Tastenzuordnung bleibt erhalten. Neue App-Anmeldung und Menü-Neuverbindung des 0.1.17-Artefakts maschinell am TV geprüft, keine neue physische Detail-Tastenserie oder OS-Neustartabnahme behauptet. Vollständige CEC01–CEC07/P2-, TV-Wake-/Standby-, Quellenwechsel-/Hotplug- und A/V-Nachtests bleiben getrennt offen; weitere Bedienverbesserungen auf Nutzerwunsch später.
+
+Der Diagnoseversuch im Monitor-Modus scheiterte an den dafür benötigten zusätzlichen Rechten; normaler Follower-Empfang funktionierte ohne Rechteänderung. Ein erster noch nicht aktivierter nativer Prüflauf wurde für die endgültige Statusbeschriftung gezielt beendet; der endgültige Stand wurde vollständig neu geprüft. Erfolgreicher Source-Sendeaufruf, vorhandenes Eingabegerät und echte empfangene Tasten sind getrennte Nachweise. Beim Videolauf bleiben die bekannten V4L2-/ALSA-Startwarnungen von einer hörbaren Tonabnahme getrennt; die Audiokonfiguration wurde nicht verändert.

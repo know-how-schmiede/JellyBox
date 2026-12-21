@@ -378,6 +378,9 @@ pub fn run(options: Options) -> Result<(), String> {
                 if let Some(server) = &mut server {
                     if server.visible {
                         server.action(action);
+                        if server.take_cec_request() {
+                            cec.reconnect();
+                        }
                         if server.take_shutdown_request() {
                             shutdown.open();
                             eprintln!("JELLYBOX_POWER dialog=true");
@@ -757,6 +760,7 @@ mod tests {
                 "posters-missing",
                 "empty",
                 "settings",
+                "settings-cec",
                 "help",
                 "detail",
                 "error",

@@ -98,6 +98,7 @@ pub struct Connector {
     playback: Option<Playback>,
     reports: Vec<crate::jellyfin::Reporter>,
     shutdown_requested: bool,
+    cec_requested: bool,
     connection_text: Option<String>,
     error: bool,
     enabled: bool,
@@ -244,8 +245,11 @@ impl Connector {
         ];
         value.connection_text = Some("Testserver · Testkonto".into());
         value.show_libraries();
-        if mode == "settings" || mode == "help" {
+        if matches!(mode, "settings" | "settings-cec" | "help") {
             value.open_settings();
+            if mode == "settings-cec" {
+                value.selected = 6;
+            }
             if mode == "help" {
                 value.selected = 5;
                 value.settings_action(Action::Select);
@@ -371,6 +375,7 @@ impl Connector {
                 "Speichern".into(),
                 "Verwerfen".into(),
                 "Hilfe und Bedienung".into(),
+                "TV-Fernbedienung verbinden".into(),
             ],
         );
         self.selected = selected;
@@ -473,6 +478,10 @@ impl Connector {
                 .into(),
                 vec!["Zurück".into()],
             ),
+            Action::Select if self.selected == 6 => {
+                self.cec_requested = true;
+                self.body="CEC-Anmeldung angefordert. Der Verbindungsstatus steht unter Hilfe und Bedienung.".into();
+            }
             Action::Select => self.shutdown_requested = true,
             _ => {}
         }
@@ -570,6 +579,7 @@ impl Connector {
             playback: None,
             reports: vec![],
             shutdown_requested: false,
+            cec_requested: false,
             connection_text: None,
             error: false,
             enabled: false,
@@ -1031,6 +1041,9 @@ impl Connector {
     pub fn take_shutdown_request(&mut self) -> bool {
         std::mem::take(&mut self.shutdown_requested)
     }
+    pub fn take_cec_request(&mut self) -> bool {
+        std::mem::take(&mut self.cec_requested)
+    }
     pub fn shutdown_ready(&self) -> bool {
         self.reports.is_empty() && self.job.is_none() && self.pending.is_none()
     }
@@ -1467,6 +1480,22 @@ mod tests {
         assert_eq!(connector.page, Page::Libraries);
         assert_eq!(connector.preferences, original);
         assert!(connector.job.is_none());
+    }
+    #[test]
+    fn cec_connection_action_is_separate_from_save_and_shutdown() {
+        let mut connector = Connector::layout_fixture("libraries");
+        let original = connector.preferences;
+        connector.open_settings();
+        connector.selected = 6;
+        connector.action(Action::Select);
+        assert!(connector.take_cec_request());
+        assert!(!connector.take_cec_request());
+        assert!(!connector.take_shutdown_request());
+        assert_eq!(connector.preferences, original);
+        assert_eq!(connector.page, Page::Settings);
+        connector.action(Action::Down);
+        connector.action(Action::Select);
+        assert!(connector.take_shutdown_request());
     }
     #[test]
     fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {

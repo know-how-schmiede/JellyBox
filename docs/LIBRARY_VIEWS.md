@@ -32,4 +32,4 @@ Anfragen sind auf maximal 512 Pixel Breite bei Karten beziehungsweise 384 bei Po
 
 ## Abnahme
 
-Native Tests, 34 unabhängige Softwarebilder bei 1080p/720p und der echte KMS-Menüpfad sind bestanden und im Prüfplan getrennt dokumentiert. Der geprüfte Stand ist auf dem Pi aktiviert; die vorherige Installation bleibt erhalten. Die Nutzersichtprüfung auf dem Monitor beziehungsweise TV bleibt offen, bis der Nutzer die neue Darstellung bestätigt. CEC ist weiterhin zurückgestellt; aus der künstlichen Testeingabe folgt keine Fernbedienungsabnahme.
+Native Tests, 34 unabhängige Softwarebilder bei 1080p/720p und der echte KMS-Menüpfad sind bestanden und im Prüfplan getrennt dokumentiert. Der geprüfte Stand ist auf dem Pi aktiviert; die vorherige Installation bleibt erhalten. Der Nutzer hat die Funktion einschließlich Neustart bestätigt; Nachweis im Prüfplan. CEC ist als eigener Folgeauftrag wieder aufgenommen. Aus der bisherigen künstlichen Testeingabe folgt keine Fernbedienungsabnahme.

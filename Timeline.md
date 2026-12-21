@@ -2,6 +2,21 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:cec-tv-routing version=0.1.17 -->
+## 2026-12-21T14:24:06+01:00 · Version 0.1.17 · CEC-Fernbedienung am aktiven TV-Anschluss anbinden
+
+- **Änderung:** CEC-Fernbedienung am aktiven TV-Anschluss anbinden
+- **Quellstand:** Basis 575565f plus Arbeitsbaum; Code 985d4b6df6c3, Binärhash 4419f8a5d95b
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI; 36 Core-/ 80 reguläre GUI-Rusttests bestanden. Neue Prüfungen für gültige eigene Adressen, frische TV-On-Antworten, explizite Neuverbindung und getrennte CEC-/Ausschaltaktion. 36 Softwarebilder bei 1080p/720p einschließlich fokussierter CEC-Einstellung geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Test: automatische Quellenanmeldung beim Start und exakt eine weitere nach Menüaktion; nach zwölf Sekunden keine weitere Quellenmeldung. Sitzung und Anzeigeeinstellungen unverändert. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.345 s, Peak-RSS 127776 KiB, maximal 52.582 °C, throttled=0x0.
+- **Übertragung/Installation:** Aktiviert auf bestätigtem Entwicklungs-Pi am TV: Version 0.1.17, Code 985d4b6df6c3, Binärhash 4419f8a5d95b. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart, Netzwerkzeile und automatische CEC-Quellenanmeldung nachgewiesen. Vorherigen Stand 0.1.16 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Kein OS-/Paket-/SSH-/Netzwerkeingriff, Reboot oder Shutdown und keine Veröffentlichung.
+- **Offene Nachtests:** Nutzer bestätigt grundlegende Fernsteuerung nach einmaliger Quellenanmeldung bereits am Ausgangsstand 0.1.16; diese Tastenzuordnung bleibt erhalten. Neue App-Anmeldung und Menü-Neuverbindung des 0.1.17-Artefakts maschinell am TV geprüft, keine neue physische Detail-Tastenserie oder OS-Neustartabnahme behauptet. Vollständige CEC01–CEC07/P2-, TV-Wake-/Standby-, Quellenwechsel-/Hotplug- und A/V-Nachtests bleiben getrennt offen; weitere Bedienverbesserungen auf Nutzerwunsch später.
+
+<!-- /jellybox-change:cec-tv-routing -->
+
+## 2026-12-21 · Version 0.1.16 · GUI einschließlich Neustart vom Nutzer bestätigt
+
+Der Nutzer bestätigt die neuen Bibliotheksansichten und Einstellungen als funktionierend, auch nach Neustart. Bezug: Commit `575565f`, aktivierter Code `fc638407c318`, Binärhash `a7625bc55769`. Der anschließende WLAN-Zugriff bestätigt dieselbe aktive Version mit vier Bibliotheken und NRestarts=0 im aktuellen Boot. Damit ist die beauftragte GUI-Sicht-/Funktionsprüfung einschließlich Neustart positiv bestätigt; keine Übertragung auf CEC oder vollständige H4/H5/H7-/A/V-Abnahmen. Neuer Auftrag: TV-Fernbedienung an direkt angeschlossenem HDMI 1 bei aktiviertem CEC anbinden.
+
 <!-- jellybox-change:library-views-settings version=0.1.16 -->
 ## 2026-12-21T13:25:58+01:00 · Version 0.1.16 · Wählbare Bibliotheksansichten, Seitengrößen und eigene Hilfe
 
