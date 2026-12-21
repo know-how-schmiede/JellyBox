@@ -1,0 +1,39 @@
+# GUI-Verbesserungen
+
+Aktuelle Projektversion: [version.md](../version.md). Gestaltung: [Designguide](../DESIGNGUIDE.md). Prüfungen: [Prüfplan](TEST_PLAN.md#36-gui-verbesserungen).
+
+Der Nutzer beauftragt fünf getrennte Änderungen mit jeweils eigenem lokalen Commit. CEC wird ausdrücklich zurückgestellt. Alle fünf Punkte werden ohne Zwischenabnahme umgesetzt; die Sichtprüfung folgt am Ende. Die vorhandenen Grafiken bleiben erhalten, Cover und Poster sind ein späterer eigener Schritt.
+
+| Version | Änderung | Stand |
+| --- | --- | --- |
+| 0.1.10 | Direkt nach der Anmeldung in die Bibliotheken | Nativ und am KMS-Menü geprüft; Nutzersichtprüfung am Ende |
+| 0.1.11 | Einheitliche Kopfzeile und Navigationspfad | Geplant |
+| 0.1.12 | Übersichtlichere Titelliste | Geplant |
+| 0.1.13 | Strukturierte Detailansicht mit hervorgehobener Wiedergabe | Geplant |
+| 0.1.14 | Einheitliche Bedien-, Lade- und Fehlerhinweise | Geplant |
+
+## Verhalten
+
+### Direkt nach der Anmeldung in die Bibliotheken
+
+Nach erfolgreicher Anmeldung oder Sitzungswiederherstellung direkt Bibliotheken; Verbindung und Konto bleiben per Zurück erreichbar.
+
+### Einheitliche Kopfzeile und Navigationspfad
+
+Gemeinsame Wortmarke, Logo und Abstände; verständlicher Pfad durch Bibliotheken, Ordner und Titeldetails.
+
+### Übersichtlichere Titelliste
+
+Sechs sichtbare Einträge, Auswahlposition und optisch getrennte weitere Aktionen; alle Einträge bleiben per Tastatur erreichbar.
+
+### Strukturierte Detailansicht mit hervorgehobener Wiedergabe
+
+Laufzeit, gespeicherte Position und Fortschritt getrennt anzeigen; Fortsetzen beziehungsweise Abspielen als primäre Aktion hervorheben.
+
+### Einheitliche Bedien-, Lade- und Fehlerhinweise
+
+Kurze einheitliche Bedienhinweise; verständliche Ladezustände und deutlich erkennbare Fehlermeldungen.
+
+## Abnahme
+
+Native Prüfungen und Geräteabläufe werden für jede Version getrennt erfasst. Software-Renderbilder bei 1080p und 720p ersetzen keine vollständige TV-/CEC-Abnahme. Alte installierte Version, geprüfte Kandidaten und zuletzt aktivierter Stand bleiben unterscheidbar. Die vorhandene Ausschaltberechtigung bleibt erhalten; ein Hardwaretest löst keinen Shutdown aus.

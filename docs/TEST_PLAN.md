@@ -606,3 +606,15 @@ Prüfstand `0.1.9`, 21.12.2026, Basis `28d3b56` plus Arbeitsbaum einschließlich
 | Nachprüfung der Ausschaltrechte | Am tatsächlich aktiven GUI-Prozess Power-off und Power-off-multiple-sessions autorisiert, Power-off-ignore-inhibit nicht autorisiert. Ausschaltfunktion vom Nutzer betätigt; Codex führt keinen weiteren Shutdown, Dienstwechsel oder privilegierten Eingriff aus |
 | Folgebefund Jellyfin / Grenze | Erster Verbindungsauftrag nach dem neuen Boot fehlgeschlagen; später im selben Boot wieder vier Bibliotheken verbunden. Private Sitzungsdatei vorhanden und 0600, Hash unterscheidet sich vom Vergleich vor Aktivierung. Ursache der Änderung und eventuelle Nutzerinteraktion nicht ermittelt; weder identische Sitzung noch automatische fehlerfreie Wiederverbindung nach Boot oder H5-Abnahme daraus abgeleitet |
 | Offene Geräteabnahme | Spezifischer physischer LAN-Wechsel, vollständiger Fokus-/TV-/720p-Ablauf und allgemeine M1-/M3-Abnahmen bleiben offen. CEC weiter eigenständig offen; kein externer Halt-/Relais-/P4-/Full-Shutdown-Nachweis |
+
+## 36. GUI-Verbesserungen
+
+Auftrag vom 21.12.2026: [fünf GUI-Punkte](GUI_IMPROVEMENTS.md), jeweils eigene Version und eigener lokaler Commit. Ausgangsinstallation 0.1.9 bleibt bis zum geprüften Gesamtstand erhalten. CEC ausdrücklich zurückgestellt; keine Zwischenabnahme angefordert.
+
+| ID / Version | Änderung | Prüfstand |
+| --- | --- | --- |
+| GUI01 / 0.1.10 | Direkt nach der Anmeldung in die Bibliotheken | Format/Clippy ohne und mit GUI; 36 M0-/ 60 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `05723ee34113`, Binärhash `21080c80caac`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
+| GUI02 / 0.1.11 | Einheitliche Kopfzeile und Navigationspfad | Geplant |
+| GUI03 / 0.1.12 | Übersichtlichere Titelliste | Geplant |
+| GUI04 / 0.1.13 | Strukturierte Detailansicht mit hervorgehobener Wiedergabe | Geplant |
+| GUI05 / 0.1.14 | Einheitliche Bedien-, Lade- und Fehlerhinweise | Geplant |
