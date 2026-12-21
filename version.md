@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.9`
+Projektversion: `0.1.18`
 
-Stand: 21.12.2026. Status: M0-Textdemo, M1-Grafikmenü mit dauerhafter KMS-Ausgabe, Playerleiste und Benutzerdienst sowie erste M2-/M3-Serveranbindung implementiert. Aktuelles Änderungspaket: [manuelles Ausschalten im Menü und aktuelle LAN-/WLAN-Adressen neben der Version](docs/MENU_SYSTEM.md). Anleitung und Grenzen: [M1](docs/M1.md), [M2](docs/M2.md) und [M3](docs/M3.md); tatsächliche Build-, Geräte- und Installationsstände im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9. Hörbarer HDMI-Ton und etwa 45 Minuten WLAN-Streaming am TV sind vom Nutzer bestätigt; anfängliche Aussetzer, detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen. Manueller Menü-Shutdown und automatischer Full-Shutdown-Modus bleiben getrennt.
+Stand: 21.12.2026. Status: M0-Textdemo, M1-Grafikmenü mit dauerhafter KMS-Ausgabe, Playerleiste und Benutzerdienst sowie erste M2-/M3-Serveranbindung implementiert. Aktuelle Erweiterung: [wählbare Bibliotheksansichten und Anzeigeeinstellungen](docs/LIBRARY_VIEWS.md); die Korrektur des [Video-Seitenverhältnisses](docs/TEST_PLAN.md#37-video-seitenverhältnis) bleibt erhalten; die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) bleiben enthalten; CEC-Fernbedienung am TV auf HDMI 1 nach Quellenanmeldung bestätigt, begrenzte Anmeldung und Menü-Neuverbindung implementiert, nativ geprüft und aktiviert; GUI einschließlich Neustart vom Nutzer bestätigt. Manuelles Ausschalten und Netzwerkzeile bleiben erhalten. Anleitung und Grenzen: [M1](docs/M1.md), [M2](docs/M2.md) und [M3](docs/M3.md); tatsächliche Build-, Geräte- und Installationsstände im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9. Hörbarer HDMI-Ton und etwa 45 Minuten WLAN-Streaming am TV sind vom Nutzer bestätigt; anfängliche Aussetzer, detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen. Manueller Menü-Shutdown und automatischer Full-Shutdown-Modus bleiben getrennt.
 
 ## Verbindliche Quelle
 
@@ -21,11 +21,25 @@ Die Projektversion gilt gemeinsam für Quelltext, Dokumentation und die daraus g
 
 ## Version und automatische Main-Releases
 
-Vereinbart ist ein automatisches GitHub-Release nach erfolgreichem Build und Prüfungen für release-relevante Pushes auf `main`: Änderungen an Anwendung, Laufzeitressourcen, Abhängigkeiten oder Build-/Image-/Release-Verfahren. Reine Dokumentationsänderungen erzeugen weder Release noch Tag; auch eine alleinige Fortschreibung dieser Datei und der Timeline löst keine Veröffentlichung aus. Bei gemischten Pushes gelten die enthaltenen release-relevanten Änderungen. Die gesamte Änderung des Pushes wird bewertet, nicht nur der letzte Commit.
+Der aktuelle Nutzerauftrag erprobt zuerst ein vollständiges SD-Image bei einem neuen
+Release sowie einen manuellen Action-Start auf `main`. Der
+[SD-Image-Workflow](.github/workflows/release-image.yml) hält den Main-Commit fest
+und baut App und Image mit derselben zentralen Version. Ein manuell gestarteter
+erfolgreicher Lauf veröffentlicht ein Vorabrelease; ein veröffentlichtes Release
+baut seinen zur Version passenden Tag, dessen Commit in `main` enthalten sein muss.
+Ein Main-Push allein erstellt in dieser ersten Ausbaustufe kein Release.
 
-Die Release-Automatik ist noch nicht aktiv. Die Entwicklung erfolgt derzeit auf `feature/raspi-image` und nach dem [vereinbarten nächsten Commit/Merge](docs/DEVELOPMENT.md#vereinbarter-wechsel-auf-dev) auf `dev`. Versionsfortschreibung einschließlich Dokumentationsständen und Release-Veröffentlichung sind getrennte Schritte: Nicht jede Projektversion erhält einen Release-Tag. Der neue release-relevante Main-Stand muss bereits eine neue, konsistente Version mit Timeline-Eintrag enthalten. Das lokale Werkzeug bereitet Version und Timeline vor dem Push vor; ein gewöhnlicher CI-Build erhöht keine Version und schreibt keine Änderungen zurück ins Repository. Der aktuelle Branchplan ändert den auf dem Pi geprüften und installierten Stand nicht.
+Release-Tag: `v<Projektversion>`. Ein bestehender Tag mit anderem Quellstand und
+abweichende vorhandene Assets führen zum Abbruch, niemals zum Überschreiben.
+Prüfsummen, Buildnachweis, exakte Quellen und Hinweise zum offenen Gerätetest
+werden mitgeliefert. CI erhöht keine Version und schreibt keine Versionscommits.
+Wiederholungen des offenen Änderungspakets erhöhen die Version nicht erneut.
 
-Release-Tag: `v<Projektversion>`. Der Tag bezeichnet genau den auslösenden Commit; Image und App verwenden dieselbe Projektversion plus Buildkennung. Ein vorhandener Tag mit anderem Quellstand ist ein Fehler, kein Anlass zum Überschreiben. Wiederholungen für denselben unveränderten Stand erzeugen kein zusätzliches Release. Branch-Testartefakte verwenden Version und Commit als Kennung und sind keine regulären Releases. Details im [Branch-/Release-Ablauf](docs/DEVELOPMENT.md#7-branches-und-automatische-releases).
+Die weitergehende automatische Tag-/Release-Erzeugung bei relevanten Main-Pushes
+bleibt als späteres Ziel bestehen. Reine Dokumentation löst keinen Image-Build oder
+Tag aus. Die aktuelle manuelle Ausführung ist ein ausdrücklich beauftragter Build.
+Details und tatsächliche Nachweise: [Image-Build](docs/IMAGE_BUILD.md) und
+[Prüfplan](docs/TEST_PLAN.md#39-github-client-image).
 
 ## Verwendung in Dokumentation und Timeline
 

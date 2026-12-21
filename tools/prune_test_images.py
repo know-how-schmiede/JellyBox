@@ -30,16 +30,17 @@ def artifact(directory):
             raise ValueError(f"Missing or linked build record: {path.name}")
     info = json.loads(info_path.read_text(encoding="utf-8"))
     source = json.loads(source_path.read_text(encoding="utf-8"))
-    if (info.get("project") != "JellyBox" or info.get("kind") != "bootstrap-only"
+    if (info.get("project") != "JellyBox" or info.get("kind") not in ("bootstrap-only", "jellybox-client")
             or info.get("schema_version") != 1):
-        raise ValueError("Not a JellyBox bootstrap artifact")
+        raise ValueError("Not a JellyBox image artifact")
     version = info.get("project_version", "")
     fingerprint = info.get("source_sha256", "")
     if (not re.fullmatch(r"\d+\.\d+\.\d+", version)
             or not re.fullmatch(r"[0-9a-f]{64}", fingerprint)
             or source.get("source_sha256") != fingerprint):
         raise ValueError("Invalid version or source record")
-    expected_name = f"jellybox-{version}-{fingerprint[:12]}-arm64-bootstrap.img.xz"
+    suffix = "bootstrap" if info["kind"] == "bootstrap-only" else "client"
+    expected_name = f"jellybox-{version}-{fingerprint[:12]}-arm64-{suffix}.img.xz"
     if info.get("image") != expected_name:
         raise ValueError("Unexpected image filename")
     image = directory / expected_name

@@ -1,0 +1,35 @@
+# Bibliotheksansichten und Anzeigeeinstellungen
+
+Aktuelle Projektversion: [version.md](../version.md). Gestaltung: [Designguide](../DESIGNGUIDE.md), Vorlage: [JellyBox-Entwurf](../assets/jellybox-ui.png). Prüfungen: [Prüfplan](TEST_PLAN.md#38-bibliotheksansichten-und-einstellungen).
+
+## Ansichten
+
+Unter **Einstellungen → Anzeige** stehen drei Ansichten zur Verfügung:
+
+| Auswahl | Darstellung |
+| --- | --- |
+| Liste | Acht sichtbare Titelzeilen mit Jahr und Laufzeit, ohne Bildanfragen |
+| Poster | Hochformatbilder mit Titel darunter; Bild bleibt proportional |
+| Posterkarten | Querformatkarten nach der Vorlage, Titel über dunklem Verlauf und mintfarbener Fortschrittsbalken |
+
+Standard sind Posterkarten mit vier Elementen pro Zeile und 25 Titeln pro Seite. Für beide Bildansichten können 2 bis 10 Elemente pro Zeile gewählt werden. Die Einstellung bleibt beim Wechsel zur Liste erhalten. Sehr große Poster werden in der Höhe begrenzt und innerhalb ihrer Spalte zentriert. Die Reihenanzahl passt sich der Kartengröße an; nur der sichtbare Ausschnitt wird als Bildmodell aufgebaut. Der Fokus scrollt mit, auch bei einer unvollständigen letzten Reihe.
+
+Fehlende oder nicht ladbare Bilder zeigen eine neutrale Fläche und den Titel. Die App verwendet echte Jellyfin-Bilder: Hochformat bevorzugt Primary, Karten Thumb, danach Backdrop, danach Primary. Ein Kartenbild darf den Ausschnitt füllen; Hochformatposter verwenden proportional eingepasste Bilder. Die Videodarstellung ist davon unabhängig.
+
+## Einstellungen und Hilfe
+
+Einstellungen sind in den Bibliotheken, auf der Verbindungsseite, unterhalb der Filmliste und im lokalen Menü erreichbar. Im Raster führt Hoch aus der ersten Reihe zur unteren Einstellungsaktion. Links/Rechts ändern Werte, OK schaltet zur nächsten Auswahl. **Speichern** übernimmt die Auswahl, **Verwerfen** oder Zurück erhält den bisherigen Stand. Hilfe und Bedienung öffnet eine eigene Seite, ohne einen Entwurf zu verlieren. Die normalen Menüs, Bestätigung und Playerleiste zeigen keine Tastenlegenden mehr.
+
+Die Auswahl **Filme pro Seite** bietet 25, 50, 100 und 200. Sie bestimmt das tatsächliche Jellyfin-Abfragelimit und gilt auch für Ordner, Serien und Episoden. Weitere/Vorherige Titel wechseln die Serverseite; im sichtbaren Raster scrollt der Fokus innerhalb derselben Seite. Beim Ändern der Seitengröße richtet JellyBox die Serverseite am bisher ausgewählten Titel aus. Zurück aus Details erhält Seite und Fokus.
+
+Einstellungen liegen als `ui-settings.json` neben der privaten Sitzungsdatei beziehungsweise im Benutzer-State-Verzeichnis. Die Datei enthält ausschließlich Ansicht, Spaltenzahl, Seitengröße und Schema. Sie wird atomar mit Modus 0600 geschrieben, gehört nicht in Git und bleibt bei Updates erhalten. Fehlende Dateien verwenden Standards; ungültige Dateien werden nicht ungefragt überschrieben und zeigen einen Hinweis in Einstellungen. Ein fehlgeschlagenes Speichern lässt die bisherige Auswahl aktiv.
+
+## Bildladen auf dem Pi
+
+Ein einzelner abbrechbarer Hintergrundarbeiter lädt nur sichtbare Bilder und höchstens einen folgenden Titel. Bildanfragen bleiben beim angemeldeten Server, verwenden dessen Headeranmeldung und folgen keinen Weiterleitungen. Keine Sitzung oder Bilddatei wird in den Quellstand geschrieben.
+
+Anfragen sind auf maximal 512 Pixel Breite bei Karten beziehungsweise 384 bei Postern begrenzt; der Decoder akzeptiert höchstens 512 × 768 Pixel, 2 MiB übertragene PNG-Daten und ein Decoderbudget von 4 MiB. Der Speicher-Cache enthält höchstens 64 Bilder beziehungsweise 32 MiB RGBA-Daten; die Übergabe aus dem Arbeiter ist ebenfalls begrenzt. Beim Verlassen einer Seite werden ausstehende Aufträge abgebrochen, vor der Wiedergabe wird der Cache freigegeben. Eine Serverseite mit 200 Titeln lädt damit keine 200 Bilder gleichzeitig.
+
+## Abnahme
+
+Native Tests, 34 unabhängige Softwarebilder bei 1080p/720p und der echte KMS-Menüpfad sind bestanden und im Prüfplan getrennt dokumentiert. Der geprüfte Stand ist auf dem Pi aktiviert; die vorherige Installation bleibt erhalten. Der Nutzer hat die Funktion einschließlich Neustart bestätigt; Nachweis im Prüfplan. CEC ist als eigener Folgeauftrag wieder aufgenommen. Aus der bisherigen künstlichen Testeingabe folgt keine Fernbedienungsabnahme.

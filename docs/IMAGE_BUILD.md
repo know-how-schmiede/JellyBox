@@ -1,10 +1,59 @@
-# Erstes Raspberry-Pi-Testimage
+# Raspberry-Pi-Images und GitHub-Releases
 
 Aktuelle Projektversion: [version.md](../version.md) · Arbeitsweise: [AGENTS.md](../AGENTS.md) · Planung: [ROADMAP.md](../ROADMAP.md)
 
 Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schreiben der MicroSD](SD_KARTE_SCHREIBEN.md). Dieses Dokument beschreibt die technischen Hintergründe und den vorhandenen Image-Stand.
 
 ## Stand und Umfang
+
+Der neue [SD-Image-Workflow](../.github/workflows/release-image.yml) baut erstmals
+ein vollständiges Client-Image mit App und Autostart. Benutzeranleitung:
+[Image auf zweitem Pi testen](IMAGE_INSTALL.md). Dieser Versuch hat Vorrang vor
+weiterer GUI-Entwicklung. Der folgende Grundsystem-Nachweis bleibt historisch
+getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
+
+## Vollständiges Client-Image
+
+- Pull Requests nach `main` prüfen relevante Änderungen durch ARM64-Anwendungsbau
+  und Image-Dateibau, ohne Release. Reine Markdown-Änderungen lösen diesen Bau nicht aus.
+- **Actions → JellyBox SD image and release → Run workflow → main** hält den aktuellen
+  Main-Commit fest, baut ihn und veröffentlicht nach Erfolg ein Vorabrelease
+  `v<Projektversion>` mit Downloads. Ein vom Nutzer veröffentlichtes Release löst
+  denselben Build für seinen Tag aus. Der Tag muss zur zentralen Version passen
+  und sein Commit bereits in `main` enthalten sein. Ein Main-Push allein erstellt
+  in diesem ersten Versuch noch keinen Tag; die weitergehende Push-Automatik bleibt offen.
+- [ci_client_bundle.sh](../tools/ci_client_bundle.sh) baut und prüft auf einem
+  nativen ARM64-Runner in einem per Datum und Digest fixierten Debian-Trixie-Container. Core und GUI
+  durchlaufen Formatprüfung, Clippy und Tests; der Releasebuild wird zuletzt gebaut.
+  Drei kurze Testbild-/Testton-Clips werden synthetisch erzeugt. Private Medien fehlen.
+- [build_client_image.py](../tools/build_client_image.py) verifiziert die feste
+  OS-Basis und den passenden Client. Es erweitert ausschließlich eine temporäre
+  Image-Datei auf 6 GiB, prüft Partitionen und Loop-Zuordnung, installiert Laufzeitpakete
+  im ARM64-Chroot und bindet am ersten Start den Imager-Benutzer mit UID 1000 ein.
+  Hostschlüssel, Rechnerkennung, Benutzer, WLAN und Jellyfin-Sitzungen werden nicht übernommen.
+  Der gesperrte offizielle `pi`-Platzhalter mit Shell-Skelett bleibt für Imager erhalten;
+  personalisierte OS-Basen werden abgewiesen. Ein Boot-Timer wartet für das Setup auf
+  Cloud-Init, ohne das normale Bootziel durch eine zyklische Abhängigkeit zu blockieren.
+- JellyBox läuft als Benutzerdienst mit Linger, Gerätgruppen, privaten Zustandsdateien
+  und unverändertem getesteten Anwendungscode. Keine Root-GUI. Ausschaltberechtigung
+  bleibt eine ausdrückliche Einrichtung pro Gerät; siehe Installationsanleitung.
+- Dateisystemprüfung, ARM64-/Versions-/Binärhashprüfung, auflösbare Bibliotheken und
+  GStreamer-Plugins werden vor dem Komprimieren geprüft. Das ist keine Boot-/TV-Abnahme.
+- Downloads: `.img.xz`, `build-info.json`, `source-manifest.json`, exaktes `source.tar.gz`,
+  `runtime-packages.txt`, `SHA256SUMS`, Imager-Hilfe und Installation. Paketversionen
+  werden aufgezeichnet. Trotz fester OS-Basis, Lockdatei und Container-Digest werden
+  APT-Updates bezogen; ein Neubau ist daher nicht als bytegleich zugesagt.
+- Veröffentlichung hat nur im abschließenden Job Schreibrechte. Tags und vorhandene
+  Assets werden niemals ersetzt. Nach einem unterbrochenen Upload den ursprünglichen
+  fehlgeschlagenen Publish-Job erneut ausführen, damit die gleichen Image-Bytes benutzt
+  werden. Abweichende vorhandene Assets führen zum Abbruch.
+  Ein bereits vollständiges, zum selben Quellstand passendes Release wird vor dem
+  Neubau erkannt; der Wiederholungslauf endet erfolgreich mit dem vorhandenen Download.
+
+Tatsächliche Läufe und Downloadnachweise stehen im [Prüfplan](TEST_PLAN.md#39-github-client-image).
+Der zweite Pi und dessen Neustart/Bild/Ton/CEC bleiben bis zur Nutzerbeobachtung offen.
+
+## Historische Grundsystem-Versuche
 
 Am 19.12.2026 wurde im Branch `feature/raspi-image` erstmals ein ARM64-Grundsystem-Testimage lokal gebaut und auf Dateiebene geprüft. Das Grundsystem-Image enthält **keine JellyBox-App**, keinen Player und keine automatische Abschaltung. Einrichtung, Startfolge, Diagnose, SSH nach Neustart und DNS/HTTPS sind belegt. Remote-Buildmarker: Full-HD-Testimage 0.0.9 mit passendem Quellfingerabdruck. Konsolenbild bei verbleibendem vertikalem Beschnitt vom Nutzer akzeptiert. Spätere H1-Diagnose nach Multimedia-Paketinstallation liest aktiven Modus 1920×1080/60 Hz und bestätigt H.264-Kurzbildtests; vollständige Hardware-/Audio-/Grafikabnahmen bleiben offen. M0 wurde separat per SSH/SCP als Terminalprogramm gebaut und geprüft; dafür kein neues Image erstellt. Das Image ist kein veröffentlichtes Release und keine M5-Abnahme.
 
@@ -118,8 +167,10 @@ bash /boot/firmware/jellybox-diagnose.sh
 
 Auswertung und Nutzerbeobachtungen werden mit DEV01/DEV02/DEV10 und REL02 protokolliert. Dienststatus allein bestätigt weder Bild/Ton noch CEC. Projekt-/Installationspfade und Dienstrechte erst für die anschließende Anwendungsentwicklung festlegen.
 
-## GitHub und offene Schritte
+## Früherer Grundsystem-Workflow
 
-Der [Branch-Testworkflow](../.github/workflows/test-image.yml) unterstützt Pushes auf `feature/raspi-image` und `dev`, Pull Requests nach main und manuelle Läufe; nur Leserechte, Tests, Image-Dateibuild, Artefakt mit sieben Tagen Aufbewahrung. Der zusätzliche Branchfilter bereitet die [vereinbarte Umbenennung beim nächsten Commit](DEVELOPMENT.md#vereinbarter-wechsel-auf-dev) vor. Reine Markdown-Dokumentationsänderungen werden anhand des gesamten Push-Vergleichs erkannt und überspringen den Image-Build. Unbekannte Dateipfade bleiben relevant. Ein manueller Lauf ist ein ausdrücklicher Buildversuch. Kein tatsächlicher GitHub-Lauf nachgewiesen.
+Der [Branch-Testworkflow](../.github/workflows/test-image.yml) unterstützt Pushes auf `feature/raspi-image` und `dev`, Pull Requests nach main und manuelle Läufe; nur Leserechte, Tests, Image-Dateibuild, Artefakt mit sieben Tagen Aufbewahrung. Der zusätzliche Branchfilter begleitete den [Wechsel auf dev](DEVELOPMENT.md#vereinbarter-wechsel-auf-dev). Reine Markdown-Dokumentationsänderungen werden anhand des gesamten Push-Vergleichs erkannt und überspringen den Image-Build. Unbekannte Dateipfade bleiben relevant. Ein manueller Lauf ist ein ausdrücklicher Buildversuch. Tatsächliche Grundsystem-GitHub-Läufe sind inzwischen belegt; neue Nachweise im [Image-Prüfstand](TEST_PLAN.md#39-github-client-image).
 
-Der automatische **Main-Release-Workflow bleibt noch umzusetzen**. Der vorliegende Workflow hat keinen Release-Schritt und reagiert nicht auf Main-Pushes. Die Nutzerentscheidung sieht beim nächsten Commit eine reguläre Übernahme des aktuellen Entwicklungsstands nach main vor; die Release-Automatik wird separat umgesetzt und geprüft. Der [Prüfplan](TEST_PLAN.md#11-erster-grundsystem-image-build) trennt lokale Werkzeugprüfung, fertiges Artefakt, GitHub-Ausführung und Geräteabnahme.
+Der Grundsystem-Workflow bleibt vom neuen vollständigen Client-Image getrennt. Er
+hat keinen Release-Schritt. Historische Nachweise im
+[Prüfplan](TEST_PLAN.md#11-erster-grundsystem-image-build) ersetzen keinen Client-Image-Test.

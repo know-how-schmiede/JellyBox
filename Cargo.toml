@@ -1,7 +1,7 @@
 [package]
 name = "jellybox"
 # Generated from version.md by tools/project_version.py.
-version = "0.1.9"
+version = "0.1.18"
 edition = "2021"
 rust-version = "1.85"
 build = "build.rs"
@@ -16,11 +16,13 @@ serde_json = { version = "=1.0.157", optional = true }
 [features]
 default = []
 jellyfin = ["dep:reqwest", "dep:serde", "dep:serde_json"]
-gui = ["jellyfin", "dep:slint", "dep:slint-build", "dep:gstreamer", "dep:evdev", "dep:drm", "dep:signal-hook", "dep:bytemuck"]
+gui = ["jellyfin", "dep:slint", "dep:slint-build", "dep:gstreamer", "dep:gstreamer-video", "dep:png", "dep:evdev", "dep:drm", "dep:signal-hook", "dep:bytemuck"]
 
 [target.'cfg(target_os = "linux")'.dependencies]
 slint = { version = "=1.10.0", optional = true, default-features = false, features = ["std", "compat-1-2", "backend-linuxkms-noseat", "renderer-software"] }
 gstreamer = { version = "=0.24.5", optional = true }
+gstreamer-video = { version = "=0.24.5", optional = true }
+png = { version = "=0.18.1", optional = true }
 evdev = { version = "=0.13.2", optional = true }
 drm = { version = "=0.14.1", optional = true }
 signal-hook = { version = "=0.3.18", optional = true }

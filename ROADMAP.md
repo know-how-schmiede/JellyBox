@@ -8,11 +8,18 @@ Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
+**Aktuelle Nutzerpriorität:** Vor weiterer Anwendungsentwicklung das vollständige
+SD-Image aus `main` auf GitHub bauen und als Testrelease herunterladen. Manueller
+Action-Start und Build bei Release-Veröffentlichung sind der erste Umfang;
+automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
+[Image-Ablauf](docs/IMAGE_BUILD.md) zieht den Verteilungstest vor, ohne M4 oder M5
+vorzeitig abzunehmen. Zweiter Pi einschließlich Erststart und Neustart bleibt offen.
+
 - **Dokumentiert:** Konzept vorhanden und dokumentarisch geprüft; noch kein Funktionsnachweis.
 - **Offen:** Umsetzung oder zugehörige Prüfung fehlt.
 - **Abgenommen:** Abschlusskriterien mit Ergebnissen belegt; Geräte-/Nutzerabnahmen ausdrücklich erfasst.
 
-Zuerst Entwicklungszugang und M0, anschließend M1 bis M5. Nutzerentscheidung vom 20.12.2026: WLAN vorbereiten und M2/Jellyfin jetzt vor den verbleibenden CEC-Abnahmen vorziehen. Der Pi steht wieder am normalen Monitor; H2/CEC03 bleiben für später offen und blockieren den Serverzugang nicht. P1 kann nach M0 parallel zur weiteren Client-Entwicklung bearbeitet werden; P2 benötigt M1/P1 und ein geeignetes CEC-Gerät. P3 folgt erst nach M3/M4 und P2. Die optionalen PowerManager-Erweiterungen blockieren den normalen Always-On-Client nicht.
+Zuerst Entwicklungszugang und M0, anschließend M1 bis M5. Nutzerentscheidung vom 20.12.2026: WLAN vorbereiten und M2/Jellyfin jetzt vor den verbleibenden CEC-Abnahmen vorziehen. Der Nutzer hat H2/CEC03 inzwischen wieder beauftragt: Pi direkt am TV an HDMI 1, CEC eingeschaltet und WLAN erreichbar. GUI einschließlich Neustart ist bestätigt. TV-Powerfunktionen bleiben getrennt. P1 kann nach M0 parallel zur weiteren Client-Entwicklung bearbeitet werden; P2 benötigt M1/P1 und ein geeignetes CEC-Gerät. P3 folgt erst nach M3/M4 und P2. Die optionalen PowerManager-Erweiterungen blockieren den normalen Always-On-Client nicht.
 
 ## Projektgrundlagen
 
@@ -22,14 +29,14 @@ Zuerst Entwicklungszugang und M0, anschließend M1 bis M5. Nutzerentscheidung vo
 | Anleitung für die MicroSD | Eigenständige Anfängeranleitung mit Original-Screenshots | Fünf Originalbilder visuell geprüft und in Modellwahl, Image-/Dateiauswahl, Schreiben und Fertigmeldung eingebunden; zusätzliche Aufnahmen optional |
 | Pi-Arbeitsplatz | Pi 4 Model B Rev. 1.5, 1,8 GiB OS-sichtbares RAM, ARM64 und Grundsystem 0.0.9; Konsolenbild akzeptiert, SSH nach Neustart, DNS/HTTPS, Rust-Werkzeuge und Arbeitsordner geprüft | DEV01/DEV02 sowie Benutzer-Dienst/DRM und Autostart nachgewiesen. Administrativer Neustart erfordert Nutzereingabe |
 | Versionsbasis | Version aus `version.md`, abgeleitete Cargo-Angaben, Paket-ID und Timeline, Prüfung vor Cargo und gemeinsame App-Konstante | DEV09 nativ geprüft; spätere UI- und Image-/Release-Anbindung separat offen |
-| Frühe Image-Versuche | Im Branch `feature/raspi-image` Grundsystem-Testimage und Branch-Testworkflow entwickeln; Main-Release-Automatik anschließend ergänzen | Boot, Einrichtung, akzeptiertes Konsolenbild und SSH nach Neustart belegt; Full-HD-Vorgabe und lokale Aufbewahrung von vier Images implementiert und lokal getestet. Aktive Auflösung, vollständige DEV10/REL01–REL08 und GitHub-Lauf offen. Nächster Commit: Entwicklungsstand nach main übernehmen und anschließend auf dev weiterarbeiten; Main-Release-Verfahren und M5 separat offen |
+| Frühe Image-Versuche | Grundsystem-Testimage erhalten und vollständiges Client-Image mit GitHub-Downloads ergänzen | Grundsystem-Boot/Einrichtung und GitHub-Builds belegt; ARM64-App und Image-Dateisystem/Laufzeitprüfungen erfolgreich, abschließender Gesamtlauf im [Image-Prüfstand](docs/TEST_PLAN.md#39-github-client-image). Erststart auf zweitem Pi und vollständige DEV10/REL01–REL08/M5-Abnahmen bleiben offen |
 
 ## JellyBox-Client
 
 | Phase | Ergebnis und Voraussetzung | Abschlusskriterien | Status |
 | --- | --- | --- | --- |
 | M0 · Entwicklungsbasis | Ein Rust-Paket, portable Navigation, Textdemo mit fiktiven Daten; Versionswerkzeug und Timeline-Pflege | DEV01–DEV03/DEV09 bestanden; Formatprüfung, Clippy, Tests und Demo auf dem Pi; `--version`/Startprotokoll konsistent. DEV04–DEV06 bleiben vor erstem Dienstupdate nachzuweisen | Abgenommen als Textdemo; [M0-Prüfstand](docs/TEST_PLAN.md#23-neustartnachweis-und-native-m0-textdemo) |
-| M1 · Hardware | Nach M0: lokales Video, Ton, CEC und minimales Menü am Arbeitsplatz-Pi | H1–H3 dokumentiert, Grafik-/Playerentscheidung getroffen; DEV04–DEV08 geprüft. Nicht unterstützte CEC-/Tonfälle bleiben ohne Freigabe; DEV10 im frühen Image-Branch nachweisen | In Prüfung: H1-Bildteil und minimaler H3-Pfad mit Leiste bestätigt. Dauerhafte Ausgabe, USB-Bedienung, Dienst-/Rückkehrtests und Autostart nach Neustart geprüft; [Nachweis](docs/TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart). H1-A/V-Detailprüfung, H2, weitere TV-Nachtests und App-Langzeitlauf offen |
+| M1 · Hardware | Nach M0: lokales Video, Ton, CEC und minimales Menü am Arbeitsplatz-Pi | H1–H3 dokumentiert, Grafik-/Playerentscheidung getroffen; DEV04–DEV08 geprüft. Nicht unterstützte CEC-/Tonfälle bleiben ohne Freigabe; DEV10 im frühen Image-Branch nachweisen | In Prüfung: H1-Bildteil und minimaler H3-Pfad mit Leiste bestätigt. Dauerhafte Ausgabe, USB-Bedienung, Dienst-/Rückkehrtests und Autostart nach Neustart geprüft; [Nachweis](docs/TEST_PLAN.md#27-dauerhafte-ausgabe-playerleiste-und-autostart). Grundlegende H2-Fernsteuerung nach Quellenanmeldung vom Nutzer bestätigt. H1-A/V-Detailprüfung, H2-/CEC03-Detailserien, weitere TV-Nachtests und App-Langzeitlauf offen |
 | M2 · Serverzugang | Auf Nutzerwunsch vor verbleibenden M1-/CEC-Abnahmen: Discovery, manuelle URL, Anmeldung und Sitzung | Kein/ein/mehrere Server, Abbruch, abgelaufene Anmeldung, widerrufene Sitzung und Adressänderung geprüft | Verbindungsbasis geprüft: echter Server, Quick Connect, vier Bibliotheken und automatische Sitzung nach Dienstneustart. Native Fehler-/Adresswechseltests bestanden; vollständige Einrichtungs-/Fehlerbedienung am echten Gerät offen. [M2](docs/M2.md), CEC unabhängig offen |
 | M3 · Streaming | Nach M2: echten Titel auswählen, abspielen und fortsetzen | H4/H5 bestanden, H7 je Profil ausgewertet; Positionssicherung und Serverfehler geprüft | In Prüfung: [Bibliotheksnavigation und HTTP-Streaming](docs/M3.md) aktiviert; direkte und serverseitig umgewandelte Wiedergabe einschließlich Stream-Wiederaufnahme nativ geprüft. Sicht-/Bedienabnahme läuft; vollständige H4/H5/H7-Abnahmen offen |
 | M4 · Bedienung | Nach M3: Einrichtungsassistent, Filme, Serien, Fehlerbehandlung und Diagnose-/Infoansicht | H6 bestanden; vollständiger Ablauf per Fernbedienung, 1080p/720p-Fokusführung und zentrale Versionsanzeige am Gerät abgenommen | Offen |
@@ -52,9 +59,22 @@ Fachliche Details und Test-IDs stehen in [PowerManager](docs/POWER_MANAGER.md), 
 
 ## Nächste Schritte und spätere Vorhaben
 
+Ausdrücklicher GUI-Folgeauftrag: [wählbare Liste, Poster und Posterkarten, Spalten-/Seitengrößen und eigene Hilfe](docs/LIBRARY_VIEWS.md). Native Umsetzung und Geräteprüfung werden im [Prüfplan](docs/TEST_PLAN.md#38-bibliotheksansichten-und-einstellungen) getrennt von der Nutzersichtprüfung erfasst. M4 bleibt bis zu seinen vollständigen Kriterien offen. Der Nutzer bestätigt die neuen Ansichten einschließlich Neustart sowie die korrekte Darstellung der zuvor auffälligen Videos. Die grundlegende CEC-Fernsteuerung am TV auf HDMI 1 ist nach Quellenanmeldung bestätigt; der geprüfte Folge-Kandidat übernimmt die begrenzte Anmeldung und ist aktiviert. Vollständige H2-/CEC03-Detailserien und P2 bleiben offen.
+
+Die vom Nutzer gemeldete Verzerrung anamorpher Videos ist im gemeinsamen Hardwareplayer korrigiert; tatsächliche DRM-Geometrie und Wiedergabewege sind geprüft, der Kandidat ist auf dem Pi aktiviert. Der Nutzer meldet die zuvor auffälligen Videos nun als richtig dargestellt; vollständige A/V-Abnahme bleibt getrennt. [Nachweis und Grenzen](docs/TEST_PLAN.md#37-video-seitenverhältnis).
+
+Nutzerpriorität vom 21.12.2026: Die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind als getrennte Versionen und lokale Commits umgesetzt; Gesamtstand auf dem Pi aktiviert, gemeinsame Nutzersichtprüfung offen. CEC ist ausdrücklich zurückgestellt und blockiert die GUI-Arbeit nicht. M4 bleibt bis zu seinen vollständigen Abnahmekriterien offen.
+
 Aktueller Nutzerauftrag: [manuelles Ausschalten im Menü und aktuelle LAN-/WLAN-Adressen neben der Version](docs/MENU_SYSTEM.md). Implementierung, native Prüfung und Aktivierung sind nachgewiesen; Nutzer bestätigt eingerichtete Systemberechtigung, funktionierendes Ausschalten und IP-Anzeige. Neuer Boot mit aktiver geprüfter App und begrenzter Ausschaltfreigabe ist nachgewiesen; [Prüfplan](docs/TEST_PLAN.md#35-menü-ausschalten-und-netzwerkadressen). Dies schließt weder M4 noch den automatischen Full-Shutdown-Modus ab. CEC-Live-Diagnose bleibt offen; WLAN-SSH ohne LAN am Monitor ist inzwischen nachgewiesen. Der 45-Minuten-WLAN-Stream am TV ist ein H4-Teilnachweis mit anfänglichen Aussetzern.
 
-Der bisherige Entwicklungsbranch `feature/raspi-image` wird beim nächsten Commit in `dev` umbenannt, regulär nach `main` gemergt und anschließend auf `dev` weitergeführt; [Ablauf](docs/DEVELOPMENT.md#vereinbarter-wechsel-auf-dev). Ein erstes lokales Artefakt und die Einrichtungsschritte stehen in [IMAGE_BUILD.md](docs/IMAGE_BUILD.md); GitHub-Lauf und Geräteabnahme bleiben offen. Nach erfolgreichem Testbetrieb erfolgt die Übernahme per Merge nach `main`. Automatische Releases sind danach für release-relevante Main-Pushes nach erfolgreichen Builds/Prüfungen vorgesehen; reine Dokumentationsänderungen bleiben ohne Release, Tag und Image-Build. Gemischte Pushes mit Code-/Build-/Image-Änderungen werden veröffentlicht. Einzelheiten und Nachweise stehen in der [Entwicklungsanleitung](docs/DEVELOPMENT.md#7-branches-und-automatische-releases) und im [Prüfplan](docs/TEST_PLAN.md#9-image-branch-und-automatische-main-releases). Branch-Testworkflow lokal vorhanden; Main-Release-Workflow noch nicht implementiert.
+Der bisherige Entwicklungsbranch `feature/raspi-image` wurde lokal in `dev` umbenannt,
+regulär nach `main` gemergt und wird auf `dev` weitergeführt; [Ablauf](docs/DEVELOPMENT.md#vereinbarter-wechsel-auf-dev).
+Grundsystem- und vollständige Client-Image-Versuche sind im [Image-Build](docs/IMAGE_BUILD.md)
+getrennt beschrieben. Der erste Release-Umfang reagiert auf veröffentlichte Releases
+und manuelle Main-Starts; Pull Requests prüfen ohne Veröffentlichung. Automatische Tags
+bei relevanten Main-Pushes bleiben ein späterer Ausbau. Reine Dokumentation löst keinen
+Release aus. Der neue Prüfauftrag zieht den Image-Download vor weiterer GUI-Entwicklung
+vor; zweites Gerät und vollständige M5-Abnahme bleiben offen.
 
 1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. CEC-Fernbedienung mit H2/CEC03 ausdrücklich später prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
 2. Bestätigte Arbeitsordner und Windows-Agent für Routinezugriff weiterverwenden. Akzeptiertes Konsolenbild beibehalten. Vor erneutem Kartenschreiben weiterhin konkretes Image, Ziel und gesonderte Freigabe klären.

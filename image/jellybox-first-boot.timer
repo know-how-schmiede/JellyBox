@@ -1,0 +1,9 @@
+[Unit]
+Description=Schedule JellyBox setup after cloud-init
+
+[Timer]
+OnBootSec=15
+Unit=jellybox-first-boot.service
+
+[Install]
+WantedBy=timers.target

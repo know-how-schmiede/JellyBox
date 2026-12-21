@@ -1,4 +1,5 @@
 //! A single persistent display owns menu, transparent player controls and KMS video.
+mod artwork;
 mod audio;
 mod cec;
 mod display;
@@ -6,6 +7,7 @@ mod host;
 mod jellyfin;
 mod keyboard;
 mod player;
+mod preferences;
 
 use crate::{
     gui_model::{MenuCommand, MenuState},
@@ -182,6 +184,7 @@ pub fn run(options: Options) -> Result<(), String> {
     );
     let labels: Vec<SharedString> = menu.labels().into_iter().map(Into::into).collect();
     window.set_titles(ModelRc::new(VecModel::from(labels)));
+    window.set_local_system_start(media.titles().len() as i32);
     window.set_version_title(version_label().into());
     window.set_status_line(
         format!(
@@ -200,7 +203,9 @@ pub fn run(options: Options) -> Result<(), String> {
             options.session_file.clone().ok_or("Sitzungspfad fehlt")?,
         ))
     } else {
-        None
+        Some(jellyfin::Connector::local(preferences::state_path(
+            options.state.as_deref(),
+        )))
     };
     if let Some(server) = &mut server {
         server.draw(&window);
@@ -215,7 +220,7 @@ pub fn run(options: Options) -> Result<(), String> {
     );
     window.set_status_text(
         if keyboard.is_some() {
-            "Pfeiltasten wählen einen Titel. Enter startet das Testvideo."
+            "Lokale Testvideos bereit."
         } else {
             "Bitte eine USB-Tastatur anschließen."
         }
@@ -307,9 +312,7 @@ pub fn run(options: Options) -> Result<(), String> {
                 keyboard_retry = Instant::now();
                 if let Ok(device) = keyboard::Keyboard::open(None) {
                     keyboard = Some(device);
-                    window.set_status_text(
-                        "Pfeiltasten wählen einen Titel. Enter startet das Testvideo.".into(),
-                    );
+                    window.set_status_text("Lokale Testvideos bereit.".into());
                     eprintln!("JELLYBOX_INPUT connected=true");
                 }
             }
@@ -317,9 +320,7 @@ pub fn run(options: Options) -> Result<(), String> {
             if let Some(status) = cec.status_change() {
                 window.set_input_status(status.into());
                 if keyboard.is_none() && cec.connected() {
-                    window.set_status_text(
-                        "Pfeiltasten wählen einen Titel. OK startet das Testvideo.".into(),
-                    );
+                    window.set_status_text("Lokale Testvideos bereit.".into());
                 }
             }
             if let Some(session) = &mut active {
@@ -377,6 +378,9 @@ pub fn run(options: Options) -> Result<(), String> {
                 if let Some(server) = &mut server {
                     if server.visible {
                         server.action(action);
+                        if server.take_cec_request() {
+                            cec.reconnect();
+                        }
                         if server.take_shutdown_request() {
                             shutdown.open();
                             eprintln!("JELLYBOX_POWER dialog=true");
@@ -430,6 +434,12 @@ pub fn run(options: Options) -> Result<(), String> {
                     update_player(&window, session);
                 } else {
                     match menu.action(action) {
+                        Some(MenuCommand::Settings) => {
+                            if let Some(server) = &mut server {
+                                server.open_settings();
+                                server.draw(&window);
+                            }
+                        }
                         Some(MenuCommand::Quit) => return Ok(()),
                         Some(MenuCommand::Shutdown) => {
                             shutdown.open();
@@ -437,6 +447,9 @@ pub fn run(options: Options) -> Result<(), String> {
                             window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
                         }
                         Some(MenuCommand::Play(_)) => {
+                            if let Some(server) = &mut server {
+                                server.release_artwork();
+                            }
                             let path = media
                                 .path(menu.selected())
                                 .ok_or("Keine Testdatei zur Auswahl")?;
@@ -690,12 +703,15 @@ mod tests {
     #[ignore = "explicit software-rendered layout inspection; never opens DRM or requests shutdown"]
     fn render_menu_layouts() {
         use slint::platform::software_renderer::PremultipliedRgbaColor;
+        use slint::Model;
         use std::{fs, io::Write};
         let destination = PathBuf::from(
             std::env::var_os("JELLYBOX_LAYOUT_OUT").expect("layout output directory"),
         );
         fs::create_dir_all(&destination).unwrap();
-        let software = display::software_window();
+        let software = slint::platform::software_renderer::MinimalSoftwareWindow::new(
+            slint::platform::software_renderer::RepaintBufferType::NewBuffer,
+        );
         slint::platform::set_platform(Box::new(display::Backend(software.clone()))).unwrap();
         let window = MenuWindow::new().unwrap();
         window.set_version_title(version_label().into());
@@ -706,34 +722,60 @@ mod tests {
             )
             .into(),
         );
-        window.set_titles(ModelRc::new(VecModel::from(vec![
-            "Testvideo 1".into(),
-            "Testvideo 2".into(),
-            "Testvideo 3".into(),
-            "JellyBox ausschalten".into(),
-            "Beenden".into(),
-        ])));
-        window.set_selected_index(3);
-        window.set_selected_name("JellyBox ausschalten".into());
+        window.set_titles(ModelRc::new(VecModel::from(
+            [
+                "Testvideo 1",
+                "Testvideo 2",
+                "Testvideo 3",
+                "JellyBox ausschalten",
+                "Einstellungen",
+                "Beenden",
+            ]
+            .into_iter()
+            .map(Into::into)
+            .collect::<Vec<_>>(),
+        )));
+        window.set_selected_index(4);
+        window.set_local_system_start(3);
+        window.set_selected_name("Einstellungen".into());
         window.set_input_status("TV-Fernbedienung nicht verfügbar. USB-Tastatur verwenden.".into());
+        window.set_status_text("Lokale Testvideos bereit.".into());
         window.set_audio_status("Bildtest ohne Ton".into());
-        window.set_jellyfin_heading("Jellyfin verbunden".into());
-        window.set_jellyfin_body("Verbindung und Bibliotheken sind verfügbar.".into());
-        window.set_jellyfin_actions(ModelRc::new(VecModel::from(vec![
-            "Bibliotheken öffnen".into(),
-            "Verbindung prüfen".into(),
-            "Abmelden".into(),
-            "Lokale Testvideos".into(),
-            "JellyBox ausschalten".into(),
-        ])));
-        window.set_jellyfin_selected(4);
         window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
         window.show().unwrap();
         for (width, height) in [(1920, 1080), (1280, 720)] {
             software.set_size(slint::PhysicalSize::new(width, height));
             let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
-            for mode in ["local", "jellyfin", "confirmation"] {
-                window.set_jellyfin_visible(mode != "local");
+            for mode in [
+                "local",
+                "libraries",
+                "list",
+                "poster",
+                "poster-dense",
+                "poster-large",
+                "cards",
+                "cards-dense",
+                "cards-large",
+                "cards-last",
+                "posters-missing",
+                "empty",
+                "settings",
+                "settings-cec",
+                "help",
+                "detail",
+                "error",
+                "confirmation",
+            ] {
+                let mut connector = jellyfin::Connector::layout_fixture(mode);
+                connector.draw(&window);
+                if window.get_media_page() {
+                    assert_eq!(window.get_jellyfin_actions().row_count(), 0);
+                    assert!(
+                        window.get_media_cards().row_count()
+                            <= (window.get_media_columns() * window.get_media_rows()) as usize
+                    );
+                }
+                window.set_jellyfin_visible(mode != "local" && mode != "confirmation");
                 window.set_shutdown_visible(mode == "confirmation");
                 window.window().request_redraw();
                 assert!(software.draw_if_needed(|r| {

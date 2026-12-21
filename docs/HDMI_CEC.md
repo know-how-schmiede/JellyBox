@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md#powermanager)
 
-**Stand: 20.12.2026 · M1-Fernbedienungseingabe implementiert, Geräteabnahme noch offen; automatische TV-Steuerung bleibt Konzept.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
+**Stand: M1-Fernbedienungseingabe und begrenzte Quellenanmeldung implementiert; Nutzer bestätigt die Fernsteuerung nach einmaliger Quellenanmeldung. Der Folge-Kandidat ist nativ sowie mit automatischer und expliziter Quellenanmeldung am TV geprüft und aktiviert. Allgemeine automatische TV-Steuerung bleibt Konzept.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
 
 ## 1. Aufgaben und Grenzen
 
@@ -74,7 +74,7 @@ Fristen sind Startwerte für P2 und anhand der Geräte zu bestätigen. Vor Umset
 
 ## 5. Geplante Tests und Abnahme
 
-**Alle Hardwaretests sind offen.** Mit [PM06–PM08](POWER_MANAGER.md#9-testfälle-und-abnahmekriterien), H2/H3 aus der README und dem [Prüfprotokoll](TEST_PLAN.md) zusammen ausführen.
+**Prüfstände unterscheiden:** Der Nutzer bestätigt inzwischen die grundlegende Fernsteuerung am TV nach expliziter Quellenanmeldung. Die vollständigen Serien und PowerManager-Tests bleiben offen; konkrete Ergebnisse stehen im Prüfplan. Mit [PM06–PM08](POWER_MANAGER.md#9-testfälle-und-abnahmekriterien), H2/H3 aus der README und dem [Prüfprotokoll](TEST_PLAN.md) zusammen ausführen.
 
 | ID | Versuch | Erfolgskriterium |
 | --- | --- | --- |
@@ -96,4 +96,15 @@ Technische Primärquellen wurden am 19.12.2026 geprüft. Die Links beschreiben S
 
 Für die erste Fernbedienungsbedienung ist der Kernel-RC-Pfad gewählt: `cec-ctl` meldet den zum aktiven DRM-Anschluss gehörenden Adapter als JellyBox-Wiedergabegerät mit RC-Passthrough an. Der [Linux-Adapter](../src/gui/cec.rs) öffnet genau dessen evdev-Gerät exklusiv. Die [portable Tastenlogik](../src/cec_input.rs) entprellt OK/Zurück/Play-Pause bis zum Loslassen, erlaubt Richtungswiederholungen und ignoriert Power-/Lautstärketasten. USB bleibt parallel nutzbar; CEC-Nachrichten werden nicht zusätzlich als Rohpakete in Aktionen übersetzt.
 
-Einrichtung und spätere Suche erfolgen mit begrenzten Hilfsaufrufen in einem Hintergrundthread; Abbruch beim App-Ende beendet einen laufenden Helfer. Fehlende Werkzeuge, Geräte, Rechte oder Adressen werden als fehlende CEC-Eingabe protokolliert. Eine bereits anderweitig konfigurierte CEC-Schnittstelle wird nicht übernommen. Das ist die Eingabestufe für H2/CEC03, keine Umsetzung von P2: TV-Zustände, Quellenwahl, Wake/Standby, Zeitpläne und Full Shutdown bleiben gesondert offen. Gerätebeobachtung und konkrete Prüfergebnisse stehen im [Prüfplan](TEST_PLAN.md#31-cec-fernbedienungseingabe).
+Einrichtung und spätere Suche erfolgen mit begrenzten Hilfsaufrufen in einem Hintergrundthread; Abbruch beim App-Ende beendet einen laufenden Helfer. Fehlende Werkzeuge, Geräte, Rechte oder Adressen werden als fehlende CEC-Eingabe protokolliert. Eine bereits anderweitig konfigurierte CEC-Schnittstelle wird nicht übernommen. Das ist die Eingabestufe für H2/CEC03, keine Umsetzung von P2: Allgemeine TV-Zustandsführung, automatische Quellensteuerung, Wake/Standby, Zeitpläne und Full Shutdown bleiben gesondert offen. Die für den bestätigten Tasteneingabepfad notwendige einmalige Quellenanmeldung ist unten beschrieben. Gerätebeobachtung und konkrete Prüfergebnisse stehen im [Prüfplan](TEST_PLAN.md#31-cec-fernbedienungseingabe).
+
+
+## 8. Begrenzte Quellenanmeldung für Fernbedienungstasten
+
+Am eingeschalteten TV zeigte der Pi ein Bild und war als JellyBox-Wiedergabegerät mit Kernel-RC-Passthrough registriert, erhielt aber keine Fernbedienungstasten. Der TV beantwortete Zustandsabfragen und meldete zunächst sich selbst als aktive CEC-Quelle. Nach einer einmaligen Active-Source-Meldung mit der frisch ermittelten eigenen physischen Adresse bestätigte der Nutzer sofort funktionierende Fernsteuerung. Tatsächliche Pfeil-, Select- und Back-Ereignisse sind im App-Log belegt. Der Nutzer bewertet den derzeitigen Funktionsumfang als ausreichend; weitere Bedienverbesserungen folgen bei Bedarf später.
+
+Der Adapter ergänzt deshalb eine begrenzte Quellenanmeldung im vorhandenen Einrichtungs-Hintergrundthread. Er prüft erst den Besitz und öffnet das zugeordnete Eingabegerät. Vor Active Source muss der TV frisch als On antworten; physische Adresse, DRM-Zuordnung, logische Adresse und OSD-Besitz werden danach erneut verglichen. Ungültige Adressen, Standby, Übergang, fehlende Antwort, geänderte Zuordnung oder ein veralteter Befund verhindern die Meldung. Die tatsächliche Tastenfunktion wird erst beim ersten empfangenen Eingabeereignis als bestätigt angezeigt; ein erfolgreicher Helferaufruf reicht dafür nicht.
+
+Pro App-Aktivierung gibt es höchstens einen solchen Versuch. Die spätere periodische Gerätesuche meldet die Quelle nicht erneut an; ein manueller TV-Eingangswechsel wird nicht durch eine Übernahmeschleife zurückgesetzt. Ein Neustart der App ist eine neue Aktivierung. Unter **Einstellungen → TV-Fernbedienung verbinden** kann der Nutzer eine neue Verbindung ausdrücklich anfordern; laufende Einrichtungsaufträge werden nicht parallel verdoppelt. Ohne TV-On-Bestätigung bleiben USB und manuelle TV-Bedienung verfügbar. Dieser Eingabe-Handshake enthält weder Wake noch Standby und ist keine vollständige P2-/CEC01–CEC07-Abnahme.
+
+Rohpakete wurden nur diagnostisch mit normalem CEC-Follower-Empfang beobachtet. Monitor-Modus erfordert am Gerät zusätzliche Rechte, die nicht eingerichtet wurden. Produktive Tasten bleiben ausschließlich beim Kernel-RC-/evdev-Pfad; kein zweiter Übersetzer wird ergänzt. Schnittstellen: [CEC-Modi und Kernel-RC](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-g-mode.html) sowie [CEC-Senden und Empfangsstatus](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-receive.html). CEC-Quellenmeldung und beobachtete Fernbedienungsfunktion bleiben getrennte Nachweise.

@@ -1,10 +1,7 @@
 //! Jellyfin connection adapter. Requests never expose transport errors or secrets to logs.
 mod media;
 mod store;
-pub use media::{Item, Items, Playback, Reporter};
-pub fn media_page_size() -> usize {
-    media::PAGE_SIZE
-}
+pub use media::{Artwork, Item, Items, Playback, Reporter, PAGE_SIZES};
 use reqwest::{
     blocking::{Client as HttpClient, RequestBuilder, Response},
     header::{HeaderValue, AUTHORIZATION},

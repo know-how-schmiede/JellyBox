@@ -606,3 +606,194 @@ Prüfstand `0.1.9`, 21.12.2026, Basis `28d3b56` plus Arbeitsbaum einschließlich
 | Nachprüfung der Ausschaltrechte | Am tatsächlich aktiven GUI-Prozess Power-off und Power-off-multiple-sessions autorisiert, Power-off-ignore-inhibit nicht autorisiert. Ausschaltfunktion vom Nutzer betätigt; Codex führt keinen weiteren Shutdown, Dienstwechsel oder privilegierten Eingriff aus |
 | Folgebefund Jellyfin / Grenze | Erster Verbindungsauftrag nach dem neuen Boot fehlgeschlagen; später im selben Boot wieder vier Bibliotheken verbunden. Private Sitzungsdatei vorhanden und 0600, Hash unterscheidet sich vom Vergleich vor Aktivierung. Ursache der Änderung und eventuelle Nutzerinteraktion nicht ermittelt; weder identische Sitzung noch automatische fehlerfreie Wiederverbindung nach Boot oder H5-Abnahme daraus abgeleitet |
 | Offene Geräteabnahme | Spezifischer physischer LAN-Wechsel, vollständiger Fokus-/TV-/720p-Ablauf und allgemeine M1-/M3-Abnahmen bleiben offen. CEC weiter eigenständig offen; kein externer Halt-/Relais-/P4-/Full-Shutdown-Nachweis |
+
+## 36. GUI-Verbesserungen
+
+Auftrag vom 21.12.2026: [fünf GUI-Punkte](GUI_IMPROVEMENTS.md), jeweils eigene Version und eigener lokaler Commit. Ausgangsinstallation 0.1.9 bleibt bis zum geprüften Gesamtstand erhalten. CEC ausdrücklich zurückgestellt; keine Zwischenabnahme angefordert.
+
+| ID / Version | Änderung | Prüfstand |
+| --- | --- | --- |
+| GUI01 / 0.1.10 | Direkt nach der Anmeldung in die Bibliotheken | Format/Clippy ohne und mit GUI; 36 M0-/ 60 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `05723ee34113`, Binärhash `21080c80caac`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
+| GUI02 / 0.1.11 | Einheitliche Kopfzeile und Navigationspfad | Format/Clippy ohne und mit GUI; 36 M0-/ 61 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `80da2de81e9e`, Binärhash `85d0e96ce9b5`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
+| GUI03 / 0.1.12 | Übersichtlichere Titelliste | Format/Clippy ohne und mit GUI; 36 M0-/ 62 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `f6d4d2190439`, Binärhash `432939975080`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
+| GUI04 / 0.1.13 | Strukturierte Detailansicht mit hervorgehobener Wiedergabe | Format/Clippy ohne und mit GUI; 36 M0-/ 63 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `6c1381a9c5e1`, Binärhash `c79f5092b514`. Kandidat noch nicht aktiviert; Nutzer prüft Gesamtstand am Ende |
+| GUI05 / 0.1.14 | Einheitliche Bedien-, Lade- und Fehlerhinweise | Format/Clippy ohne und mit GUI; 36 M0-/ 64 GUI-Rusttests, zusätzlicher Software-Render bei 1080p/720p, Releasebuild und Python-Prüfungen bestanden. Drei Image-Tests mangels mtools/xz übersprungen. Echter KMS-Menüablauf mit künstlicher evdev-Eingabe bestanden, Vorgängerdienst wiederhergestellt. Code `db5afb94de93`, Binärhash `ad740905f2f9`. Optimierten Gesamtstand anschließend erneut am KMS-Menü und mit drei Videos geprüft und aktiviert; siehe Abschlussnachweis und Profilnachtrag unten |
+
+### Aktivierung des GUI-Gesamtstands
+
+Aktiviert: /home/rene/jellybox/releases/0.1.14-gui-db5afb94de93-release, Code db5afb94de93, Binaerhash ad740905f2f9. Tatsaechliche Prozessdatei und Hash, enabled/active, NRestarts=0, direkter Bibliotheksstart und Netzwerkzeile nachgewiesen. Vorherigen Stand 0.1.9 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Power-off-Rechte fuer den Dienst bestaetigt, Ignore-inhibit bleibt gesperrt. Keine OS-/Paket-/SSH-/Berechtigungsaenderung, kein Shutdown, Push, Tag oder Release.
+
+Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops, 80.361 s/Exit 0; Peak-RSS 82012 KiB, maximal 54.530 Grad C, throttled=0x0. Neun bekannte V4L2-Warnungen; Monitor-Bildtest ohne hoerbare Tonabnahme. Die letzte OS-Neustartabnahme gehört weiterhin zu 0.1.9; für den neuen GUI-Gesamtstand ist keine neue Nutzerabnahme behauptet. Alle fünf GUI-Punkte warten auf die gemeinsame Sichtprüfung. CEC ist zurückgestellt; bestehende H4/H5/H7-, A/V- und vollständige TV-/USB-Nachweise bleiben offen.
+
+### Nachtrag zur Zuordnung der Buildprofile
+
+Die abschließende Hashkontrolle zeigte, dass der nachgelagerte Cargo-Layouttest die Datei im Release-Buildordner durch das bereits gebaute Testprofil mit Projektcrate `opt-level=0` ersetzte. Deshalb waren die getrennten Zwischenkandidaten 0.1.10–0.1.13 und der erste 0.1.14-Kandidat trotz zuvor erfolgreichem optimiertem Build Testprofil-Artefakte. Die gegenteilige Profilzuordnung in ihren ursprünglichen BUILD-Metadaten und Timeline-Einträgen war falsch; Binärhashes, Quellstände und tatsächlich bestandene Funktionstests bleiben gültig. Diese Kandidaten wurden nicht aktiviert. Der finale 0.1.14-Releasebuild wurde nach allen Tests erneut mit regulärem `opt-level=1` erstellt, anhand seines abweichenden Hashes getrennt eingefroren und nochmals am KMS-Menü sowie mit allen drei Videos geprüft. Nur diese eindeutig zugeordnete Binärdatei ist aktiviert.
+
+## 37. Video-Seitenverhältnis
+
+Nutzerauftrag: verzogene Videos korrigieren, eigene Version 0.1.15. Ausgangsinstallation ist der aktivierte GUI-Gesamtstand 0.1.14; Nutzerabnahme des neuen Fixes und übrige TV-/CEC-/A/V-Nachtests bleiben getrennt.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| AR01 | Originales Pixel-Seitenverhältnis vor/nach dem bestätigten V4L2-Decoder vergleichen | Reproduziert: synthetisches PAL 720×576 mit 16:15 (4:3) beziehungsweise 64:45 (16:9) wird am Decoder zu 1:1. Hochkant und Breitbild mit 1:1 bleiben unverändert |
+| AR02 | Metadatenkorrektur und Pufferlebensdauer | Vier native Regressionstests bestanden: PAR-Erhalt, fehlende/ungültige Angaben, unveränderter geteilter Pixelspeicher samt Parent-Referenz und erhaltener vorhandener Beschnitt. Format/Clippy ohne und mit GUI; 36 M0-/ 68 reguläre GUI-Rusttests bestanden |
+| AR03 | Tatsächliche DRM-Quell- und Zielrechtecke | Fünf vollständige Hardwareclips bestanden, je 100 Bilder ohne Drops; Rechtecke siehe Tabelle. Ausgangsinstallation zeigte bei beiden PAL-Formaten fälschlich 1350×1080 (5:4) |
+| AR04 | Releasebuild und bestehende Wiedergabewege | Software-Layouts 1080p/720p, KMS-Menünavigation, HTTP-MP4 und HTTP-TS einschließlich Pause/Wiederaufnahme bestanden. Bestehende drei lokalen Videos ohne Drops; Messwerte unten. Drei vorhandene Image-Tests mangels mtools/xz übersprungen |
+| AR05 | Aktivierung und Nutzersichtprüfung | Aktive Prozessdatei und Hash, unveränderte private Sitzung (0600), vier Bibliotheken, Netzwerkzeile sowie vorhandene Ausschaltrechte bestätigt. Vorheriger Stand 0.1.14 erhalten. Nutzersichtprüfung der betroffenen Videos offen |
+
+Die Testclips werden synthetisch außerhalb von Git erzeugt. DRM-Eigenschaften werden am laufenden Bild nur gelesen. Keine Quelldatei wird umcodiert; für die Darstellung bleiben Hardwaredecoder und KMS zuständig. Die Formaterhaltung nutzt die H.264-CAPS-Ereignisse und erhält insbesondere die Speicherfeatures. Hintergrund: [GStreamer-CAPS-Probes](https://gstreamer.freedesktop.org/documentation/additional/design/probes.html) und [KMS-Ausgabe der installierten 1.26.2-Version](https://github.com/GStreamer/gstreamer/blob/1.26.2/subprojects/gst-plugins-bad/sys/kms/gstkmssink.c).
+
+### Gemessene Bildrechtecke
+
+Full HD 1920×1080; Werte direkt von der DRM-Videoebene gelesen. Eine Pixelabweichung beim Zentrieren/Runden ist zugelassen. Die Crop-Quellrechtecke umfassen jeweils das vollständige decodierte Bild.
+
+| Format | Ziel x/y/Breite/Höhe | Quellgröße | Bilder / Drops |
+| --- | --- | --- | --- |
+| pal-4x3 | 240 / 0 / 1440 / 1080 | 720 × 576 | 100 / 0 |
+| pal-16x9 | 0 / 0 / 1920 / 1080 | 720 × 576 | 100 / 0 |
+| portrait | 656 / 0 / 607 / 1080 | 360 × 640 | 100 / 0 |
+| wide | 0 / 140 / 1920 / 800 | 960 × 400 | 100 / 0 |
+| aligned-16x9 | 0 / 0 / 1920 / 1080 | 640 × 480 | 100 / 0 |
+
+### Artefakt und Nachweise
+
+Aktiviert auf bestaetigtem Entwicklungs-Pi: Version 0.1.15, Code 4332e169b34c, Binaerhash 345cb5e7d3f9. Tatsaechliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprueft. Vorherigen Stand 0.1.14 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unveraendert geprueft. Keine OS-/Paket-/SSH-/Netzwerkaenderung, kein Reboot oder Shutdown, keine Veroeffentlichung.
+
+Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 68 regulaere GUI-Rusttests, zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild bestanden. Vier Metadaten-Regressionspruefungen einschliesslich geteilter Pixelmemory und erhaltener Crop-Angaben. Fuenf vollstaendige synthetische Hardwareclips mit richtigen DRM-Quell-/Zielrechtecken und je 100 Bildern ohne Drops. Bestehende HTTP-MP4-/HTTP-TS-Pruefung mit Pause und Wiederaufnahme bestanden; Serverpositionen unveraendert. Drei bestehende lokale Videos 450/764/991 Bilder ohne Drops, 80.627 s, Peak-RSS 81812 KiB, throttled=0x0. Python-Pruefungen bestanden; drei Image-Tests mangels mtools/xz uebersprungen. Testprofil Projektcrate opt-level=0, ausgelieferter und am KMS gepruefter Releasebuild opt-level=1. Maximaltemperatur 55.017 °C; neun bekannte V4L2-Warnungen. Monitor-Bildtest ohne hörbare Tonabnahme. Die HTTP-Prüfung verwendete die bereits vorher ausgewählten echten Testmedien und veränderte keine serverseitigen Wiedergabepositionen.
+
+HTTP-Pufferereignisse: MP4 0, TS 1; beide Profile ohne verworfene Bilder.
+
+### Vorversuche und Entwicklungsdateien
+
+Der erste PAR-Ansatz wurde nicht aktiviert: Der KMS-Sink verwendete die entzerrte Darstellungsgröße zugleich als Quellgröße und wies die DRM-Plane zurück. Der ergänzte Crop-Metadatenpfad trennt Quellpixel und Zielgröße. Ein vorheriger Bindings-API-Prüffehler wurde im selben offenen Änderungspaket korrigiert. Die danach ergänzten GStreamer-Video-Bindings konnten zunächst wegen fehlender Entwicklungsmetadaten nicht gebaut werden. Passende GStreamer- und ORC-Entwicklungsarchive wurden versionsgleich zur vorhandenen Laufzeit ausschließlich in einer getrennten Benutzer-Buildablage entpackt; pkg-config-Prüfung und Link gegen die vorhandenen Systembibliotheken danach erfolgreich. Keine Systempakete installiert, keine Versionsprüfung umgangen. Der vollständige finale Stand wurde erneut nativ geprüft.
+
+### Nutzerrückmeldung nach Aktivierung
+
+Am 21.12.2026 berichtet der Nutzer für den installierten Stand 0.1.15 (Code `4332e169b34c`, Binärhash `345cb5e7d3f9`, Commit `8f1b9f1`), dass die bei früheren Tests auffälligen Videos nun richtig dargestellt erscheinen. AR05 hat damit einen positiven Sichtprüfungs-Teilnachweis für diese Videos; keine pauschale Abnahme aller Formate, H4/H5, A/V oder CEC.
+
+## 38. Bibliotheksansichten und Einstellungen
+
+Auftrag: Version 0.1.16, [drei Ansichten, Spalten-/Seitengrößen und eigene Hilfe](LIBRARY_VIEWS.md). Ausgangsinstallation 0.1.15 bleibt bis zum geprüften Kandidaten erhalten.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| VIEW01 | Liste, Hochformatposter und Querformatkarten; 2–10 Spalten, lange Titel, fehlende Bilder und leere Seite | Nativ und in 34 Softwarebildern mit 1080p/720p geprüft; drei Ansichten, 2/4/10 Spalten, lange Titel, fehlende Bilder, leerer Ordner und 200 Titel. Nutzersichtprüfung offen |
+| VIEW02 | Echte Serverlimits 25/50/100/200, Vor/Zurück, Detailrückkehr und unvollständige letzte Rasterreihe | Native API-/Rastertests und echter KMS-Menüpfad bestanden. Erste Bibliothek 2596 Titel; genau 25/50/100/200 Einträge geladen, nächste und vorherige Seite sowie Detailrückkehr geprüft |
+| VIEW03 | Speichern, Verwerfen, Hilfe/Zurück, dauerhafte Einstellungen nach App-Neustart; Fehler beim Schreiben erhalten bisherigen Stand | Speichern aller Ansichten und Seitengrößen, Verwerfen über Zurück, Hilfe/Zurück und App-Neustart mit gespeicherten Werten am KMS bestanden. Native Prüfungen für Schema/Werte, ungültige Dateien und Erhalt des letzten gültigen Stands bestanden; Datei 0600 |
+| VIEW04 | Bilder nur sichtbarer Ausschnitt, begrenzte Abmessungen/Bytes/Cache, Abbruch beim Verlassen, Headerauth ohne Weiterleitung | Native Bilddecoder-/Headerauth-/Weiterleitungs- und Nullwerttests bestanden; echte PNG-Bilder vom vorhandenen Server geladen. Cache maximal 33 Bilder / 10141836 Bytes; Menü-Peak-RSS 92136 KiB. Keine 200 gleichzeitigen Bildanfragen |
+| VIEW05 | Keine Tastenlegenden außerhalb der Hilfe; 1080p/720p, Fokus und untere Aktionen | 34 unabhängige Softwarebilder bei 1080p/720p geprüft; Tastenlegenden auf eigener Hilfeseite. Fußzeile in den neuen Ansichten sichtbar. Fokus, Hilfe und untere Aktionen mit künstlicher evdev-Eingabe geprüft; physische Sichtprüfung offen |
+| VIEW06 | Regulärer Releasebuild, Playerübergänge, geschützte Aktivierung, private Sitzung und Rückkehr | Regulärer Releasebuild opt-level=1, drei volle lokale Hardwarevideos ohne Drops, geschützte Aktivierung und unveränderte private Sitzung bestanden. Code `fc638407c318`, Binärhash `a7625bc55769`. Nutzerabnahme des neuen GUI-Stands offen |
+
+### Nachweise zum aktivierten Stand
+
+Aktiviert auf bestätigtem Entwicklungs-Pi: Version 0.1.16, Code fc638407c318, Binärhash a7625bc55769. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprüft. Vorherigen Stand 0.1.15 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Keine OS-/Paket-/SSH-/Netzwerkänderung, kein Reboot oder Shutdown, keine Veröffentlichung.
+
+Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 77 reguläre GUI-Rusttests bestanden. Zusätzlicher Software-Render mit 34 Ansichten bei 1080p/720p, lange/fehlende Titelbilder, 2/4/10 Spalten und 200 synthetische Titel geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Menüpfad: alle Ansichten, Seitengrößen 25/50/100/200, Hilfe/Verwerfen, Seitenwechsel, Detailrückkehr und gespeicherte Auswahl nach App-Neustart bestanden. Vorhandener Server: erste Bibliothek 2596 Titel, echte Bilder geladen. Bildcache maximal 33 Bilder / 10141836 Bytes, Menü-Peak-RSS 92136 KiB. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.411 s, Peak-RSS 128192 KiB, throttled=0x0. Maximaltemperatur 51.121 °C. Monitor-Bildtest ohne hörbare Tonabnahme. Die schon vorhandene private Anmeldung wurde unverändert weiterverwendet.
+
+Nutzersichtprüfung der neuen Ansichten auf Monitor/TV offen. Künstliche Eingabe und Softwarebilder ersetzen keine physische USB-/TV-/CEC-Abnahme; CEC zurückgestellt. Keine neue hörbare Ton- oder OS-Neustartabnahme; bestehende H4/H5/H7-/A/V-Nachtests bleiben offen. Nutzer bestätigt die zuvor auffälligen Videos für 0.1.15 als nun richtig dargestellt.
+
+### Korrekturen innerhalb des offenen Pakets
+
+Erste native Anläufe fanden fehlende Leerzeichen bei Slint-Subtraktionen und eine uneindeutige Ganzzahl in den synthetischen Testdaten. Beide Fehler wurden korrigiert. Die erste vollständige Renderprüfung zeigte eine zu knapp bemessene neue Fußzeile; deren Höhe wurde angepasst. Unabhängige Renderbilder verwenden einen frischen Bildpuffer, damit der Vergleich verschiedener Auflösungen und Seiten keine alten Teilbilder übernimmt. Die endgültigen Quellen wurden danach vollständig neu nativ geprüft und regulär gebaut. Kein Zwischenstand wurde als aktive Version installiert.
+
+Der lokale Videolauf meldet zusätzlich neun bekannte V4L2-Warnungen und neun ALSA-Konfigurations-/Öffnungswarnungen, bei weiterlaufender Pipeline und gezählten Audiosamples. Daraus wird keine hörbare Tonabnahme abgeleitet; Audioeinstellungen wurden in diesem GUI-Paket nicht verändert.
+
+Ein zusätzlicher Laufzeit-Renderer-Versuch wurde verworfen: Die tatsächlichen Bilddateien enthielten Kopfzeile und Aktionen vollständig; nur der Vorschauvergleich hatte unveränderte Bereiche ausgelassen. Die Bildinhaltsprüfung ist für alle Medienansichten bestanden. Der ursprüngliche Laufzeit-Renderer bleibt erhalten. Der wiederhergestellte Quellhash `3a10933adef22dafcae0f2bd4e9698af7868646041bb570e29b4fcb46764b881` stimmt exakt mit dem Eingang des bestandenen GUI-Prüflaufs überein; dessen Format-/Clippy-/77 Rusttests und Renderprüfung wurden zugeordnet, anschließend der reguläre Releasebuild sowie Core-/Pythonprüfungen ausgeführt. Zwischenbuilds wurden gezielt abgebrochen, keiner davon aktiviert.
+
+### Nutzerabnahme der Bibliotheksansichten
+
+Am 21.12.2026 bestätigt der Nutzer den aktivierten Stand 0.1.16 (Commit `575565f`, Code `fc638407c318`, Binärhash `a7625bc55769`) als funktionierend, auch nach Neustart. VIEW01/VIEW03/VIEW05/VIEW06 erhalten damit die positive Nutzer-Funktions-/Sichtprüfung einschließlich Neustart. Die anschließende WLAN-Abfrage zeigt denselben aktiven Stand im aktuellen Boot und NRestarts=0. Keine vollständige H4/H5/H7-/A/V- oder CEC-Abnahme daraus ableiten.
+
+## 39. CEC-Fernbedienung am TV
+
+Auftrag: Version 0.1.17, Pi direkt am TV an HDMI 1, CEC laut Nutzer eingeschaltet, WLAN erreichbar. Ausgangsinstallation 0.1.16 bleibt während der Diagnose erhalten. TV-Modell/Firmware noch nicht bestätigt; konkrete Netzwerk-/Geräteadressen ausschließlich lokal.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| CEC17-01 | Aktiver Anschluss, Besitz, RC-Eingabe und TV-Antworten | Passender DRM-Anschluss, gültige physische Adresse und JellyBox-Wiedergabeadresse mit RC-Passthrough vorhanden. App hält USB und CEC-evdev offen; TV bestätigt On und OSD-Namen |
+| CEC17-02 | Echte Fernbedienung vor/nach Quellenanmeldung | Vorher: Nutzer meldet keine Reaktion, keine CEC-Tasten im App-Log. TV meldet sich selbst als aktive CEC-Quelle. Einmalige Quellenanmeldung nach frischer On-Prüfung gesendet; Nutzer bestätigt danach sofort die Funktion. Select (352), Right (106), Down (108) und Back (174) im App-Log beobachtet |
+| CEC17-03 | Richtung, OK, Zurück, Play/Pause und gehaltene Richtung ohne Doppelaktionen | Nutzer bestätigt „Fernsteuerung funktioniert soweit“ und erklärt den jetzigen Stand als ausreichend. Einzelne Zehnerserien, Haltezeit und jede Transporttaste nicht separat aufgeschlüsselt; keine weitergehende Detailabnahme daraus abgeleitet |
+| CEC17-04 | Dienstneustart, TV-Quellenwechsel und erneute Verbindung ohne Übernahmeschleife | Echter Kandidat am TV: je eine Quellenanmeldung beim Start und bei expliziter Menü-Neuverbindung; nach zwölf Sekunden kein periodisches Zurückholen. Neues App-Starten ist eine neue Aktivierung. Physischer TV-Quellenwechsel, Hotplug und vollständige CEC04-Serie bleiben offen |
+| CEC17-05 | Native Regression, geschützte Aktivierung und unveränderte Sitzung/Einstellungen | Native Format-/Clippy-Prüfungen, 36 Core-/ 80 GUI-Rusttests, 36 Softwarebilder und regulärer Releasebuild bestanden. KMS-Menü-/CEC-Anmeldung und drei volle Videos ohne Drops bestanden. Code `985d4b6df6c3`, Binärhash `4419f8a5d95b` aktiviert; Vorgänger, Sitzung und GUI-Einstellungen erhalten |
+
+Monitor-Modus ist ohne CAP_NET_ADMIN am Gerät nicht erlaubt; dafür keine Rechte erweitert. Normaler Follower-Empfang mit cec-ctl funktioniert ohne Root und wird nur zur Diagnose verwendet. Der produktive Tasteneingabepfad bleibt zunächst Kernel-RC/evdev. Reine Helper-Exitcodes gelten nicht als TV-/Tastennachweis.
+
+Die Bestätigung der Fernsteuerung erfolgte mit der aktiven Ausgangsversion 0.1.16 nach genau einer diagnostischen Quellenanmeldung. Version 0.1.17 übernimmt diesen Handshake in die App; Geräte-/Aktivierungsnachweis des neuen Artefakts folgt separat. Die bestehende Tastenzuordnung bleibt auf Nutzerwunsch unverändert.
+
+### Nachweise zum aktivierten CEC-Stand
+
+Aktiviert auf bestätigtem Entwicklungs-Pi am TV: Version 0.1.17, Code 985d4b6df6c3, Binärhash 4419f8a5d95b. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart, Netzwerkzeile und automatische CEC-Quellenanmeldung nachgewiesen. Vorherigen Stand 0.1.16 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Kein OS-/Paket-/SSH-/Netzwerkeingriff, Reboot oder Shutdown und keine Veröffentlichung.
+
+Pi nativ: Format/Clippy ohne und mit GUI; 36 Core-/ 80 reguläre GUI-Rusttests bestanden. Neue Prüfungen für gültige eigene Adressen, frische TV-On-Antworten, explizite Neuverbindung und getrennte CEC-/Ausschaltaktion. 36 Softwarebilder bei 1080p/720p einschließlich fokussierter CEC-Einstellung geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Test: automatische Quellenanmeldung beim Start und exakt eine weitere nach Menüaktion; nach zwölf Sekunden keine weitere Quellenmeldung. Sitzung und Anzeigeeinstellungen unverändert. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.345 s, Peak-RSS 127776 KiB, maximal 52.582 °C, throttled=0x0.
+
+Nutzer bestätigt grundlegende Fernsteuerung nach einmaliger Quellenanmeldung bereits am Ausgangsstand 0.1.16; diese Tastenzuordnung bleibt erhalten. Neue App-Anmeldung und Menü-Neuverbindung des 0.1.17-Artefakts maschinell am TV geprüft, keine neue physische Detail-Tastenserie oder OS-Neustartabnahme behauptet. Vollständige CEC01–CEC07/P2-, TV-Wake-/Standby-, Quellenwechsel-/Hotplug- und A/V-Nachtests bleiben getrennt offen; weitere Bedienverbesserungen auf Nutzerwunsch später.
+
+## 39. GitHub-Client-Image
+
+Auftrag vom 21.12.2026, eigenständiger Prüfstand 0.1.18: vollständiges SD-Image
+aus `main`, herunterladbar am Release, vor weiterer App-Entwicklung. Manueller
+Action-Start ausdrücklich zugelassen. Getesteter Anwendungsstand 0.1.17 bleibt
+am ersten Pi unverändert aktiv; Anwendungscode im neuen Paket unverändert.
+
+Dauerhafte Nachweise zum Abschluss dieses Pakets: [Pull Request 3](https://github.com/know-how-schmiede/JellyBox/pull/3),
+[Image-Workflow und seine Läufe](https://github.com/know-how-schmiede/JellyBox/actions/workflows/release-image.yml)
+und [Release v0.1.18 mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.18).
+Die folgenden Ergebnisse beschreiben den Stand vor der abschließenden Veröffentlichung;
+der Release-Build hält seinen Main-Commit zusätzlich in `build-info.json` fest.
+
+| Prüfung | Stand |
+| --- | --- |
+| REL01 / Quelle und Version | Version/Cargo/Timeline gemeinsam vorbereitet; Main-/Tag-Validierung und feste Commitweitergabe implementiert. Tatsächlicher PR/Merge und Main-Build noch offen |
+| REL02 / Image | Vollständiger Client statt Bootstrap, feste verifizierte OS-Basis, native ARM64-Prüfungen und Chroot-Prüfung implementiert; echter Image-Lauf noch offen |
+| REL03 / Veröffentlichung | Release-published und manueller Main-Start implementiert; Veröffentlichung nach erfolgreichen Jobs, ohne Tag-/Assetersatz. Tatsächlicher Download noch offen |
+| DEV10 / Neues Gerät | Imager-Benutzer/Netzwerk, neuer privater Jellyfin-Zustand und einmaliger Benutzer-Autostart vorbereitet. Zweiter Pi, Boot, Neustart, Bild, Ton und CEC noch offen |
+| Lokale Werkzeugtests | 62 Linux-Pythonfälle einschließlich echter FAT-Images bestanden. Windows-Gesamtlauf an bestehenden Unix-Rechte-/Symlinkfällen gescheitert; Linux ohne Überspringen erfolgreich. Bash-Syntax und systemd-Einheiten geprüft (NTFS-Rechtehinweise, installierte Modi explizit 0644). Neue Fälle: Erstkonfiguration, fremde Dienste erhalten, gemischte Image-Aufbewahrung, Wiederholung, abweichende Assets, gesperrter OS-Platzhalter, unterbrochenes Draft-Release und externe Prüfsummenprüfung |
+| Grenzen | Kein SD-Schreiben, kein Reboot oder Dienstwechsel des vorhandenen Pi. Keine neue H1/H2/H4/H5/H7-, M4-/M5- oder Full-Shutdown-Abnahme |
+
+Native Prüfung des isolierten 0.1.18-Quellstands `6e683b6`: Format und Clippy ohne/mit
+GUI bestanden; 36 Core- und 80 reguläre GUI-Tests erfolgreich, zwei explizite
+Hardware-/Sichttests wie vorgesehen nicht ausgeführt. Versionsabfrage 0.1.18.
+Aktiver Dienst danach weiterhin 0.1.17, tatsächliche Prozessdatei unverändert.
+Kein Menü-/Videostart des neuen Builds, kein Gerätestopp und kein Installationswechsel.
+Erste Archiveinlesung begann vor Ende des SCP-Transfers und scheiterte; nach Ende
+des Transfers SHA256 geprüft und dieselben Quellen erfolgreich vollständig entpackt.
+
+CI-Nachbesserung im selben offenen Paket: Release-Profil für Core und GUI gemeinsam
+verwenden, Cargo-Abhängigkeiten zwischenspeichern, Debian-Container zusätzlich per
+Registry-Digest festlegen. Vorläufigen Lauf 50821184903 dafür abgebrochen; dies ist
+kein fehlgeschlagener Funktionstest. Erster Lauf bleibt zur Auswertung erhalten.
+
+Der Diagnoseversuch im Monitor-Modus scheiterte an den dafür benötigten zusätzlichen Rechten; normaler Follower-Empfang funktionierte ohne Rechteänderung. Ein erster noch nicht aktivierter nativer Prüflauf wurde für die endgültige Statusbeschriftung gezielt beendet; der endgültige Stand wurde vollständig neu geprüft. Erfolgreicher Source-Sendeaufruf, vorhandenes Eingabegerät und echte empfangene Tasten sind getrennte Nachweise. Beim Videolauf bleiben die bekannten V4L2-/ALSA-Startwarnungen von einer hörbaren Tonabnahme getrennt; die Audiokonfiguration wurde nicht verändert.
+
+Erste GitHub-Ausführung vor Merge: [Grundsystemlauf 50819737959](https://github.com/know-how-schmiede/JellyBox/actions/runs/50819737959)
+erfolgreich (55 damalige Pythonfälle, Image und Prüfsummen). Der neue vollständige
+[ARM64-Lauf 50819737968](https://github.com/know-how-schmiede/JellyBox/actions/runs/50819737968)
+läuft noch; daraus noch keinen Client-Image- oder Downloadnachweis ableiten.
+
+Auswertung des ersten vollständigen Laufs 50819737968: Client erfolgreich (36 Core-,
+80 GUI-Rusttests, 55 damalige Pythonfälle, regulärer Releasebuild mit korrekter Version).
+Image-Datei erfolgreich geladen, geprüft, partitioniert, erweitert und eingehängt;
+Abbruch vor APT/Veröffentlichung wegen `EXDEV` beim Sichern von `resolv.conf` außerhalb
+des Image-Dateisystems. Alle Mounts und das eigene Loopgerät geordnet gelöst. Korrektur:
+temporäre Sicherung auf demselben Image-Dateisystem, danach unveränderte Rückkehr.
+
+Lauf 50823698342 (`e3559ca`, PR-Mergequellen): Client einschließlich 61 damaliger
+Pythonfälle erfolgreich. Vollständiges 6-GiB-Image gebaut; APT-Laufzeitpakete,
+systemd-Einheiten im Zielsystem, App-Version, Binärhash, auflösbare Bibliotheken,
+fünf GStreamer-Plugins und ext4-Konsistenz bestanden. Anschließendes `sha256sum --check`
+brach wegen einer fälschlich aufgenommenen Eigenprüfsumme von `SHA256SUMS` ab;
+Image und übrige Dateien stimmten. Keine Veröffentlichung. Gemeinsamer Schreiber
+für Bootstrap und Client sowie externer Prüfsummen-/Manipulationsfall ergänzen die Korrektur.
+
+Release-API vorab mit kleinem temporärem Draft-Asset geprüft: Größe und von GitHub
+gelieferter SHA256-Digest stimmten. Tag-Abfrage findet Drafts tatsächlich nicht;
+Fallback über Release-Liste ist implementiert und getestet. Entwurf 491352478
+im selben Versuch gelöscht; kein Probe-Tag und kein veröffentlichtes Probe-Release.
+
+Direkte schreibgeschützte Prüfung der festen OS-Basis: offizieller gesperrter
+`pi`-Platzhalter UID 1000 mit `nologin`, ausschließlich drei Shell-Skelettdateien und
+keine persönliche Konfiguration. Dieser verifizierte Platzhalter darf im Image bleiben;
+ein personalisierter Benutzer oder zusätzliche Heimdaten führen zum Abbruch. Erststart
+verlangt nach Imager-Einrichtung eine normale Shell. `cloud-final.service` ist nach
+`multi-user.target` geordnet; JellyBox-Setup daher über einen Boot-Timer statt als
+abhängiger Dienst vor diesem Target einplanen. Damit kein zyklisches Warten auf Cloud-Init.

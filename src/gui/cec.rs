@@ -66,13 +66,85 @@ fn matches_connector(text: &str, connector: u32) -> bool {
         .rsplit_once("connector ")
         .and_then(|(_, id)| id.parse::<u32>().ok())
         == Some(connector)
-        && !matches!(field(text, "Physical Address"), "" | "f.f.f.f")
+        && source_address(text).is_some()
+}
+fn source_address(text: &str) -> Option<&str> {
+    let address = field(text, "Physical Address");
+    let parts: Vec<_> = address.split('.').collect();
+    if parts.len() != 4
+        || parts
+            .iter()
+            .any(|part| part.len() != 1 || !part.bytes().all(|v| v.is_ascii_hexdigit()))
+        || parts[0] == "0"
+        || address.eq_ignore_ascii_case("f.f.f.f")
+    {
+        return None;
+    }
+    let mut zero = false;
+    for part in parts {
+        if part == "0" {
+            zero = true;
+        } else if zero {
+            return None;
+        }
+    }
+    Some(address)
+}
+fn tv_is_on(text: &str) -> bool {
+    text.contains("Received from TV (0)") && field(text, "pwr-state") == "on (0x00)"
+}
+fn announce_source(path: &Path, info: &str, cancel: &AtomicBool) -> Result<(), String> {
+    let address = source_address(info).ok_or("Keine gültige eigene CEC-Quelladresse")?;
+    let power = control(
+        path,
+        &[
+            "--to",
+            "0",
+            "--timeout",
+            "800",
+            "--give-device-power-status",
+        ],
+        cancel,
+    )?;
+    if !tv_is_on(&power) {
+        return Err("Keine frische TV-On-Antwort; Quelle bleibt unverändert".into());
+    }
+    let observed = Instant::now();
+    let current = control(path, &[], cancel)?;
+    if source_address(&current) != Some(address)
+        || field(&current, "DRM Connector Info") != field(info, "DRM Connector Info")
+        || field(&current, "Logical Address Mask") != field(info, "Logical Address Mask")
+        || field(&current, "OSD Name") != "'JellyBox'"
+        || observed.elapsed() > Duration::from_secs(2)
+    {
+        return Err(
+            "CEC-Zuordnung geändert oder TV-Antwort zu alt; Quelle bleibt unverändert".into(),
+        );
+    }
+    control(
+        path,
+        &[
+            "--to",
+            "15",
+            "--active-source",
+            &format!("phys-addr={address}"),
+        ],
+        cancel,
+    )?;
+    eprintln!("JELLYBOX_CEC source_announcement=requested physical={address}");
+    Ok(())
 }
 struct Input {
     device: Device,
     keys: Keys,
+    source_requested: bool,
+    key_seen: bool,
 }
-fn connect(connector: u32, cancel: &AtomicBool) -> Result<Input, String> {
+fn connect(
+    connector: u32,
+    cancel: &AtomicBool,
+    source_attempted: &AtomicBool,
+) -> Result<Input, String> {
     for n in 0..8 {
         let path = PathBuf::from(format!("/dev/cec{n}"));
         if !path.exists() {
@@ -113,6 +185,19 @@ fn connect(connector: u32, cancel: &AtomicBool) -> Result<Input, String> {
         let (input_path, mut device) = devices.remove(0);
         device.set_nonblocking(true).map_err(|e| e.to_string())?;
         device.grab().map_err(|e| e.to_string())?;
+        // One attempt per application activation or explicit user request, never
+        // periodically reclaim the source after the user switches TV inputs.
+        let source_requested = if !source_attempted.swap(true, Ordering::Relaxed) {
+            match announce_source(&path, &info, cancel) {
+                Ok(()) => true,
+                Err(error) => {
+                    eprintln!("JELLYBOX_CEC source_announcement=skipped reason={error}");
+                    false
+                }
+            }
+        } else {
+            false
+        };
         eprintln!(
             "JELLYBOX_CEC ready=true adapter={} input={} physical={} logical={}",
             path.display(),
@@ -123,6 +208,8 @@ fn connect(connector: u32, cancel: &AtomicBool) -> Result<Input, String> {
         return Ok(Input {
             device,
             keys: Keys::default(),
+            source_requested,
+            key_seen: false,
         });
     }
     Err("Kein CEC-Adapter am aktiven Bildschirm".into())
@@ -136,6 +223,7 @@ pub struct Cec {
     cancel: Arc<AtomicBool>,
     retry: Instant,
     status: Option<&'static str>,
+    source_attempted: Arc<AtomicBool>,
 }
 impl Cec {
     pub fn new(connector: u32) -> Self {
@@ -146,7 +234,17 @@ impl Cec {
             cancel: Arc::new(AtomicBool::new(false)),
             retry: Instant::now(),
             status: Some("TV-Fernbedienung wird verbunden. USB-Tastatur bleibt verfügbar."),
+            source_attempted: Arc::new(AtomicBool::new(false)),
         }
+    }
+    pub fn reconnect(&mut self) {
+        if self.worker.is_some() {
+            return;
+        }
+        self.input = None;
+        self.source_attempted.store(false, Ordering::Relaxed);
+        self.retry = Instant::now();
+        self.status = Some("TV-Fernbedienung wird neu verbunden. USB-Tastatur bleibt verfügbar.");
     }
     pub fn status_change(&mut self) -> Option<&'static str> {
         self.status.take()
@@ -168,8 +266,12 @@ impl Cec {
                 let _ = worker.join();
                 match result {
                     Ok(input) => {
+                        self.status = Some(if input.source_requested {
+                            "CEC-Quellenanmeldung gesendet. TV-Fernbedienung bitte prüfen."
+                        } else {
+                            "CEC-Eingabegerät bereit. Bei Bedarf in Einstellungen die TV-Fernbedienung verbinden."
+                        });
                         self.input = Some(input);
-                        self.status=Some("TV-Fernbedienung: Pfeile / OK / Zurück. USB-Tastatur bleibt verfügbar.");
                     }
                     Err(error) => {
                         eprintln!("JELLYBOX_CEC unavailable: {error}");
@@ -184,9 +286,10 @@ impl Cec {
             let (sender, receiver) = mpsc::channel();
             let cancel = self.cancel.clone();
             let connector = self.connector;
+            let source_attempted = self.source_attempted.clone();
             self.worker = Some((
                 thread::spawn(move || {
-                    let _ = sender.send(connect(connector, &cancel));
+                    let _ = sender.send(connect(connector, &cancel, &source_attempted));
                 }),
                 receiver,
             ));
@@ -194,7 +297,7 @@ impl Cec {
         let Some(input) = &mut self.input else {
             return vec![];
         };
-        let result = match input.device.fetch_events() {
+        let result: Result<Vec<Action>, io::Error> = match input.device.fetch_events() {
             Ok(events) => Ok(events
                 .filter(|event| event.event_type() == EventType::KEY)
                 .filter_map(|event| {
@@ -213,7 +316,16 @@ impl Cec {
             Err(error) => Err(error),
         };
         match result {
-            Ok(actions) => actions,
+            Ok(actions) => {
+                if !actions.is_empty() && !input.key_seen {
+                    input.key_seen = true;
+                    self.status = Some(
+                        "TV-Fernbedienung: Tastenempfang bestätigt. USB-Tastatur bleibt verfügbar.",
+                    );
+                    eprintln!("JELLYBOX_CEC key_received=true");
+                }
+                actions
+            }
             Err(error) => {
                 eprintln!("JELLYBOX_CEC disconnected: {error}");
                 self.input = None;
@@ -242,5 +354,34 @@ mod tests {
         assert!(!matches_connector(text, 44));
         assert!(!matches_connector(&text.replace("1.0.0.0", "f.f.f.f"), 35));
         assert!(!matches_connector("", 35));
+    }
+    #[test]
+    fn source_address_and_fresh_tv_on_reply_are_required() {
+        for address in [
+            "", "0.0.0.0", "f.f.f.f", "1.0.2.0", "1.0.0", "1.0.0.00", "1.0.0.g",
+        ] {
+            assert!(source_address(&format!("Physical Address: {address}")).is_none());
+        }
+        for address in ["1.0.0.0", "2.3.0.0", "a.b.c.d"] {
+            assert_eq!(
+                source_address(&format!("Physical Address: {address}")),
+                Some(address)
+            );
+        }
+        let reply = "Received from TV (0):\nREPORT_POWER_STATUS (0x90):\npwr-state: on (0x00)";
+        assert!(tv_is_on(reply));
+        for state in ["standby (0x01)", "to-on (0x02)", "to-standby (0x03)"] {
+            assert!(!tv_is_on(&reply.replace("on (0x00)", state)));
+        }
+        assert!(!tv_is_on("pwr-state: on (0x00)"));
+        assert!(!tv_is_on("Transmit failed: NACK"));
+    }
+    #[test]
+    fn explicit_reconnect_resets_the_one_shot_gate_without_starting_hardware() {
+        let mut cec = Cec::new(35);
+        cec.source_attempted.store(true, Ordering::Relaxed);
+        cec.reconnect();
+        assert!(!cec.source_attempted.load(Ordering::Relaxed));
+        assert!(cec.worker.is_none() && cec.input.is_none());
     }
 }

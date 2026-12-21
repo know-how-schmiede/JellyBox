@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $directory = (Resolve-Path -LiteralPath $ImageDirectory).Path
 $info = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $directory 'build-info.json') | ConvertFrom-Json
-if ($info.kind -ne 'bootstrap-only' -or $info.base.init_format -ne 'cloudinit-rpi') {
+if ($info.kind -notin @('bootstrap-only', 'jellybox-client') -or $info.base.init_format -ne 'cloudinit-rpi') {
     throw 'Unsupported image metadata.'
 }
 if ([IO.Path]::GetFileName($info.image) -ne $info.image -or $info.image -notmatch '^jellybox-[0-9a-z.-]+\.img\.xz$') {
@@ -17,10 +17,16 @@ if ((Get-Item -LiteralPath $image).Length -ne $info.download_size -or
     (Get-FileHash -Algorithm SHA256 -LiteralPath $image).Hash.ToLowerInvariant() -ne $info.download_sha256) {
     throw 'Image size or checksum does not match build-info.json.'
 }
+$label = 'Grundsystem-Test'
+$description = 'Raspberry Pi OS Lite; keine JellyBox-App, noch keine Hardwareabnahme'
+if ($info.kind -eq 'jellybox-client') {
+    $label = 'SD-Image-Test mit JellyBox'
+    $description = 'Raspberry Pi OS Lite mit JellyBox und Autostart; erster Start am zweiten Pi noch zu pruefen'
+}
 $manifest = @{
     os_list = @(@{
-        name = "JellyBox $($info.project_version) - Grundsystem-Test (ARM64)"
-        description = 'Raspberry Pi OS Lite; keine JellyBox-App, noch keine Hardwareabnahme'
+        name = "JellyBox $($info.project_version) - $label (ARM64)"
+        description = $description
         url = ([Uri]$image).AbsoluteUri
         release_date = $info.base.release_date
         image_download_size = $info.download_size

@@ -2,6 +2,118 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:github-client-image version=0.1.18 -->
+## 2026-12-21T15:04:19+01:00 · Version 0.1.18 · Vollstaendiges SD-Image und GitHub-Release-Build
+
+- **Änderung:** Vollstaendiges SD-Image und GitHub-Release-Build
+- **Quellstand:** Basis 327e7ca; regulaerer PR 3 mit Image-Commits 6e683b6 bis e3559ca und Korrekturen im selben offenen Paket
+- **Prüfungen:** 62 Linux-Pythonpruefungen und native Pi-Pruefungen bestanden. GitHub-ARM64-Client mehrfach erfolgreich; vollstaendiges Image mit Rootfs/App/Bibliotheken/Plugins geprueft. EXDEV-DNS-Sicherung korrigiert; Eigenpruefsumme aus SHA256SUMS entfernt und externen Regressionstest ergaenzt. Release-API-Draft-Upload samt Digest erfolgreich
+- **Übertragung/Installation:** Aktiver Pi weiterhin unveraenderte 0.1.17. Probe-Draft wieder entfernt, keine Probe-Tags. Noch kein Client-Release und keine Speicherkarte beschrieben
+- **Offene Nachtests:** Korrigierter GitHub-Gesamtlauf, Main-Merge, Release/Download/Wiederholung und erster Start auf zweitem Pi
+
+<!-- /jellybox-change:github-client-image -->
+
+<!-- jellybox-change:cec-tv-routing version=0.1.17 -->
+## 2026-12-21T14:24:06+01:00 · Version 0.1.17 · CEC-Fernbedienung am aktiven TV-Anschluss anbinden
+
+- **Änderung:** CEC-Fernbedienung am aktiven TV-Anschluss anbinden
+- **Quellstand:** Basis 575565f plus Arbeitsbaum; Code 985d4b6df6c3, Binärhash 4419f8a5d95b
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI; 36 Core-/ 80 reguläre GUI-Rusttests bestanden. Neue Prüfungen für gültige eigene Adressen, frische TV-On-Antworten, explizite Neuverbindung und getrennte CEC-/Ausschaltaktion. 36 Softwarebilder bei 1080p/720p einschließlich fokussierter CEC-Einstellung geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Test: automatische Quellenanmeldung beim Start und exakt eine weitere nach Menüaktion; nach zwölf Sekunden keine weitere Quellenmeldung. Sitzung und Anzeigeeinstellungen unverändert. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.345 s, Peak-RSS 127776 KiB, maximal 52.582 °C, throttled=0x0.
+- **Übertragung/Installation:** Aktiviert auf bestätigtem Entwicklungs-Pi am TV: Version 0.1.17, Code 985d4b6df6c3, Binärhash 4419f8a5d95b. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart, Netzwerkzeile und automatische CEC-Quellenanmeldung nachgewiesen. Vorherigen Stand 0.1.16 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Kein OS-/Paket-/SSH-/Netzwerkeingriff, Reboot oder Shutdown und keine Veröffentlichung.
+- **Offene Nachtests:** Nutzer bestätigt grundlegende Fernsteuerung nach einmaliger Quellenanmeldung bereits am Ausgangsstand 0.1.16; diese Tastenzuordnung bleibt erhalten. Neue App-Anmeldung und Menü-Neuverbindung des 0.1.17-Artefakts maschinell am TV geprüft, keine neue physische Detail-Tastenserie oder OS-Neustartabnahme behauptet. Vollständige CEC01–CEC07/P2-, TV-Wake-/Standby-, Quellenwechsel-/Hotplug- und A/V-Nachtests bleiben getrennt offen; weitere Bedienverbesserungen auf Nutzerwunsch später.
+
+<!-- /jellybox-change:cec-tv-routing -->
+
+## 2026-12-21 · Version 0.1.16 · GUI einschließlich Neustart vom Nutzer bestätigt
+
+Der Nutzer bestätigt die neuen Bibliotheksansichten und Einstellungen als funktionierend, auch nach Neustart. Bezug: Commit `575565f`, aktivierter Code `fc638407c318`, Binärhash `a7625bc55769`. Der anschließende WLAN-Zugriff bestätigt dieselbe aktive Version mit vier Bibliotheken und NRestarts=0 im aktuellen Boot. Damit ist die beauftragte GUI-Sicht-/Funktionsprüfung einschließlich Neustart positiv bestätigt; keine Übertragung auf CEC oder vollständige H4/H5/H7-/A/V-Abnahmen. Neuer Auftrag: TV-Fernbedienung an direkt angeschlossenem HDMI 1 bei aktiviertem CEC anbinden.
+
+<!-- jellybox-change:library-views-settings version=0.1.16 -->
+## 2026-12-21T13:25:58+01:00 · Version 0.1.16 · Wählbare Bibliotheksansichten, Seitengrößen und eigene Hilfe
+
+- **Änderung:** Wählbare Bibliotheksansichten, Seitengrößen und eigene Hilfe
+- **Quellstand:** Basis 8f1b9f1 plus Arbeitsbaum; Code fc638407c318, Binärhash a7625bc55769
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 77 reguläre GUI-Rusttests bestanden. Zusätzlicher Software-Render mit 34 Ansichten bei 1080p/720p, lange/fehlende Titelbilder, 2/4/10 Spalten und 200 synthetische Titel geprüft. 48 Pythonprüfungen, davon drei vorhandene Image-Tests mangels mtools/xz übersprungen. Testprofil Projektcrate opt-level=0; ausgelieferte App regulär release opt-level=1. Echter KMS-Menüpfad: alle Ansichten, Seitengrößen 25/50/100/200, Hilfe/Verwerfen, Seitenwechsel, Detailrückkehr und gespeicherte Auswahl nach App-Neustart bestanden. Vorhandener Server: erste Bibliothek 2596 Titel, echte Bilder geladen. Bildcache maximal 33 Bilder / 10141836 Bytes, Menü-Peak-RSS 92136 KiB. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops; 81.411 s, Peak-RSS 128192 KiB, throttled=0x0.
+- **Übertragung/Installation:** Aktiviert auf bestätigtem Entwicklungs-Pi: Version 0.1.16, Code fc638407c318, Binärhash a7625bc55769. Tatsächliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprüft. Vorherigen Stand 0.1.15 unverändert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unverändert geprüft. Keine OS-/Paket-/SSH-/Netzwerkänderung, kein Reboot oder Shutdown, keine Veröffentlichung.
+- **Offene Nachtests:** Nutzersichtprüfung der neuen Ansichten auf Monitor/TV offen. Künstliche Eingabe und Softwarebilder ersetzen keine physische USB-/TV-/CEC-Abnahme; CEC zurückgestellt. Keine neue hörbare Ton- oder OS-Neustartabnahme; bestehende H4/H5/H7-/A/V-Nachtests bleiben offen. Nutzer bestätigt die zuvor auffälligen Videos für 0.1.15 als nun richtig dargestellt.
+
+<!-- /jellybox-change:library-views-settings -->
+
+## 2026-12-21 · Version 0.1.15 · Nutzerrückmeldung zum Videoformat
+
+Der Nutzer berichtet, dass die bei früheren Tests auffälligen Videos nun richtig dargestellt erscheinen. Bezug: installierter Stand, Code `4332e169b34c`, Binärhash `345cb5e7d3f9`, Basiscommit `8f1b9f1`. Damit liegt eine positive Sichtprüfung dieser Videos vor; keine vollständige Format-, A/V-, TV- oder CEC-Abnahme. Kein neuer Build oder Gerätewechsel für diese Rückmeldung.
+
+<!-- jellybox-change:video-pixel-aspect version=0.1.15 -->
+## 2026-12-21T12:04:31+01:00 · Version 0.1.15 · Seitenverhältnis anamorpher Videos nach Hardwaredecodierung erhalten
+
+- **Änderung:** Seitenverhältnis anamorpher Videos nach Hardwaredecodierung erhalten
+- **Quellstand:** Basis 1d5fe1a plus Arbeitsbaum; Code 4332e169b34c, Binaerhash 345cb5e7d3f9
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 68 regulaere GUI-Rusttests, zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild bestanden. Vier Metadaten-Regressionspruefungen einschliesslich geteilter Pixelmemory und erhaltener Crop-Angaben. Fuenf vollstaendige synthetische Hardwareclips mit richtigen DRM-Quell-/Zielrechtecken und je 100 Bildern ohne Drops. Bestehende HTTP-MP4-/HTTP-TS-Pruefung mit Pause und Wiederaufnahme bestanden; Serverpositionen unveraendert. Drei bestehende lokale Videos 450/764/991 Bilder ohne Drops, 80.627 s, Peak-RSS 81812 KiB, throttled=0x0. Python-Pruefungen bestanden; drei Image-Tests mangels mtools/xz uebersprungen. Testprofil Projektcrate opt-level=0, ausgelieferter und am KMS gepruefter Releasebuild opt-level=1.
+- **Übertragung/Installation:** Aktiviert auf bestaetigtem Entwicklungs-Pi: Version 0.1.15, Code 4332e169b34c, Binaerhash 345cb5e7d3f9. Tatsaechliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprueft. Vorherigen Stand 0.1.14 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unveraendert geprueft. Keine OS-/Paket-/SSH-/Netzwerkaenderung, kein Reboot oder Shutdown, keine Veroeffentlichung.
+- **Offene Nachtests:** Sichtpruefung der betroffenen Nutzervideos offen. Fehlerhafte Quelldaten, reine Rotationsmetadaten und TV-Zoom nicht durch diesen Fix abgedeckt. CEC bleibt zurueckgestellt; bestehende H4/H5/H7-, A-V-, GUI-Gesamt- und Neustartabnahmen unveraendert offen. Vorversuche und Build-Metadatenbereitstellung im Pruefplan Abschnitt 37 dokumentiert.
+
+<!-- /jellybox-change:video-pixel-aspect -->
+
+<!-- jellybox-change:gui-navigation-help version=0.1.14 -->
+## 2026-12-21T11:32:25+01:00 · Version 0.1.14 · Einheitliche Bedien-, Lade- und Fehlerhinweise
+
+- **Änderung:** Einheitliche Bedien-, Lade- und Fehlerhinweise
+- **Quellstand:** Basis 0b423e6 plus Arbeitsbaum; Code db5afb94de93, Binaerhash ad740905f2f9
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI, 36 M0-/ 64 regulaere GUI-Rusttests, zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild bestanden. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferte App mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden; drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder und echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen bestanden. Profilzuordnung der nicht aktivierten Zwischenkandidaten 0.1.10–0.1.13 und des ersten 0.1.14-Artefakts bei finaler Hashkontrolle berichtigt; urspruengliche Metadaten nennen dort faelschlich opt-level=1, tatsaechlich opt-level=0. Ergaenzende PROFILE_CORRECTION.json erhalten die Originale. Details im Pruefplan Abschnitt 36. Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops, 80.361 s/Exit 0; Peak-RSS 82012 KiB, maximal 54.530 Grad C, throttled=0x0. Neun bekannte V4L2-Warnungen; Monitor-Bildtest ohne hoerbare Tonabnahme.
+- **Übertragung/Installation:** Aktiviert: /home/rene/jellybox/releases/0.1.14-gui-db5afb94de93-release, Code db5afb94de93, Binaerhash ad740905f2f9. Tatsaechliche Prozessdatei und Hash, enabled/active, NRestarts=0, direkter Bibliotheksstart und Netzwerkzeile nachgewiesen. Vorherigen Stand 0.1.9 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Power-off-Rechte fuer den Dienst bestaetigt, Ignore-inhibit bleibt gesperrt. Keine OS-/Paket-/SSH-/Berechtigungsaenderung, kein Shutdown, Push, Tag oder Release.
+- **Offene Nachtests:** Nutzersichtpruefung aller fuenf GUI-Punkte offen. Kein neuer OS-Reboot- oder hoerbarer Tonnachweis. Software-Render und kuenstliche Eingabe ersetzen keine vollstaendige physische USB-/TV-/CEC-Abnahme; CEC ausdruecklich zurueckgestellt. Bestehende M3-/A-V-/H5-Nachtests unveraendert offen.
+
+<!-- /jellybox-change:gui-navigation-help -->
+
+<!-- jellybox-change:gui-title-details version=0.1.13 -->
+## 2026-12-21T11:17:14+01:00 · Version 0.1.13 · Strukturierte Detailansicht mit hervorgehobener Wiedergabe
+
+- **Änderung:** Strukturierte Detailansicht mit hervorgehobener Wiedergabe
+- **Quellstand:** Basis 95a6eb0 plus Arbeitsbaum; Code 6c1381a9c5e1, Binaerhash c79f5092b514
+- **Prüfungen:** Pi nativ: alle Rust-Quellen formatgeprueft, Clippy und Tests ohne/mit GUI bestanden (36 M0-/ 63 regulaere GUI-Rusttests), zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferter Kandidat mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden, drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder geprueft. Echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen und privater vorhandener Sitzung bestanden; vorherigen Dienst danach wiederhergestellt
+- **Übertragung/Installation:** Kandidat 0.1.13 getrennt vorbereitet, Code 6c1381a9c5e1, Binaerhash c79f5092b514. Nicht aktiviert; aktiver Pi-Stand bleibt 0.1.9 bis zum Abschluss der fuenf Punkte. Kein OS-/Paket-/SSH-/Berechtigungseingriff, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung des Gesamtstands nach 0.1.14 offen. Software-Render und kuenstliche Eingabe sind keine vollstaendige physische USB-/TV-/CEC-Abnahme. CEC ausdruecklich zurueckgestellt; bestehende M3-/A-V-/H5-Nachtests bleiben offen
+
+<!-- /jellybox-change:gui-title-details -->
+
+<!-- jellybox-change:gui-library-list version=0.1.12 -->
+## 2026-12-21T11:10:35+01:00 · Version 0.1.12 · Übersichtlichere Titelliste
+
+- **Änderung:** Übersichtlichere Titelliste
+- **Quellstand:** Basis 5bebf39 plus Arbeitsbaum; Code f6d4d2190439, Binaerhash 432939975080
+- **Prüfungen:** Pi nativ: alle Rust-Quellen formatgeprueft, Clippy und Tests ohne/mit GUI bestanden (36 M0-/ 62 regulaere GUI-Rusttests), zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferter Kandidat mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden, drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder geprueft. Echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen und privater vorhandener Sitzung bestanden; vorherigen Dienst danach wiederhergestellt
+- **Übertragung/Installation:** Kandidat 0.1.12 getrennt vorbereitet, Code f6d4d2190439, Binaerhash 432939975080. Nicht aktiviert; aktiver Pi-Stand bleibt 0.1.9 bis zum Abschluss der fuenf Punkte. Kein OS-/Paket-/SSH-/Berechtigungseingriff, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung des Gesamtstands nach 0.1.14 offen. Software-Render und kuenstliche Eingabe sind keine vollstaendige physische USB-/TV-/CEC-Abnahme. CEC ausdruecklich zurueckgestellt; bestehende M3-/A-V-/H5-Nachtests bleiben offen
+
+<!-- /jellybox-change:gui-library-list -->
+
+<!-- jellybox-change:gui-header-navigation version=0.1.11 -->
+## 2026-12-21T10:58:08+01:00 · Version 0.1.11 · Einheitliche Kopfzeile und Navigationspfad
+
+- **Änderung:** Einheitliche Kopfzeile und Navigationspfad
+- **Quellstand:** Basis 7821e44 plus Arbeitsbaum; Code 80da2de81e9e, Binaerhash 85d0e96ce9b5
+- **Prüfungen:** Pi nativ: alle Rust-Quellen formatgeprueft, Clippy und Tests ohne/mit GUI bestanden (36 M0-/ 61 regulaere GUI-Rusttests), zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferter Kandidat mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden, drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder geprueft. Echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen und privater vorhandener Sitzung bestanden; vorherigen Dienst danach wiederhergestellt
+- **Übertragung/Installation:** Kandidat 0.1.11 getrennt vorbereitet, Code 80da2de81e9e, Binaerhash 85d0e96ce9b5. Nicht aktiviert; aktiver Pi-Stand bleibt 0.1.9 bis zum Abschluss der fuenf Punkte. Kein OS-/Paket-/SSH-/Berechtigungseingriff, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung des Gesamtstands nach 0.1.14 offen. Software-Render und kuenstliche Eingabe sind keine vollstaendige physische USB-/TV-/CEC-Abnahme. CEC ausdruecklich zurueckgestellt; bestehende M3-/A-V-/H5-Nachtests bleiben offen
+
+<!-- /jellybox-change:gui-header-navigation -->
+
+## 2026-12-21T10:56:25+01:00 · Prüfstand 0.1.10 · Vereinbarter lokaler Wechsel auf dev ausgeführt
+
+- **Git-Ablauf:** Erster GUI-Punkt separat als `2418587` committet; mit origin abgeglichen. Branch `feature/raspi-image` in `dev` umbenannt, Main-Stand an origin/main angeglichen und per regulärem Merge mit erhaltener Historie integriert. Merge `7821e44`, anschließend Rückkehr auf `dev` und Fast-forward an den integrierten Stand. Geerbte alte Upstream-Zuordnung entfernt.
+- **Grenzen:** Kein Reset, Force-Push, Löschen fremder Änderungen, Remote-Push, Tag oder Release. Auf `dev` folgen die vier weiteren separat beauftragten GUI-Commits. Aktive Pi-Installation weiterhin unverändert 0.1.9; Kandidat 0.1.10 separat geprüft.
+
+<!-- jellybox-change:gui-library-start version=0.1.10 -->
+## 2026-12-21T10:47:10+01:00 · Version 0.1.10 · Direkt nach der Anmeldung in die Bibliotheken
+
+- **Änderung:** Direkt nach der Anmeldung in die Bibliotheken
+- **Quellstand:** Basis 6d1726e plus Arbeitsbaum; Code 05723ee34113, Binaerhash 21080c80caac
+- **Prüfungen:** Pi nativ: alle Rust-Quellen formatgeprueft, Clippy und Tests ohne/mit GUI bestanden (36 M0-/ 60 regulaere GUI-Rusttests), zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild. GUI-Tests im Release-Cfg mit Projektcrate opt-level=0; ausgelieferter Kandidat mit unveraenderter Releaseoptimierung opt-level=1. Python-Pruefungen bestanden, drei bestehende Image-Tests mangels mtools/xz uebersprungen. Software-Renderbilder geprueft. Echter KMS-Menuepfad mit kuenstlichen evdev-Ereignissen und privater vorhandener Sitzung bestanden; vorherigen Dienst danach wiederhergestellt
+- **Übertragung/Installation:** Kandidat 0.1.10 getrennt vorbereitet, Code 05723ee34113, Binaerhash 21080c80caac. Nicht aktiviert; aktiver Pi-Stand bleibt 0.1.9 bis zum Abschluss der fuenf Punkte. Kein OS-/Paket-/SSH-/Berechtigungseingriff, keine Veroeffentlichung
+- **Offene Nachtests:** Nutzersichtpruefung des Gesamtstands nach 0.1.14 offen. Software-Render und kuenstliche Eingabe sind keine vollstaendige physische USB-/TV-/CEC-Abnahme. CEC ausdruecklich zurueckgestellt; bestehende M3-/A-V-/H5-Nachtests bleiben offen
+
+<!-- /jellybox-change:gui-library-start -->
+
 ## 2026-12-21T10:32:46+01:00 · Prüfstand 0.1.9 · Nutzer bestätigt Ausschalten und IP-Anzeige
 
 - **Nutzerabnahme:** Ausschalten funktioniert, Systemberechtigung eingetragen, IP-Adressen-Anzeige funktioniert. Bestätigung dem zuvor aktivierten Kandidaten mit Code `4314c896545e` und Binärhash `8ccf728a8690` zugeordnet; kein neuer App-Code oder Build.

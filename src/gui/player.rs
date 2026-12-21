@@ -2,11 +2,12 @@
 use crate::player_controls::seek_target;
 use gst::prelude::*;
 use gstreamer as gst;
+use gstreamer_video::VideoCropMeta;
 use std::{
     path::Path,
     sync::{
         atomic::{AtomicU64, Ordering},
-        Arc,
+        Arc, Mutex,
     },
 };
 
@@ -45,6 +46,104 @@ fn element(name: &str) -> Result<gst::Element, String> {
     gst::ElementFactory::make(name)
         .build()
         .map_err(|e| e.to_string())
+}
+
+fn pixel_aspect(caps: &gst::CapsRef) -> Option<gst::Fraction> {
+    caps.structure(0)?
+        .get::<gst::Fraction>("pixel-aspect-ratio")
+        .ok()
+        .filter(|ratio| ratio.numer() > 0 && ratio.denom() > 0)
+}
+
+fn corrected_pixel_aspect(caps: &gst::CapsRef, source: Option<gst::Fraction>) -> Option<gst::Caps> {
+    let source = source?;
+    if pixel_aspect(caps) == Some(source) {
+        return None;
+    }
+    let mut corrected = caps.to_owned();
+    corrected
+        .make_mut()
+        .structure_mut(0)?
+        .set("pixel-aspect-ratio", source);
+    Some(corrected)
+}
+
+fn frame_size(caps: &gst::CapsRef) -> Option<(u32, u32)> {
+    let structure = caps.structure(0)?;
+    let width = structure.get::<i32>("width").ok()?;
+    let height = structure.get::<i32>("height").ok()?;
+    (width > 0 && height > 0).then_some((width as u32, height as u32))
+}
+
+fn preserve_crop(buffer: &mut gst::Buffer, size: Option<(u32, u32)>) {
+    if buffer.meta::<VideoCropMeta>().is_some() {
+        return;
+    }
+    if let Some((width, height)) = size {
+        // kmssink 1.26 otherwise uses DAR-adjusted dimensions as source pixels.
+        // Retain the pool buffer if writable metadata requires a shallow copy.
+        let parent = buffer.get_mut().is_none().then(|| buffer.clone());
+        let frame = buffer.make_mut();
+        if let Some(parent) = parent {
+            gst::ParentBufferMeta::add(frame, &parent);
+        }
+        VideoCropMeta::add(frame, (0, 0, width, height));
+    }
+}
+
+// Some V4L2 drivers replace the stream's sample aspect ratio with 1:1.
+// Repair metadata only; keep pixel memory, existing crops and DMABuf features.
+fn preserve_pixel_aspect(parser: &gst::Element, decoder: &gst::Element) -> Result<(), String> {
+    let source = Arc::new(Mutex::new(None));
+    let parsed = source.clone();
+    parser
+        .static_pad("src")
+        .ok_or("H.264-Parser ohne Ausgang")?
+        .add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, move |_, info| {
+            if let Some(gst::PadProbeData::Event(event)) = &info.data {
+                if let gst::EventView::Caps(event) = event.view() {
+                    if let Ok(mut ratio) = parsed.lock() {
+                        *ratio = pixel_aspect(event.caps());
+                    }
+                }
+            }
+            gst::PadProbeReturn::Ok
+        });
+    let dimensions = Mutex::new(None);
+    decoder
+        .static_pad("src")
+        .ok_or("Videodecoder ohne Ausgang")?
+        .add_probe(
+            gst::PadProbeType::EVENT_DOWNSTREAM | gst::PadProbeType::BUFFER,
+            move |_, info| {
+                if let Some(gst::PadProbeData::Event(event)) = &info.data {
+                    if let gst::EventView::Caps(caps_event) = event.view() {
+                        if let Ok(mut size) = dimensions.lock() {
+                            *size = frame_size(caps_event.caps());
+                        }
+                        let ratio = source.lock().ok().and_then(|ratio| *ratio);
+                        if let Some(caps) = corrected_pixel_aspect(caps_event.caps(), ratio) {
+                            let ratio = pixel_aspect(&caps).expect("corrected aspect ratio");
+                            let replacement = gst::event::Caps::builder(&caps)
+                                .seqnum(event.seqnum())
+                                .build();
+                            info.data = Some(gst::PadProbeData::Event(replacement));
+                            eprintln!(
+                                "JELLYBOX_VIDEO_ASPECT restored=true pixel_aspect={}/{}",
+                                ratio.numer(),
+                                ratio.denom()
+                            );
+                        }
+                    }
+                }
+                if let Some(gst::PadProbeData::Buffer(buffer)) = &mut info.data {
+                    let size = dimensions.lock().ok().and_then(|size| *size);
+                    preserve_crop(buffer, size);
+                }
+                gst::PadProbeReturn::Ok
+            },
+        );
+    Ok(())
 }
 impl Player {
     pub fn start(
@@ -125,6 +224,7 @@ impl Player {
         };
         let parser = element("h264parse")?;
         let decoder = element("v4l2h264dec")?;
+        preserve_pixel_aspect(&parser, &decoder)?;
         let kms = if headless {
             gst::ElementFactory::make("fakesink")
                 .property("sync", true)
@@ -402,6 +502,80 @@ impl Drop for Player {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn anamorphic_aspect_is_restored_without_changing_dmabuf_caps() {
+        gst::init().unwrap();
+        let decoded = gst::Caps::builder("video/x-raw")
+            .features(["memory:DMABuf"])
+            .field("format", "DMA_DRM")
+            .field("drm-format", "YU12")
+            .field("width", 720_i32)
+            .field("height", 576_i32)
+            .field("pixel-aspect-ratio", gst::Fraction::new(1, 1))
+            .build();
+        for (num, den) in [(16, 15), (64, 45)] {
+            let source = gst::Fraction::new(num, den);
+            let repaired = corrected_pixel_aspect(&decoded, Some(source)).unwrap();
+            assert_eq!(pixel_aspect(&repaired), Some(source));
+            assert_eq!(
+                repaired.features(0).unwrap().to_string(),
+                decoded.features(0).unwrap().to_string()
+            );
+            let info = repaired.structure(0).unwrap();
+            assert_eq!(info.get::<i32>("width").unwrap(), 720);
+            assert_eq!(info.get::<i32>("height").unwrap(), 576);
+            assert_eq!(info.get::<String>("drm-format").unwrap(), "YU12");
+            assert!(corrected_pixel_aspect(&repaired, Some(source)).is_none());
+        }
+        assert_eq!(pixel_aspect(&decoded), Some(gst::Fraction::new(1, 1)));
+    }
+    #[test]
+    fn absent_or_invalid_source_aspect_does_not_replace_decoder_metadata() {
+        gst::init().unwrap();
+        for source in [
+            gst::Caps::builder("video/x-h264").build(),
+            gst::Caps::builder("video/x-h264")
+                .field("pixel-aspect-ratio", gst::Fraction::new(0, 1))
+                .build(),
+            gst::Caps::builder("video/x-h264")
+                .field("pixel-aspect-ratio", "invalid")
+                .build(),
+        ] {
+            let decoded = gst::Caps::builder("video/x-raw")
+                .field("pixel-aspect-ratio", gst::Fraction::new(16, 15))
+                .build();
+            assert!(pixel_aspect(&source).is_none());
+            assert!(corrected_pixel_aspect(&decoded, pixel_aspect(&source)).is_none());
+        }
+    }
+    #[test]
+    fn missing_crop_is_added_without_copying_shared_pixel_memory() {
+        gst::init().unwrap();
+        let original = gst::Buffer::with_size(32 * 16).unwrap();
+        let memory = original.peek_memory(0).as_ptr();
+        let mut frame = original.clone();
+        preserve_crop(&mut frame, Some((32, 16)));
+        assert_eq!(frame.peek_memory(0).as_ptr(), memory);
+        assert!(original.meta::<VideoCropMeta>().is_none());
+        assert!(frame.meta::<gst::ParentBufferMeta>().is_some());
+        assert_eq!(
+            frame.meta::<VideoCropMeta>().unwrap().rect(),
+            (0, 0, 32, 16)
+        );
+    }
+    #[test]
+    fn existing_crop_is_not_overwritten_and_unknown_dimensions_do_not_guess() {
+        gst::init().unwrap();
+        let mut frame = gst::Buffer::new();
+        preserve_crop(&mut frame, None);
+        assert!(frame.meta::<VideoCropMeta>().is_none());
+        VideoCropMeta::add(frame.make_mut(), (8, 4, 300, 200));
+        preserve_crop(&mut frame, Some((320, 240)));
+        assert_eq!(
+            frame.meta::<VideoCropMeta>().unwrap().rect(),
+            (8, 4, 300, 200)
+        );
+    }
     #[test]
     #[ignore = "requires explicitly selected real media and the confirmed development Pi"]
     fn real_jellyfin_http_hardware_decode() {
