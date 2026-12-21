@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:video-pixel-aspect version=0.1.15 -->
+## 2026-12-21T12:04:31+01:00 · Version 0.1.15 · Seitenverhältnis anamorpher Videos nach Hardwaredecodierung erhalten
+
+- **Änderung:** Seitenverhältnis anamorpher Videos nach Hardwaredecodierung erhalten
+- **Quellstand:** Basis 1d5fe1a plus Arbeitsbaum; Code 4332e169b34c, Binaerhash 345cb5e7d3f9
+- **Prüfungen:** Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 68 regulaere GUI-Rusttests, zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild bestanden. Vier Metadaten-Regressionspruefungen einschliesslich geteilter Pixelmemory und erhaltener Crop-Angaben. Fuenf vollstaendige synthetische Hardwareclips mit richtigen DRM-Quell-/Zielrechtecken und je 100 Bildern ohne Drops. Bestehende HTTP-MP4-/HTTP-TS-Pruefung mit Pause und Wiederaufnahme bestanden; Serverpositionen unveraendert. Drei bestehende lokale Videos 450/764/991 Bilder ohne Drops, 80.627 s, Peak-RSS 81812 KiB, throttled=0x0. Python-Pruefungen bestanden; drei Image-Tests mangels mtools/xz uebersprungen. Testprofil Projektcrate opt-level=0, ausgelieferter und am KMS gepruefter Releasebuild opt-level=1.
+- **Übertragung/Installation:** Aktiviert auf bestaetigtem Entwicklungs-Pi: Version 0.1.15, Code 4332e169b34c, Binaerhash 345cb5e7d3f9. Tatsaechliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprueft. Vorherigen Stand 0.1.14 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unveraendert geprueft. Keine OS-/Paket-/SSH-/Netzwerkaenderung, kein Reboot oder Shutdown, keine Veroeffentlichung.
+- **Offene Nachtests:** Sichtpruefung der betroffenen Nutzervideos offen. Fehlerhafte Quelldaten, reine Rotationsmetadaten und TV-Zoom nicht durch diesen Fix abgedeckt. CEC bleibt zurueckgestellt; bestehende H4/H5/H7-, A-V-, GUI-Gesamt- und Neustartabnahmen unveraendert offen. Vorversuche und Build-Metadatenbereitstellung im Pruefplan Abschnitt 37 dokumentiert.
+
+<!-- /jellybox-change:video-pixel-aspect -->
+
 <!-- jellybox-change:gui-navigation-help version=0.1.14 -->
 ## 2026-12-21T11:32:25+01:00 · Version 0.1.14 · Einheitliche Bedien-, Lade- und Fehlerhinweise
 

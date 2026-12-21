@@ -115,6 +115,8 @@ Ist der Test-Pi eindeutig bestätigt und der Entwicklungszugriff eingerichtet, d
 
 ## 3. Ablauf eines Testupdates
 
+Eine getrennt bereitgestellte native Buildumgebung wird mit ihrem bestätigten `PKG_CONFIG_PATH` in der ausgeschlossenen Gerätekonfiguration erfasst. Entwicklungsmetadaten müssen zur installierten Laufzeit passen; weder Versionsprüfungen umgehen noch eine reine Bereitstellung im Benutzerverzeichnis als Systempaketinstallation dokumentieren. Der [Seitenverhältnis-Prüfnachweis](TEST_PLAN.md#37-video-seitenverhältnis) hält den tatsächlich verwendeten Aufbau fest.
+
 1. Zielidentität und Erreichbarkeit prüfen. Aktuell installierte Version, verfügbaren Speicher und Dienstzustand erfassen; Quelle, geplante Version und konkretes Ziel anzeigen.
 2. Quellstand mit Version und Git-Commit in ein getrenntes Arbeitsverzeichnis auf dem Pi übertragen. Bei noch nicht committierten Quellen zusätzlich den abweichenden Stand eindeutig erfassen; ein Commit allein bezeichnet diese Dateien nicht vollständig. Zugangsdaten, `.git`, Caches und rechnerlokale Konfiguration nicht übertragen.
 

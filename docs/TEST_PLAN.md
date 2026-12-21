@@ -628,3 +628,41 @@ Drei volle lokale Hardwarevideos 450/764/991 Bilder ohne Drops, 80.361 s/Exit 0;
 ### Nachtrag zur Zuordnung der Buildprofile
 
 Die abschließende Hashkontrolle zeigte, dass der nachgelagerte Cargo-Layouttest die Datei im Release-Buildordner durch das bereits gebaute Testprofil mit Projektcrate `opt-level=0` ersetzte. Deshalb waren die getrennten Zwischenkandidaten 0.1.10–0.1.13 und der erste 0.1.14-Kandidat trotz zuvor erfolgreichem optimiertem Build Testprofil-Artefakte. Die gegenteilige Profilzuordnung in ihren ursprünglichen BUILD-Metadaten und Timeline-Einträgen war falsch; Binärhashes, Quellstände und tatsächlich bestandene Funktionstests bleiben gültig. Diese Kandidaten wurden nicht aktiviert. Der finale 0.1.14-Releasebuild wurde nach allen Tests erneut mit regulärem `opt-level=1` erstellt, anhand seines abweichenden Hashes getrennt eingefroren und nochmals am KMS-Menü sowie mit allen drei Videos geprüft. Nur diese eindeutig zugeordnete Binärdatei ist aktiviert.
+
+## 37. Video-Seitenverhältnis
+
+Nutzerauftrag: verzogene Videos korrigieren, eigene Version 0.1.15. Ausgangsinstallation ist der aktivierte GUI-Gesamtstand 0.1.14; Nutzerabnahme des neuen Fixes und übrige TV-/CEC-/A/V-Nachtests bleiben getrennt.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| AR01 | Originales Pixel-Seitenverhältnis vor/nach dem bestätigten V4L2-Decoder vergleichen | Reproduziert: synthetisches PAL 720×576 mit 16:15 (4:3) beziehungsweise 64:45 (16:9) wird am Decoder zu 1:1. Hochkant und Breitbild mit 1:1 bleiben unverändert |
+| AR02 | Metadatenkorrektur und Pufferlebensdauer | Vier native Regressionstests bestanden: PAR-Erhalt, fehlende/ungültige Angaben, unveränderter geteilter Pixelspeicher samt Parent-Referenz und erhaltener vorhandener Beschnitt. Format/Clippy ohne und mit GUI; 36 M0-/ 68 reguläre GUI-Rusttests bestanden |
+| AR03 | Tatsächliche DRM-Quell- und Zielrechtecke | Fünf vollständige Hardwareclips bestanden, je 100 Bilder ohne Drops; Rechtecke siehe Tabelle. Ausgangsinstallation zeigte bei beiden PAL-Formaten fälschlich 1350×1080 (5:4) |
+| AR04 | Releasebuild und bestehende Wiedergabewege | Software-Layouts 1080p/720p, KMS-Menünavigation, HTTP-MP4 und HTTP-TS einschließlich Pause/Wiederaufnahme bestanden. Bestehende drei lokalen Videos ohne Drops; Messwerte unten. Drei vorhandene Image-Tests mangels mtools/xz übersprungen |
+| AR05 | Aktivierung und Nutzersichtprüfung | Aktive Prozessdatei und Hash, unveränderte private Sitzung (0600), vier Bibliotheken, Netzwerkzeile sowie vorhandene Ausschaltrechte bestätigt. Vorheriger Stand 0.1.14 erhalten. Nutzersichtprüfung der betroffenen Videos offen |
+
+Die Testclips werden synthetisch außerhalb von Git erzeugt. DRM-Eigenschaften werden am laufenden Bild nur gelesen. Keine Quelldatei wird umcodiert; für die Darstellung bleiben Hardwaredecoder und KMS zuständig. Die Formaterhaltung nutzt die H.264-CAPS-Ereignisse und erhält insbesondere die Speicherfeatures. Hintergrund: [GStreamer-CAPS-Probes](https://gstreamer.freedesktop.org/documentation/additional/design/probes.html) und [KMS-Ausgabe der installierten 1.26.2-Version](https://github.com/GStreamer/gstreamer/blob/1.26.2/subprojects/gst-plugins-bad/sys/kms/gstkmssink.c).
+
+### Gemessene Bildrechtecke
+
+Full HD 1920×1080; Werte direkt von der DRM-Videoebene gelesen. Eine Pixelabweichung beim Zentrieren/Runden ist zugelassen. Die Crop-Quellrechtecke umfassen jeweils das vollständige decodierte Bild.
+
+| Format | Ziel x/y/Breite/Höhe | Quellgröße | Bilder / Drops |
+| --- | --- | --- | --- |
+| pal-4x3 | 240 / 0 / 1440 / 1080 | 720 × 576 | 100 / 0 |
+| pal-16x9 | 0 / 0 / 1920 / 1080 | 720 × 576 | 100 / 0 |
+| portrait | 656 / 0 / 607 / 1080 | 360 × 640 | 100 / 0 |
+| wide | 0 / 140 / 1920 / 800 | 960 × 400 | 100 / 0 |
+| aligned-16x9 | 0 / 0 / 1920 / 1080 | 640 × 480 | 100 / 0 |
+
+### Artefakt und Nachweise
+
+Aktiviert auf bestaetigtem Entwicklungs-Pi: Version 0.1.15, Code 4332e169b34c, Binaerhash 345cb5e7d3f9. Tatsaechliche Prozessdatei, enabled/active, NRestarts=0, Bibliotheksstart und Netzwerkzeile geprueft. Vorherigen Stand 0.1.14 unveraendert erhalten; private Sitzung identisch und 0600. Vorhandene Ausschaltrechte unveraendert geprueft. Keine OS-/Paket-/SSH-/Netzwerkaenderung, kein Reboot oder Shutdown, keine Veroeffentlichung.
+
+Pi nativ: Format/Clippy ohne und mit GUI; 36 M0-/ 68 regulaere GUI-Rusttests, zusaetzlicher 1080p-/720p-Layouttest und optimierter Releasebuild bestanden. Vier Metadaten-Regressionspruefungen einschliesslich geteilter Pixelmemory und erhaltener Crop-Angaben. Fuenf vollstaendige synthetische Hardwareclips mit richtigen DRM-Quell-/Zielrechtecken und je 100 Bildern ohne Drops. Bestehende HTTP-MP4-/HTTP-TS-Pruefung mit Pause und Wiederaufnahme bestanden; Serverpositionen unveraendert. Drei bestehende lokale Videos 450/764/991 Bilder ohne Drops, 80.627 s, Peak-RSS 81812 KiB, throttled=0x0. Python-Pruefungen bestanden; drei Image-Tests mangels mtools/xz uebersprungen. Testprofil Projektcrate opt-level=0, ausgelieferter und am KMS gepruefter Releasebuild opt-level=1. Maximaltemperatur 55.017 °C; neun bekannte V4L2-Warnungen. Monitor-Bildtest ohne hörbare Tonabnahme. Die HTTP-Prüfung verwendete die bereits vorher ausgewählten echten Testmedien und veränderte keine serverseitigen Wiedergabepositionen.
+
+HTTP-Pufferereignisse: MP4 0, TS 1; beide Profile ohne verworfene Bilder.
+
+### Vorversuche und Entwicklungsdateien
+
+Der erste PAR-Ansatz wurde nicht aktiviert: Der KMS-Sink verwendete die entzerrte Darstellungsgröße zugleich als Quellgröße und wies die DRM-Plane zurück. Der ergänzte Crop-Metadatenpfad trennt Quellpixel und Zielgröße. Ein vorheriger Bindings-API-Prüffehler wurde im selben offenen Änderungspaket korrigiert. Die danach ergänzten GStreamer-Video-Bindings konnten zunächst wegen fehlender Entwicklungsmetadaten nicht gebaut werden. Passende GStreamer- und ORC-Entwicklungsarchive wurden versionsgleich zur vorhandenen Laufzeit ausschließlich in einer getrennten Benutzer-Buildablage entpackt; pkg-config-Prüfung und Link gegen die vorhandenen Systembibliotheken danach erfolgreich. Keine Systempakete installiert, keine Versionsprüfung umgangen. Der vollständige finale Stand wurde erneut nativ geprüft.
