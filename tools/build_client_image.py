@@ -129,6 +129,28 @@ def verify_placeholder(mounted):
         raise ValueError("Unexpected linked placeholder data")
 
 
+def prepare_first_boot(mounted):
+    """Keep systemd's first-boot condition true for Pi OS host-key generation."""
+    unit = mounted / "usr/lib/systemd/system/regenerate_ssh_host_keys.service"
+    enabled = mounted / "etc/systemd/system/sysinit.target.wants/regenerate_ssh_host_keys.service"
+    if (not unit.is_file() or "ConditionFirstBoot=yes" not in unit.read_text()
+            or not enabled.is_symlink()):
+        raise ValueError("Expected the enabled Raspberry Pi OS host-key regeneration unit")
+    for key in (mounted / "etc/ssh").glob("ssh_host_*_key*"):
+        if key.is_symlink() or not key.is_file():
+            raise ValueError("Unexpected SSH host-key file")
+        key.unlink()
+    machine_id = mounted / "etc/machine-id"
+    if machine_id.is_symlink():
+        raise ValueError("Unexpected machine-id link")
+    # An empty file explicitly means NOT first boot to systemd. The native Pi
+    # unit uses ConditionFirstBoot=yes and must run before ssh.service.
+    machine_id.write_text("uninitialized\n", encoding="ascii")
+    dbus_id = mounted / "var/lib/dbus/machine-id"
+    if dbus_id.exists() and not dbus_id.is_symlink():
+        dbus_id.unlink()
+
+
 def provision(root, bundle, mounted, boot, source, version, work):
     """Install into the mounted image; no identity, account or session is baked in."""
     if (mounted / "opt/jellybox").exists():
@@ -168,6 +190,7 @@ def provision(root, bundle, mounted, boot, source, version, work):
     for name in ("jellybox-first-boot.service", "jellybox-first-boot.timer"):
         copy_file(root / "image" / name, mounted / "etc/systemd/system" / name)
     run("systemctl", "--root", mounted, "enable", "jellybox-first-boot.timer")
+    copy_file(root / "image/jellybox.preset", mounted / "etc/systemd/system-preset/20-jellybox.preset")
     run("chroot", mounted, "systemd-analyze", "verify",
         "/etc/systemd/system/jellybox-first-boot.timer",
         "/etc/systemd/system/jellybox-first-boot.service")
@@ -181,17 +204,7 @@ def provision(root, bundle, mounted, boot, source, version, work):
             raise ValueError(f"Missing upstream Imager configuration: {name}")
     # Preserve only the official locked skeleton; reject a personalized base.
     verify_placeholder(mounted)
-    for key in (mounted / "etc/ssh").glob("ssh_host_*_key*"):
-        if key.is_symlink() or not key.is_file():
-            raise ValueError("Unexpected SSH host-key file")
-        key.unlink()
-    machine_id = mounted / "etc/machine-id"
-    if machine_id.is_symlink():
-        raise ValueError("Unexpected machine-id link")
-    machine_id.write_text("")
-    dbus_id = mounted / "var/lib/dbus/machine-id"
-    if dbus_id.exists() and not dbus_id.is_symlink():
-        dbus_id.unlink()
+    prepare_first_boot(mounted)
     actual = run("chroot", mounted, "/opt/jellybox/current/jellybox", "--version",
                  capture_output=True, text=True).stdout.strip()
     if actual != f"JellyBox – Version {version}":
@@ -266,9 +279,17 @@ def build(root, bundle, output, cache):
         write_json(boot / "jellybox-build.json", marker)
         if sha256(mounted / "opt/jellybox/current/jellybox") != client["binary_sha256"]:
             raise ValueError("Installed binary checksum mismatch")
-        while mounts:
+        while len(mounts) > 1:
             run("umount", mounts[-1])
             mounts.pop()
+        from image_boot_smoke import smoke_test
+        boot_check = smoke_test(mounted, work)
+        if ((mounted / "etc/machine-id").read_text() != "uninitialized\n"
+                or list((mounted / "etc/ssh").glob("ssh_host_*_key*"))
+                or sha256(mounted / "opt/jellybox/current/jellybox") != client["binary_sha256"]):
+            raise ValueError("Cold-boot test modified the production image")
+        run("umount", mounts[-1])
+        mounts.pop()
         fsck(loop + "p2")
         verify_loop(loop, image)
         run("losetup", "--detach", loop)
@@ -280,7 +301,7 @@ def build(root, bundle, output, cache):
         with (publish / image_name).open("xb") as stream:
             run("xz", "-T2", "-1", "--stdout", image, stdout=stream)
         info = {
-            **marker, "image": image_name, "extract_size": image.stat().st_size,
+            **marker, "first_boot_test": boot_check, "image": image_name, "extract_size": image.stat().st_size,
             "extract_sha256": image_hash, "download_size": (publish / image_name).stat().st_size,
             "download_sha256": sha256(publish / image_name), "source_archive": "source.tar.gz",
         }

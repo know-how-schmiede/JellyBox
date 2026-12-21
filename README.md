@@ -16,6 +16,11 @@ Für den TV-Test sind drei unterschiedliche Dateien als „Testvideo 1–3“ au
 
 ## Vorschau der TV-Oberfläche
 
+Aktuell wird der [Erststart-Bugfix für das SD-Image](docs/TEST_PLAN.md#40-image-erststart-bugfix)
+geprüft: native SSH-Schlüsselerzeugung, vollständiges Imager-Manifest und klare normale
+Benutzereinrichtung. Die [Installationsanleitung](docs/IMAGE_INSTALL.md) beschreibt den
+neuen Versuch; vorhandene Pi-Installationen bleiben unverändert.
+
 Der nächste Verteilungstest baut den aktuellen Main-Stand als vollständiges SD-Image
 mit JellyBox und Autostart auf GitHub. [Image-Build und Release-Ablauf](docs/IMAGE_BUILD.md),
 [Installation auf einem zweiten Pi](docs/IMAGE_INSTALL.md). Buildprüfung und tatsächlicher

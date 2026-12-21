@@ -797,3 +797,23 @@ ein personalisierter Benutzer oder zusätzliche Heimdaten führen zum Abbruch. E
 verlangt nach Imager-Einrichtung eine normale Shell. `cloud-final.service` ist nach
 `multi-user.target` geordnet; JellyBox-Setup daher über einen Boot-Timer statt als
 abhängiger Dienst vor diesem Target einplanen. Damit kein zyklisches Warten auf Cloud-Init.
+
+## 40. Image-Erststart-Bugfix
+
+Prüfstand 0.1.19, Auftrag vom 21.12.2026: neues korrigiertes Release-Image erstellen;
+der Nutzer schreibt und testet die zweite Karte erneut und liefert später Imager-
+Screenshots. Bestehende Pi-Installationen werden nicht repariert oder aktualisiert.
+
+| ID / Bereich | Befund und Korrektur |
+| --- | --- |
+| REL02 / 0.1.18-Gerätebefund | Nutzerfotos zeigen erfolgreichen OS-Boot, WLAN und Internet; SSH scheitert mit `no hostkeys available`, JellyBox-Setup mit UID-1000-Platzhalter und `nologin`. Kein vollständiger erfolgreicher Client-Erststart |
+| DEV10 / Erststartkennung | Builder hatte die native Kennzeichnung `uninitialized` durch eine leere `machine-id` ersetzt. systemd wertet die leere Datei nicht als Erststart; Pi-OS-Schlüsseldienst mit `ConditionFirstBoot=yes` wurde übersprungen. Kennzeichnung und aktivierter nativer Dienst werden jetzt geprüft und erhalten |
+| DEV10 / Benutzer | Ein normaler Benutzer ist weiterhin erforderlich; Root-GUI bleibt ausgeschlossen. Fehlende Einrichtung wird verständlich auf der Konsole gemeldet, ohne dauernde Traceback-Neustarts. Anleitung nennt normalen Benutzer und aktiviertes SSH ausdrücklich |
+| REL02 / Startregression | Neuer Container-Test auf wegwerfbarer Overlay-Kopie: echtes systemd, native Schlüsselerzeugung, SSH-Banner, echtes Benutzer-Setup und Launcher mit Test-Spieler, zweiter Boot mit stabilen Schlüsseln. Imager/Cloud-Init und Pi-Hardware sind dabei nicht abgenommen |
+| REL03 / Imager | Standalone-Helfer liefert Pi-4-Gerätedaten, kompatiblen OS-Tag und vorausgewählten JellyBox-Eintrag. Version stammt aus dem heruntergeladenen Image. Tatsächlicher PowerShell-Test unter Windows bestanden |
+| Lokale Prüfungen | 65 Pythonfälle unter Linux: 64 bestanden, PowerShell-Fall dort mangels PowerShell übersprungen; derselbe PowerShell-Fall unter Windows bestanden. Weitere CI-/native Ergebnisse folgen |
+| Offen | Vollständiger GitHub-Lauf, neuer Main-/Release-Quellstand, Download und erneuter echter Pi-Erststart durch den Nutzer |
+
+Quelle zur Erststart-Unterscheidung: [systemd machine-id](https://www.freedesktop.org/software/systemd/man/latest/machine-id.html#First%20Boot%20Semantics).
+Geräteadressen und Fotoabschriften bleiben lokal außerhalb von Git; bereitgestellte
+Originalfotos bleiben unverändert und werden nicht ungeprüft veröffentlicht.

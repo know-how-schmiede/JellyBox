@@ -15,6 +15,12 @@ automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
 [Image-Ablauf](docs/IMAGE_BUILD.md) zieht den Verteilungstest vor, ohne M4 oder M5
 vorzeitig abzunehmen. Zweiter Pi einschließlich Erststart und Neustart bleibt offen.
 
+Der erste Gerätetest des vollständigen Images hat fehlende SSH-Hostschlüssel und
+eine unvollständige Einrichtung des normalen Benutzers gezeigt. Aktuell zuerst den
+[Erststart-Bugfix](docs/TEST_PLAN.md#40-image-erststart-bugfix) als neues Image liefern;
+der Nutzer schreibt und testet die zweite Karte selbst erneut. Keine Reparatur
+der bestehenden Installation und keine vorgezogene weitere GUI-Entwicklung.
+
 - **Dokumentiert:** Konzept vorhanden und dokumentarisch geprüft; noch kein Funktionsnachweis.
 - **Offen:** Umsetzung oder zugehörige Prüfung fehlt.
 - **Abgenommen:** Abschlusskriterien mit Ergebnissen belegt; Geräte-/Nutzerabnahmen ausdrücklich erfasst.

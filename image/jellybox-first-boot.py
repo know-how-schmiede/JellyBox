@@ -13,6 +13,20 @@ sys.path.insert(0, "/usr/lib/jellybox")
 from jellybox_session import server_url
 
 
+class UserSetupRequired(ValueError):
+    """The image needs an ordinary Imager-created user before it can start."""
+
+
+def validate_account(account):
+    if (account.pw_uid != 1000 or not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", account.pw_name)
+            or Path(account.pw_dir) != Path("/home") / account.pw_name
+            or account.pw_shell not in ("/bin/bash", "/bin/sh", "/usr/bin/bash", "/usr/bin/sh")):
+        raise UserSetupRequired(
+            "JellyBox: Benutzer-Einrichtung fehlt. Bitte in Raspberry Pi Imager "
+            "einen normalen Benutzer (z.B. pi), kein root-Konto, einrichten. "
+            "JellyBox laeuft mit UID 1000 ohne Rootrechte.")
+
+
 def run(*args):
     subprocess.run(args, check=True)
 
@@ -48,12 +62,13 @@ def setup():
     marker = Path("/var/lib/jellybox/ready")
     if marker.exists():
         return
-    account = pwd.getpwuid(1000)
-    if (not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", account.pw_name)
-            or Path(account.pw_dir) != Path("/home") / account.pw_name
-            or account.pw_shell not in ("/bin/bash", "/bin/sh", "/usr/bin/bash", "/usr/bin/sh")
-            or not Path(account.pw_dir).is_dir()):
-        raise ValueError("Expected the ordinary UID 1000 account created by Imager")
+    try:
+        account = pwd.getpwuid(1000)
+    except KeyError as error:
+        raise UserSetupRequired("JellyBox: Normalen Benutzer in Raspberry Pi Imager einrichten; UID 1000 fehlt.") from error
+    validate_account(account)
+    if not Path(account.pw_dir).is_dir():
+        raise UserSetupRequired("JellyBox: Das Home-Verzeichnis des Imager-Benutzers fehlt.")
     run("usermod", "-a", "-G", "video,render,input,audio", account.pw_name)
     run("runuser", "-u", account.pw_name, "--", "/usr/bin/env", "-i",
         f"HOME={account.pw_dir}", f"USER={account.pw_name}",
@@ -70,6 +85,10 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--configure-user"]:
         configure_user()
     elif not sys.argv[1:]:
-        setup()
+        try:
+            setup()
+        except UserSetupRequired as error:
+            print(str(error), flush=True)
+            raise SystemExit(78) from None
     else:
         raise SystemExit("Unsupported first boot arguments")

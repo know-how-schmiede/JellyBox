@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:image-first-boot-fix version=0.1.19 -->
+## 2026-12-21T18:51:14+01:00 · Version 0.1.19 · Erststart-Bugfix fuer SSH und Imager-Einrichtung
+
+- **Änderung:** Erststart-Bugfix fuer SSH und Imager-Einrichtung
+- **Quellstand:** Basis f9aa891; Fehler im Erststart des Images 0.1.18 an Nutzerfotos bestaetigt
+- **Prüfungen:** 64 Linux-Pythonfaelle bestanden; PowerShell-Manifestfall separat unter Windows bestanden. Native Pi-OS-Unit und systemd-Erststartsemantik geprueft. Doppelter Container-Boot und GitHub-Gesamtlauf folgen
+- **Übertragung/Installation:** Keine Reparatur, keine SSH- oder Kontenaenderung an vorhandenen Pi-Installationen. Neuer Build fuer erneutes Schreiben durch den Nutzer
+- **Offene Nachtests:** Korrigierter GitHub-Build, Release-Download und echter erneuter Pi-Erststart mit normalem Imager-Benutzer
+
+<!-- /jellybox-change:image-first-boot-fix -->
+
 <!-- jellybox-change:github-client-image version=0.1.18 -->
 ## 2026-12-21T15:04:19+01:00 · Version 0.1.18 · Vollstaendiges SD-Image und GitHub-Release-Build
 

@@ -14,6 +14,20 @@ getrennt; das laufende erste Gerät wird beim Image-Build nicht verändert.
 
 ## Vollständiges Client-Image
 
+Der Erststart-Bugfix ist im [Prüfplan](TEST_PLAN.md#40-image-erststart-bugfix) dokumentiert.
+Die Image-Erstellung erhält `uninitialized` als systemd-Erststartkennzeichnung;
+eine leere `machine-id` würde die native SSH-Schlüsselerzeugung überspringen.
+Grundlage: [systemd First Boot Semantics](https://www.freedesktop.org/software/systemd/man/latest/machine-id.html#First%20Boot%20Semantics).
+Der vorhandene Pi-OS-Dienst zur Schlüsselerzeugung bleibt aktiviert. Ein explizites
+Preset erhält den JellyBox-Erststart-Timer bei den systemd-Erststart-Presets.
+
+Vor der Komprimierung startet ein Test eine wegwerfbare Overlay-Kopie im
+systemd-Container zweimal. Er prüft die SSH-Erzeugung, den erreichbaren SSH-Dienst,
+stabile Schlüssel beim zweiten Start sowie das echte Benutzer-Setup und den Launcher
+mit UID 1000. Imager-Benutzer und Spielerprozess werden dafür simuliert, Cloud-Init
+und Hardwarezugriff nicht getestet. Die produktive Image-Datei bleibt ohne Schlüssel
+und mit unverändertem App-Binärhash. Gerätetests bleiben erforderlich.
+
 - Pull Requests nach `main` prüfen relevante Änderungen durch ARM64-Anwendungsbau
   und Image-Dateibau, ohne Release. Reine Markdown-Änderungen lösen diesen Bau nicht aus.
 - **Actions → JellyBox SD image and release → Run workflow → main** hält den aktuellen
