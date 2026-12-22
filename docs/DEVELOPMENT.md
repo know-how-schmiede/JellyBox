@@ -115,6 +115,13 @@ Ist der Test-Pi eindeutig bestätigt und der Entwicklungszugriff eingerichtet, d
 
 ## 3. Ablauf eines Testupdates
 
+Zusätzlich gelten die verbindlichen [Zuverlässigkeitskriterien](RELIABILITY.md#übertragung-prüfungen-und-versionswechsel).
+Bei einem unklar beendeten Remoteauftrag zuerst den tatsächlichen Installations-
+und Dienstzustand abgleichen. Eine Zeitüberschreitung belegt weder Erfolg noch
+Rückkehr und rechtfertigt keine blinde Wiederholung. Sperre, dauerhaftes
+Transaktionsprotokoll und geprüfte Wiederaufnahme sind als vollständiger Ablauf
+noch offen; der vorhandene Installer allein ist dafür kein Abschlussnachweis.
+
 Eine getrennt bereitgestellte native Buildumgebung wird mit ihrem bestätigten `PKG_CONFIG_PATH` in der ausgeschlossenen Gerätekonfiguration erfasst. Entwicklungsmetadaten müssen zur installierten Laufzeit passen; weder Versionsprüfungen umgehen noch eine reine Bereitstellung im Benutzerverzeichnis als Systempaketinstallation dokumentieren. Der [Seitenverhältnis-Prüfnachweis](TEST_PLAN.md#37-video-seitenverhältnis) hält den tatsächlich verwendeten Aufbau fest.
 
 1. Zielidentität und Erreichbarkeit prüfen. Aktuell installierte Version, verfügbaren Speicher und Dienstzustand erfassen; Quelle, geplante Version und konkretes Ziel anzeigen.

@@ -1006,3 +1006,35 @@ Echte verspätete TV-On-Antwort nach Neustart, zuverlässige spätere Standby-R�
 neue physische Spul-/Kapitelbedienung und vollständige CEC-/P2-/A/V-Abnahmen bleiben
 offen. Ein nach Ablauf des einmaligen Startfensters geweckter TV löst keine
 periodische Quellenübernahme aus; explizite Neuverbindung bleibt verfügbar.
+
+## 44. Zuverlässigkeit und Wiederherstellung
+
+Verbindliche Nutzeranforderung vom 22.12.2026, ausgehend von `d744d6f` auf `dev`.
+[Kriterien und Grenzen](RELIABILITY.md). Dies ist ein Anforderungs- und Prüfauftrag,
+keine neue Implementierungs- oder Geräteabnahme. Tatsächlich installiert bleibt
+`0.1.21`, Code `320dfc39cacf`, Binärhash `a33b3791dbb2`.
+
+| ID | Fehler-/Wiederherstellungsfall | Stand |
+| --- | --- | --- |
+| ROB01 | TV antwortet erst nach Ende des ersten Wartefensters | Offen; bisher nur verspätetes On innerhalb des kontrollierten Startablaufs geprüft |
+| ROB02 | TV-Standby und spätere manuelle Rückkehr zu JellyBox | Echte Beobachtung offen; keine automatische vollständige Wiederherstellung abgenommen |
+| ROB03 | Wechsel zu anderer Quelle, danach späte alte On-Antwort | Offen; kein ungefragtes Zurückholen und keine veraltete Quellenmeldung zulässig |
+| ROB04 | Eingabe funktioniert, während die Quellenanmeldung auf Antwort wartet | Offen; aktueller Einrichtungsworker liefert das Eingabegerät erst nach dem Anmeldeversuch zurück |
+| ROB05 | Helferabbruch, fehlender Adapter, Kabelwechsel und geänderte Zuordnung | Teilweise Zuordnungs-/Abbruchregressionen vorhanden; vollständiger Wiederkehrablauf offen |
+| ROB06 | Möglicherweise gesendete Quellenmeldung ohne Bestätigung | Offen; keine automatische doppelte Meldung aufgrund unklaren Ausgangs zulässig |
+| ROB07 | Wiederholte Verbindungsaufträge und dauerhaft fehlender TV | Offen; keine parallelen Helfer, unbeschränkte Last oder verlorenen Bedienzustände |
+| ROB08 | Unterbrochene Übertragung oder fehlgeschlagener Build | Getrennte Vorbereitung vorhanden; gezielte Unterbrechungs-/Wiederaufnahmeprüfung offen |
+| ROB09 | Zwei gleichzeitige oder wiederholte Updateversuche | Offen; exklusive Transaktionssperre und Schutz eines ungeklärten Vorgängernachweises erforderlich |
+| ROB10 | Prozess-/SSH-Abbruch nach Versionslink- oder Unit-Änderung | Offen; dauerhaftes Ablaufprotokoll und geprüfter Wiederanlauf fehlen als Gesamtverfahren |
+| ROB11 | Zeitüberschreitung beim Start/Stopp, tatsächlicher Dienstzustand zunächst unklar | Offen; tatsächlichen Zustand abgleichen, keine blinde Wiederholung oder Erfolgsbehauptung |
+| ROB12 | Rückkehr scheitert oder wird unterbrochen | Vorhandene Fehlerstart-/Rückkehrnachweise bleiben Teilstand; gezielte Fehler der Rückkehr und fortsetzbare Wiederherstellung offen |
+| ROB13 | Sitzung/Einstellungen bei Abbruch und Wiederaufnahme | Sitzungserhalt bei regulären Wechseln belegt; vollständige Unterbrechungsserie offen |
+| ROB14 | Externe Freigabezeitüberschreitung gegenüber bereits gestarteter Remoteaktion unterscheiden | Vorherige Blockaden dokumentiert; systematischer fortsetzbarer Ablauf offen; externe Freigaben nicht umgehen |
+
+Quellprüfung: Der CEC-Anmeldeversuch wird derzeit auch bei fehlendem On verbraucht;
+nach dem 30-Sekunden-Fenster erfolgt keine spätere sichere Fortsetzung dieses
+Auftrags. Der Installer speichert den Vorgänger und kann im normalen Fehlerpfad
+zurückkehren; parallele/unterbrochene Transaktionen sind nicht vollständig durch
+Sperre und dauerhaftes Ablaufprotokoll abgesichert. Beides bleibt ausdrücklich
+offen. Es wurde für diesen Anforderungsauftrag keine Installation geändert und
+kein Fehler am realen TV oder Dienst künstlich ausgelöst.

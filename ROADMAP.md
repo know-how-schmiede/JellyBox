@@ -8,6 +8,13 @@ Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
+**Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
+für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare
+Zustände behandeln, unbestätigte schreibende Aktionen abgleichen und die
+Fehlerfälle im Prüfplan nachweisen. Die aktive Startwartephase ist ein Teilstand;
+vollständige automatische Wiederherstellung und unterbrechungsfeste Updates
+bleiben offen. Keine vollständige Robustheitsabnahme aus bisherigen Erfolgen ableiten.
+
 **Vorherige Nutzerpriorität, erster Downloadversuch ausgeführt:** Das vollständige
 SD-Image aus `main` auf GitHub bauen und als Testrelease herunterladen. Manueller
 Action-Start und Build bei Release-Veröffentlichung sind der erste Umfang;

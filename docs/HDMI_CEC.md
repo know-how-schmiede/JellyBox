@@ -101,6 +101,11 @@ Einrichtung und spätere Suche erfolgen mit begrenzten Hilfsaufrufen in einem Hi
 
 ## 8. Begrenzte Quellenanmeldung für Fernbedienungstasten
 
+Zusätzlich gelten die verbindlichen [Zuverlässigkeitskriterien](RELIABILITY.md#cec-und-fernbedienung).
+Das aktuelle einmalige Startfenster ist keine vollständige Wiederherstellung
+nach beliebig später TV-Rückkehr. Noch offene Fortsetzungs- und Fehlerfälle stehen
+im [Zuverlässigkeitsprüfstand](TEST_PLAN.md#44-zuverlässigkeit-und-wiederherstellung).
+
 **Erneute Nutzermeldung vom 22.12.2026:** Auf der laufenden Version 0.1.20
 kommt nach TV-Standby, Einschalten und manueller Auswahl von HDMI1 keine Taste
 mehr an. JellyBox zeigt die Sammlung Serien; auch Zurück zur Startseite ist

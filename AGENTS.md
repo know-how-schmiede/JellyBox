@@ -35,6 +35,8 @@ Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit j
 
 ## 4. Prüfungen und Gerätezugriff
 
+- Verbindliche Nutzeranforderung: [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md). Zeitgrenzen schützen Einzelaufrufe; sie dürfen keinen benötigten Ablauf unbemerkt endgültig aufgeben. Bei unbestätigtem Ausgang zuerst den tatsächlichen Zustand prüfen, schreibende Schritte nicht blind wiederholen. Keine periodische Quellenübernahme oder Umgehung externer Freigaben daraus ableiten. Vollständige Robustheit erst nach den gesonderten Fehler- und Geräteprüfungen bestätigen.
+
 - Bei Dokumentationsänderungen lokale Links und Anker, Markdown-Struktur, widersprüchliche Vorgaben und `git diff --check` prüfen. Geänderte Beispiele und Diagramme passend validieren.
 - Ab vorhandenem Rust-Projekt auf dem Pi mindestens `cargo fmt --all -- --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --all-targets` sowie die betroffene Demo/Funktion prüfen. Versionsabfrage und Startprotokoll mit `version.md` vergleichen.
 - Ergebnisse mit den IDs des [Prüfplans](docs/TEST_PLAN.md) erfassen. Nicht ausgeführte, fehlgeschlagene oder blockierte Prüfungen entsprechend benennen; keine Abnahme aus einem Dienststart ableiten.

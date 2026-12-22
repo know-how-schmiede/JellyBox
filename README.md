@@ -18,6 +18,10 @@ Der erneut gemeldete Fernbedienungsausfall unter 0.1.20 ist auf eine beim Start 
 
 ## Vorschau der TV-Oberfläche
 
+Als verbindliche weitere Anforderung gilt [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md):
+Zeitüberschreitungen müssen einen sicheren, fortsetzbaren Zustand ergeben.
+Die vollständige Absicherung von CEC und Versionswechseln ist noch nicht abgenommen.
+
 Die [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) ergänzt:
 begrenzte Verbindungswiederholung nach dem Start, manuelle Serveradresse in den
 Einstellungen, Quick Connect und Entfernen der lokalen Serverzuordnung sowie

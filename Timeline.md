@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:reliability-requirements version=0.1.22 -->
+## 2026-12-22T17:53:43+01:00 · Version 0.1.22 · Verbindliche Zuverlaessigkeits- und Wiederherstellungskriterien
+
+- **Änderung:** Verbindliche Zuverlaessigkeits- und Wiederherstellungskriterien
+- **Quellstand:** Basis d744d6f auf dev; Dokumentationsauftrag, kein neuer Laufzeitstand
+- **Prüfungen:** CEC- und Installer-Quellpfade geprueft; fehlende Fortsetzung und Transaktionsabsicherung als offen erfasst. Versionskonsistenz, 14 Python-Versionspruefungen (12 bestanden, zwei plattformbedingt uebersprungen), zehn Markdown-Dateien mit 268 lokalen Links/Ankern und Codeblock-Paaren sowie git diff --check bestanden
+- **Übertragung/Installation:** Unveraendert installiert: 0.1.21, Code 320dfc39cacf, Binaerhash a33b3791dbb2. Keine App-/Dienst-/TV-Aktion fuer diese Anforderung
+- **Offene Nachtests:** ROB01 bis ROB14: Implementierung und gezielte Fehler-/Wiederaufnahmepruefungen offen; keine vollstaendige Robustheitsabnahme
+
+<!-- /jellybox-change:reliability-requirements -->
+
 ## 2026-12-22T17:45:33+01:00 · Version 0.1.21 · Spulen und begrenzte CEC-Startanmeldung geprüft und aktiviert
 
 - **Änderung und Grund:** Nach bestätigter Wiederherstellung der alten Fernsteuerung ergänzt der offene Kandidat ein einmaliges 30-Sekunden-Startfenster für TV-On mit 500 ms Abstand. Frisches On und erneute Zuordnung bleiben Voraussetzung; höchstens eine Quellenmeldung, keine spätere periodische Übernahme. Spulvorschau/Kapitel bleiben enthalten; durch erweiterte Mediendaten vergrößertes Prepare-Paket auf Box<Item> umgestellt. Native Formatierung übernommen.
