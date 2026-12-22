@@ -21,9 +21,9 @@ eine unvollständige Einrichtung des normalen Benutzers gezeigt. Der
 geliefert und vom Nutzer erneut geschrieben. Die damals vorhandene Installation
 wurde nicht repariert.
 
-**Vorgezogene Fehlerklärung:** Vollständiger CEC-Tastenausfall unter der installierten 0.1.20 nach TV-Standby und manueller HDMI1-Wahl; [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Keine zuverlässige Standby-Wiederverbindung abgenommen. Bisher nur einmalige Quellenanmeldung beim App-Start oder expliziter Neuverbindung implementiert; Diagnose und Wiederherstellung vor weiteren Spultests.
+**Aktueller Prüfstand:** Die Startdiagnose zeigt übersprungene CEC-Anmeldung; nach freigegebener einmaliger Anmeldung bestätigt der Nutzer wieder Tastenfunktion. [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Der neue Stand mit begrenzter Startwartephase sowie Spulen und Kapiteln ist nativ geprüft und aktiviert. Physische neue Bedienung und zuverlässige Standby-Rückkehr bleiben offen; kein M1-/P2-Abschluss.
 
-**Weiterhin offener Folgeauftrag:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) umsetzen und nativ prüfen. Der Nutzer korrigiert den CEC-Nachweis: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Spul-/Kapitelabnahme sowie vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
+**Nächste Nutzerprüfung:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und aktiviert. Physische Spul-/Kapitelbedienung und zuverlässige Standby-Rückkehr bestätigen lassen. Die frühere Korrektur des CEC-Nachweises gilt weiter: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
 
 **Vorheriger Auftrag nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
 von JellyBox, Serverzugriff über die manuell gesetzte Adresse und manuelles

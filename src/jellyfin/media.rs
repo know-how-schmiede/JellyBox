@@ -50,9 +50,15 @@ pub struct Chapter {
 impl Item {
     pub fn chapter_positions(&self) -> Vec<u64> {
         let duration = self.run_time_ticks.unwrap_or(0) / TICKS;
-        let mut positions: Vec<_> = self.chapters.iter().filter_map(|c| c.start_position_ticks)
-            .filter_map(|ticks| u64::try_from(ticks).ok()).map(|ticks| ticks / TICKS)
-            .filter(|&v| v < duration).take(1000).collect();
+        let mut positions: Vec<_> = self
+            .chapters
+            .iter()
+            .filter_map(|c| c.start_position_ticks)
+            .filter_map(|ticks| u64::try_from(ticks).ok())
+            .map(|ticks| ticks / TICKS)
+            .filter(|&v| v < duration)
+            .take(1000)
+            .collect();
         positions.sort_unstable();
         positions.dedup();
         positions
@@ -537,15 +543,20 @@ mod tests {
     fn chapters_accept_missing_null_and_filter_invalid_or_duplicate_positions() {
         for extra in [json!({}), json!({"Chapters":null}), json!({"Chapters":[]})] {
             let mut value = json!({"Id":"aa","Name":"Film","RunTimeTicks":1000000000});
-            value.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            value
+                .as_object_mut()
+                .unwrap()
+                .extend(extra.as_object().unwrap().clone());
             let item: Item = serde_json::from_value(value).unwrap();
             assert!(item.chapter_positions().is_empty());
         }
-        let item: Item = serde_json::from_value(json!({"Id":"aa","Name":"Film","RunTimeTicks":1000000000,
+        let item: Item =
+            serde_json::from_value(json!({"Id":"aa","Name":"Film","RunTimeTicks":1000000000,
             "Chapters":[{"StartPositionTicks":500000000},{"StartPositionTicks":0},
             {"StartPositionTicks":500000001},{"StartPositionTicks":1000000000},
-            {"StartPositionTicks":-1},{"Name":"Ohne Position"}]})).unwrap();
-        assert_eq!(item.chapter_positions(), vec![0,50]);
+            {"StartPositionTicks":-1},{"Name":"Ohne Position"}]}))
+            .unwrap();
+        assert_eq!(item.chapter_positions(), vec![0, 50]);
     }
     #[test]
     fn stream_credentials_stay_in_headers_and_origin_is_pinned() {

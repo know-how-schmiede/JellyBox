@@ -348,7 +348,11 @@ impl Player {
         };
         player
             .pipeline
-            .set_state(if player.paused { gst::State::Paused } else { gst::State::Playing })
+            .set_state(if player.paused {
+                gst::State::Paused
+            } else {
+                gst::State::Playing
+            })
             .map_err(|e| e.to_string())?;
         Ok(player)
     }

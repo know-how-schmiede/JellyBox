@@ -898,13 +898,13 @@ CEC-Powerabnahme daraus ableiten.
 
 | ID | Prüfung | Tatsächlicher Stand |
 | --- | --- | --- |
-| SEEK21-01 | Vorschau, Wiederholung/Beschleunigung, Richtungswechsel, Grenzen, Übernehmen und Verwerfen | Rust-Regressionen ergänzt; native Ausführung offen |
-| SEEK21-02 | Fehlende/null/leere/unsortierte/doppelte/ungültige Kapitel; vorheriges/nächstes Kapitel ohne Umlauf | Rust-Regressionen ergänzt; native Ausführung offen |
-| SEEK21-03 | USB-/CEC-Normalisierung: Spulen darf wiederholen, Kapitel/OK/Zurück nicht; Menüaktionen unbeeinflusst | Rust-Regressionen ergänzt; native Ausführung offen |
-| SEEK21-04 | Format aller Rust-Quellen, Clippy/Tests ohne und mit GUI, Versionsabfrage und Build | Offen; SSH in Sandbox gesperrt, Freigabeprüfung mit Zeitüberschreitung |
-| SEEK21-05 | Leiste ohne/mit Kapiteln, Zielzeit, Pause und Fokus bei 1080p/720p | Software-Renderfälle ergänzt; Ausführung und Sichtprüfung offen |
-| SEEK21-06 | Reale lokale und HTTP-Wiedergabe: beide Richtungen, Kapitel, Vorschau abbrechen, Pausenerhalt, Fortschritt und Stopp | Offen; manueller Hardwarelauf mit geordnetem Dienststopp und Rückkehr erforderlich |
-| SEEK21-07 | Tatsächlicher Installationsstand, geschützte Aktivierung, Sitzungserhalt und Rückkehr | Noch keine Übertragung/Aktivierung; zuletzt bestätigter aktiver Entwicklungsstand 0.1.20 |
+| SEEK21-01 | Vorschau, Wiederholung/Beschleunigung, Richtungswechsel, Grenzen, Übernehmen und Verwerfen | Native Rust-Regressionen bestanden |
+| SEEK21-02 | Fehlende/null/leere/unsortierte/doppelte/ungültige Kapitel; vorheriges/nächstes Kapitel ohne Umlauf | Native Rust-Regressionen bestanden |
+| SEEK21-03 | USB-/CEC-Normalisierung: Spulen darf wiederholen, Kapitel/OK/Zurück nicht; Menüaktionen unbeeinflusst | Native Rust-Regressionen bestanden |
+| SEEK21-04 | Format aller Rust-Quellen, Clippy/Tests ohne und mit GUI, Versionsabfrage und Build | Format aller Quellen, Clippy und Tests ohne/mit GUI sowie regulärer Releasebuild und Versionsabfrage nativ bestanden: 40 Core-/96 reguläre GUI-Prüfungen |
+| SEEK21-05 | Leiste ohne/mit Kapiteln, Zielzeit, Pause und Fokus bei 1080p/720p | 54 Softwareansichten erzeugt; neue Playerleisten ohne/mit Kapiteln und bei Pause bei beiden Auflösungen sowie Hilfeseite ohne Beschnitt geprüft |
+| SEEK21-06 | Reale lokale und HTTP-Wiedergabe: beide Richtungen, Kapitel, Vorschau abbrechen, Pausenerhalt, Fortschritt und Stopp | Echter KMS-/CEC-Adapter mit injizierten Tasten: Vorschau verwerfen, Ziele 0/14/4 Sekunden bei Pause, Fortsetzen/Stopp bestanden. MP4/TS: je 160 Bilder plus 80 nach Zielsprung, keine Drops und Serverposition unverändert. HTTP-Spulen bei Pause und reale Kapitel-/Fernbedienungsserie weiter physisch zu prüfen |
+| SEEK21-07 | Tatsächlicher Installationsstand, geschützte Aktivierung, Sitzungserhalt und Rückkehr | Geschützt aktiviert: Code 320dfc39cacf, Binärhash a33b3791dbb2. Prozessdatei, enabled/active, NRestarts=0, Sitzung/Anzeige-/Servereinstellungen unverändert; Vorgänger 0.1.20 erhalten und Rückkehr nach isoliertem Gerätetest nachgewiesen |
 | SEEK21-08 | Physische Fernbedienung am TV, gehaltene Spultaste, Kapitelaktionen, verständliche Anzeige | Offen; frühere grundlegende Bedienabnahme gilt erst für 0.1.20 |
 
 Lokal: Versionswerkzeug konsistent, 14 Python-Versionsprüfungen ausgeführt
@@ -928,11 +928,11 @@ weiteren Spulabnahme Vorrang.
 | --- | --- | --- |
 | CEC21-01 | Aktive Version und Dienst nach gemeldetem Ausfall | Per SSH 0.1.20 am bisherigen Release, active/running und NRestarts=0 bestätigt |
 | CEC21-02 | HDMI-/CEC-Zuordnung und Kernel-RC-Gerät | HDMI verbunden, gültige eigene CEC-Registrierung als JellyBox mit RC-Passthrough und Kernel-Eingabegerät vorhanden; konkrete Geräteadressen nur lokal |
-| CEC21-03 | Eingabegerät tatsächlich vom Prozess geöffnet, aktuelle CEC-/Tastenlogs, frischer TV-On-/Quellenstatus | Offen; erster Logfilter mangels rg auf Pi fehlgeschlagen, auf Python umgestellt. Folgefreigabe und einmalige Wiederholung mit Zeitüberschreitung; auch engerer reiner Log-/Dateideskriptor-Leseaufruf durch Freigabezeitüberschreitung blockiert |
-| CEC21-04 | Begrenzte Wiederherstellung am ausdrücklich ausgewählten HDMI-Anschluss | Vom Nutzer ausdrücklich bestätigt und aufgerufen. Vor der Quellenmeldung abgebrochen: Prüfung auf frische TV-On-Antwort fehlgeschlagen. Keine Active-Source-Meldung gesendet, keine App-/Pi-Neustarts oder Installation. Exakte TV-Antwort und aktueller sichtbarer TV-Zustand werden geklärt |
+| CEC21-03 | Eingabegerät tatsächlich vom Prozess geöffnet, aktuelle CEC-/Tastenlogs, frischer TV-On-/Quellenstatus | Nach anfänglich blockierten Folgeabfragen nachgewiesen: Prozess öffnet CEC-Eingabe; Startanmeldung wegen fehlendem On übersprungen; spätere Abfrage erhält frisches On. Unter aktivierter 0.1.21 genau eine Quellenmeldung und CEC-Tastenempfang protokolliert |
+| CEC21-04 | Begrenzte Wiederherstellung am ausdrücklich ausgewählten HDMI-Anschluss | Erster ausdrücklich freigegebener Aufruf vor Quellenmeldung wegen fehlendem On abgebrochen. Später derselbe freigegebene Schritt nach frischem On und erneuter Zuordnung erfolgreich gesendet; Nutzer bestätigt danach Tastenfunktion unter 0.1.20. Neue 0.1.21 danach separat geprüft und aktiviert; Details im Nachtrag |
 | CEC21-05 | Tatsächliche Tasten und erneute Standby-/HDMI1-Rückkehr ohne manuelle App-Neuverbindung | Fehlgeschlagen laut Nutzer unter 0.1.20; Nachtest nach Korrektur offen. Keine vollständige CEC-/P2-/Powerabnahme |
 
-Quellbefund: Die vorhandene Quellenanmeldung hat ein einmaliges Gate pro
+Quellbefund am Ausgangsstand: Die vorhandene Quellenanmeldung hat ein einmaliges Gate pro
 App-Aktivierung beziehungsweise expliziter Menü-Neuverbindung. Ein weiter
 geöffnetes evdev-Gerät führt nach TV-Standby nicht automatisch zu einer neuen
 Anmeldung. Dies ist eine mögliche Ursache, bis aktuelle Logs und TV-Antworten
@@ -945,10 +945,64 @@ kein Beleg für einen ausgeschalteten Bildschirm. Rohantwort beziehungsweise
 CEC-Erreichbarkeit und Parserergebnis bleiben zu unterscheiden; die Prüfung
 wird nicht durch die sichtbare HDMI-Ausgabe ersetzt.
 
-Die anschließende Rohantwort-/Logabfrage einschließlich einmaliger Wiederholung
+Historischer Zwischenstand vor erfolgreicher Wiederherstellung: Die anschließende Rohantwort-/Logabfrage einschließlich einmaliger Wiederholung
 und eine engere direkte SSH-Abfrage ausschließlich des TV-Powerstatus wurden
 jeweils durch Zeitüberschreitung der automatischen Freigabeprüfung blockiert.
 Die bereits erteilte Zustimmung zur einmaligen Neuanmeldung gilt weiter;
 es wurde weiterhin keine Quellenmeldung gesendet. Als nächster lesender
 Diagnoseschritt wird die Ausgabe von `cec-ctl -d /dev/cec0 --to 0
 --give-device-power-status` aus der vorhandenen Nutzer-SSH-Konsole benötigt.
+
+### Nachtrag: Wiederherstellung nach erneuter Startdiagnose
+
+Am 22.12.2026 meldet der Nutzer nach einem JellyBox-Neustart weiterhin keinen
+Tastenempfang im Hauptmenü. Die lesende Diagnose zeigt ein vom Prozess geöffnetes
+CEC-evdev-Gerät und beim Start übersprungene Quellenanmeldung wegen fehlender
+frischer TV-On-Antwort. Jetzt antwortet der TV frisch mit On. Der bereits
+ausdrücklich freigegebene einzelne Quellenanmeldeaufruf prüft On und Zuordnung
+erneut und sendet erfolgreich. Der Nutzer bestätigt danach Hoch/Runter und Zurück
+als funktionierend. CEC21-03 und CEC21-04 sind für diesen Lauf damit nachgewiesen;
+CEC21-05 bleibt hinsichtlich zuverlässiger Standby-Rückkehr offen. Die ursprüngliche
+Anmeldung wurde nicht etwa durch den Neustart oder das sichtbare Hauptmenü
+nachgewiesen. Installiert weiterhin 0.1.20; offener Kandidat auf Basis 68839f4.
+
+Der offene Kandidat erweitert den einmaligen Start-/Neuverbindungsablauf um ein
+30-Sekunden-Wartefenster für TV-On mit 500 ms Abstand zwischen erfolglosen
+Statusabfragen. Höchstens eine Quellenmeldung nach frischem On und erneuter
+Zuordnung; keine periodische spätere Übernahme. Neue Regressionen für verspätetes
+On, Ende des Wiederholungsbudgets und geänderte Zuordnung ergänzt. Native
+Ausführung und tatsächliche Start-/Standby-Abnahme werden separat nachgeführt.
+
+### Geprüfter Kandidat mit Startwartephase und Spulen
+
+Version `0.1.21`, Basis `68839f4` plus Arbeitsbaum; Code `320dfc39cacf`, Binärhash
+`a33b3791dbb2`. Das ist der reguläre Releasebuild mit opt-level=1; GUI-Tests
+verwenden den bewährten Release-Testaufbau mit Projektcrate opt-level=0.
+
+- Alle Rust-Quellen formatgeprüft, Clippy ohne und mit GUI ohne Warnungen.
+  40 Core- und 96 reguläre GUI-Prüfungen bestanden. Drei neue CEC-Prüfungen
+  belegen verspätetes On mit genau einer Meldung, Ende des Wiederholungsbudgets
+  ohne Meldung und verhinderte Meldung bei geänderter Zuordnung.
+- Erster Prüflauf scheiterte an large_enum_variant nach erweiterten Mediendaten;
+  Prepare nutzt nun Box<Item>. Vollständige Wiederholung erfolgreich.
+- 54 Softwareansichten bei 1080p/720p erzeugt; sechs neue Playerleisten und
+  die erweiterte Hilfeseite visuell ohne Beschnitt geprüft. Kein Ersatz der TV-Abnahme.
+- Echter KMS-/CEC-Adapter: Spulvorschau abgebrochen, danach Ziele 0/14/4 Sekunden
+  bei Pause, anschließend Fortsetzen und Stopp; drei echte GStreamer-Sprünge,
+  geordneter Testprozess-Exit 0. Nach zehn weiteren Sekunden weiter genau eine
+  Quellenmeldung. Automatische Kernelereignisse, keine neue physische Abnahme.
+- Vorhandene freigegebene reale MP4-/TS-Testmedien: je 160 Bilder, echte
+  Pause/Fortsetzen und weitere 80 Bilder nach Ziel 30 Sekunden. Keine Drops;
+  gespeicherte Serverpositionen nachweislich unverändert. Diese Prüfungen
+  belegen keinen vollständigen HTTP-Spul-/Kapitelablauf im angehaltenen Player.
+- Anschließend bisherigen Dienst wieder gestartet und aktive 0.1.20 geprüft.
+  Schreibfreie Vorschau und geschützter Wechsel auf das separate neue Artefakt.
+  Tatsächlich laufende 0.1.21 mit passendem Hash, enabled/active, NRestarts=0,
+  erhaltene Sitzung/Anzeige-/Servereinstellungen und Vorgänger geprüft. Genau
+  eine Quellenmeldung sowie CEC-Tastenempfang im neuen Prozess protokolliert.
+
+CEC21-06: Die begrenzte Startwartephase ist implementiert und nativ geprüft.
+Echte verspätete TV-On-Antwort nach Neustart, zuverlässige spätere Standby-Rückkehr,
+neue physische Spul-/Kapitelbedienung und vollständige CEC-/P2-/A/V-Abnahmen bleiben
+offen. Ein nach Ablauf des einmaligen Startfensters geweckter TV löst keine
+periodische Quellenübernahme aus; explizite Neuverbindung bleibt verfügbar.

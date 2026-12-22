@@ -94,23 +94,52 @@ fn tv_is_on(text: &str) -> bool {
     text.contains("Received from TV (0)") && field(text, "pwr-state") == "on (0x00)"
 }
 fn announce_source(path: &Path, info: &str, cancel: &AtomicBool) -> Result<(), String> {
+    let deadline = Instant::now() + Duration::from_secs(30);
+    announce_source_with(
+        info,
+        |args| control(path, args, cancel),
+        || {
+            // Only the initial/explicit handshake waits; no later source reclaim.
+            for _ in 0..10 {
+                if cancel.load(Ordering::Relaxed) || Instant::now() >= deadline {
+                    return false;
+                }
+                thread::sleep(Duration::from_millis(50));
+            }
+            Instant::now() < deadline
+        },
+    )
+}
+fn announce_source_with(
+    info: &str,
+    mut query: impl FnMut(&[&str]) -> Result<String, String>,
+    mut retry: impl FnMut() -> bool,
+) -> Result<(), String> {
     let address = source_address(info).ok_or("Keine gültige eigene CEC-Quelladresse")?;
-    let power = control(
-        path,
-        &[
+    let mut waiting = false;
+    loop {
+        let power = query(&[
             "--to",
             "0",
             "--timeout",
             "800",
             "--give-device-power-status",
-        ],
-        cancel,
-    )?;
-    if !tv_is_on(&power) {
-        return Err("Keine frische TV-On-Antwort; Quelle bleibt unverändert".into());
+        ])?;
+        if tv_is_on(&power) {
+            break;
+        }
+        if !waiting {
+            eprintln!("JELLYBOX_CEC source_announcement=waiting_for_tv_on");
+            waiting = true;
+        }
+        if !retry() {
+            return Err(
+                "Keine frische TV-On-Antwort im Startzeitfenster; Quelle bleibt unverändert".into(),
+            );
+        }
     }
     let observed = Instant::now();
-    let current = control(path, &[], cancel)?;
+    let current = query(&[])?;
     if source_address(&current) != Some(address)
         || field(&current, "DRM Connector Info") != field(info, "DRM Connector Info")
         || field(&current, "Logical Address Mask") != field(info, "Logical Address Mask")
@@ -121,16 +150,12 @@ fn announce_source(path: &Path, info: &str, cancel: &AtomicBool) -> Result<(), S
             "CEC-Zuordnung geändert oder TV-Antwort zu alt; Quelle bleibt unverändert".into(),
         );
     }
-    control(
-        path,
-        &[
-            "--to",
-            "15",
-            "--active-source",
-            &format!("phys-addr={address}"),
-        ],
-        cancel,
-    )?;
+    query(&[
+        "--to",
+        "15",
+        "--active-source",
+        &format!("phys-addr={address}"),
+    ])?;
     eprintln!("JELLYBOX_CEC source_announcement=requested physical={address}");
     Ok(())
 }
@@ -347,6 +372,80 @@ impl Drop for Cec {
 #[cfg(test)]
 mod tests {
     use super::*;
+    const OWN_INFO: &str = "Physical Address: 1.0.0.0\nDRM Connector Info: card 1, connector 35\nLogical Address Mask: 0x0100\nOSD Name: 'JellyBox'\n";
+    const ON: &str = "Received from TV (0):\npwr-state: on (0x00)";
+    #[test]
+    fn late_tv_on_is_retried_but_source_is_sent_exactly_once() {
+        let mut queries = 0;
+        let mut sources = 0;
+        let mut pauses = 0;
+        announce_source_with(
+            OWN_INFO,
+            |args| {
+                if args.contains(&"--give-device-power-status") {
+                    queries += 1;
+                    Ok(if queries < 3 {
+                        "Transmit failed: NACK"
+                    } else {
+                        ON
+                    }
+                    .into())
+                } else if args.is_empty() {
+                    Ok(OWN_INFO.into())
+                } else {
+                    assert!(args.contains(&"--active-source"));
+                    sources += 1;
+                    Ok(String::new())
+                }
+            },
+            || {
+                pauses += 1;
+                true
+            },
+        )
+        .unwrap();
+        assert_eq!((queries, pauses, sources), (3, 2, 1));
+    }
+    #[test]
+    fn retry_budget_or_cancellation_expires_without_source_announcement() {
+        let mut queries = 0;
+        let mut remaining = 2;
+        let result = announce_source_with(
+            OWN_INFO,
+            |args| {
+                assert!(args.contains(&"--give-device-power-status"));
+                queries += 1;
+                Ok("Received from TV (0):\npwr-state: standby (0x01)".into())
+            },
+            || {
+                remaining -= 1;
+                remaining > 0
+            },
+        );
+        assert!(result.is_err());
+        assert_eq!(queries, 2);
+    }
+    #[test]
+    fn changed_mapping_after_wait_prevents_source_announcement() {
+        let mut queries = 0;
+        let result = announce_source_with(
+            OWN_INFO,
+            |args| {
+                if args.contains(&"--give-device-power-status") {
+                    queries += 1;
+                    Ok(if queries == 1 { "No reply" } else { ON }.into())
+                } else {
+                    assert!(
+                        args.is_empty(),
+                        "No source announcement after mapping change"
+                    );
+                    Ok(OWN_INFO.replace("0x0100", "0x0010"))
+                }
+            },
+            || true,
+        );
+        assert!(result.is_err());
+    }
     #[test]
     fn adapter_must_match_active_drm_connector_and_valid_physical_address() {
         let text = "DRM Connector Info : card 1, connector 35\nPhysical Address : 1.0.0.0\n";

@@ -138,11 +138,16 @@ fn update_player(window: &MenuWindow, session: &Session) {
     window.set_controls_visible(session.controls.visible);
     window.set_player_focused(session.controls.focused as i32);
     window.set_has_chapters(session.controls.has_chapters);
-    window.set_seek_status(if session.seeking.target.is_some() {
-        format!("Spulen · Ziel {}", player_controls::time_label(position))
-    } else if let Some(index) = session.chapters.iter().rposition(|&v| v <= position) {
-        format!("Kapitel {} / {}", index + 1, session.chapters.len())
-    } else { String::new() }.into());
+    window.set_seek_status(
+        if session.seeking.target.is_some() {
+            format!("Spulen · Ziel {}", player_controls::time_label(position))
+        } else if let Some(index) = session.chapters.iter().rposition(|&v| v <= position) {
+            format!("Kapitel {} / {}", index + 1, session.chapters.len())
+        } else {
+            String::new()
+        }
+        .into(),
+    );
     window.set_paused(session.player.paused());
     window.set_progress(if duration > 0 {
         (position as f32 / duration as f32).clamp(0.0, 1.0)
@@ -431,14 +436,24 @@ pub fn run(options: Options) -> Result<(), String> {
                     let elapsed = session.started.elapsed().as_millis() as u64;
                     session.controls.touch(elapsed);
                     if session.seeking.intercept(action) {
-                        if action == Action::Back { eprintln!("JELLYBOX_SEEK cancelled=true"); }
+                        if action == Action::Back {
+                            eprintln!("JELLYBOX_SEEK cancelled=true");
+                        }
                         update_player(&window, session);
                         continue;
                     }
                     let was_visible = session.controls.visible;
-                    let command = if session.seeking.target.is_some() && matches!(action, Action::Left | Action::Right) {
-                        Some(PlayerCommand::Seek(if action == Action::Left { -10 } else { 30 }))
-                    } else { session.controls.action(action, elapsed) };
+                    let command = if session.seeking.target.is_some()
+                        && matches!(action, Action::Left | Action::Right)
+                    {
+                        Some(PlayerCommand::Seek(if action == Action::Left {
+                            -10
+                        } else {
+                            30
+                        }))
+                    } else {
+                        session.controls.action(action, elapsed)
+                    };
                     match command {
                         Some(PlayerCommand::TogglePause) => {
                             if let Err(error) = session.player.toggle() {
@@ -462,7 +477,12 @@ pub fn run(options: Options) -> Result<(), String> {
                             session.seeking.step(delta, position, duration, elapsed);
                         }
                         Some(PlayerCommand::Chapter(next)) => {
-                            session.seeking.chapter(next, &session.chapters, session.player.timing().0, elapsed);
+                            session.seeking.chapter(
+                                next,
+                                &session.chapters,
+                                session.player.timing().0,
+                                elapsed,
+                            );
                         }
                         None => {}
                     }
@@ -588,8 +608,15 @@ pub fn run(options: Options) -> Result<(), String> {
                     Ok(false) => {}
                 }
                 if completion.is_none() {
-                    if let Some(target) = session.seeking.take_ready(session.started.elapsed().as_millis() as u64) {
-                        eprintln!("JELLYBOX_SEEK target={target} remote={} paused={}",session.remote.is_some(),session.player.paused());
+                    if let Some(target) = session
+                        .seeking
+                        .take_ready(session.started.elapsed().as_millis() as u64)
+                    {
+                        eprintln!(
+                            "JELLYBOX_SEEK target={target} remote={} paused={}",
+                            session.remote.is_some(),
+                            session.player.paused()
+                        );
                         if session.remote.is_some() {
                             stream_seek = Some(target);
                             completion = Some(Completion::Stopped);
@@ -606,7 +633,9 @@ pub fn run(options: Options) -> Result<(), String> {
                 }
                 let before = session.controls.visible;
                 if session.seeking.target.is_none() {
-                    session.controls.tick(session.started.elapsed().as_millis() as u64);
+                    session
+                        .controls
+                        .tick(session.started.elapsed().as_millis() as u64);
                 }
                 if before != session.controls.visible {
                     eprintln!(
@@ -841,11 +870,27 @@ mod tests {
                 window.set_paused(mode == "player-paused");
                 window.set_has_chapters(mode == "player-chapters");
                 window.set_player_focused(if mode == "player-chapters" { 5 } else { 3 });
-                window.set_selected_name(if mode.starts_with("player-") { "Ein langer Filmtitel mit Spulvorschau" } else { "Einstellungen" }.into());
+                window.set_selected_name(
+                    if mode.starts_with("player-") {
+                        "Ein langer Filmtitel mit Spulvorschau"
+                    } else {
+                        "Einstellungen"
+                    }
+                    .into(),
+                );
                 window.set_position_text("72:30 / 120:00".into());
-                window.set_seek_status(if mode == "player-chapters" { "Kapitel 6 / 12" } else { "Spulen · Ziel 72:30" }.into());
+                window.set_seek_status(
+                    if mode == "player-chapters" {
+                        "Kapitel 6 / 12"
+                    } else {
+                        "Spulen · Ziel 72:30"
+                    }
+                    .into(),
+                );
                 window.set_progress(0.6);
-                window.set_jellyfin_visible(mode != "local" && mode != "confirmation" && !mode.starts_with("player-"));
+                window.set_jellyfin_visible(
+                    mode != "local" && mode != "confirmation" && !mode.starts_with("player-"),
+                );
                 window.set_shutdown_visible(mode == "confirmation");
                 window.window().request_redraw();
                 assert!(software.draw_if_needed(|r| {

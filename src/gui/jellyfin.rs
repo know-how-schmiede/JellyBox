@@ -31,7 +31,7 @@ enum Task {
     Logout(String),
     Browse(String, usize, usize),
     Detail(String),
-    Prepare(Item, u64, bool),
+    Prepare(Box<Item>, u64, bool),
 }
 impl Task {
     fn heading(&self) -> &'static str {
@@ -1445,7 +1445,7 @@ impl Connector {
             } else {
                 0
             };
-            self.start(Task::Prepare(item, start, false));
+            self.start(Task::Prepare(Box::new(item), start, false));
         } else {
             self.load_folder();
         }
@@ -1485,7 +1485,7 @@ impl Connector {
     pub fn seek(&mut self, position: u64, paused: bool) {
         if let Some(item) = self.detail.clone() {
             self.visible = true;
-            self.start(Task::Prepare(item, position, paused));
+            self.start(Task::Prepare(Box::new(item), position, paused));
         }
     }
     pub fn take_playback(&mut self) -> Option<Playback> {

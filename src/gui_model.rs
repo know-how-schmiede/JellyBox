@@ -135,7 +135,12 @@ pub fn keyboard_action(code: u16, value: i32) -> Option<Action> {
     if value == 2
         && !matches!(
             action,
-            Action::Up | Action::Down | Action::Left | Action::Right | Action::Rewind | Action::FastForward
+            Action::Up
+                | Action::Down
+                | Action::Left
+                | Action::Right
+                | Action::Rewind
+                | Action::FastForward
         )
     {
         return None;
@@ -232,8 +237,12 @@ mod tests {
             assert_eq!(keyboard_action(code, 2), Some(action));
             assert_eq!(keyboard_action(code, 0), None);
         }
-        for (code, action) in [(165,Action::PreviousChapter),(104,Action::PreviousChapter),
-            (163,Action::NextChapter),(109,Action::NextChapter)] {
+        for (code, action) in [
+            (165, Action::PreviousChapter),
+            (104, Action::PreviousChapter),
+            (163, Action::NextChapter),
+            (109, Action::NextChapter),
+        ] {
             assert_eq!(keyboard_action(code, 1), Some(action));
             assert_eq!(keyboard_action(code, 2), None);
         }

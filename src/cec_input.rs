@@ -22,7 +22,12 @@ impl Keys {
         }
         let direction = matches!(
             action,
-            Action::Up | Action::Down | Action::Left | Action::Right | Action::Rewind | Action::FastForward
+            Action::Up
+                | Action::Down
+                | Action::Left
+                | Action::Right
+                | Action::Rewind
+                | Action::FastForward
         );
         let first = self.pressed.insert(code);
         (direction || (value == 1 && first)).then_some(action)

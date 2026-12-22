@@ -114,7 +114,7 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 - **An Rändern** bleibt die Auswahl stehen. Nicht ungewollt vom letzten zum ersten Titel springen. Bei kürzeren Reihen auf die letzte vorhandene Karte begrenzen.
 - **Zurück** schließt zuerst einen Dialog oder die Playerleiste, danach die aktuelle Ansicht. Beim Verlassen des Players den Fortschritt melden. Auf der Startseite zur Hauptaktion zurückkehren. Ein weiterer Druck dort beendet die App nicht.
 - **Wiederherstellung** erfolgt über Reihen-ID, Medien-ID und Scrollposition. Wenn der Titel nach dem Abspielen aus „Weiterschauen“ verschwindet, die nächste vorhandene Karte oder die Hauptaktion wählen.
-- **Tastaturtest** nutzt Pfeile, Enter für OK und Escape für Zurück. Nur Richtungstasten dürfen automatisch wiederholen. Keine Aktion setzt Maus, Touch oder Farbtasten voraus.
+- **Tastaturtest** nutzt Pfeile, Enter für OK und Escape für Zurück. Richtungstasten und dedizierte Spultasten dürfen automatisch wiederholen; OK, Zurück, Play/Pause und Kapiteltasten wirken einmal je Druck. Keine Aktion setzt Maus, Touch oder Farbtasten voraus.
 
 ## 6. Weitere Ansichten und Sonderfälle
 

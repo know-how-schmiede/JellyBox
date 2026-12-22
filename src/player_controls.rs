@@ -82,11 +82,16 @@ impl Controls {
             }
             Action::Rewind | Action::FastForward => {
                 self.visible = true;
-                Some(Command::Seek(if action == Action::Rewind { -10 } else { 30 }))
+                Some(Command::Seek(if action == Action::Rewind {
+                    -10
+                } else {
+                    30
+                }))
             }
             Action::PreviousChapter | Action::NextChapter => {
                 self.visible = true;
-                self.has_chapters.then_some(Command::Chapter(action == Action::NextChapter))
+                self.has_chapters
+                    .then_some(Command::Chapter(action == Action::NextChapter))
             }
         }
     }
@@ -234,7 +239,9 @@ mod tests {
     #[test]
     fn preview_groups_repeats_accelerates_reverses_and_commits_once() {
         let mut s = SeekPreview::default();
-        for i in 0..4 { s.step(30, 100, 1000, i * 100); }
+        for i in 0..4 {
+            s.step(30, 100, 1000, i * 100);
+        }
         assert_eq!(s.target, Some(250));
         s.step(-10, 100, 1000, 400);
         assert_eq!(s.target, Some(240));
@@ -251,7 +258,9 @@ mod tests {
         assert_eq!(s.take_ready(5001), Some(999));
         s.step(30, 10, 0, 6000);
         assert_eq!(s.target, None);
-        for i in 0..11 { s.step(30, 0, 100000, 7000 + i * 100); }
+        for i in 0..11 {
+            s.step(30, 0, 100000, 7000 + i * 100);
+        }
         assert_eq!(s.target, Some(1050));
         s.step(30, 0, 100000, 9000);
         assert_eq!(s.target, Some(1080));
@@ -272,7 +281,9 @@ mod tests {
     #[test]
     fn seeking_and_chapters_are_reachable_with_arrows_and_media_keys() {
         let mut c = Controls::new(0);
-        for _ in 0..20 { c.action(Action::Right, 1); }
+        for _ in 0..20 {
+            c.action(Action::Right, 1);
+        }
         assert_eq!(c.focused, 3);
         assert_eq!(c.action(Action::Select, 2), Some(Command::Seek(30)));
         c.has_chapters = true;

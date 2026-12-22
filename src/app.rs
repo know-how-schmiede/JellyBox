@@ -64,8 +64,12 @@ impl App {
     pub fn dispatch(&mut self, action: Action) {
         match action {
             Action::Up | Action::Down => self.move_focus(action == Action::Down),
-            Action::Left | Action::Right | Action::Rewind | Action::FastForward
-            | Action::PreviousChapter | Action::NextChapter => {}
+            Action::Left
+            | Action::Right
+            | Action::Rewind
+            | Action::FastForward
+            | Action::PreviousChapter
+            | Action::NextChapter => {}
             Action::Select => match self.screen {
                 Screen::Servers if self.server().is_some() => self.screen = Screen::Titles,
                 Screen::Titles if self.title().is_some() => self.screen = Screen::Details,
