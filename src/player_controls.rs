@@ -69,8 +69,8 @@ impl Controls {
                 self.focused = match action {
                     Action::Left => 2,
                     Action::Right => 3,
-                    Action::Up if self.has_chapters => 4,
-                    Action::Down if self.has_chapters => 5,
+                    Action::Up if self.has_chapters => 5,
+                    Action::Down if self.has_chapters => 4,
                     _ => 0,
                 };
                 None
@@ -85,8 +85,8 @@ impl Controls {
             }
             Action::Up | Action::Down => {
                 if self.has_chapters {
-                    self.focused = if action == Action::Up { 4 } else { 5 };
-                    Some(Command::Chapter(action == Action::Down))
+                    self.focused = if action == Action::Up { 5 } else { 4 };
+                    Some(Command::Chapter(action == Action::Up))
                 } else {
                     None
                 }
@@ -120,38 +120,28 @@ impl Controls {
 #[derive(Default)]
 pub struct SeekPreview {
     pub target: Option<u64>,
-    last_input_ms: u64,
+    key: Option<Action>,
+    down: bool,
+    last_event_ms: u64,
+    held_since_ms: u64,
+    motion_ms: u64,
     direction: i64,
-    repeats: u32,
-    ready: bool,
+    duration: u64,
+    release_at: Option<u64>,
 }
 impl SeekPreview {
     pub fn step(&mut self, delta: i64, position: u64, duration: u64, now: u64) {
         if duration == 0 {
             return;
         }
-        self.repeats = if self.target.is_some()
-            && self.direction == delta.signum()
-            && now.saturating_sub(self.last_input_ms) < 900
-        {
-            self.repeats.saturating_add(1)
-        } else {
-            0
-        };
         self.direction = delta.signum();
-        let multiplier = match self.repeats {
-            0..=2 => 1,
-            3..=5 => 2,
-            6..=9 => 4,
-            _ => 10,
-        };
         self.target = Some(seek_target(
             self.target.unwrap_or(position),
             duration,
-            delta.saturating_mul(multiplier),
+            delta,
         ));
-        self.last_input_ms = now;
-        self.ready = false;
+        self.duration = duration;
+        self.motion_ms = now;
     }
     pub fn chapter(&mut self, next: bool, chapters: &[u64], position: u64, now: u64) {
         let position = self.target.unwrap_or(position);
@@ -162,39 +152,88 @@ impl SeekPreview {
         };
         if let Some(target) = target {
             self.target = Some(target);
-            self.last_input_ms = now;
-            self.ready = false;
-            self.repeats = 0;
+            self.motion_ms = now;
             self.direction = 0;
         }
     }
-    /// OK confirms, Back discards. Other actions still reach the controls.
+    pub fn hold(&mut self, key: Action, now: u64) {
+        if self.target.is_some() {
+            self.key = Some(key);
+            self.down = true;
+            self.held_since_ms = now;
+            self.last_event_ms = now;
+            self.motion_ms = now;
+            self.release_at = None;
+        }
+    }
+    pub fn heartbeat(&mut self, key: Action, now: u64) {
+        if self.key == Some(key) && self.down {
+            self.last_event_ms = now;
+        }
+    }
+    pub fn release(&mut self, key: Action, now: u64) {
+        if self.key == Some(key) && self.down {
+            self.advance(now);
+            self.down = false;
+            // Merge short RC release gaps; never commit while the key is held.
+            self.release_at = Some(now.saturating_add(120));
+        }
+    }
+    pub fn cancel(&mut self) {
+        *self = Self::default();
+    }
+    pub fn advance(&mut self, now: u64) {
+        if !self.down {
+            return;
+        }
+        if now.saturating_sub(self.last_event_ms) >= 15_000 {
+            self.cancel();
+            return;
+        }
+        let steps = now.saturating_sub(self.motion_ms) / 100;
+        if steps == 0 || self.direction == 0 {
+            return;
+        }
+        self.motion_ms = self.motion_ms.saturating_add(steps * 100);
+        let multiplier = match now.saturating_sub(self.held_since_ms) {
+            0..=1999 => 1,
+            2000..=4999 => 2,
+            5000..=9999 => 4,
+            _ => 10,
+        };
+        let delta = if self.direction < 0 { -1 } else { 3 } * multiplier;
+        if let Some(target) = self.target {
+            self.target = Some(seek_target(
+                target,
+                self.duration,
+                delta * steps.min(150) as i64,
+            ));
+        }
+    }
+    /// Back and horizontal navigation discard a preview; release commits it.
     pub fn intercept(&mut self, action: Action) -> bool {
         if self.target.is_none() {
             return false;
         }
         match action {
             Action::Back => {
-                self.target = None;
-                true
-            }
-            Action::Select => {
-                self.ready = true;
+                self.cancel();
                 true
             }
             Action::Left | Action::Right => {
                 // Choosing a different button must not commit an older preview later.
-                self.target = None;
-                self.ready = false;
+                self.cancel();
                 false
             }
             _ => false,
         }
     }
     pub fn take_ready(&mut self, now: u64) -> Option<u64> {
-        if self.ready || now.saturating_sub(self.last_input_ms) >= 900 {
-            self.ready = false;
-            self.target.take()
+        self.advance(now);
+        if !self.down && self.release_at.is_some_and(|at| now >= at) {
+            let target = self.target;
+            self.cancel();
+            target
         } else {
             None
         }
@@ -266,8 +305,8 @@ mod tests {
         for (action, focus) in [
             (Action::Left, 2),
             (Action::Right, 3),
-            (Action::Up, 4),
-            (Action::Down, 5),
+            (Action::Up, 5),
+            (Action::Down, 4),
         ] {
             let mut c = Controls::new(0);
             c.has_chapters = true;
@@ -283,10 +322,10 @@ mod tests {
         assert_eq!(c.action(Action::Down, 1), None);
         assert_eq!(c.focused, 0);
         c.has_chapters = true;
-        assert_eq!(c.action(Action::Up, 2), Some(Command::Chapter(false)));
-        assert_eq!(c.focused, 4);
-        assert_eq!(c.action(Action::Down, 3), Some(Command::Chapter(true)));
+        assert_eq!(c.action(Action::Up, 2), Some(Command::Chapter(true)));
         assert_eq!(c.focused, 5);
+        assert_eq!(c.action(Action::Down, 3), Some(Command::Chapter(false)));
+        assert_eq!(c.focused, 4);
     }
     #[test]
     fn choosing_another_button_discards_pending_preview_without_a_late_seek() {
@@ -318,33 +357,51 @@ mod tests {
         assert_eq!(time_label(65), "01:05");
     }
     #[test]
-    fn preview_groups_repeats_accelerates_reverses_and_commits_once() {
+    fn held_preview_moves_without_seeking_and_commits_once_after_release() {
         let mut s = SeekPreview::default();
-        for i in 0..4 {
-            s.step(30, 100, 1000, i * 100);
-        }
-        assert_eq!(s.target, Some(250));
-        s.step(-10, 100, 1000, 400);
-        assert_eq!(s.target, Some(240));
-        assert_eq!(s.take_ready(1299), None);
-        assert_eq!(s.take_ready(1300), Some(240));
-        assert_eq!(s.take_ready(1400), None);
-        s.step(-10, 4, 1000, 2000);
-        assert_eq!(s.target, Some(0));
-        assert!(s.intercept(Action::Back));
-        assert_eq!(s.take_ready(4000), None);
-        s.step(30, 980, 1000, 5000);
-        assert_eq!(s.target, Some(999));
-        assert!(s.intercept(Action::Select));
-        assert_eq!(s.take_ready(5001), Some(999));
-        s.step(30, 10, 0, 6000);
+        s.step(30, 100, 1000, 0);
+        s.hold(Action::FastForward, 0);
+        assert_eq!(s.take_ready(1000), None);
+        assert_eq!(s.target, Some(160));
+        s.heartbeat(Action::FastForward, 2000);
+        assert_eq!(s.take_ready(2000), None);
+        assert_eq!(s.target, Some(220));
+        s.release(Action::Rewind, 2000);
+        assert_eq!(s.take_ready(2050), None);
+        s.release(Action::FastForward, 2100);
+        let target = s.target;
+        assert_eq!(s.take_ready(2219), None);
+        assert_eq!(s.take_ready(2220), target);
+        assert_eq!(s.take_ready(3000), None);
+    }
+    #[test]
+    fn missing_release_and_back_cancel_without_an_automatic_jump() {
+        let mut s = SeekPreview::default();
+        s.step(-10, 100, 1000, 0);
+        s.hold(Action::Select, 0);
+        assert_eq!(s.take_ready(15_000), None);
         assert_eq!(s.target, None);
-        for i in 0..11 {
-            s.step(30, 0, 100000, 7000 + i * 100);
-        }
-        assert_eq!(s.target, Some(1050));
-        s.step(30, 0, 100000, 9000);
-        assert_eq!(s.target, Some(1080));
+        s.release(Action::Select, 16_000);
+        assert_eq!(s.take_ready(20_000), None);
+        s.step(30, 100, 1000, 21_000);
+        s.hold(Action::FastForward, 21_000);
+        assert!(s.intercept(Action::Back));
+        s.release(Action::FastForward, 22_000);
+        assert_eq!(s.take_ready(23_000), None);
+    }
+    #[test]
+    fn chapter_preview_waits_for_release_and_short_repeat_gaps_do_not_commit() {
+        let mut s = SeekPreview::default();
+        s.chapter(true, &[0, 50, 100], 10, 0);
+        s.hold(Action::Up, 0);
+        assert_eq!(s.take_ready(1000), None);
+        assert_eq!(s.target, Some(50));
+        s.release(Action::Up, 1000);
+        s.chapter(true, &[0, 50, 100], 10, 1050);
+        s.hold(Action::Up, 1050);
+        assert_eq!(s.take_ready(1120), None);
+        s.release(Action::Up, 1200);
+        assert_eq!(s.take_ready(1320), Some(100));
     }
     #[test]
     fn chapters_use_preview_position_and_do_not_wrap() {

@@ -800,8 +800,9 @@ impl Connector {
                     "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
                     "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
                     "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
-                    "↑ voriges / ↓ nächstes Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
-                    "Spulen: OK springt sofort, Zurück verwirft; sonst nach 0,9 Sekunden\n",
+                    "↑ nächstes / ↓ voriges Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
+                    "Spulaktion halten: Zielbalken bewegen; erst Loslassen springt\n",
+                    "Auch Kapitel springen beim Loslassen; Zurück verwirft das Ziel\n",
                     "Spultasten: Halten beschleunigt; Bild ↑/↓ wählt Kapitel\n",
                     "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
                     "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
@@ -1485,9 +1486,17 @@ impl Connector {
     }
     pub fn seek(&mut self, position: u64, paused: bool) {
         if let Some(item) = self.detail.clone() {
-            self.visible = true;
+            self.visible = false;
             self.start(Task::Prepare(Box::new(item), position, paused));
         }
+    }
+    pub fn seek_failed(&self) -> bool {
+        self.error && self.job.is_none() && self.pending.is_none()
+    }
+    pub fn abort_seek(&mut self) {
+        self.hide();
+        self.playback = None;
+        self.show_detail(None);
     }
     pub fn take_playback(&mut self) -> Option<Playback> {
         self.playback.take()

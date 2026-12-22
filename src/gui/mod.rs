@@ -11,10 +11,11 @@ mod keyboard;
 mod player;
 mod preferences;
 mod server_settings;
+mod still_frame;
 
 use crate::{
     gui_model::{MenuCommand, MenuState},
-    input::Action,
+    input::{Action, KeyEvent},
     player_controls::{self, Command as PlayerCommand, Controls},
     shutdown_menu::ShutdownMenu,
     test_media::TestMedia,
@@ -129,6 +130,14 @@ struct Session {
     seeking: player_controls::SeekPreview,
     chapters: Vec<u64>,
     marker_duration: Option<u64>,
+    transition_target: Option<u64>,
+    transition_error: Option<String>,
+    frame_after: Option<u32>,
+}
+struct StreamSeek {
+    was_paused: bool,
+    focus: usize,
+    started: Instant,
 }
 fn update_menu(window: &MenuWindow, menu: &MenuState) {
     window.set_selected_index(menu.selected() as i32);
@@ -136,7 +145,12 @@ fn update_menu(window: &MenuWindow, menu: &MenuState) {
 }
 fn update_player(window: &MenuWindow, session: &mut Session) {
     let (actual_position, duration) = session.player.timing();
-    let position = session.seeking.target.unwrap_or(actual_position);
+    let position = session
+        .seeking
+        .target
+        .or(session.transition_target)
+        .unwrap_or(actual_position);
+    window.set_seeking(session.seeking.target.is_some() || session.transition_target.is_some());
     window.set_controls_visible(session.controls.visible);
     window.set_player_focused(session.controls.focused as i32);
     window.set_has_chapters(session.controls.has_chapters);
@@ -147,8 +161,18 @@ fn update_player(window: &MenuWindow, session: &mut Session) {
         session.marker_duration = Some(duration);
     }
     window.set_seek_status(
-        if session.seeking.target.is_some() {
-            format!("Spulen · Ziel {}", player_controls::time_label(position))
+        if session.transition_target.is_some() {
+            format!(
+                "Ziel {} wird geladen · Zurück bricht ab",
+                player_controls::time_label(position)
+            )
+        } else if session.seeking.target.is_some() {
+            format!(
+                "Ziel {} · Taste loslassen zum Springen",
+                player_controls::time_label(position)
+            )
+        } else if let Some(error) = &session.transition_error {
+            error.clone()
         } else if let Some(index) = session.chapters.iter().rposition(|&v| v <= position) {
             format!("Kapitel {} / {}", index + 1, session.chapters.len())
         } else {
@@ -259,6 +283,7 @@ pub fn run(options: Options) -> Result<(), String> {
         signals.push(signal_hook::flag::register(signal, quit.clone()).map_err(|e| e.to_string())?);
     }
     let mut active: Option<Session> = None;
+    let mut pending_seek: Option<StreamSeek> = None;
     let mut completed = 0;
     let mut failures = 0;
     let mut menu_since = Instant::now();
@@ -294,8 +319,55 @@ pub fn run(options: Options) -> Result<(), String> {
                 server.poll();
                 server.draw(&window);
             }
-            if active.is_none() && !shutdown.visible {
+            if pending_seek.is_some() && server.as_ref().is_some_and(|s| s.seek_failed()) {
+                let pending = pending_seek.take().expect("pending seek");
+                server.as_mut().expect("server").abort_seek();
+                if let Some(session) = &mut active {
+                    session.player.restore_pause(pending.was_paused)?;
+                    session.controls.set_paused(
+                        pending.was_paused,
+                        session.started.elapsed().as_millis() as u64,
+                    );
+                    session.transition_target = None;
+                    session.transition_error =
+                        Some("Sprung fehlgeschlagen. Bitte erneut versuchen.".into());
+                    display.release_frame()?;
+                    update_player(&window, session);
+                }
+                eprintln!("JELLYBOX_SEEK_TRANSITION failed=true previous_picture=true");
+            }
+            if pending_seek
+                .as_ref()
+                .is_some_and(|p| p.started.elapsed() >= Duration::from_secs(60))
+            {
+                let pending = pending_seek.take().expect("pending seek");
+                server.as_mut().expect("server").abort_seek();
+                if let Some(session) = &mut active {
+                    session.player.restore_pause(pending.was_paused)?;
+                    session.controls.set_paused(
+                        pending.was_paused,
+                        session.started.elapsed().as_millis() as u64,
+                    );
+                    session.transition_target = None;
+                    session.transition_error =
+                        Some("Sprung ohne Antwort. Bitte erneut versuchen.".into());
+                    display.release_frame()?;
+                    update_player(&window, session);
+                }
+            }
+            if (active.is_none() || pending_seek.is_some()) && !shutdown.visible {
                 if let Some(plan) = server.as_mut().and_then(|s| s.take_playback()) {
+                    let previous = pending_seek.take();
+                    let mut previous_reporter = None;
+                    if previous.is_some() {
+                        if let Some(session) = active.take() {
+                            if let Some(reporter) = session.remote {
+                                reporter.stop(session.player.timing().0, session.player.paused());
+                                previous_reporter = Some(reporter);
+                            }
+                            session.player.finish(Completion::Stopped)?;
+                        }
+                    }
                     let audio_device = audio::device()?;
                     let result = Player::stream(
                         &plan,
@@ -309,14 +381,50 @@ pub fn run(options: Options) -> Result<(), String> {
                             let mut controls = Controls::new(0);
                             controls.has_chapters = !plan.chapters.is_empty();
                             controls.set_paused(player.paused(), 0);
-                            let reporter=crate::jellyfin::Reporter::new(connector.playback_session().map_err(|e|e.to_string())?,&plan);
-                            active=Some(Session {player,controls,started:Instant::now(),auto_step:0,remote:Some(reporter),reported:Instant::now(),seeking:Default::default(),chapters:plan.chapters.clone(),marker_duration:None});
+                            if let Some(previous) = &previous {
+                                controls.focused = previous.focus;
+                            }
+                            let reporter = crate::jellyfin::Reporter::new_after(
+                                connector.playback_session().map_err(|e| e.to_string())?,
+                                &plan,
+                                previous_reporter,
+                            );
+                            active = Some(Session {
+                                player,
+                                controls,
+                                started: Instant::now(),
+                                auto_step: 0,
+                                remote: Some(reporter),
+                                reported: Instant::now(),
+                                seeking: Default::default(),
+                                chapters: plan.chapters.clone(),
+                                marker_duration: None,
+                                transition_target: previous.as_ref().map(|_| plan.start_seconds),
+                                transition_error: None,
+                                frame_after: previous.as_ref().map(|_| 0),
+                            });
                             window.set_selected_name(plan.title.into());
                             window.set_playing(true);
-                            update_player(&window,active.as_mut().expect("stream"));
-                            eprintln!("JELLYBOX_STREAM_START transport={} decoder=v4l2h264dec",if plan.transport_stream {"http-ts"} else {"http-mp4"});
+                            update_player(&window, active.as_mut().expect("stream"));
+                            eprintln!(
+                                "JELLYBOX_STREAM_START transport={} decoder=v4l2h264dec",
+                                if plan.transport_stream {
+                                    "http-ts"
+                                } else {
+                                    "http-mp4"
+                                }
+                            );
+                            if previous.is_some() {
+                                eprintln!(
+                                    "JELLYBOX_SEEK_TRANSITION replaced=true menu_shown=false"
+                                );
+                            }
                         }
-                        Err(_) => connector.playback_done(plan.start_seconds,Some("Stream konnte nicht gestartet werden. Bitte Netzwerk und Server prüfen.")),
+                        Err(_) => {
+                            display.release_frame()?;
+                            window.set_playing(false);
+                            connector.playback_done(plan.start_seconds,Some("Stream konnte nicht gestartet werden. Bitte Netzwerk und Server prüfen."));
+                        }
                     }
                     connector.draw(&window);
                 }
@@ -342,6 +450,7 @@ pub fn run(options: Options) -> Result<(), String> {
                     Err(error) => {
                         eprintln!("JELLYBOX_INPUT disconnected: {error}");
                         keyboard = None;
+                        actions.push(KeyEvent::Cancelled);
                         window.set_status_text(
                             if cec.connected() {
                                 "USB-Tastatur getrennt. TV-Fernbedienung bleibt verfügbar."
@@ -374,12 +483,14 @@ pub fn run(options: Options) -> Result<(), String> {
                 }
                 if options.cycles > 0 {
                     let sequence = [
-                        (650, Action::PlayPause),
-                        (1050, Action::PlayPause),
-                        (1400, Action::Back),
-                        (1750, Action::Left),
-                        (2000, Action::Left),
-                        (2150, Action::Select),
+                        (650, KeyEvent::Press(Action::PlayPause)),
+                        (1050, KeyEvent::Press(Action::PlayPause)),
+                        (1400, KeyEvent::Press(Action::Rewind)),
+                        (1550, KeyEvent::Release(Action::Rewind)),
+                        (1950, KeyEvent::Press(Action::Back)),
+                        (2100, KeyEvent::Press(Action::Left)),
+                        (2300, KeyEvent::Press(Action::Left)),
+                        (2450, KeyEvent::Press(Action::Select)),
                     ];
                     let steps = if media.file_count() > 1 || completed + 1 == options.cycles {
                         2
@@ -405,12 +516,66 @@ pub fn run(options: Options) -> Result<(), String> {
                     );
                     update_menu(&window, &menu);
                 }
-                actions.push(Action::Select);
+                actions.push(KeyEvent::Press(Action::Select));
             }
             let mut completion = None;
             let mut stream_error = None;
-            let mut stream_seek = None;
-            for action in actions {
+            for event in actions {
+                let action = match event {
+                    KeyEvent::Release(action) => {
+                        if let Some(session) = &mut active {
+                            session
+                                .seeking
+                                .release(action, session.started.elapsed().as_millis() as u64);
+                        }
+                        continue;
+                    }
+                    KeyEvent::Cancelled => {
+                        if let Some(session) = &mut active {
+                            session.seeking.cancel();
+                            update_player(&window, session);
+                        }
+                        continue;
+                    }
+                    KeyEvent::Repeat(action)
+                        if active.is_some()
+                            && matches!(
+                                action,
+                                Action::Select
+                                    | Action::Up
+                                    | Action::Down
+                                    | Action::Rewind
+                                    | Action::FastForward
+                                    | Action::PreviousChapter
+                                    | Action::NextChapter
+                            ) =>
+                    {
+                        let session = active.as_mut().expect("player");
+                        session
+                            .seeking
+                            .heartbeat(action, session.started.elapsed().as_millis() as u64);
+                        continue;
+                    }
+                    KeyEvent::Press(action) | KeyEvent::Repeat(action) => action,
+                };
+                if pending_seek.is_some() {
+                    if action == Action::Back {
+                        let pending = pending_seek.take().expect("pending seek");
+                        server.as_mut().expect("server").abort_seek();
+                        if let Some(session) = &mut active {
+                            session.player.restore_pause(pending.was_paused)?;
+                            session.controls.set_paused(
+                                pending.was_paused,
+                                session.started.elapsed().as_millis() as u64,
+                            );
+                            session.transition_target = None;
+                            display.release_frame()?;
+                            update_player(&window, session);
+                        }
+                        eprintln!("JELLYBOX_SEEK_TRANSITION cancelled=true previous_picture=true");
+                    }
+                    continue;
+                }
                 if shutdown.visible {
                     if shutdown.action(action) {
                         shutdown_since = Some(Instant::now());
@@ -441,6 +606,7 @@ pub fn run(options: Options) -> Result<(), String> {
                 }
                 if let Some(session) = &mut active {
                     let elapsed = session.started.elapsed().as_millis() as u64;
+                    session.transition_error = None;
                     session.controls.touch(elapsed);
                     let had_preview = session.seeking.target.is_some();
                     if session.seeking.intercept(action) {
@@ -477,6 +643,7 @@ pub fn run(options: Options) -> Result<(), String> {
                         Some(PlayerCommand::Seek(delta)) => {
                             let (position, duration) = session.player.timing();
                             session.seeking.step(delta, position, duration, elapsed);
+                            session.seeking.hold(action, elapsed);
                         }
                         Some(PlayerCommand::Chapter(next)) => {
                             session.seeking.chapter(
@@ -485,6 +652,7 @@ pub fn run(options: Options) -> Result<(), String> {
                                 session.player.timing().0,
                                 elapsed,
                             );
+                            session.seeking.hold(action, elapsed);
                         }
                         None => {}
                     }
@@ -544,6 +712,9 @@ pub fn run(options: Options) -> Result<(), String> {
                                         seeking: Default::default(),
                                         chapters: vec![],
                                         marker_duration: None,
+                                        transition_target: None,
+                                        transition_error: None,
+                                        frame_after: None,
                                     });
                                     window.set_status_text("".into());
                                     window.set_playing(true);
@@ -604,7 +775,8 @@ pub fn run(options: Options) -> Result<(), String> {
             window.set_shutdown_busy(shutdown.busy);
             if let Some(session) = &mut active {
                 match session.player.poll() {
-                    Ok(true) => completion = Some(Completion::Ended),
+                    Ok(true) if pending_seek.is_none() => completion = Some(Completion::Ended),
+                    Ok(true) => {}
                     Err(e) => {
                         eprintln!("JELLYBOX_PLAYBACK_ERROR {e}");
                         if session.remote.is_none() {
@@ -615,7 +787,25 @@ pub fn run(options: Options) -> Result<(), String> {
                     }
                     Ok(false) => {}
                 }
-                if completion.is_none() {
+                if session.frame_after.is_some_and(|count| {
+                    session
+                        .player
+                        .picture_after(count, session.transition_target)
+                }) && display.video_present()
+                {
+                    display.release_frame()?;
+                    session.frame_after = None;
+                    session.transition_target = None;
+                }
+                session
+                    .seeking
+                    .advance(session.started.elapsed().as_millis() as u64);
+                if completion.is_none()
+                    && pending_seek.is_none()
+                    && session.remote.as_ref().is_none_or(|r| r.ready())
+                    && session.frame_after.is_none()
+                    && session.player.picture_after(0, None)
+                {
                     if let Some(target) = session
                         .seeking
                         .take_ready(session.started.elapsed().as_millis() as u64)
@@ -625,11 +815,34 @@ pub fn run(options: Options) -> Result<(), String> {
                             session.remote.is_some(),
                             session.player.paused()
                         );
+                        match session
+                            .player
+                            .snapshot(display.size)
+                            .and_then(|frame| display.hold_frame(&frame))
+                        {
+                            Ok(()) => {}
+                            Err(_) => {
+                                eprintln!("JELLYBOX_SEEK_FRAME unavailable=true menu_shown=false")
+                            }
+                        }
+                        let before_picture = session.player.picture_count();
                         if session.remote.is_some() {
-                            stream_seek = Some(target);
-                            completion = Some(Completion::Stopped);
+                            let was_paused = session.player.paused();
+                            pending_seek = Some(StreamSeek {
+                                was_paused,
+                                focus: session.controls.focused,
+                                started: Instant::now(),
+                            });
+                            session.transition_target = Some(target);
+                            session.player.hold()?;
+                            server.as_mut().expect("server").seek(target, was_paused);
+                            eprintln!("JELLYBOX_SEEK_TRANSITION preparing=true menu_shown=false");
                         } else if let Err(error) = session.player.seek_to(target) {
                             window.set_status_text(error.into());
+                            display.release_frame()?;
+                        } else {
+                            session.frame_after = Some(before_picture);
+                            session.transition_target = Some(target);
                         }
                     }
                 }
@@ -640,7 +853,10 @@ pub fn run(options: Options) -> Result<(), String> {
                     }
                 }
                 let before = session.controls.visible;
-                if session.seeking.target.is_none() {
+                if session.seeking.target.is_none()
+                    && session.transition_target.is_none()
+                    && pending_seek.is_none()
+                {
                     session
                         .controls
                         .tick(session.started.elapsed().as_millis() as u64);
@@ -652,12 +868,21 @@ pub fn run(options: Options) -> Result<(), String> {
                     );
                     update_player(&window, session);
                 }
-                if last_position.elapsed() >= Duration::from_millis(250) {
+                if last_position.elapsed()
+                    >= Duration::from_millis(if session.seeking.target.is_some() {
+                        40
+                    } else {
+                        250
+                    })
+                {
                     update_player(&window, session);
                     last_position = Instant::now();
                 }
             }
             if let Some(completion) = completion {
+                if pending_seek.take().is_some() {
+                    server.as_mut().expect("server").abort_seek();
+                }
                 if let Some(session) = &active {
                     save_checkpoint(&options, &menu, session)?;
                 }
@@ -667,21 +892,19 @@ pub fn run(options: Options) -> Result<(), String> {
                     reporter.stop(position, session.player.paused());
                     let connector = server.as_mut().expect("server");
                     connector.retire_reporter(reporter);
-                    if let Some(target) = stream_seek {
-                        connector.seek(target, session.player.paused());
-                    } else {
-                        connector.playback_done(
-                            if completion == Completion::Ended {
-                                0
-                            } else {
-                                position
-                            },
-                            stream_error.as_deref(),
-                        );
-                    }
+                    connector.playback_done(
+                        if completion == Completion::Ended {
+                            0
+                        } else {
+                            position
+                        },
+                        stream_error.as_deref(),
+                    );
                     connector.draw(&window);
                 }
                 window.set_playing(false);
+                pending_seek = None;
+                display.release_frame()?;
                 display.draw(&software)?;
                 let report = session.player.finish(completion)?;
                 update_menu(&window, &menu);

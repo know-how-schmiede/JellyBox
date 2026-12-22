@@ -1,5 +1,8 @@
 //! Kernel RC key normalization; raw CEC messages are deliberately not consumed here.
-use crate::{gui_model::keyboard_action, input::Action};
+use crate::{
+    gui_model::keyboard_action,
+    input::{Action, KeyEvent},
+};
 use std::collections::HashSet;
 
 #[derive(Default)]
@@ -7,6 +10,42 @@ pub struct Keys {
     pressed: HashSet<u16>,
 }
 impl Keys {
+    pub fn event(&mut self, code: u16, value: i32, player_active: bool) -> Option<KeyEvent> {
+        let held = self.pressed.contains(&code);
+        let action = match code {
+            352 | 353 => Some(Action::Select),
+            158 | 174 => Some(Action::Back),
+            _ => keyboard_action(code, 1),
+        }?;
+        if value == 0 {
+            self.pressed.remove(&code);
+            return (held && player_active).then_some(KeyEvent::Release(action));
+        }
+        if player_active
+            && held
+            && matches!(value, 1 | 2)
+            && matches!(
+                action,
+                Action::Select
+                    | Action::Up
+                    | Action::Down
+                    | Action::Rewind
+                    | Action::FastForward
+                    | Action::PreviousChapter
+                    | Action::NextChapter
+            )
+        {
+            return Some(KeyEvent::Repeat(action));
+        }
+        self.action_in_context(code, value, player_active)
+            .map(|action| {
+                if held || value == 2 {
+                    KeyEvent::Repeat(action)
+                } else {
+                    KeyEvent::Press(action)
+                }
+            })
+    }
     pub fn action(&mut self, code: u16, value: i32) -> Option<Action> {
         self.action_in_context(code, value, false)
     }
@@ -40,6 +79,30 @@ impl Keys {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn physical_release_and_hold_heartbeat_are_preserved_for_the_player() {
+        let mut keys = Keys::default();
+        assert_eq!(
+            keys.event(352, 1, true),
+            Some(KeyEvent::Press(Action::Select))
+        );
+        assert_eq!(
+            keys.event(352, 2, true),
+            Some(KeyEvent::Repeat(Action::Select))
+        );
+        assert_eq!(
+            keys.event(352, 0, true),
+            Some(KeyEvent::Release(Action::Select))
+        );
+        assert_eq!(keys.event(352, 0, true), None);
+        assert_eq!(keys.event(103, 1, true), Some(KeyEvent::Press(Action::Up)));
+        assert_eq!(keys.event(103, 1, true), Some(KeyEvent::Repeat(Action::Up)));
+        assert_eq!(
+            keys.event(103, 0, true),
+            Some(KeyEvent::Release(Action::Up))
+        );
+        assert_eq!(keys.event(103, 0, false), None);
+    }
     #[test]
     fn chapter_arrows_in_player_require_release_but_menu_directions_still_repeat() {
         for code in [103, 108] {

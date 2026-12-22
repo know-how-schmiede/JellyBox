@@ -1,4 +1,4 @@
-use crate::{cec_input::Keys, input::Action};
+use crate::{cec_input::Keys, input::KeyEvent};
 use evdev::{Device, EventType, KeyCode};
 use std::{
     io,
@@ -58,7 +58,7 @@ impl Keyboard {
     pub fn take_text(&mut self) -> Vec<String> {
         std::mem::take(&mut self.text)
     }
-    pub fn poll(&mut self, text_mode: bool, player_active: bool) -> Result<Vec<Action>, String> {
+    pub fn poll(&mut self, text_mode: bool, player_active: bool) -> Result<Vec<KeyEvent>, String> {
         let events = match self.device.fetch_events() {
             Ok(events) => events.collect::<Vec<_>>(),
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(vec![]),
@@ -68,6 +68,7 @@ impl Keyboard {
         for event in events {
             if event.event_type() == EventType::SYNCHRONIZATION && event.code() == 3 {
                 self.keys = Keys::default();
+                actions.push(KeyEvent::Cancelled);
                 continue;
             }
             if event.event_type() != EventType::KEY {
@@ -92,7 +93,7 @@ impl Keyboard {
                     continue;
                 }
             }
-            if let Some(action) = self.keys.action_in_context(code, value, player_active) {
+            if let Some(action) = self.keys.event(code, value, player_active) {
                 actions.push(action);
             }
         }

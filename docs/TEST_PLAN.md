@@ -1083,6 +1083,12 @@ Neue Anforderung: erster Pfeildruck zeigt und fokussiert die Leiste ohne Sprung,
 Hoch/Runter für Kapitel und sichtbare Kapitelpositionen auf der Zeitleiste.
 [Bedienvertrag](PLAYBACK_SEEKING.md).
 
+**Nachfolgende Nutzerrückmeldung zum installierten Stand 0.1.24:** Funktioniert
+grundsätzlich. Gewünscht wird Hoch = nächstes Kapitel; bei Spul-/Kapitelsprüngen
+stört das sichtbare Umschalten zum Hintergrund. Diese Einschränkungen werden
+mit dem neuen Auftrag in Abschnitt 47 behandelt; keine vollständige Abnahme
+des Bildwechsels aus der allgemeinen Bestätigung ableiten.
+
 | ID | Prüfung | Stand |
 | --- | --- | --- |
 | NAV24-01 | Ausgeblendete Leiste: alle vier Pfeile zeigen passende Aktion, ohne Sprung | Native Regression für alle vier Pfeile bestanden. Echter KMS-/CEC-Adapterlauf: erster Links-/Rechtsdruck fokussiert 2/3, auch nach 1,2 Sekunden kein Sprung; Eingaben injiziert |
@@ -1124,3 +1130,75 @@ aktuellen Journalabschluss. CEC-Eingabe, Routingbeobachtung und Bibliotheksstart
 nach dem Wechsel nachgewiesen. Keine OS-/SSH-/Netzwerk-/Berechtigungsänderung,
 kein Pi-Neustart/Shutdown, kein Image/Release/Tag. Nutzerprüfung der neuen
 Playerbedienung und Kapitelstriche bleibt offen.
+
+## 47. Loslassen und stabiles Bild beim Sprung
+
+22.12.2026 · Version **0.1.25**, Basis `e2a5cb6` plus Arbeitsbaum auf `dev`.
+Nutzerauftrag: Hoch = nächstes Kapitel, Runter = vorheriges Kapitel, animierte
+Zielwahl während des Haltens und ein Sprung beim Loslassen. Bild während der
+Vorbereitung und des Decoderwechsels erhalten, kein Wechsel zum Menühintergrund.
+[Bedienvertrag](PLAYBACK_SEEKING.md).
+
+| ID | Prüfung | Tatsächliches Ergebnis |
+| --- | --- | --- |
+| SEEK25-01 | Hoch vorwärts, Runter rückwärts; erster Pfeil zeigt nur die Leiste | Native Zustandsregression bestanden. Echter KMS-/CEC-Adapterlauf bestätigt Kapitelziele 5/0 Sekunden; erster horizontaler Pfeil ohne Sprung |
+| SEEK25-02 | Gedrückt/Wiederholt/Losgelassen über gemeinsame USB-/CEC-Logik | Portable Regressionen und echter Kernel-Ereignislauf bestanden: 1,3 Sekunden halten ohne Sprung, Loslassen übernimmt genau einmal |
+| SEEK25-03 | Falsche Loslasstaste, kurze RC-Lücke, fehlendes Loslassen, Zurück und Gerätewechsel | Native Zuordnungs-, RC-Lücken- und Watchdog-Regressionen bestanden; echte gehaltene Vorschau mit Zurück verworfen, ohne nachträglichen Sprung. Gerätewechsel liefert Abbruch; physischer Kabeltest bleibt offen |
+| SEEK25-04 | Zielbalken bei Halten und einzelne Kapitelmarke | Zeitbasierte Zielwahl und private Slint-Animation implementiert. Native Hold-/Kapitelregressionen bestanden, Fokus und Hilfe in 1080p/720p sichtbar. Bewegungswirkung am TV bleibt SEEK25-11 |
+| SEEK25-05 | Ein Standbild, Crop/PAR und schwarze Ränder | Zwei neue GStreamer-/Geometrieregressionen bestanden. Reale KMS-/DMABuf-Bilder bei lokalen und HTTP-Sprüngen erfasst und erst bei neuem Videobild freigegeben; keine dauernde CPU-Videokopie |
+| SEEK25-06 | Verzögerte Vorbereitung, angehaltener MP4-Start und schnelle Folgesprünge | Echter Controller mit Loopback-Jellyfin-Testserver: gehaltenes Bild während Vorbereitung und Decoderwechsel, kein normaler Menü-/Abschlusspfad bei Sprüngen. Nächster Decoderwechsel wartet auf erstes neues Bild |
+| SEEK25-07 | Serverfehler, echte Anfrage-Zeitüberschreitung und Abbruch | 503 und absichtlich über sechs Sekunden verzögerte Antwort geprüft: alter Player bleibt erhalten, erneuter Sprung möglich. Zurück bricht laufende Vorbereitung ab; verspätete Antwort startet keinen Ersatzstream |
+| SEEK25-08 | Pause/Fokus und Reihenfolge der Meldesitzungen | Pausierte und laufende Sprünge bestanden. Fokus übernommen, echte Testservermeldungen bestätigen Stop der alten Sitzung vor Start der nächsten. Neue Vorschau läuft unabhängig von wartender Übergabe |
+| SEEK25-09 | Native Prüfungen, echtes HTTP, Version und Quellgleichheit | Format aller Rust-Quellen, Core-/GUI-Clippy, 51 Core- und 110 reguläre GUI-Tests bestanden. Zwei explizite GUI-Prüfungen regulär ignoriert; Render und HTTP-Decodertest separat ausgeführt. 58 Ansichten, gezielte Sichtprüfung bei 1080p/720p; regulärer Artefaktbuild opt-level=1 |
+| SEEK25-10 | Geschützte Aktivierung und Rückkehr | Nach Vorschau aktiviert: tatsächliche Binärdatei/hash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und Vorgänger 0.1.24 geprüft. Unveränderte Wiederholung ohne Prozesswechsel, --recover bestätigt committed |
+| SEEK25-11 | Physische Fernbedienung, Zielanimation und Bildwechsel am TV | Offen; injizierte Kernelereignisse und grundsätzliche 0.1.24-Bestätigung ersetzen diese Nutzerabnahme nicht |
+
+Code-SHA-256 `c67666aaf1a0136df29e79fdc02d171d6ea2c753ca1b22463d9a7d67e76ca9b5`,
+Binär-SHA-256 `609885d8c65005a18d4a2675d938a34a9c44f13d2d6815c3b703950089e186a4`.
+Codekennung umfasst die eingefrorenen Nicht-Markdown-Dateien; alle Dateien sind
+im Quellmanifest enthalten. Finale Quellen mit dem tatsächlich nativ geprüften
+Buildstand verglichen, zweimalige atomare Quellvorbereitung unverändert geprüft.
+Dokumentation im Snapshot beschreibt die Vorbereitung; dieses Protokoll ergänzt
+die tatsächliche Installation. Lokale Rohlogs und Gerätedaten bleiben außerhalb Git.
+
+Erste native API-Prüfung wegen Animation einer Slint-Eingabeeigenschaft
+fehlgeschlagen; auf private Anzeigeeigenschaft verlegt und erfolgreich wiederholt.
+Erster Controller-Testserver wegen falscher Produktkennung zurückgewiesen;
+Fixture korrigiert, ohne die App-Validierung zu lockern. Danach fand die
+Standbildprüfung einen schnellen zweiten Kapitelsprung vor dem ersten neuen Bild.
+Zusätzliche Bildbereitschaft und MP4-Startbarriere implementiert; native Prüfungen,
+Render, Artefaktbuild und gesamte KMS-/Controller-Serie erfolgreich wiederholt.
+Nach isolierten Gerätetests bisherige 0.1.24 jeweils wieder gestartet.
+
+Echtes Jellyfin-HTTP: MP4 und TS jeweils 160 Hardwarebilder, Pause/Fortsetzen und
+weitere 80 Bilder nach Ziel 30 Sekunden, null Drops; gespeicherte Serverpositionen
+unverändert. Erste Bilder nach 1872/1677 ms, Folgepositionen 33/34 Sekunden.
+MP4 ohne Pufferunterbrechung, TS eine Unterbrechung; Prüfung parallel zum nativen
+Artefaktbuild, keine A/V- oder Langzeitabnahme daraus. Controller-Fehlerfälle nutzen
+ausschließlich eine private Loopback-Sitzung, keine echten Fortschrittsmeldungen.
+
+Tatsächliche Aktivierung über den journalisierten Installer, unveränderte
+Wiederholung und --recover-Abschluss nachgeprüft. CEC-Eingabe, verfügbare
+Routingbeobachtung und Bibliotheksstart nachgewiesen. Keine OS-/SSH-/Netzwerk-
+oder Kontenänderung, kein Pi-Neustart/Shutdown und keine Release-/Tag-Erzeugung.
+Weitere physische CEC-/P2-, Kabel-, Standby-, A/V- und Langzeitprüfungen bleiben offen.
+
+Nach Aktivierung zunächst Fehlerseite bei der Serverprüfung und wartende
+CEC-Quellenauswahl. Lesende API-Prüfung danach: Serverkennung und Nutzer passen,
+Sitzung/Dateirechte gültig, alle vier Bibliotheken erreichbar. Anschließend
+TV-Auswahl, eine Quellenmeldung und eingehende CEC-Tasten beobachtet; derselbe
+App-Prozess verbindet vier Bibliotheken und öffnet Inhalte/Details. Eine
+vorsorglich vorbereitete Wiederholung brach vor jeder Tasteneinspeisung ab,
+weil die Verbindung bereits bestand. Startfehler damit als vorübergehender
+Befund dokumentiert; keine neue automatische Fehlerursache behauptet.
+Aktivierung gegen 21:39 MEZ, Nachprüfung gegen 21:42 MEZ; NRestarts=0.
+
+## 48. Bewertung eines festen Image-Nutzers
+
+Version **0.1.25** · [Bewertung und Folgeschritte](IMAGE_USER.md).
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| IMGUSR25-01 | Image- und Erststartvertrag lesen | Gesperrtes offizielles pi-Skelett wird geprüft; Erststart erfordert eingerichteten UID-1000-Nutzer mit passendem Home und gültiger Shell |
+| IMGUSR25-02 | Fester Anwendungsnutzer vs. gemeinsames Passwort | Fester Name jellybox ist sinnvoll. Für öffentlichen Download gesperrte Passwortanmeldung und optionalen persönlichen Wartungszugang empfohlen; gemeinsames bekanntes Passwort bei aktivierter SSH-Passwortanmeldung eröffnet denselben Zugang im LAN |
+| IMGUSR25-03 | Tatsächliche Umsetzung unterscheiden | Bewertungsauftrag dokumentiert; kein Konto, Passwort, SSH-Dienst oder Image geändert. Autostart ohne Benutzereingabe verlangt eine eigene Änderung und frische Image-Abnahme |

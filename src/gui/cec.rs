@@ -3,7 +3,7 @@ use super::cec_observer::{Event, Observer};
 use crate::{
     cec_input::Keys,
     cec_recovery::{Outcome, Recovery, State},
-    input::Action,
+    input::KeyEvent,
 };
 use evdev::{Device, EventType};
 use std::{
@@ -344,7 +344,7 @@ impl Cec {
     pub fn connected(&self) -> bool {
         self.input.is_some()
     }
-    pub fn poll(&mut self, player_active: bool) -> Vec<Action> {
+    pub fn poll(&mut self, player_active: bool) -> Vec<KeyEvent> {
         let before = self.policy.state;
         self.policy.expire(self.now());
         self.publish();
@@ -421,15 +421,14 @@ impl Cec {
                     for event in keys {
                         if event.event_type() == EventType::SYNCHRONIZATION && event.code() == 3 {
                             input.keys = Keys::default();
+                            actions.push(KeyEvent::Cancelled);
                             continue;
                         }
                         if event.event_type() != EventType::KEY {
                             continue;
                         }
                         if let Some(action) =
-                            input
-                                .keys
-                                .action_in_context(event.code(), event.value(), player_active)
+                            input.keys.event(event.code(), event.value(), player_active)
                         {
                             eprintln!(
                                 "JELLYBOX_INPUT source=cec code={} value={} action={action:?}",
@@ -462,13 +461,17 @@ impl Cec {
         }
         if away || disconnected {
             actions.clear();
+            actions.push(KeyEvent::Cancelled);
         }
         if disconnected {
             self.input = None;
             self.policy.away();
             self.retry = Instant::now() + Duration::from_secs(1);
             self.status = Some("CEC-Verbindung geändert. Eingabegerät wird erneut gesucht.");
-        } else if !actions.is_empty() {
+        } else if actions
+            .iter()
+            .any(|e| matches!(e, KeyEvent::Press(_) | KeyEvent::Repeat(_)))
+        {
             self.policy.keys_work();
             if let Some(input) = &mut self.input {
                 if !input.key_seen {

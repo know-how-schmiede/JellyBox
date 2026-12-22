@@ -423,6 +423,7 @@ struct Position {
 struct Reports {
     latest: Position,
     stop: bool,
+    ready: bool,
     revision: u64,
 }
 pub struct Reporter {
@@ -431,6 +432,9 @@ pub struct Reporter {
 }
 impl Reporter {
     pub fn new(session: Session, playback: &Playback) -> Self {
+        Self::new_after(session, playback, None)
+    }
+    pub fn new_after(session: Session, playback: &Playback, previous: Option<Self>) -> Self {
         let item_id = playback.item_id.clone();
         let source_id = playback.source_id.clone();
         let play_session_id = playback.play_session_id.clone();
@@ -442,12 +446,17 @@ impl Reporter {
                     paused: playback.paused,
                 },
                 stop: false,
+                ready: false,
                 revision: 0,
             }),
             Condvar::new(),
         ));
         let shared = state.clone();
         let worker = thread::spawn(move || {
+            if let Some(previous) = previous {
+                previous.finish();
+            }
+            shared.0.lock().expect("reports").ready = true;
             let Ok(client) = Client::new(&session.server, &session.device_id) else {
                 return;
             };
@@ -514,6 +523,9 @@ impl Reporter {
         self.worker
             .as_ref()
             .is_none_or(|worker| worker.is_finished())
+    }
+    pub fn ready(&self) -> bool {
+        self.state.0.lock().expect("reports").ready
     }
     pub fn finish(mut self) {
         {

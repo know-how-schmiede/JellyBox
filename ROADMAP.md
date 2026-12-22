@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
 
-Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
+Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
 
 **Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
 
@@ -20,7 +20,12 @@ bestätigt. Nächster Schritt: weitere Standby-/Quellenwechseltests, Kabelwieder
 sowie die neue Pfeilbedienung und Kapitelmarken abnehmen. Nutzer bestätigt für
 0.1.23 zusätzlich TV-Steuerung nach Pi-Neustart, Spulen und Kapitel vor/zurück.
 Die [Überarbeitung der Playerpfeile](docs/PLAYBACK_SEEKING.md) ist als nächster
-beauftragter Schritt implementiert, nativ geprüft und aktiviert. Die neue physische TV-Abnahme bleibt offen. Stromausfall und die
+beauftragter Schritt implementiert, nativ geprüft und aktiviert. Nutzer bestätigt die
+grundsätzliche Funktion der 0.1.24, meldet aber den störenden Hintergrund bei
+Sprüngen. Aktuelle Überarbeitung nativ geprüft und aktiviert: Loslassen steuert den Sprung,
+Hoch wählt das nächste Kapitel und der Bildwechsel bleibt im Player; [Prüfstand](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
+Die [Bewertung eines festen Image-Nutzers](docs/IMAGE_USER.md) ist dokumentiert;
+eine Konto-/Image-Umstellung ist damit noch nicht umgesetzt. Stromausfall und die
 vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
 [Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
@@ -39,7 +44,7 @@ wurde nicht repariert.
 
 **Aktueller Prüfstand:** Die Startdiagnose zeigt übersprungene CEC-Anmeldung; nach freigegebener einmaliger Anmeldung bestätigt der Nutzer wieder Tastenfunktion. [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Die Robustheitskorrektur ist nativ geprüft und aktiviert. Unter 0.1.23 bestätigt der Nutzer einen Standby-Zyklus, TV-Steuerung nach Pi-Neustart sowie Spulen und Kapitel vor/zurück. Neue Pfeilbedienung und Kapitelmarken erhalten eine eigene Prüfung; kein M1-/P2-Abschluss.
 
-**Nächste Nutzerprüfung:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und aktiviert. Die nun beauftragte Pfeilbedienung und die sichtbaren Kapitelmarken am TV prüfen. Die bisherige Spul-/Kapitelbedienung und ein Standby-Zyklus sind unter 0.1.23 bestätigt. Die frühere Korrektur des CEC-Nachweises gilt weiter: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
+**Nächste Nutzerprüfung:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und aktiviert. Die neue Loslassbedienung, Hoch vorwärts und das gehaltene Bild bei Sprüngen am TV prüfen. Die bisherige Spul-/Kapitelbedienung und ein Standby-Zyklus sind unter 0.1.23 bestätigt. Die frühere Korrektur des CEC-Nachweises gilt weiter: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
 
 **Vorheriger Auftrag nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
 von JellyBox, Serverzugriff über die manuell gesetzte Adresse und manuelles

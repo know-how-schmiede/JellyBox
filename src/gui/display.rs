@@ -68,6 +68,7 @@ pub struct Display {
     pixels: Vec<PremultipliedRgbaColor>,
     next: usize,
     pub size: (u32, u32),
+    pub holding: bool,
 }
 
 fn prop(
@@ -170,6 +171,7 @@ impl Display {
             pixels: vec![PremultipliedRgbaColor::default(); (size.0 * size.1) as usize],
             next: 0,
             size,
+            holding: false,
         };
         let mut black = display
             .card
@@ -209,6 +211,52 @@ impl Display {
     }
     pub fn fd(&self) -> i32 {
         self.card.0.as_raw_fd()
+    }
+    pub fn hold_frame(&mut self, frame: &super::still_frame::StillFrame) -> Result<(), String> {
+        if frame.size != self.size
+            || frame.stride < self.size.0 as usize * 4
+            || frame.pixels.len() < frame.stride * self.size.1 as usize
+        {
+            return Err("Standbild passt nicht zum Bildschirm".into());
+        }
+        let (buffer, _) = self.background.as_mut().ok_or("Kein Bildhintergrund")?;
+        let pitch = buffer.pitch() as usize;
+        let mut mapping = self
+            .card
+            .map_dumb_buffer(buffer)
+            .map_err(|e| e.to_string())?;
+        for (row, source) in mapping
+            .as_mut()
+            .chunks_mut(pitch)
+            .zip(frame.pixels.chunks(frame.stride))
+        {
+            row[..self.size.0 as usize * 4].copy_from_slice(&source[..self.size.0 as usize * 4]);
+        }
+        self.holding = true;
+        eprintln!("JELLYBOX_SEEK_FRAME held=true");
+        Ok(())
+    }
+    pub fn release_frame(&mut self) -> Result<(), String> {
+        if !self.holding {
+            return Ok(());
+        }
+        let (buffer, _) = self.background.as_mut().ok_or("Kein Bildhintergrund")?;
+        self.card
+            .map_dumb_buffer(buffer)
+            .map_err(|e| e.to_string())?
+            .as_mut()
+            .fill(0);
+        self.holding = false;
+        eprintln!("JELLYBOX_SEEK_FRAME held=false");
+        Ok(())
+    }
+    pub fn video_present(&self) -> bool {
+        let Some(id) = std::num::NonZeroU32::new(self.video_plane) else {
+            return false;
+        };
+        self.card
+            .get_plane(plane::Handle::from(id))
+            .is_ok_and(|p| p.framebuffer().is_some())
     }
     pub fn draw(&mut self, window: &MinimalSoftwareWindow) -> Result<(), String> {
         let width = self.size.0 as usize;
