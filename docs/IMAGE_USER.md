@@ -10,7 +10,9 @@ Nach der grundsätzlichen Navigationsbestätigung beauftragt der Nutzer zuerst d
 Übernahme des aktuellen App-Stands nach `main` und ein neues Image. Anschließend
 sind der feste Anwendungsnutzer `jellybox` und die gewünschte Testpasswort-Vorgabe
 im nächsten Entwicklungsschritt auf `dev` umzusetzen. Diese Folgearbeit ist
-vorgemerkt; das jetzt beauftragte Main-Image erhält den bisherigen Benutzerablauf.
+vorgemerkt. Die Main-Übernahme und das neue Image sind inzwischen abgeschlossen;
+[Nachweise](TEST_PLAN.md#49-main-image-nach-navigationsprobe). Dieses Image behält
+den bisherigen Benutzerablauf.
 Der konkret genannte Passwortwunsch bleibt in der ausgeschlossenen lokalen
 Auftragskonfiguration und wird nicht als Zugangsdatum in der Dokumentation geführt.
 

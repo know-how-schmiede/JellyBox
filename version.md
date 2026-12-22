@@ -10,7 +10,8 @@ Nativ geprüft und auf dem Entwicklungs-Pi aktiviert: Code c67666aaf1a0,
 Binärhash 609885d8c650.
 [Prüfungen und offene TV-Abnahme](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
 Nutzer bestätigt die Navigation grundsätzlich; weitere Verbesserungen folgen später.
-Aktueller Folgeauftrag: Main-Übernahme und vollständiges Image dieses App-Stands.
+Main-Übernahme und vollständiges Image dieses App-Stands sind abgeschlossen.
+Release v0.1.25 ist an Main-Commit 0530c0d197e3 gebunden; Downloads und SHA256 lokal geprüft.
 [Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
 Fester Image-Nutzer und gewünschtes Testpasswort sind als nächster Umsetzungsschritt
 auf `dev` [vorgemerkt](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).

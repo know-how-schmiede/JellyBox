@@ -1151,7 +1151,7 @@ Vorbereitung und des Decoderwechsels erhalten, kein Wechsel zum Menühintergrund
 | SEEK25-08 | Pause/Fokus und Reihenfolge der Meldesitzungen | Pausierte und laufende Sprünge bestanden. Fokus übernommen, echte Testservermeldungen bestätigen Stop der alten Sitzung vor Start der nächsten. Neue Vorschau läuft unabhängig von wartender Übergabe |
 | SEEK25-09 | Native Prüfungen, echtes HTTP, Version und Quellgleichheit | Format aller Rust-Quellen, Core-/GUI-Clippy, 51 Core- und 110 reguläre GUI-Tests bestanden. Zwei explizite GUI-Prüfungen regulär ignoriert; Render und HTTP-Decodertest separat ausgeführt. 58 Ansichten, gezielte Sichtprüfung bei 1080p/720p; regulärer Artefaktbuild opt-level=1 |
 | SEEK25-10 | Geschützte Aktivierung und Rückkehr | Nach Vorschau aktiviert: tatsächliche Binärdatei/hash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und Vorgänger 0.1.24 geprüft. Unveränderte Wiederholung ohne Prozesswechsel, --recover bestätigt committed |
-| SEEK25-11 | Physische Fernbedienung, Zielanimation und Bildwechsel am TV | Offen; injizierte Kernelereignisse und grundsätzliche 0.1.24-Bestätigung ersetzen diese Nutzerabnahme nicht |
+| SEEK25-11 | Physische Fernbedienung, Zielanimation und Bildwechsel am TV | Nutzer bestätigt nachfolgend die Navigation unter 0.1.25 grundsätzlich; weitere Verbesserungen werden verschoben. Detaillierte Bild-/A/V-Nachtests bleiben offen, aus der allgemeinen Bestätigung keine vollständige Abnahme ableiten |
 
 Code-SHA-256 `c67666aaf1a0136df29e79fdc02d171d6ea2c753ca1b22463d9a7d67e76ca9b5`,
 Binär-SHA-256 `609885d8c65005a18d4a2675d938a34a9c44f13d2d6815c3b703950089e186a4`.
@@ -1225,8 +1225,35 @@ noch kein Bestandteil dieses Images.
 | ID | Prüfung | Stand |
 | --- | --- | --- |
 | REL25-01 | Nutzerprobe und künftigen Dev-Auftrag dokumentieren | Navigation grundsätzlich bestätigt; feste Benutzer-/Passwortvorgabe für nächsten Dev-Schritt festgehalten |
-| REL25-02 | Main-Historie erhalten, reguläre Übernahme mit eindeutigem Quellstand | Vorbereitet; bisheriger Main d6400d4 und Dev 73da00e nach Remote-Abgleich |
-| REL25-03 | Nativer ARM64-Clientbau, Format/Clippy/Core-/GUI-/Werkzeugtests | GitHub-Lauf ausstehend; vorhandene Pi-Nachweise in Abschnitt 47 |
-| REL25-04 | Image-Bau, Dateisystem, Bibliotheken, Erststart-/Neustart-Containerprüfung | Ausstehend; kein Ersatz für frische SD-/TV-Prüfung |
-| REL25-05 | Version/Commit/Assets und Prüfsummen zum veröffentlichten Download | Ausstehend; manuelle Main-Action veröffentlicht erst nach erfolgreichen Prüfungen |
-| REL25-06 | Rückkehr auf dev und Main-Abgleich, Folgearbeit vorgemerkt | Geplant; keine Konten-/Passwort-/SSH-Änderung auf bestehendem Pi |
+| REL25-02 | Main-Historie erhalten, reguläre Übernahme mit eindeutigem Quellstand | PR 5 erfolgreich geprüft und regulär gemergt: 0530c0d197e3. Beide Eltern d6400d4 und 1692425 erhalten, kein Reset/Force-Push |
+| REL25-03 | Nativer ARM64-Clientbau, Format/Clippy/Core-/GUI-/Werkzeugtests | PR und Main erfolgreich: Format, Clippy Core/GUI, 51 Core- und 110 reguläre GUI-Tests. 87 Pythonfälle ausgeführt: 86 bestanden, ein PowerShell-Fall unter Linux übersprungen; zwei explizite GUI-Prüfungen regulär ignoriert |
+| REL25-04 | Image-Bau, Dateisystem, Bibliotheken, Erststart-/Neustart-Containerprüfung | PR und Main erfolgreich. 6-GiB-Client-Image, feste OS-Basis, Laufzeitbibliotheken/Plugins, ext4 und Prüfsummen geprüft; zwei Containerstarts mit SSH-Banner, UID-1000-Launcher und stabilen Hostschlüsseln. Imager-Nutzer/Player simuliert, keine neue Pi-Abnahme |
+| REL25-05 | Version/Commit/Assets und Prüfsummen zum veröffentlichten Download | v0.1.25 als Vorabrelease veröffentlicht. Main, Tag und Buildnachweis stimmen überein; alle 8 Downloads lokal geprüft, Quellmanifest mit 128 Git-Dateien abgeglichen. Image-SHA-256 nach Download bestätigt |
+| REL25-06 | Rückkehr auf dev und Main-Abgleich, Folgearbeit vorgemerkt | Main und Dev nach Merge per Fast-forward angeglichen und Dev gepusht; abschließendes Prüfprotokoll auf Dev ergänzt. Fester Nutzer/Testpasswort als nächster Umsetzungsschritt dokumentiert. Keine Konten-/Passwort-/SSH-Änderung auf bestehendem Pi |
+
+Der auf Linux übersprungene PowerShell-Manifesttest wurde zusätzlich unter Windows
+mit dem echten Hilfsskript an temporären Testdateien erfolgreich ausgeführt.
+
+Nachweise: [PR 5](https://github.com/know-how-schmiede/JellyBox/pull/5),
+[PR-Client-/Image-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51166885570),
+[PR-Grundsystemlauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51166885950),
+[Main-Build 51168893967](https://github.com/know-how-schmiede/JellyBox/actions/runs/51168893967)
+und [Release mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25).
+
+Release-Commit und Tag: `0530c0d197e3c0c2a2abab404e2e7557f6a66ad6`. Downloadname:
+`jellybox-0.1.25-ee464b68f441-arm64-client.img.xz`, komprimiert 1080624304 Byte,
+entpackt 6442450944 Byte. Image-SHA-256:
+`f1e3f5fc29f778b28af5f8709d0b472d7dc306a7eaebcc8001373a8e38aff433`.
+Der neu gebaute Client hat Binär-SHA-256 `ac965a7cf813de897afe0a313a0c2a9dee7bef912552a1a85931590384543c0f`;
+das ist ein gesonderter CI-Build, kein neuer Installationsnachweis auf dem Pi.
+Der Codevergleich der Nicht-Markdown-Dateien ohne Dokumentationsscreenshots
+entspricht weiterhin c67666aaf1a0 aus Abschnitt 47.
+
+Alle Release-Dateien einschließlich SHA256SUMS lokal heruntergeladen und gegen
+die Prüfsummen sowie die von GitHub aufgezeichneten Upload-Digests geprüft.
+Quellmanifest zusätzlich Datei für Datei mit dem festgehaltenen Git-Commit
+abgeglichen. Gemäß Aufbewahrungsregel danach vier erfolgreiche lokale Images
+behalten; 1 ältere gültige Image-Datei(en) entfernt,
+Quellarchive und kleine Nachweise erhalten. Keine SD-Karte beschrieben, kein
+Pi neu gestartet oder aktualisiert. Die zwischenzeitlich lokal erschienene
+BUGFIXIG.md bleibt als separate Nutzeränderung unberührt und uncommittet.

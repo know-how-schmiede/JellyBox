@@ -6,8 +6,10 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
-Nach der grundsätzlichen Navigationsbestätigung ist ein neuer Main-Build des
-geprüften App-Stands beauftragt. [Prüfstand und Laufnachweise](TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Nach der grundsätzlichen Navigationsbestätigung wurde der geprüfte App-Stand
+regulär nach Main übernommen und erfolgreich als neues Client-Image gebaut.
+[Release v0.1.25 mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25); Tag und Image gehören zum
+Main-Commit 0530c0d197e3. Alle Downloads sind zusätzlich lokal SHA256-geprüft. [Prüfstand und Laufnachweise](TEST_PLAN.md#49-main-image-nach-navigationsprobe).
 Dieses Image nutzt weiterhin den bisherigen Imager-Benutzerablauf. Die
 [beauftragte Vereinfachung mit festem Nutzer und Testpasswort](IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev)
 folgt als nächstes Entwicklungspaket auf `dev`.

@@ -9,9 +9,8 @@ Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 ## Status und Reihenfolge
 
 **Aktueller Auftrag nach der TV-Probe:** Der Nutzer bestätigt die Navigation unter
-0.1.25 grundsätzlich; weitere Bedienverbesserungen folgen später. Den geprüften
-Stand jetzt regulär nach `main` übernehmen und ein vollständiges Client-Image
-erstellen. [Neuer Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+0.1.25 grundsätzlich; weitere Bedienverbesserungen folgen später. Die reguläre Übernahme des geprüften Stands nach `main` und der vollständige
+Client-Image-Build sind abgeschlossen; Release und lokale Downloads sind geprüft. [Neuer Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
 Danach ist der nächste Umsetzungsschritt auf `dev` die vereinfachte Image-Einrichtung
 mit festem Nutzer `jellybox` und der gewünschten Testpasswort-Vorgabe, einschließlich
 Erststart-/Imager-Anpassung und frischer Kartenprüfung. [Beauftragte Folgearbeit](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
