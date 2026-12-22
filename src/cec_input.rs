@@ -22,7 +22,7 @@ impl Keys {
         }
         let direction = matches!(
             action,
-            Action::Up | Action::Down | Action::Left | Action::Right
+            Action::Up | Action::Down | Action::Left | Action::Right | Action::Rewind | Action::FastForward
         );
         let first = self.pressed.insert(code);
         (direction || (value == 1 && first)).then_some(action)
@@ -42,6 +42,8 @@ mod tests {
             (174, Action::Back),
             (1, Action::Back),
             (164, Action::PlayPause),
+            (165, Action::PreviousChapter),
+            (163, Action::NextChapter),
         ] {
             let mut keys = Keys::default();
             assert_eq!(keys.action(code, 1), Some(action));
@@ -56,6 +58,8 @@ mod tests {
             (108, Action::Down),
             (105, Action::Left),
             (106, Action::Right),
+            (168, Action::Rewind),
+            (208, Action::FastForward),
         ] {
             for value in [1, 1, 2] {
                 assert_eq!(keys.action(code, value), Some(action));

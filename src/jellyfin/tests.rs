@@ -267,6 +267,8 @@ fn playback_reports_start_then_latest_position_then_stop() {
         title: "Testfilm".into(),
         start_seconds: 10,
         duration_seconds: 900,
+        chapters: vec![],
+        paused: true,
         transport_stream: false,
         uri: String::new(),
         authorization: String::new(),
@@ -291,6 +293,7 @@ fn playback_reports_start_then_latest_position_then_stop() {
     let requests = server.requests.lock().unwrap();
     assert_eq!(requests.len(), 3);
     assert!(requests[0].starts_with("POST /base/Sessions/Playing "));
+    assert!(requests[0].contains("\"IsPaused\":true"));
     assert!(requests[1].starts_with("POST /base/Sessions/Playing/Progress "));
     assert!(requests[1].contains("\"IsPaused\":true"));
     assert!(requests[2].starts_with("POST /base/Sessions/Playing/Stopped "));

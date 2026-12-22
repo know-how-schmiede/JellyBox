@@ -21,7 +21,11 @@ eine unvollständige Einrichtung des normalen Benutzers gezeigt. Der
 geliefert und vom Nutzer erneut geschrieben. Die damals vorhandene Installation
 wurde nicht repariert.
 
-**Aktuelle Nutzerpriorität nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
+**Vorgezogene Fehlerklärung:** Vollständiger CEC-Tastenausfall unter der installierten 0.1.20 nach TV-Standby und manueller HDMI1-Wahl; [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Keine zuverlässige Standby-Wiederverbindung abgenommen. Bisher nur einmalige Quellenanmeldung beim App-Start oder expliziter Neuverbindung implementiert; Diagnose und Wiederherstellung vor weiteren Spultests.
+
+**Weiterhin offener Folgeauftrag:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) umsetzen und nativ prüfen. Der Nutzer korrigiert den CEC-Nachweis: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Spul-/Kapitelabnahme sowie vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
+
+**Vorheriger Auftrag nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
 von JellyBox, Serverzugriff über die manuell gesetzte Adresse und manuelles
 Ausschalten nach lokaler Berechtigungseinrichtung. Beim Neustart erfolgt die erste
 Serverprüfung zu früh. Der anschließende ausdrückliche Auftrag zieht jetzt
@@ -87,10 +91,9 @@ Grundsystem- und vollständige Client-Image-Versuche sind im [Image-Build](docs/
 getrennt beschrieben. Der erste Release-Umfang reagiert auf veröffentlichte Releases
 und manuelle Main-Starts; Pull Requests prüfen ohne Veröffentlichung. Automatische Tags
 bei relevanten Main-Pushes bleiben ein späterer Ausbau. Reine Dokumentation löst keinen
-Release aus. Der neue Prüfauftrag zieht den Image-Download vor weiterer GUI-Entwicklung
-vor; zweites Gerät und vollständige M5-Abnahme bleiben offen.
+Release aus. Der Image-Download und der erneute Erststart am zweiten Gerät sind inzwischen belegt; vollständige M5-Abnahme bleibt offen. Der neue ausdrückliche Auftrag zieht nun Spulen und Kapitel vor.
 
-1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. CEC-Fernbedienung mit H2/CEC03 ausdrücklich später prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
+1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. Grundlegende Fernbedienung erst für 0.1.20 nach Umbau/Einspielen vom Nutzer bestätigt; vollständige H2/CEC03-Serie sowie neue Spul-/Kapiteltasten prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
 2. Bestätigte Arbeitsordner und Windows-Agent für Routinezugriff weiterverwenden. Akzeptiertes Konsolenbild beibehalten. Vor erneutem Kartenschreiben weiterhin konkretes Image, Ziel und gesonderte Freigabe klären.
 3. Für den lokalen M1-Dienst sind Fehlerstart/Rückkehr, geordnetes Ende, Positionssicherung und tatsächlicher aktiver Stand geprüft. Spätere echte Versionsupdates einschließlich Jellyfin-Konfiguration/Sitzung bleiben erneut nachzuweisen. M0 bleibt getrennt erhalten.
 4. Hardwarebeobachtung und Image-/Main-Release-Verfahren getrennt weiterführen; kein Merge oder Release aus dem M0-Test ableiten.

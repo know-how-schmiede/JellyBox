@@ -883,3 +883,72 @@ Keine neue Veröffentlichung, kein neues SD-Image und kein OS-Neustart. Die
 physische USB-/Fernbedienungsprüfung, Nutzersichtprüfung und der echte Boot mit
 verzögertem Netzwerk bleiben für diesen neuen Stand offen. Quick Connect ist in
 der Serververwaltung gebündelt; keine neue physische Konto-Freigabe behauptet.
+
+## 42. Spulen und Jellyfin-Kapitel
+
+Auftrag und Quellstand: Version `0.1.21`, Basis `02f53f1` plus Arbeitsbaum auf `dev`.
+[Bedienung und Grenzen](PLAYBACK_SEEKING.md).
+
+**Nutzerkorrektur vom 22.12.2026 zum Ausgangsstand:** Erst nach Umbau und Einspielen
+von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor funktionierte sie nicht.
+Frühere Zuordnungen einer physischen Nutzerabnahme zu 0.1.16/0.1.17 in Abschnitt 38
+und historischen Timeline-Einträgen sind damit berichtigt. Maschinelle Adapter- und
+Quellenmeldungen bleiben historische Teilnachweise. Keine neue Medientasten- oder
+CEC-Powerabnahme daraus ableiten.
+
+| ID | Prüfung | Tatsächlicher Stand |
+| --- | --- | --- |
+| SEEK21-01 | Vorschau, Wiederholung/Beschleunigung, Richtungswechsel, Grenzen, Übernehmen und Verwerfen | Rust-Regressionen ergänzt; native Ausführung offen |
+| SEEK21-02 | Fehlende/null/leere/unsortierte/doppelte/ungültige Kapitel; vorheriges/nächstes Kapitel ohne Umlauf | Rust-Regressionen ergänzt; native Ausführung offen |
+| SEEK21-03 | USB-/CEC-Normalisierung: Spulen darf wiederholen, Kapitel/OK/Zurück nicht; Menüaktionen unbeeinflusst | Rust-Regressionen ergänzt; native Ausführung offen |
+| SEEK21-04 | Format aller Rust-Quellen, Clippy/Tests ohne und mit GUI, Versionsabfrage und Build | Offen; SSH in Sandbox gesperrt, Freigabeprüfung mit Zeitüberschreitung |
+| SEEK21-05 | Leiste ohne/mit Kapiteln, Zielzeit, Pause und Fokus bei 1080p/720p | Software-Renderfälle ergänzt; Ausführung und Sichtprüfung offen |
+| SEEK21-06 | Reale lokale und HTTP-Wiedergabe: beide Richtungen, Kapitel, Vorschau abbrechen, Pausenerhalt, Fortschritt und Stopp | Offen; manueller Hardwarelauf mit geordnetem Dienststopp und Rückkehr erforderlich |
+| SEEK21-07 | Tatsächlicher Installationsstand, geschützte Aktivierung, Sitzungserhalt und Rückkehr | Noch keine Übertragung/Aktivierung; zuletzt bestätigter aktiver Entwicklungsstand 0.1.20 |
+| SEEK21-08 | Physische Fernbedienung am TV, gehaltene Spultaste, Kapitelaktionen, verständliche Anzeige | Offen; frühere grundlegende Bedienabnahme gilt erst für 0.1.20 |
+
+Lokal: Versionswerkzeug konsistent, 14 Python-Versionsprüfungen ausgeführt
+(12 bestanden, zwei plattformbedingt übersprungen). Dies ersetzt keine Rust-/Pi-Prüfung.
+Vollständige A/V-, CEC-/P2-, TV-Power-, Image- und M5-Abnahmen bleiben getrennt.
+
+## 43. CEC-Tastenausfall nach TV-Standby
+
+Installierter Prüfstand `0.1.20`, 22.12.2026. Der vorbereitete Quellkandidat
+`0.1.21` ist nicht installiert. Bestehende Spuländerungen bleiben erhalten;
+Fehlerklärung wird vorgezogen.
+
+**Erneute Nutzermeldung vom 22.12.2026:** Auf der laufenden Version 0.1.20
+kommt nach TV-Standby, Einschalten und manueller Auswahl von HDMI1 keine Taste
+mehr an. JellyBox zeigt die Sammlung Serien; auch Zurück zur Startseite ist
+nicht bedienbar. Die vorherige positive Beobachtung ist kein Nachweis einer
+zuverlässigen Wiederverbindung nach Standby. Diese Fehlerklärung hat vor der
+weiteren Spulabnahme Vorrang.
+
+| ID | Prüfung | Tatsächlicher Stand |
+| --- | --- | --- |
+| CEC21-01 | Aktive Version und Dienst nach gemeldetem Ausfall | Per SSH 0.1.20 am bisherigen Release, active/running und NRestarts=0 bestätigt |
+| CEC21-02 | HDMI-/CEC-Zuordnung und Kernel-RC-Gerät | HDMI verbunden, gültige eigene CEC-Registrierung als JellyBox mit RC-Passthrough und Kernel-Eingabegerät vorhanden; konkrete Geräteadressen nur lokal |
+| CEC21-03 | Eingabegerät tatsächlich vom Prozess geöffnet, aktuelle CEC-/Tastenlogs, frischer TV-On-/Quellenstatus | Offen; erster Logfilter mangels rg auf Pi fehlgeschlagen, auf Python umgestellt. Folgefreigabe und einmalige Wiederholung mit Zeitüberschreitung; auch engerer reiner Log-/Dateideskriptor-Leseaufruf durch Freigabezeitüberschreitung blockiert |
+| CEC21-04 | Begrenzte Wiederherstellung am ausdrücklich ausgewählten HDMI-Anschluss | Vom Nutzer ausdrücklich bestätigt und aufgerufen. Vor der Quellenmeldung abgebrochen: Prüfung auf frische TV-On-Antwort fehlgeschlagen. Keine Active-Source-Meldung gesendet, keine App-/Pi-Neustarts oder Installation. Exakte TV-Antwort und aktueller sichtbarer TV-Zustand werden geklärt |
+| CEC21-05 | Tatsächliche Tasten und erneute Standby-/HDMI1-Rückkehr ohne manuelle App-Neuverbindung | Fehlgeschlagen laut Nutzer unter 0.1.20; Nachtest nach Korrektur offen. Keine vollständige CEC-/P2-/Powerabnahme |
+
+Quellbefund: Die vorhandene Quellenanmeldung hat ein einmaliges Gate pro
+App-Aktivierung beziehungsweise expliziter Menü-Neuverbindung. Ein weiter
+geöffnetes evdev-Gerät führt nach TV-Standby nicht automatisch zu einer neuen
+Anmeldung. Dies ist eine mögliche Ursache, bis aktuelle Logs und TV-Antworten
+vorliegen. Keine periodische Quellenübernahme oder TV-Wake-/Standby-Aktion
+aus dem Fehlerbericht ableiten.
+
+Nach dem Abbruch bestätigt der Nutzer ausdrücklich: Der TV ist eingeschaltet,
+JellyBox auf HDMI1 sichtbar. Die fehlende erkannte CEC-On-Antwort ist deshalb
+kein Beleg für einen ausgeschalteten Bildschirm. Rohantwort beziehungsweise
+CEC-Erreichbarkeit und Parserergebnis bleiben zu unterscheiden; die Prüfung
+wird nicht durch die sichtbare HDMI-Ausgabe ersetzt.
+
+Die anschließende Rohantwort-/Logabfrage einschließlich einmaliger Wiederholung
+und eine engere direkte SSH-Abfrage ausschließlich des TV-Powerstatus wurden
+jeweils durch Zeitüberschreitung der automatischen Freigabeprüfung blockiert.
+Die bereits erteilte Zustimmung zur einmaligen Neuanmeldung gilt weiter;
+es wurde weiterhin keine Quellenmeldung gesendet. Als nächster lesender
+Diagnoseschritt wird die Ausgabe von `cec-ctl -d /dev/cec0 --to 0
+--give-device-power-status` aus der vorhandenen Nutzer-SSH-Konsole benötigt.

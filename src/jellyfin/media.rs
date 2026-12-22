@@ -39,8 +39,24 @@ pub struct Item {
     pub image_tags: std::collections::HashMap<String, String>,
     #[serde(default, deserialize_with = "empty_if_null")]
     pub backdrop_image_tags: Vec<String>,
+    #[serde(default, deserialize_with = "empty_if_null")]
+    pub chapters: Vec<Chapter>,
+}
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "PascalCase")]
+pub struct Chapter {
+    pub start_position_ticks: Option<i64>,
 }
 impl Item {
+    pub fn chapter_positions(&self) -> Vec<u64> {
+        let duration = self.run_time_ticks.unwrap_or(0) / TICKS;
+        let mut positions: Vec<_> = self.chapters.iter().filter_map(|c| c.start_position_ticks)
+            .filter_map(|ticks| u64::try_from(ticks).ok()).map(|ticks| ticks / TICKS)
+            .filter(|&v| v < duration).take(1000).collect();
+        positions.sort_unstable();
+        positions.dedup();
+        positions
+    }
     pub fn artwork(&self, landscape: bool, width: u32) -> Option<Artwork> {
         let (kind, tag) = if landscape {
             self.image_tags
@@ -139,6 +155,8 @@ pub struct Playback {
     pub title: String,
     pub start_seconds: u64,
     pub duration_seconds: u64,
+    pub chapters: Vec<u64>,
+    pub paused: bool,
     pub transport_stream: bool,
     pub(crate) uri: String,
     pub(crate) authorization: String,
@@ -386,7 +404,7 @@ impl Client {
         };
         auth_value(&session.token)?;
         auth_value(&session.device_id)?;
-        Ok(Playback {title:item.label(),start_seconds,duration_seconds:item.run_time_ticks.unwrap_or(0)/TICKS,
+        Ok(Playback {title:item.label(),start_seconds,duration_seconds:item.run_time_ticks.unwrap_or(0)/TICKS,chapters:item.chapter_positions(),paused:false,
             transport_stream:!direct,uri:url.into(),authorization:format!("MediaBrowser Client=\"JellyBox\", Device=\"Raspberry Pi\", DeviceId=\"{}\", Version=\"{}\", Token=\"{}\"",session.device_id,crate::VERSION,session.token),
             item_id:item.id.clone(),source_id,play_session_id,method:if direct {"DirectPlay"} else {"Transcode"}})
     }
@@ -415,7 +433,7 @@ impl Reporter {
             Mutex::new(Reports {
                 latest: Position {
                     seconds: playback.start_seconds,
-                    paused: false,
+                    paused: playback.paused,
                 },
                 stop: false,
                 revision: 0,
@@ -515,6 +533,20 @@ impl Drop for Reporter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn chapters_accept_missing_null_and_filter_invalid_or_duplicate_positions() {
+        for extra in [json!({}), json!({"Chapters":null}), json!({"Chapters":[]})] {
+            let mut value = json!({"Id":"aa","Name":"Film","RunTimeTicks":1000000000});
+            value.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+            let item: Item = serde_json::from_value(value).unwrap();
+            assert!(item.chapter_positions().is_empty());
+        }
+        let item: Item = serde_json::from_value(json!({"Id":"aa","Name":"Film","RunTimeTicks":1000000000,
+            "Chapters":[{"StartPositionTicks":500000000},{"StartPositionTicks":0},
+            {"StartPositionTicks":500000001},{"StartPositionTicks":1000000000},
+            {"StartPositionTicks":-1},{"Name":"Ohne Position"}]})).unwrap();
+        assert_eq!(item.chapter_positions(), vec![0,50]);
+    }
     #[test]
     fn stream_credentials_stay_in_headers_and_origin_is_pinned() {
         let base = address("https://server.example/jellyfin").unwrap();

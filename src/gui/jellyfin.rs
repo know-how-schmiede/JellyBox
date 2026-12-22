@@ -31,7 +31,7 @@ enum Task {
     Logout(String),
     Browse(String, usize, usize),
     Detail(String),
-    Prepare(Item, u64),
+    Prepare(Item, u64, bool),
 }
 impl Task {
     fn heading(&self) -> &'static str {
@@ -429,8 +429,10 @@ fn work(
                 })
             }
             Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
-            Task::Prepare(item, start) => {
-                Event::Prepared(Box::new(client.playback(&session, &item, start)?))
+            Task::Prepare(item, start, paused) => {
+                let mut playback = client.playback(&session, &item, start)?;
+                playback.paused = paused;
+                Event::Prepared(Box::new(playback))
             }
             _ => unreachable!(),
         };
@@ -797,7 +799,9 @@ impl Connector {
                     "OK am Film öffnet Details; dort OK auf Abspielen/Fortsetzen startet\n\n",
                     "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
                     "OK zeigt die Leiste; dort ←/→ Aktion wählen, OK führt sie aus\n",
-                    "Ohne Leiste: ← 10 Sekunden zurück · → 30 Sekunden vor\n",
+                    "Ohne Leiste: ←/→ Spulziel wählen; Wiederholen beschleunigt\n",
+                    "Spulen: OK springt sofort, Zurück verwirft; sonst nach 0,9 Sekunden\n",
+                    "Spultasten funktionieren auch mit Leiste; Bild ↑/↓ wählt Kapitel\n",
                     "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
                     "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
                     "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
@@ -1441,7 +1445,7 @@ impl Connector {
             } else {
                 0
             };
-            self.start(Task::Prepare(item, start));
+            self.start(Task::Prepare(item, start, false));
         } else {
             self.load_folder();
         }
@@ -1478,10 +1482,10 @@ impl Connector {
     pub fn shutdown_ready(&self) -> bool {
         self.reports.is_empty() && self.job.is_none() && self.pending.is_none()
     }
-    pub fn seek(&mut self, position: u64) {
+    pub fn seek(&mut self, position: u64, paused: bool) {
         if let Some(item) = self.detail.clone() {
             self.visible = true;
-            self.start(Task::Prepare(item, position));
+            self.start(Task::Prepare(item, position, paused));
         }
     }
     pub fn take_playback(&mut self) -> Option<Playback> {

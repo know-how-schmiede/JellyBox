@@ -107,7 +107,7 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 | Kopfzeile | Zwischen verfügbaren Menüpunkten und Symbolen wechseln | Hoch bleibt stehen, runter zur letzten Aktion des Titelbereichs | Seite oder Funktion öffnen |
 | Titelbereich | Zwischen Hauptaktion und Details wechseln | Hoch zur aktiven Seite, runter zur letzten Karte der ersten sichtbaren Reihe | Wiedergabe starten oder Details öffnen |
 | Medienreihe | Vorige oder nächste Karte wählen, bei Bedarf scrollen | In der Nachbarreihe die nächstgelegene Spalte wählen. Von der obersten Reihe hoch zur Hauptaktion | Details des markierten Titels öffnen |
-| Player bei ausgeblendeter Leiste | 10 s zurück oder 30 s vor | Bedienleiste zeigen | Bedienleiste zeigen |
+| Player bei ausgeblendeter Leiste | Spulvorschau beginnen: 10 s zurück oder 30 s vor | Bedienleiste zeigen | Bedienleiste zeigen |
 | Dialog | Zwischen Aktionen wechseln | Nächsten verfügbaren Eintrag auswählen | Auswahl bestätigen |
 
 - **Initialer Fokus** liegt wie im Bild auf „Fortsetzen“. Sind keine Medien vorhanden, erhält „Bibliothek aktualisieren“ den Fokus.
@@ -120,7 +120,7 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 
 - **Filme und Serien** nutzen dieselbe Kopfzeile. In der Bibliothek sind Hochformatposter möglich. Bei Serien führt der Weg über Staffel und Episode zum Player.
 - **Details** übernehmen Motiv, Verlauf und Typografie. Beschreibung, vollständiger Titel, Tonspur, Untertitel und „Von vorne starten“ ergänzen die Hauptaktion.
-- **Wiedergabe** zeigt bei Bedienung eine abgedunkelte Leiste am unteren Rand mit Position, Dauer und Zeitleiste. Nach etwa vier Sekunden ohne Eingabe ausblenden. Bei geöffneter Auswahl oder Pause sichtbar lassen.
+- **Wiedergabe** zeigt bei Bedienung eine abgedunkelte Leiste am unteren Rand mit Position, Dauer und Zeitleiste. Pause/Fortsetzen, Stopp, Zurückspulen und Vorspulen sind mit Pfeilen/OK erreichbar. Vorhandene Jellyfin-Kapitel ergänzen zwei Kapitelaktionen. Während der Spulvorschau zeigen Zeitleiste und Zeit die Zielposition; weitere Links-/Rechts- oder Spultasten beschleunigen die Schritte. OK übernimmt sofort, Zurück verwirft, sonst nach 0,9 Sekunden übernehmen. Eine Vorschau hält die Leiste offen; Details unter [Spulen und Kapitel](docs/PLAYBACK_SEEKING.md). Nach etwa vier Sekunden ohne Eingabe ausblenden. Bei geöffneter Auswahl oder Pause sichtbar lassen.
 - **Einrichtung** zeigt pro Schritt eine klare Aufgabe, etwa Server auswählen oder Quick Connect bestätigen. Anmeldecode groß gruppieren und eine neue Anforderung nach Ablauf anbieten.
 - **Laden** erhält bereits vorhandene Inhalte und zeigt für fehlende Bilder statische Platzhalter. Ein verspätet geladenes Bild darf den Fokus nicht versetzen.
 - **Verbindungsfehler** zeigen „Server nicht erreichbar“ mit „Erneut versuchen“ und „Einstellungen“. Die gespeicherte Sitzung bleibt erhalten.

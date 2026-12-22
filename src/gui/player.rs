@@ -1,5 +1,4 @@
 //! Nonblocking hardware pipeline; the UI continues to draw on its own DRM plane.
-use crate::player_controls::seek_target;
 use gst::prelude::*;
 use gstreamer as gst;
 use gstreamer_video::VideoCropMeta;
@@ -331,7 +330,7 @@ impl Player {
         let player = Self {
             pipeline,
             fps,
-            paused: false,
+            paused: remote.is_some_and(|p| p.paused),
             pauses: 0,
             resumes: 0,
             seeks: 0,
@@ -349,7 +348,7 @@ impl Player {
         };
         player
             .pipeline
-            .set_state(gst::State::Playing)
+            .set_state(if player.paused { gst::State::Paused } else { gst::State::Playing })
             .map_err(|e| e.to_string())?;
         Ok(player)
     }
@@ -455,12 +454,12 @@ impl Player {
         eprintln!("JELLYBOX_PLAYER state={state:?}");
         Ok(())
     }
-    pub fn seek(&mut self, delta: i64) -> Result<(), String> {
-        let (position, duration) = self.timing();
+    pub fn seek_to(&mut self, target: u64) -> Result<(), String> {
+        let (_, duration) = self.timing();
         if duration == 0 {
             return Err("Die Videodauer ist noch nicht verfügbar".into());
         }
-        let target = seek_target(position, duration, delta);
+        let target = target.min(duration.saturating_sub(1));
         self.pipeline
             .seek_simple(
                 gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE,
@@ -468,7 +467,7 @@ impl Player {
             )
             .map_err(|e| e.to_string())?;
         self.seeks += 1;
-        eprintln!("JELLYBOX_PLAYER seek={target} delta={delta}");
+        eprintln!("JELLYBOX_PLAYER seek={target}");
         Ok(())
     }
     pub fn finish(self, completion: Completion) -> Result<PlayerReport, String> {

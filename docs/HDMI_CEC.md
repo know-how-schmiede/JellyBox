@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion: [version.md](../version.md) · Meilensteine: [ROADMAP.md](../ROADMAP.md#powermanager)
 
-**Stand: M1-Fernbedienungseingabe und begrenzte Quellenanmeldung implementiert; Nutzer bestätigt die Fernsteuerung nach einmaliger Quellenanmeldung. Der Folge-Kandidat ist nativ sowie mit automatischer und expliziter Quellenanmeldung am TV geprüft und aktiviert. Allgemeine automatische TV-Steuerung bleibt Konzept.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
+**Stand: M1-Fernbedienungseingabe und begrenzte Quellenanmeldung implementiert; Nutzer bestätigt die selbstständig funktionierende Fernsteuerung erst nach Umbau und Einspielen von 0.1.20; zuvor funktionierte sie nicht. Der Folge-Kandidat ist nativ sowie mit automatischer und expliziter Quellenanmeldung am TV geprüft und aktiviert. Allgemeine automatische TV-Steuerung bleibt Konzept.** Dieses Dokument ergänzt den [PowerManager](POWER_MANAGER.md). JellyBox bleibt ein Jellyfin-Client mit Always On als Standard. Raspberry Pi 4 Model B mit 2 GB RAM und Raspberry Pi OS Lite 64 Bit bleiben die Referenz.
 
 ## 1. Aufgaben und Grenzen
 
@@ -74,7 +74,7 @@ Fristen sind Startwerte für P2 und anhand der Geräte zu bestätigen. Vor Umset
 
 ## 5. Geplante Tests und Abnahme
 
-**Prüfstände unterscheiden:** Der Nutzer bestätigt inzwischen die grundlegende Fernsteuerung am TV nach expliziter Quellenanmeldung. Die vollständigen Serien und PowerManager-Tests bleiben offen; konkrete Ergebnisse stehen im Prüfplan. Mit [PM06–PM08](POWER_MANAGER.md#9-testfälle-und-abnahmekriterien), H2/H3 aus der README und dem [Prüfprotokoll](TEST_PLAN.md) zusammen ausführen.
+**Prüfstände unterscheiden:** Der Nutzer bestätigt die selbstständig funktionierende Fernsteuerung erst nach Umbau und Einspielen von 0.1.20; zuvor funktionierte sie nicht. Die vollständigen Serien und PowerManager-Tests bleiben offen; konkrete Ergebnisse stehen im Prüfplan. Mit [PM06–PM08](POWER_MANAGER.md#9-testfälle-und-abnahmekriterien), H2/H3 aus der README und dem [Prüfprotokoll](TEST_PLAN.md) zusammen ausführen.
 
 | ID | Versuch | Erfolgskriterium |
 | --- | --- | --- |
@@ -101,7 +101,24 @@ Einrichtung und spätere Suche erfolgen mit begrenzten Hilfsaufrufen in einem Hi
 
 ## 8. Begrenzte Quellenanmeldung für Fernbedienungstasten
 
-Am eingeschalteten TV zeigte der Pi ein Bild und war als JellyBox-Wiedergabegerät mit Kernel-RC-Passthrough registriert, erhielt aber keine Fernbedienungstasten. Der TV beantwortete Zustandsabfragen und meldete zunächst sich selbst als aktive CEC-Quelle. Nach einer einmaligen Active-Source-Meldung mit der frisch ermittelten eigenen physischen Adresse bestätigte der Nutzer sofort funktionierende Fernsteuerung. Tatsächliche Pfeil-, Select- und Back-Ereignisse sind im App-Log belegt. Der Nutzer bewertet den derzeitigen Funktionsumfang als ausreichend; weitere Bedienverbesserungen folgen bei Bedarf später.
+**Erneute Nutzermeldung vom 22.12.2026:** Auf der laufenden Version 0.1.20
+kommt nach TV-Standby, Einschalten und manueller Auswahl von HDMI1 keine Taste
+mehr an. JellyBox zeigt die Sammlung Serien; auch Zurück zur Startseite ist
+nicht bedienbar. Die vorherige positive Beobachtung ist kein Nachweis einer
+zuverlässigen Wiederverbindung nach Standby. Diese Fehlerklärung hat vor der
+weiteren Spulabnahme Vorrang.
+
+[Diagnose und offener Nachweis](TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby).
+
+**Korrektur der Nutzerabnahme vom 22.12.2026:** Die Fernsteuerung funktionierte
+erst nach Umbau und Einspielen von 0.1.20 von allein; zuvor funktionierte sie
+nicht. Frühere Zuordnungen zu 0.1.16/0.1.17 sind durch diese Rückmeldung berichtigt.
+Die damaligen maschinellen Diagnose- und Quellenmeldungen bleiben historische
+Nachweise, keine frühere physische Nutzerabnahme. Vollständige CEC-/P2-Serien
+bleiben offen. Die neuen Spul-/Kapiteltasten benötigen eine eigene
+[Prüfung](TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
+
+Am eingeschalteten TV zeigte der Pi ein Bild und war als JellyBox-Wiedergabegerät mit Kernel-RC-Passthrough registriert, erhielt aber keine Fernbedienungstasten. Der TV beantwortete Zustandsabfragen und meldete zunächst sich selbst als aktive CEC-Quelle. Nach einer einmaligen Active-Source-Meldung mit der frisch ermittelten eigenen physischen Adresse wurden Pfeil-, Select- und Back-Ereignisse im App-Log protokolliert. Die damalige Zuordnung einer physischen Nutzerabnahme ist durch die obige Rückmeldung berichtigt; die selbstständige Funktion ist erst für 0.1.20 nach Umbau und Einspielen bestätigt.
 
 Der Adapter ergänzt deshalb eine begrenzte Quellenanmeldung im vorhandenen Einrichtungs-Hintergrundthread. Er prüft erst den Besitz und öffnet das zugeordnete Eingabegerät. Vor Active Source muss der TV frisch als On antworten; physische Adresse, DRM-Zuordnung, logische Adresse und OSD-Besitz werden danach erneut verglichen. Ungültige Adressen, Standby, Übergang, fehlende Antwort, geänderte Zuordnung oder ein veralteter Befund verhindern die Meldung. Die tatsächliche Tastenfunktion wird erst beim ersten empfangenen Eingabeereignis als bestätigt angezeigt; ein erfolgreicher Helferaufruf reicht dafür nicht.
 

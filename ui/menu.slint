@@ -96,7 +96,9 @@ export component MenuWindow inherits Window {
     in property <bool> playing: false;
     in property <bool> controls-visible: true;
     in property <bool> paused: false;
-    in property <bool> stop-focused: false;
+    in property <int> player-focused: 0;
+    in property <bool> has-chapters: false;
+    in property <string> seek-status;
     in property <float> progress: 0;
     in property <string> position-text;
     title: root.version-title;
@@ -340,14 +342,16 @@ export component MenuWindow inherits Window {
                 height: 8px * root.unit-scale; background: #354152;
                 Rectangle { x: 0px; width: parent.width * root.progress; height: parent.height; background: #00F5B5; }
             }
+            Text { text:root.seek-status; color:#00F5B5; font-size:24px*root.unit-scale; height:28px*root.unit-scale; overflow:elide; }
             HorizontalLayout {
-                spacing: 28px * root.unit-scale;
-                for label[index] in [root.paused ? "Fortsetzen" : "Pause", "Stopp"] : Rectangle {
+                spacing: 12px * root.unit-scale;
+                for label[index] in [root.paused ? "Fortsetzen" : "Pause", "Stopp", "Zurückspulen", "Vorspulen", "Kapitel −", "Kapitel +"] : Rectangle {
+                    visible:index < 4 || root.has-chapters;
                     height: 60px * root.unit-scale;
-                    border-width: (index == 1) == root.stop-focused ? 4px * root.unit-scale : 0px;
+                    border-width: index == root.player-focused ? 4px * root.unit-scale : 0px;
                     border-color: #FFFFFF; border-radius: 10px * root.unit-scale;
                     background: #20394B;
-                    Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
+                    Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow:elide; }
                 }
             }
         }

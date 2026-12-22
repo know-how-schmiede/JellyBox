@@ -7,6 +7,10 @@ pub enum Action {
     Select,
     Back,
     PlayPause,
+    Rewind,
+    FastForward,
+    PreviousChapter,
+    NextChapter,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
