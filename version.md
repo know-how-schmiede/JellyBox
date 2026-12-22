@@ -9,8 +9,11 @@ Der Streamwechsel hält das Videobild während Vorbereitung und Decoderwechsel.
 Nativ geprüft und auf dem Entwicklungs-Pi aktiviert: Code c67666aaf1a0,
 Binärhash 609885d8c650.
 [Prüfungen und offene TV-Abnahme](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
-Die [Bewertung eines festen Image-Nutzers](docs/IMAGE_USER.md) ist eine gesonderte
-Prüfung; dadurch wurden keine Konten oder Image-Vorgaben geändert.
+Nutzer bestätigt die Navigation grundsätzlich; weitere Verbesserungen folgen später.
+Aktueller Folgeauftrag: Main-Übernahme und vollständiges Image dieses App-Stands.
+[Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Fester Image-Nutzer und gewünschtes Testpasswort sind als nächster Umsetzungsschritt
+auf `dev` [vorgemerkt](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

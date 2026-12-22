@@ -4,7 +4,23 @@ Aktuelle Projektversion: [version.md](../version.md). Bewertung des Nutzerwunsch
 nach einem vorgegebenen Installationsnutzer; keine ausgeführte Konto-, SSH- oder
 Image-Umstellung. Bestehende Geräte und ihr Entwicklungszugang bleiben erhalten.
 
-## Ergebnis
+## Beauftragter nächster Schritt auf dev
+
+Nach der grundsätzlichen Navigationsbestätigung beauftragt der Nutzer zuerst die
+Übernahme des aktuellen App-Stands nach `main` und ein neues Image. Anschließend
+sind der feste Anwendungsnutzer `jellybox` und die gewünschte Testpasswort-Vorgabe
+im nächsten Entwicklungsschritt auf `dev` umzusetzen. Diese Folgearbeit ist
+vorgemerkt; das jetzt beauftragte Main-Image erhält den bisherigen Benutzerablauf.
+Der konkret genannte Passwortwunsch bleibt in der ausgeschlossenen lokalen
+Auftragskonfiguration und wird nicht als Zugangsdatum in der Dokumentation geführt.
+
+Die folgende Erstbewertung bleibt als Empfehlung erhalten. Die neue Nutzerpriorität
+ersetzt ihre Passwortempfehlung als Umsetzungsvorgabe: Benutzeranlage, Passwort,
+Imager-Verhalten und Erststart müssen gemeinsam umgesetzt und geprüft werden.
+SSH-Voreinstellung und Wartungsrechte dabei ausdrücklich dokumentieren; keine
+Umbenennung oder Passwortänderung auf dem vorhandenen Entwicklungs-Pi ableiten.
+
+## Ergebnis der Erstbewertung
 
 Ein fester Anwendungsnutzer `jellybox` ist für ein Geräte-Image sinnvoll: feste
 Dateipfade, vorhersehbare Dateirechte und automatischer App-Start, ohne beim
@@ -42,11 +58,12 @@ JellyBox-Image muss seine eigene Voreinstellung gesondert nachweisen.
   Entwicklungsnutzer sind unterschiedliche Dinge. Nur im Skript einen Namen
   zu ersetzen würde den derzeitigen Erststartvertrag verletzen.
 
-## Sinnvoller späterer Umsetzungsumfang
+## Umsetzungsplan für die Dev-Folgearbeit
 
-1. Festen Nutzer samt Home im Image anlegen, ohne ein universelles Passwort oder
-   einen privaten SSH-Schlüssel einzubetten. Personenbezogene Einstellungen
-   weiterhin erst am Gerät erfassen.
+1. Festen Nutzer samt Home und der beauftragten Testpasswort-Vorgabe im Image
+   einrichten. Die Passwortwahl ausdrücklich als Vorgabe des Testimages behandeln;
+   keine persönlichen Sitzungstoken oder privaten SSH-Schlüssel einbetten.
+   Personenbezogene Einstellungen weiterhin erst am Gerät erfassen.
 2. Erststart und Imager-Anpassung gemeinsam ändern: keine Umbenennung oder
    Überschreibung des App-Kontos durch optional gesetzte Administrationsdaten.
 3. App-Autostart ohne interaktive Anmeldung prüfen; erforderliche Grafik-,

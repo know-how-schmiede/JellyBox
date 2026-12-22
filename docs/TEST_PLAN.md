@@ -1210,3 +1210,23 @@ Version **0.1.25** · [Bewertung und Folgeschritte](IMAGE_USER.md).
 | IMGUSR25-01 | Image- und Erststartvertrag lesen | Gesperrtes offizielles pi-Skelett wird geprüft; Erststart erfordert eingerichteten UID-1000-Nutzer mit passendem Home und gültiger Shell |
 | IMGUSR25-02 | Fester Anwendungsnutzer vs. gemeinsames Passwort | Fester Name jellybox ist sinnvoll. Für öffentlichen Download gesperrte Passwortanmeldung und optionalen persönlichen Wartungszugang empfohlen; gemeinsames bekanntes Passwort bei aktivierter SSH-Passwortanmeldung eröffnet denselben Zugang im LAN |
 | IMGUSR25-03 | Tatsächliche Umsetzung unterscheiden | Bewertungsauftrag dokumentiert; kein Konto, Passwort, SSH-Dienst oder Image geändert. Autostart ohne Benutzereingabe verlangt eine eigene Änderung und frische Image-Abnahme |
+| IMGUSR25-04 | Nachfolgender Nutzerauftrag | Fester Nutzer jellybox und gewünschte Testpasswort-Vorgabe als nächster Umsetzungsschritt auf dev beauftragt, nach der aktuellen Main-Übernahme und dem Image. Erststart-/Imager-Anpassung und frische Kartenprüfung dazugehören; noch nicht im aktuellen Image umgesetzt |
+
+## 49. Main-Image nach Navigationsprobe
+
+22.12.2026 · Version **0.1.25**. Nutzer bestätigt die Navigation grundsätzlich;
+weitere Verbesserungen werden verschoben. Auftrag: geprüften Entwicklungsstand
+regulär nach `main` übernehmen und ein neues vollständiges Client-Image erstellen.
+Basis `73da00e` auf `dev`; der auf dem Pi getestete Anwendungscode bleibt erhalten.
+Die Rückmeldung bestätigt nicht ausdrücklich jeden Bildwechsel oder die gesamte
+A/V-/CEC-/P2-Serie. Fester Nutzer und Testpasswort sind beauftragte Dev-Folgearbeit,
+noch kein Bestandteil dieses Images.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| REL25-01 | Nutzerprobe und künftigen Dev-Auftrag dokumentieren | Navigation grundsätzlich bestätigt; feste Benutzer-/Passwortvorgabe für nächsten Dev-Schritt festgehalten |
+| REL25-02 | Main-Historie erhalten, reguläre Übernahme mit eindeutigem Quellstand | Vorbereitet; bisheriger Main d6400d4 und Dev 73da00e nach Remote-Abgleich |
+| REL25-03 | Nativer ARM64-Clientbau, Format/Clippy/Core-/GUI-/Werkzeugtests | GitHub-Lauf ausstehend; vorhandene Pi-Nachweise in Abschnitt 47 |
+| REL25-04 | Image-Bau, Dateisystem, Bibliotheken, Erststart-/Neustart-Containerprüfung | Ausstehend; kein Ersatz für frische SD-/TV-Prüfung |
+| REL25-05 | Version/Commit/Assets und Prüfsummen zum veröffentlichten Download | Ausstehend; manuelle Main-Action veröffentlicht erst nach erfolgreichen Prüfungen |
+| REL25-06 | Rückkehr auf dev und Main-Abgleich, Folgearbeit vorgemerkt | Geplant; keine Konten-/Passwort-/SSH-Änderung auf bestehendem Pi |

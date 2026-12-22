@@ -18,6 +18,12 @@ Der erneut gemeldete Fernbedienungsausfall unter 0.1.20 ist auf eine beim Start 
 
 ## Vorschau der TV-Oberfläche
 
+Der Nutzer bestätigt die Navigation des aktuellen App-Stands grundsätzlich.
+Weitere Verbesserungen folgen später; jetzt ist die Main-Übernahme mit neuem
+[Client-Image](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe) beauftragt.
+Fester Image-Nutzer und Testpasswort folgen im nächsten Entwicklungsschritt auf
+`dev`; [Umsetzungsplan](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+
 [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md) sind implementiert und
 auf dem Entwicklungs-Pi aktiviert: Eingaben bleiben während einer CEC-Anmeldung
 verfügbar; eine neue TV-Quellenwahl kann die Anmeldung wieder aufnehmen. Updates

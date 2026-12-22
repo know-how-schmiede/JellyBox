@@ -2,6 +2,12 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+## 2026-12-22 · Version 0.1.25 · Navigationsprobe und Auftrag für Main-Image
+
+- **Nutzerbefund und Umfang:** Navigation funktioniert grundsätzlich; weitere Verbesserungen werden verschoben. Geprüften aktuellen Stand nach main übernehmen und neues vollständiges Image bauen. Fester Image-Nutzer jellybox und gewünschte Testpasswort-Vorgabe sind als nächster Umsetzungsschritt auf dev beauftragt und vorgemerkt; nicht in das jetzt beauftragte Main-Image aufnehmen.
+- **Quellstand:** Dev 73da00e, tatsächlicher origin/main d6400d4 nach Remote-Abgleich. App-Code und auf dem Pi installierte 0.1.25 bleiben unverändert; Code c67666aaf1a0 und Binärhash 609885d8c650. Keine neue App-Version für Abnahme/Verteilung desselben Stands; noch kein neuer Konto-/Image-Funktionsstand.
+- **Prüfungen und Veröffentlichung:** Dokumentationsabgleich und reguläre Main-Übernahme in Vorbereitung. Native ARM64-/Image-Prüfungen und Release-Downloads werden anhand der tatsächlichen GitHub-Läufe ergänzt: [Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe). Physische Bildwechsel-/A/V-/P2- und frische Kartenabnahmen bleiben getrennt.
+
 <!-- jellybox-change:release-seeking-stable-picture version=0.1.25 -->
 ## 2026-12-22T20:39:41+01:00 · Version 0.1.25 · Spulvorschau bis zum Loslassen und Bild beim Streamwechsel halten
 

@@ -8,6 +8,15 @@ Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
+**Aktueller Auftrag nach der TV-Probe:** Der Nutzer bestätigt die Navigation unter
+0.1.25 grundsätzlich; weitere Bedienverbesserungen folgen später. Den geprüften
+Stand jetzt regulär nach `main` übernehmen und ein vollständiges Client-Image
+erstellen. [Neuer Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Danach ist der nächste Umsetzungsschritt auf `dev` die vereinfachte Image-Einrichtung
+mit festem Nutzer `jellybox` und der gewünschten Testpasswort-Vorgabe, einschließlich
+Erststart-/Imager-Anpassung und frischer Kartenprüfung. [Beauftragte Folgearbeit](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+Diese Kontoänderung gehört noch nicht in das jetzt angeforderte Main-Image.
+
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare
 Zustände behandeln, unbestätigte schreibende Aktionen abgleichen und die
@@ -25,7 +34,7 @@ grundsätzliche Funktion der 0.1.24, meldet aber den störenden Hintergrund bei
 Sprüngen. Aktuelle Überarbeitung nativ geprüft und aktiviert: Loslassen steuert den Sprung,
 Hoch wählt das nächste Kapitel und der Bildwechsel bleibt im Player; [Prüfstand](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
 Die [Bewertung eines festen Image-Nutzers](docs/IMAGE_USER.md) ist dokumentiert;
-eine Konto-/Image-Umstellung ist damit noch nicht umgesetzt. Stromausfall und die
+die beauftragte Folgeumsetzung auf `dev` steht aus. Stromausfall und die
 vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
 [Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
