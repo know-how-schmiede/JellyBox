@@ -8,6 +8,14 @@ pub struct Keys {
 }
 impl Keys {
     pub fn action(&mut self, code: u16, value: i32) -> Option<Action> {
+        self.action_in_context(code, value, false)
+    }
+    pub fn action_in_context(
+        &mut self,
+        code: u16,
+        value: i32,
+        player_active: bool,
+    ) -> Option<Action> {
         if value == 0 {
             self.pressed.remove(&code);
             return None;
@@ -22,13 +30,8 @@ impl Keys {
         }
         let direction = matches!(
             action,
-            Action::Up
-                | Action::Down
-                | Action::Left
-                | Action::Right
-                | Action::Rewind
-                | Action::FastForward
-        );
+            Action::Left | Action::Right | Action::Rewind | Action::FastForward
+        ) || (!player_active && matches!(action, Action::Up | Action::Down));
         let first = self.pressed.insert(code);
         (direction || (value == 1 && first)).then_some(action)
     }
@@ -37,6 +40,18 @@ impl Keys {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn chapter_arrows_in_player_require_release_but_menu_directions_still_repeat() {
+        for code in [103, 108] {
+            let mut keys = Keys::default();
+            assert!(keys.action_in_context(code, 1, true).is_some());
+            assert_eq!(keys.action_in_context(code, 1, true), None);
+            assert_eq!(keys.action_in_context(code, 2, true), None);
+            keys.action_in_context(code, 0, true);
+            assert!(keys.action_in_context(code, 1, true).is_some());
+            assert!(keys.action_in_context(code, 2, false).is_some());
+        }
+    }
     #[test]
     fn arrows_repeat_but_confirmation_back_and_playpause_do_not() {
         for (code, action) in [

@@ -98,6 +98,7 @@ export component MenuWindow inherits Window {
     in property <bool> paused: false;
     in property <int> player-focused: 0;
     in property <bool> has-chapters: false;
+    in property <[float]> chapter-markers;
     in property <string> seek-status;
     in property <float> progress: 0;
     in property <string> position-text;
@@ -339,8 +340,19 @@ export component MenuWindow inherits Window {
                 Text { text: root.position-text; color: #F8FAFC; font-size: 30px * root.unit-scale; horizontal-alignment: right; }
             }
             Rectangle {
-                height: 8px * root.unit-scale; background: #354152;
-                Rectangle { x: 0px; width: parent.width * root.progress; height: parent.height; background: #00F5B5; }
+                height: 18px * root.unit-scale; background: transparent;
+                Rectangle {
+                    y:5px * root.unit-scale; height:8px * root.unit-scale;
+                    width:parent.width; background:#354152;
+                    Rectangle { x:0px; width:parent.width * root.progress; height:parent.height; background:#00F5B5; }
+                }
+                for mark in root.chapter-markers : Rectangle {
+                    x:(parent.width - self.width) * mark;
+                    width:4px * root.unit-scale;
+                    height:root.chapter-markers.length > 200 ? 4px * root.unit-scale : parent.height;
+                    background:#F8FAFC; border-width:1px * root.unit-scale;
+                    border-color:#040C1B; border-radius:1px * root.unit-scale;
+                }
             }
             Text { text:root.seek-status; color:#00F5B5; font-size:24px*root.unit-scale; height:28px*root.unit-scale; overflow:elide; }
             HorizontalLayout {

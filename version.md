@@ -1,13 +1,13 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.23`
+Projektversion: `0.1.24`
 
-Aktuelles Änderungspaket: [fortsetzbare Updates und CEC-Wiederherstellung](docs/RELIABILITY.md).
-Implementiert und auf dem Entwicklungs-Pi aktiviert: getrennte CEC-Eingabe und
-Quellenanmeldung, sichere Fortsetzung nach erneuter TV-Quellenwahl, atomare
-Quellvorbereitung sowie gesperrte Update-Transaktion mit dauerhaftem Journal und
-geprüfter Rückkehr. Aktiver Code 3557e80cc8cf, Binärhash 45688d5e2fee.
-[Prüfungen und Grenzen](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
+Aktuelles Änderungspaket: [Playerpfeile und Kapitelmarkierungen](docs/PLAYBACK_SEEKING.md).
+Erster Pfeildruck zeigt Leiste und passenden Fokus ohne Sprung; Links/Rechts
+wählen Buttons, Hoch/Runter wählen Kapitel einmal je Druck. Kurze Striche zeigen
+bekannte Kapitelpositionen auf der Zeitleiste. Nativ geprüft und auf dem
+Entwicklungs-Pi aktiviert: Code 52406a735c19, Binärhash c9f50703fc66.
+[Prüfungen und offene TV-Abnahme](docs/TEST_PLAN.md#46-playerpfeile-und-kapitelmarkierungen).
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
@@ -16,8 +16,10 @@ von 0.1.20 von allein; zuvor funktionierte sie nicht. Nach TV-Standby und manuel
 HDMI1-Wahl ist unter 0.1.20 erneut ein vollständiger Tastenausfall gemeldet.
 Die [Fehlerklärung](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby) belegt eine
 beim Start übersprungene Anmeldung und erfolgreiche einmalige Wiederherstellung.
-Der frühere Funktionsstand 0.1.21 bleibt als geprüfter Vorgänger erhalten; neue
-physische Spul-/Kapitelabnahmen und weitere Standby-Zyklen bleiben offen.
+Der vorherige Funktionsstand 0.1.23 bleibt als geprüfter Vorgänger erhalten; neue
+weitere Standby-Zyklen bleiben offen. Nutzer bestätigt unter 0.1.23 TV-Steuerung
+nach Pi-Neustart sowie Vor-/Zurückspulen und Kapitel vor/zurück. Die neue
+Pfeilbedienung und Kapitelmarkierungen benötigen eine eigene Abnahme.
 Ein echter Standby-/HDMI1-Rückkehrtest ohne App-Neustart ist für 0.1.23 vom Nutzer bestätigt.
 
 Stand: 22.12.2026. Status: M0-Textdemo, M1-Grafikmenü mit dauerhafter KMS-Ausgabe, Playerleiste und Benutzerdienst sowie erste M2-/M3-Serveranbindung implementiert. Aktuelle Erweiterung: [wählbare Bibliotheksansichten und Anzeigeeinstellungen](docs/LIBRARY_VIEWS.md); die Korrektur des [Video-Seitenverhältnisses](docs/TEST_PLAN.md#37-video-seitenverhältnis) bleibt erhalten; die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) bleiben enthalten; CEC-Fernbedienung am TV auf HDMI 1 erst nach Umbau und Einspielen von 0.1.20 selbstständig funktionierend bestätigt, begrenzte Anmeldung und Menü-Neuverbindung implementiert, nativ geprüft und aktiviert; GUI einschließlich Neustart vom Nutzer bestätigt. Manuelles Ausschalten und Netzwerkzeile bleiben erhalten. Anleitung und Grenzen: [M1](docs/M1.md), [M2](docs/M2.md) und [M3](docs/M3.md); tatsächliche Build-, Geräte- und Installationsstände im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9. Hörbarer HDMI-Ton und etwa 45 Minuten WLAN-Streaming am TV sind vom Nutzer bestätigt; anfängliche Aussetzer, detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen. Manueller Menü-Shutdown und automatischer Full-Shutdown-Modus bleiben getrennt.

@@ -1,4 +1,4 @@
-use crate::{gui_model::keyboard_action, input::Action};
+use crate::{cec_input::Keys, input::Action};
 use evdev::{Device, EventType, KeyCode};
 use std::{
     io,
@@ -10,6 +10,7 @@ pub struct Keyboard {
     shift: u8,
     altgr: bool,
     text: Vec<String>,
+    keys: Keys,
 }
 
 impl Keyboard {
@@ -51,22 +52,27 @@ impl Keyboard {
             shift: 0,
             altgr: false,
             text: vec![],
+            keys: Keys::default(),
         })
     }
     pub fn take_text(&mut self) -> Vec<String> {
         std::mem::take(&mut self.text)
     }
-    pub fn poll(&mut self, text_mode: bool) -> Result<Vec<Action>, String> {
+    pub fn poll(&mut self, text_mode: bool, player_active: bool) -> Result<Vec<Action>, String> {
         let events = match self.device.fetch_events() {
             Ok(events) => events.collect::<Vec<_>>(),
             Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(vec![]),
             Err(error) => return Err(format!("Tastaturereignis: {error}")),
         };
         let mut actions = vec![];
-        for event in events
-            .into_iter()
-            .filter(|e| e.event_type() == EventType::KEY)
-        {
+        for event in events {
+            if event.event_type() == EventType::SYNCHRONIZATION && event.code() == 3 {
+                self.keys = Keys::default();
+                continue;
+            }
+            if event.event_type() != EventType::KEY {
+                continue;
+            }
             let code = event.code();
             let value = event.value();
             if code == 100 {
@@ -86,7 +92,7 @@ impl Keyboard {
                     continue;
                 }
             }
-            if let Some(action) = keyboard_action(code, value) {
+            if let Some(action) = self.keys.action_in_context(code, value, player_active) {
                 actions.push(action);
             }
         }

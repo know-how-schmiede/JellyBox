@@ -64,9 +64,16 @@ impl Controls {
                 5 => Command::Chapter(true),
                 _ => Command::TogglePause,
             }),
-            Action::Left | Action::Right if !self.visible => {
+            Action::Left | Action::Right | Action::Up | Action::Down if !self.visible => {
                 self.visible = true;
-                Some(Command::Seek(if action == Action::Left { -10 } else { 30 }))
+                self.focused = match action {
+                    Action::Left => 2,
+                    Action::Right => 3,
+                    Action::Up if self.has_chapters => 4,
+                    Action::Down if self.has_chapters => 5,
+                    _ => 0,
+                };
+                None
             }
             Action::Left => {
                 self.focused = self.focused.saturating_sub(1);
@@ -77,11 +84,16 @@ impl Controls {
                 None
             }
             Action::Up | Action::Down => {
-                self.visible = true;
-                None
+                if self.has_chapters {
+                    self.focused = if action == Action::Up { 4 } else { 5 };
+                    Some(Command::Chapter(action == Action::Down))
+                } else {
+                    None
+                }
             }
             Action::Rewind | Action::FastForward => {
                 self.visible = true;
+                self.focused = if action == Action::Rewind { 2 } else { 3 };
                 Some(Command::Seek(if action == Action::Rewind {
                     -10
                 } else {
@@ -90,6 +102,13 @@ impl Controls {
             }
             Action::PreviousChapter | Action::NextChapter => {
                 self.visible = true;
+                if self.has_chapters {
+                    self.focused = if action == Action::PreviousChapter {
+                        4
+                    } else {
+                        5
+                    };
+                }
                 self.has_chapters
                     .then_some(Command::Chapter(action == Action::NextChapter))
             }
@@ -163,6 +182,12 @@ impl SeekPreview {
                 self.ready = true;
                 true
             }
+            Action::Left | Action::Right => {
+                // Choosing a different button must not commit an older preview later.
+                self.target = None;
+                self.ready = false;
+                false
+            }
             _ => false,
         }
     }
@@ -174,6 +199,20 @@ impl SeekPreview {
             None
         }
     }
+}
+
+/// Normalized chapter positions; unknown duration has no meaningful timeline.
+pub fn chapter_markers(chapters: &[u64], duration: u64) -> Vec<f32> {
+    if duration == 0 {
+        return vec![];
+    }
+    let mut positions: Vec<_> = chapters.iter().copied().filter(|&v| v < duration).collect();
+    positions.sort_unstable();
+    positions.dedup();
+    positions
+        .into_iter()
+        .map(|v| v as f32 / duration as f32)
+        .collect()
 }
 
 pub fn seek_target(position_seconds: u64, duration_seconds: u64, delta: i64) -> u64 {
@@ -223,11 +262,53 @@ mod tests {
         assert!(!c.visible);
     }
     #[test]
-    fn hidden_arrows_seek_but_visible_arrows_choose_buttons() {
+    fn hidden_arrows_reveal_and_focus_without_seeking_or_chapter_jump() {
+        for (action, focus) in [
+            (Action::Left, 2),
+            (Action::Right, 3),
+            (Action::Up, 4),
+            (Action::Down, 5),
+        ] {
+            let mut c = Controls::new(0);
+            c.has_chapters = true;
+            c.tick(4000);
+            assert_eq!(c.action(action, 5000), None);
+            assert!(c.visible);
+            assert_eq!(c.focused, focus);
+        }
+    }
+    #[test]
+    fn vertical_arrows_choose_chapters_only_when_visible_and_available() {
         let mut c = Controls::new(0);
-        c.tick(4000);
-        assert_eq!(c.action(Action::Left, 5000), Some(Command::Seek(-10)));
-        assert_eq!(c.action(Action::Right, 5100), None);
+        assert_eq!(c.action(Action::Down, 1), None);
+        assert_eq!(c.focused, 0);
+        c.has_chapters = true;
+        assert_eq!(c.action(Action::Up, 2), Some(Command::Chapter(false)));
+        assert_eq!(c.focused, 4);
+        assert_eq!(c.action(Action::Down, 3), Some(Command::Chapter(true)));
+        assert_eq!(c.focused, 5);
+    }
+    #[test]
+    fn choosing_another_button_discards_pending_preview_without_a_late_seek() {
+        let mut c = Controls::new(0);
+        let mut s = SeekPreview::default();
+        c.action(Action::FastForward, 10);
+        s.step(30, 10, 200, 10);
+        assert_eq!(c.focused, 3);
+        assert!(!s.intercept(Action::Left));
+        assert_eq!(c.action(Action::Left, 100), None);
+        assert_eq!(c.focused, 2);
+        assert_eq!(s.take_ready(2000), None);
+        assert_eq!(c.action(Action::Select, 2100), Some(Command::Seek(-10)));
+    }
+    #[test]
+    fn chapter_markers_are_sorted_unique_and_within_the_known_duration() {
+        assert!(chapter_markers(&[0, 10], 0).is_empty());
+        assert!(chapter_markers(&[], 100).is_empty());
+        assert_eq!(
+            chapter_markers(&[50, 0, 50, 100, u64::MAX], 100),
+            vec![0.0, 0.5]
+        );
     }
     #[test]
     fn seeks_clamp_without_wrapping_and_time_is_readable() {

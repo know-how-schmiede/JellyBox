@@ -2,20 +2,26 @@
 
 Aktuelle Projektversion: [version.md](../version.md). Auftrag vom 22.12.2026:
 schnelles Vor-/Zurückspulen bei Wiedergabe, nach Möglichkeit Jellyfin-Kapitel.
-Tatsächliche Prüfungen und Installation: [Prüfplan](TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
+Tatsächliche Prüfungen und Installation: [ursprünglicher Stand](TEST_PLAN.md#42-spulen-und-jellyfin-kapitel)
+und [überarbeitete Pfeilbedienung](TEST_PLAN.md#46-playerpfeile-und-kapitelmarkierungen).
 
 Die Nutzerkorrektur zum Ausgangsstand gilt ausdrücklich: Erst nach Umbau und
 Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht.
-Das bestätigt noch keine neuen Spul-/Kapiteltasten oder CEC-Powerfunktionen.
+Neue Rückmeldung zum installierten Stand 0.1.23: Nach Pi-Neustart funktionieren
+TV-Steuerung, Vor-/Zurückspulen und Kapitel vor/zurück. Der anschließende Auftrag
+verbessert die Pfeilbedienung und ergänzt Kapitelmarkierungen. Die neue Bedienung
+benötigt eine eigene Abnahme; CEC-Powerfunktionen bleiben getrennt.
 
 ## Bedienung
 
 | Eingabe | Verhalten |
 | --- | --- |
 | OK bei geschlossener Leiste | Leiste zeigen, zunächst Pause/Fortsetzen fokussiert |
+| Erster Pfeildruck bei geschlossener Leiste | Nur Leiste einblenden und passende Aktion markieren: Links Zurückspulen, Rechts Vorspulen, Hoch Kapitel −, Runter Kapitel +; ohne Kapitel Hoch/Runter auf Pause/Fortsetzen. Kein Sprung |
 | Links/Rechts bei sichtbarer Leiste | Pause/Fortsetzen, Stopp, Zurückspulen, Vorspulen und gegebenenfalls Kapitel −/+ auswählen; am Rand stehen bleiben |
 | OK auf einer Spulaktion | Spulvorschau beginnen |
-| Links/Rechts ohne Leiste oder während einer Vorschau | Ziel zunächst 10 Sekunden zurück beziehungsweise 30 Sekunden vor verstellen |
+| Hoch/Runter bei sichtbarer Leiste | Vorheriges/nächstes Kapitel als Vorschau wählen und Kapitelbutton markieren; einmal je Druck, Halten überspringt keine Kapitelserie |
+| Links/Rechts während einer Vorschau | Alte Vorschau verwerfen und anderen Button auswählen; kein verspäteter Sprung während der Navigation |
 | Rücklauf-/Vorlauftaste | Spulvorschau unabhängig vom Leistenfokus verstellen; Halten wiederholt |
 | Wiederholte Spuleingaben | Ab der vierten Eingabe doppelte, ab der siebten vierfache, ab der elften zehnfache Schritte; Richtungswechsel setzt Beschleunigung zurück |
 | OK während der Vorschau | Sprung sofort übernehmen |
@@ -41,7 +47,14 @@ Positionen und Marken am/nach dem Medienende werden verworfen. Gültige Marken
 werden auf Sekunden abgebildet, sortiert und entdoppelt; maximal 1000 Marken
 werden übernommen. Kapitel wechseln ohne Umlauf zur nächsten größeren oder
 vorherigen kleineren Marke, ausgehend von der Vorschau oder aktuellen Position.
-Die Leiste zeigt die aktuelle Kapitelnummer. Kapitelbilder werden nicht geladen.
+Die Leiste zeigt die aktuelle Kapitelnummer. Weiße kurze Striche mit dunkler
+Kontur markieren die Kapitelpositionen auf der Zeitleiste, auch hinter der
+aktuellen Wiedergabeposition. Der mintfarbene Anteil zeigt Wiedergabe oder
+Spulvorschau. Ohne Kapitel oder bei unbekannter Dauer werden keine Striche
+angezeigt. Bei mehr als 200 Marken sind die Striche verkürzt, damit der
+Fortschrittsbalken sichtbar bleibt. Randmarken bleiben innerhalb der Leiste; Kapitelbilder werden nicht
+geladen. Die Marker werden nur bei Beginn der Wiedergabe oder geänderter Dauer
+neu berechnet.
 
 Referenz: Jellyfins [BaseItemDto](https://typescript-sdk.jellyfin.org/interfaces/generated-client.BaseItemDto.html)
 und [ChapterInfo](https://typescript-sdk.jellyfin.org/interfaces/generated-client.ChapterInfo.html).

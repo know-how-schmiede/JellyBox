@@ -17,7 +17,10 @@ nativ geprüft und aktiviert. Die echte Rückkehr nach unterbrochener Unit-/Link
 ist nachgewiesen. Ein echter Standby-Zyklus von mindestens 45 Sekunden mit
 HDMI1-Rückkehr und funktionierenden Tasten ohne App-Neustart ist vom Nutzer
 bestätigt. Nächster Schritt: weitere Standby-/Quellenwechseltests, Kabelwiederkehr
-sowie Spul-/Kapitelbedienung abnehmen. Stromausfall und die
+sowie die neue Pfeilbedienung und Kapitelmarken abnehmen. Nutzer bestätigt für
+0.1.23 zusätzlich TV-Steuerung nach Pi-Neustart, Spulen und Kapitel vor/zurück.
+Die [Überarbeitung der Playerpfeile](docs/PLAYBACK_SEEKING.md) ist als nächster
+beauftragter Schritt implementiert, nativ geprüft und aktiviert. Die neue physische TV-Abnahme bleibt offen. Stromausfall und die
 vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
 [Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
@@ -34,9 +37,9 @@ eine unvollständige Einrichtung des normalen Benutzers gezeigt. Der
 geliefert und vom Nutzer erneut geschrieben. Die damals vorhandene Installation
 wurde nicht repariert.
 
-**Aktueller Prüfstand:** Die Startdiagnose zeigt übersprungene CEC-Anmeldung; nach freigegebener einmaliger Anmeldung bestätigt der Nutzer wieder Tastenfunktion. [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Der neue Stand mit begrenzter Startwartephase sowie Spulen und Kapiteln ist nativ geprüft und aktiviert. Physische neue Bedienung und zuverlässige Standby-Rückkehr bleiben offen; kein M1-/P2-Abschluss.
+**Aktueller Prüfstand:** Die Startdiagnose zeigt übersprungene CEC-Anmeldung; nach freigegebener einmaliger Anmeldung bestätigt der Nutzer wieder Tastenfunktion. [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Die Robustheitskorrektur ist nativ geprüft und aktiviert. Unter 0.1.23 bestätigt der Nutzer einen Standby-Zyklus, TV-Steuerung nach Pi-Neustart sowie Spulen und Kapitel vor/zurück. Neue Pfeilbedienung und Kapitelmarken erhalten eine eigene Prüfung; kein M1-/P2-Abschluss.
 
-**Nächste Nutzerprüfung:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und aktiviert. Physische Spul-/Kapitelbedienung und zuverlässige Standby-Rückkehr bestätigen lassen. Die frühere Korrektur des CEC-Nachweises gilt weiter: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
+**Nächste Nutzerprüfung:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und aktiviert. Die nun beauftragte Pfeilbedienung und die sichtbaren Kapitelmarken am TV prüfen. Die bisherige Spul-/Kapitelbedienung und ein Standby-Zyklus sind unter 0.1.23 bestätigt. Die frühere Korrektur des CEC-Nachweises gilt weiter: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
 
 **Vorheriger Auftrag nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
 von JellyBox, Serverzugriff über die manuell gesetzte Adresse und manuelles
@@ -106,7 +109,7 @@ und manuelle Main-Starts; Pull Requests prüfen ohne Veröffentlichung. Automati
 bei relevanten Main-Pushes bleiben ein späterer Ausbau. Reine Dokumentation löst keinen
 Release aus. Der Image-Download und der erneute Erststart am zweiten Gerät sind inzwischen belegt; vollständige M5-Abnahme bleibt offen. Der neue ausdrückliche Auftrag zieht nun Spulen und Kapitel vor.
 
-1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. Grundlegende Fernbedienung erst für 0.1.20 nach Umbau/Einspielen vom Nutzer bestätigt; vollständige H2/CEC03-Serie sowie neue Spul-/Kapiteltasten prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
+1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. Grundlegende Fernbedienung erst für 0.1.20 nach Umbau/Einspielen vom Nutzer bestätigt; vollständige H2/CEC03-Serie Spulen und Kapitel vor/zurück sind unter 0.1.23 bestätigt; neue Pfeilbedienung und Kapitelmarken prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
 2. Bestätigte Arbeitsordner und Windows-Agent für Routinezugriff weiterverwenden. Akzeptiertes Konsolenbild beibehalten. Vor erneutem Kartenschreiben weiterhin konkretes Image, Ziel und gesonderte Freigabe klären.
 3. Für den lokalen M1-Dienst sind Fehlerstart/Rückkehr, geordnetes Ende, Positionssicherung und tatsächlicher aktiver Stand geprüft. Spätere echte Versionsupdates einschließlich Jellyfin-Konfiguration/Sitzung bleiben erneut nachzuweisen. M0 bleibt getrennt erhalten.
 4. Hardwarebeobachtung und Image-/Main-Release-Verfahren getrennt weiterführen; kein Merge oder Release aus dem M0-Test ableiten.

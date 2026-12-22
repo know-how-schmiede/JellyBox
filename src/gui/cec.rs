@@ -344,7 +344,7 @@ impl Cec {
     pub fn connected(&self) -> bool {
         self.input.is_some()
     }
-    pub fn poll(&mut self) -> Vec<Action> {
+    pub fn poll(&mut self, player_active: bool) -> Vec<Action> {
         let before = self.policy.state;
         self.policy.expire(self.now());
         self.publish();
@@ -426,7 +426,11 @@ impl Cec {
                         if event.event_type() != EventType::KEY {
                             continue;
                         }
-                        if let Some(action) = input.keys.action(event.code(), event.value()) {
+                        if let Some(action) =
+                            input
+                                .keys
+                                .action_in_context(event.code(), event.value(), player_active)
+                        {
                             eprintln!(
                                 "JELLYBOX_INPUT source=cec code={} value={} action={action:?}",
                                 event.code(),

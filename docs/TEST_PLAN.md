@@ -889,6 +889,11 @@ der Serververwaltung gebündelt; keine neue physische Konto-Freigabe behauptet.
 Auftrag und Quellstand: Version `0.1.21`, Basis `02f53f1` plus Arbeitsbaum auf `dev`.
 [Bedienung und Grenzen](PLAYBACK_SEEKING.md).
 
+**Späterer Nutzernachweis unter 0.1.23:** Nach Pi-Neustart funktionieren TV-Steuerung,
+Vor-/Zurückspulen sowie Kapitel vor/zurück. Die Rückmeldung gilt für diesen
+installierten Stand; sie benennt zugleich eine hakelige Pfeilbedienung. Der neue
+Auftrag und seine eigene Abnahme stehen in [Abschnitt 46](#46-playerpfeile-und-kapitelmarkierungen).
+
 **Nutzerkorrektur vom 22.12.2026 zum Ausgangsstand:** Erst nach Umbau und Einspielen
 von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor funktionierte sie nicht.
 Frühere Zuordnungen einer physischen Nutzerabnahme zu 0.1.16/0.1.17 in Abschnitt 38
@@ -1069,3 +1074,53 @@ Anschließenden Test mit mindestens 45 Sekunden TV-Standby, Einschalten und
 HDMI1-Wahl bestätigt der Nutzer positiv. Das ist ein bestandener echter Zyklus,
 keine vollständige Standby-/Langzeitserie. Weitere physische Spul-/Kapitel-,
 Quellenwechsel-, Kabel- und vollständige P2-/A/V-Abnahmen bleiben offen.
+
+## 46. Playerpfeile und Kapitelmarkierungen
+
+Version **0.1.24**, Basis `e55cffd` plus Arbeitsbaum auf `dev`. Nutzer bestätigt
+zuvor unter 0.1.23 TV-Steuerung nach Pi-Neustart, Spulen und beide Kapitelrichtungen.
+Neue Anforderung: erster Pfeildruck zeigt und fokussiert die Leiste ohne Sprung,
+Hoch/Runter für Kapitel und sichtbare Kapitelpositionen auf der Zeitleiste.
+[Bedienvertrag](PLAYBACK_SEEKING.md).
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| NAV24-01 | Ausgeblendete Leiste: alle vier Pfeile zeigen passende Aktion, ohne Sprung | Native Regression für alle vier Pfeile bestanden. Echter KMS-/CEC-Adapterlauf: erster Links-/Rechtsdruck fokussiert 2/3, auch nach 1,2 Sekunden kein Sprung; Eingaben injiziert |
+| NAV24-02 | Links/Rechts wählen Buttons, OK aktiviert; Navigation verwirft alte Vorschau | Native Regression und echter KMS-Lauf bestanden: OK startet/übernimmt den Sprung; Navigation verwirft die Vorschau ohne späteren Sprung |
+| NAV24-03 | Hoch/Runter wählen voriges/nächstes Kapitel, ohne Kapitel keine Aktion | Native Regression bestanden: Hoch/Runter vorheriges/nächstes Kapitel, passende Fokusbuttons; ohne Kapitel keine Aktion. Neue physische Kapitelprüfung bleibt NAV24-09 |
+| NAV24-04 | Halten von Hoch/Runter löst keine Kapitelserie aus; Menüpfeile wiederholen weiter | Gemeinsame kontextabhängige Kernel-Tastenlogik für USB und CEC; native Regression für wiederholtes Press/Repeat/Release und Menürückkehr bestanden |
+| NAV24-05 | Kapitelstriche maßstabsgerecht bei 1080p und 720p, normale/dichte/fehlende Marken | 58 Softwareansichten erzeugt; Playerleiste/Kapitelstriche und Hilfe bei 1080p/720p gezielt geprüft. Im ersten 1000-Kapitel-Fall verdeckten Striche den Fortschritt; über 200 Marken nun verkürzt. GUI-Prüfungen/Render nach Korrektur wiederholt und Fortschritt sichtbar |
+| NAV24-06 | Unbekannte Dauer, doppelte/ungültige Positionen und Randmarken | Portable Regression bestanden: unbekannte Dauer, leere Liste, Sortierung, Duplikate und ungültiges Ende. Softwarefall ohne Dauer zeigt keine Marken, normale Randmarken innerhalb der Leiste |
+| NAV24-07 | Native Format-/Clippy-/Core-/GUI-Prüfungen, Version und Build | Native Formatprüfung aller Rust-Quellen, Clippy ohne/mit GUI, 48 Core- und 105 reguläre GUI-Tests bestanden. Zwei explizite Prüfungen in der regulären GUI-Suite ignoriert; Render separat ausdrücklich ausgeführt, HTTP-Decodertest für diesen UI-Auftrag nicht wiederholt |
+| NAV24-08 | Geschützte Aktivierung, tatsächlicher Prozess/Hash, Sitzung/Einstellungen erhalten | Nach Vorschau geschützt aktiviert: tatsächliche Binärversion/-hash, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und erhaltener Vorgänger 0.1.23 geprüft |
+| NAV24-09 | Nutzerprüfung der neuen Pfeilbedienung und Kapitelmarken am TV | Offen; bisherige positive Spul-/Kapitelprobe nicht auf die neue Bedienung übertragen |
+
+Quell-/Installationsnachweis: Code-SHA-256 `52406a735c19b184c1149de8d1be32af82aff13d78ce4b364a480378cd8feb36`, Binär-SHA-256 `c9f50703fc6684e70ed551219d4ce8fa929b50557a83e0ca318a1b8e477df666`.
+Codekennung umfasst die eingefrorenen Nicht-Markdown-Dateien; alle Dateien stehen
+im Quellmanifest. Erstes vollständiges Archiv atomar geprüft vorbereitet,
+native Rust-Formatierung zurückgeholt. Anschließende kleine Slint-Korrektur zur
+dichten Darstellung separat hashgeprüft in den Buildstand übernommen; danach
+Formatprüfung, GUI-Clippy/-Tests, Render und Artefaktbuild wiederholt. Abschließend
+den gesamten tatsächlichen Code mit dem finalen eingefrorenen Quellstand verglichen.
+
+Echter KMS-Test mit injizierten Kernelereignissen: ausgeblendete Leiste zuerst
+mit Links/Rechts öffnen, Fokus und ausbleibenden Sprung nach jeweils 1,2 Sekunden
+prüfen; OK aktiviert, offene Vorschau bei Fokuswechsel verworfen. Ohne Kapitel
+erzeugen Hoch/Runter keinen Sprung. Pausensprünge auf 0/14/4 Sekunden,
+Fortsetzen/Stopp und Prozess-Exit 0 bestätigt; bisheriger Dienst danach wieder aktiv.
+Diese Prüfung ersetzt weder physische USB-Eingabe noch die Nutzerabnahme am TV.
+Erster Geräteversuch an der Pauseprüfung abgebrochen: CEC-Eingabe protokolliert,
+aber kein Player-Zustandswechsel. Bisherige 0.1.23 danach wieder mit tatsächlichem
+Prozess/hash nachgeprüft. Test anschließend auf abgeschlossene CEC-Anmeldephase
+und zwei Sekunden laufendes Video synchronisiert und vollständig bestanden;
+dafür kein App-Code geändert.
+Kein erneuter echter HTTP-Decodertest, keine vollständige A/V-/P2-Abnahme daraus.
+
+Vor Aktivierung bisherige 0.1.23 mit tatsächlichem Prozess/hash bestätigt;
+geschützter Wechsel über den journalisierten Installer. Private Sitzung sowie
+Anzeige-/Servereinstellungen unverändert; Vorgänger erhalten. Wiederholte
+unveränderte Aktivierung verändert den Prozess nicht, --recover bestätigt den
+aktuellen Journalabschluss. CEC-Eingabe, Routingbeobachtung und Bibliotheksstart
+nach dem Wechsel nachgewiesen. Keine OS-/SSH-/Netzwerk-/Berechtigungsänderung,
+kein Pi-Neustart/Shutdown, kein Image/Release/Tag. Nutzerprüfung der neuen
+Playerbedienung und Kapitelstriche bleibt offen.

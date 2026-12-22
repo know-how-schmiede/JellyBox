@@ -128,17 +128,24 @@ struct Session {
     reported: Instant,
     seeking: player_controls::SeekPreview,
     chapters: Vec<u64>,
+    marker_duration: Option<u64>,
 }
 fn update_menu(window: &MenuWindow, menu: &MenuState) {
     window.set_selected_index(menu.selected() as i32);
     window.set_selected_name(menu.selected_name().into());
 }
-fn update_player(window: &MenuWindow, session: &Session) {
+fn update_player(window: &MenuWindow, session: &mut Session) {
     let (actual_position, duration) = session.player.timing();
     let position = session.seeking.target.unwrap_or(actual_position);
     window.set_controls_visible(session.controls.visible);
     window.set_player_focused(session.controls.focused as i32);
     window.set_has_chapters(session.controls.has_chapters);
+    if session.marker_duration != Some(duration) {
+        window.set_chapter_markers(ModelRc::new(VecModel::from(
+            player_controls::chapter_markers(&session.chapters, duration),
+        )));
+        session.marker_duration = Some(duration);
+    }
     window.set_seek_status(
         if session.seeking.target.is_some() {
             format!("Spulen · Ziel {}", player_controls::time_label(position))
@@ -303,10 +310,10 @@ pub fn run(options: Options) -> Result<(), String> {
                             controls.has_chapters = !plan.chapters.is_empty();
                             controls.set_paused(player.paused(), 0);
                             let reporter=crate::jellyfin::Reporter::new(connector.playback_session().map_err(|e|e.to_string())?,&plan);
-                            active=Some(Session {player,controls,started:Instant::now(),auto_step:0,remote:Some(reporter),reported:Instant::now(),seeking:Default::default(),chapters:plan.chapters.clone()});
+                            active=Some(Session {player,controls,started:Instant::now(),auto_step:0,remote:Some(reporter),reported:Instant::now(),seeking:Default::default(),chapters:plan.chapters.clone(),marker_duration:None});
                             window.set_selected_name(plan.title.into());
                             window.set_playing(true);
-                            update_player(&window,active.as_ref().expect("stream"));
+                            update_player(&window,active.as_mut().expect("stream"));
                             eprintln!("JELLYBOX_STREAM_START transport={} decoder=v4l2h264dec",if plan.transport_stream {"http-ts"} else {"http-mp4"});
                         }
                         Err(_) => connector.playback_done(plan.start_seconds,Some("Stream konnte nicht gestartet werden. Bitte Netzwerk und Server prüfen.")),
@@ -320,6 +327,7 @@ pub fn run(options: Options) -> Result<(), String> {
                     active.is_none()
                         && !shutdown.visible
                         && server.as_ref().is_some_and(|s| s.editing()),
+                    active.is_some(),
                 ) {
                     Ok(events) => {
                         actions = events;
@@ -352,7 +360,7 @@ pub fn run(options: Options) -> Result<(), String> {
                     eprintln!("JELLYBOX_INPUT connected=true");
                 }
             }
-            actions.extend(cec.poll());
+            actions.extend(cec.poll(active.is_some()));
             if let Some(status) = cec.status_change() {
                 window.set_input_status(status.into());
                 if keyboard.is_none() && cec.connected() {
@@ -370,10 +378,8 @@ pub fn run(options: Options) -> Result<(), String> {
                         (1050, Action::PlayPause),
                         (1400, Action::Back),
                         (1750, Action::Left),
-                        (2000, Action::Right),
+                        (2000, Action::Left),
                         (2150, Action::Select),
-                        (2350, Action::Right),
-                        (2550, Action::Select),
                     ];
                     let steps = if media.file_count() > 1 || completed + 1 == options.cycles {
                         2
@@ -436,6 +442,7 @@ pub fn run(options: Options) -> Result<(), String> {
                 if let Some(session) = &mut active {
                     let elapsed = session.started.elapsed().as_millis() as u64;
                     session.controls.touch(elapsed);
+                    let had_preview = session.seeking.target.is_some();
                     if session.seeking.intercept(action) {
                         if action == Action::Back {
                             eprintln!("JELLYBOX_SEEK cancelled=true");
@@ -443,18 +450,12 @@ pub fn run(options: Options) -> Result<(), String> {
                         update_player(&window, session);
                         continue;
                     }
+                    if had_preview && session.seeking.target.is_none() {
+                        eprintln!("JELLYBOX_SEEK cancelled=true reason=focus");
+                    }
                     let was_visible = session.controls.visible;
-                    let command = if session.seeking.target.is_some()
-                        && matches!(action, Action::Left | Action::Right)
-                    {
-                        Some(PlayerCommand::Seek(if action == Action::Left {
-                            -10
-                        } else {
-                            30
-                        }))
-                    } else {
-                        session.controls.action(action, elapsed)
-                    };
+                    let was_focused = session.controls.focused;
+                    let command = session.controls.action(action, elapsed);
                     match command {
                         Some(PlayerCommand::TogglePause) => {
                             if let Err(error) = session.player.toggle() {
@@ -487,8 +488,13 @@ pub fn run(options: Options) -> Result<(), String> {
                         }
                         None => {}
                     }
-                    if was_visible != session.controls.visible {
-                        eprintln!("JELLYBOX_OVERLAY visible={}", session.controls.visible);
+                    if was_visible != session.controls.visible
+                        || was_focused != session.controls.focused
+                    {
+                        eprintln!(
+                            "JELLYBOX_OVERLAY visible={} focused={}",
+                            session.controls.visible, session.controls.focused
+                        );
                     }
                     update_player(&window, session);
                 } else {
@@ -537,10 +543,11 @@ pub fn run(options: Options) -> Result<(), String> {
                                         reported: Instant::now(),
                                         seeking: Default::default(),
                                         chapters: vec![],
+                                        marker_duration: None,
                                     });
                                     window.set_status_text("".into());
                                     window.set_playing(true);
-                                    update_player(&window, active.as_ref().expect("new session"));
+                                    update_player(&window, active.as_mut().expect("new session"));
                                     eprintln!(
                                         "JELLYBOX_PLAYBACK_START selected={}",
                                         menu.selected()
@@ -856,6 +863,8 @@ mod tests {
                 "player-seek",
                 "player-chapters",
                 "player-paused",
+                "player-markers-dense",
+                "player-markers-unknown",
             ] {
                 let mut connector = jellyfin::Connector::layout_fixture(mode);
                 connector.draw(&window);
@@ -869,7 +878,26 @@ mod tests {
                 window.set_playing(mode.starts_with("player-"));
                 window.set_controls_visible(mode.starts_with("player-"));
                 window.set_paused(mode == "player-paused");
-                window.set_has_chapters(mode == "player-chapters");
+                window.set_has_chapters(
+                    mode.starts_with("player-markers") || mode == "player-chapters",
+                );
+                let chapters: Vec<_> = if mode == "player-markers-dense" {
+                    (0..1000).map(|v| v * 7).collect()
+                } else if mode == "player-chapters" {
+                    (0..12).map(|v| v * 600).collect()
+                } else {
+                    vec![]
+                };
+                window.set_chapter_markers(ModelRc::new(VecModel::from(
+                    player_controls::chapter_markers(
+                        &chapters,
+                        if mode == "player-markers-unknown" {
+                            0
+                        } else {
+                            7200
+                        },
+                    ),
+                )));
                 window.set_player_focused(if mode == "player-chapters" { 5 } else { 3 });
                 window.set_selected_name(
                     if mode.starts_with("player-") {
