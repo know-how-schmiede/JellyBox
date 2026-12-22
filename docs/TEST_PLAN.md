@@ -1017,7 +1017,7 @@ gesichert; 0.1.23 setzt die folgenden Verfahren um. Der aktive Nachweis steht in
 | ID | Fehler-/Wiederherstellungsfall | Stand |
 | --- | --- | --- |
 | ROB01 | TV antwortet erst nach Ende des ersten Wartefensters | Portable Regression bestanden: nach abgelaufenen 30 Sekunden wartet der Auftrag; erst neue TV-Auswahl nach simulierter Stunde erneuert ihn. Physischer Spätstart offen |
-| ROB02 | TV-Standby und spätere manuelle Rückkehr zu JellyBox | Routing-/Standby-Behandlung implementiert; echte Nutzerbeobachtung der neuen Version noch offen |
+| ROB02 | TV-Standby und spätere manuelle Rückkehr zu JellyBox | Nutzer bestätigt unter 0.1.23 nach mindestens 45 Sekunden Standby, Einschalten und HDMI1-Wahl funktionierende Hoch-/Runter-/Zurück-Tasten ohne App-Neustart. Ein echter Zyklus bestanden; Wiederholungs-/Langzeitserie offen |
 | ROB03 | Andere Quelle, danach späte alte On-Antwort | Generation entwertet alte Ergebnisse; Regression und Routingdecoder bestanden. Echte Quellenwechselserie offen |
 | ROB04 | Eingabe während wartender Quellenanmeldung | Echter KMS-/CEC-Adapterlauf: bei vier Sekunden verzögertem Helfer injizierte Taste spätestens nach 121 ms verarbeitet; Helfer danach beendet. Keine physische Fernbedienungsabnahme daraus |
 | ROB05 | Helferabbruch, fehlender Adapter, Kabelwechsel und geänderte Zuordnung | Abbruch, Zuordnung, Ausgabeflut und vererbte offene Pipe nativ bestanden; ABI gegen Pi-Kernelheader geprüft. Kabel-/Adapterwiederkehr physisch offen |
@@ -1032,7 +1032,7 @@ gesichert; 0.1.23 setzt die folgenden Verfahren um. Der aktive Nachweis steht in
 | ROB14 | Externe Freigabezeitüberschreitung vs. gestarteter Remoteauftrag | Ablauf trennt Freigabe, Transfer, Vorbereitung und Aktivierung; nach unklarem Remoteausgang --status/--recover statt blindem --apply. Externe Freigabesysteme bleiben außerhalb der App und werden nicht umgangen |
 
 Automatisierte Zustandsprüfungen, reale Prozesse und physische Bedienbeobachtung
-sind unterschiedliche Nachweise. Insbesondere ROB02, Kabelwiederkehr,
+sind unterschiedliche Nachweise. Wiederholte Standby-Zyklen, Kabelwiederkehr,
 Quellenwechsel und Langzeit-/Stromausfallfälle bleiben separat offen.
 
 ## 45. Fortsetzbare Updates und CEC-Wiederherstellung
@@ -1060,11 +1060,12 @@ Lokale Rohlogs und Geräte-/Sitzungsdaten bleiben außerhalb von Git.
 | Reale Unterbrechung/Rückkehr | Echter Kandidatenwechsel nach Link-/Unit-Änderung und daemon-reload kontrolliert mit KeyboardInterrupt unterbrochen. Journal applying/reload erhalten. --recover stellt ursprüngliche Unit, Link und tatsächlichen Prozess/Hash der 0.1.21 nachgeprüft wieder her; Journal rolled_back, Sitzung/Einstellungen unverändert |
 | Finale Aktivierung | Nach Vorschau geschützter Wechsel auf 0.1.23. Tatsächliche Prozessdatei, Binärhash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und erhaltener Vorgänger geprüft |
 | Wiederholung und Status | Wiederholtes unverändertes --apply verändert weder Prozess noch Journal-ID/Vorgängernachweis; --recover bestätigt den abgeschlossenen aktuellen Stand ohne Neustart. Journal committed; mit richtigem Systemjournalfilter Startbereitschaft, Bibliotheksmenü, geöffnete CEC-Eingabe, verfügbare Routingbeobachtung, genau eine Startquellenmeldung und eingehende CEC-Tasten nachgewiesen |
+| Physische Standby-Rückkehr | Nutzer bestätigt nach angefragten mindestens 45 Sekunden TV-Standby, Einschalten und HDMI1-Wahl: Hoch/Runter und Zurück funktionieren ohne JellyBox-Neustart. Nachprüfung: derselbe verifizierte Prozess, NRestarts=0, Journal committed, zwei beobachtete TV-Auswahlereignisse und insgesamt zwei Quellenmeldungen einschließlich Start, CEC-Tasten protokolliert. Vorgänger weiter erhalten |
 
 Aktivierung und Nachprüfung am 22.12.2026 gegen 19:35 MEZ. Keine OS-/SSH-/Netzwerk-
 oder sudo-Änderung, kein Pi-Reboot oder Shutdown und keine Release-/Tag-Erzeugung.
 Nutzer bestätigt den eingeschalteten TV mit sichtbarer JellyBox auf HDMI1.
-Anschließender Test: mindestens 45 Sekunden TV-Standby, wieder einschalten und
-HDMI1 wählen; Tasten ohne App-Neustart prüfen. Ergebnis noch offen. Weitere
-physische Spul-/Kapitel-, Quellenwechsel-, Kabel- und vollständige P2-/A/V-Abnahmen
-bleiben offen; maschinell eingehende Tasten ersetzen diese Beobachtung nicht.
+Anschließenden Test mit mindestens 45 Sekunden TV-Standby, Einschalten und
+HDMI1-Wahl bestätigt der Nutzer positiv. Das ist ein bestandener echter Zyklus,
+keine vollständige Standby-/Langzeitserie. Weitere physische Spul-/Kapitel-,
+Quellenwechsel-, Kabel- und vollständige P2-/A/V-Abnahmen bleiben offen.

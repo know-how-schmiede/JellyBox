@@ -14,8 +14,10 @@ Zustände behandeln, unbestätigte schreibende Aktionen abgleichen und die
 Fehlerfälle im Prüfplan nachweisen. CEC-Eingabe während der Anmeldung,
 ereignisbezogene Fortsetzung und gesperrte, journalisierte Updates sind implementiert,
 nativ geprüft und aktiviert. Die echte Rückkehr nach unterbrochener Unit-/Link-Aktivierung
-ist nachgewiesen. Nächster Schritt: physische TV-Standby-/Quellenwechselserie,
-Kabelwiederkehr sowie Spul-/Kapitelbedienung abnehmen. Stromausfall und die
+ist nachgewiesen. Ein echter Standby-Zyklus von mindestens 45 Sekunden mit
+HDMI1-Rückkehr und funktionierenden Tasten ohne App-Neustart ist vom Nutzer
+bestätigt. Nächster Schritt: weitere Standby-/Quellenwechseltests, Kabelwiederkehr
+sowie Spul-/Kapitelbedienung abnehmen. Stromausfall und die
 vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
 [Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 

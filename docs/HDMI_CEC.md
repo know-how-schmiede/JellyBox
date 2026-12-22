@@ -156,8 +156,10 @@ keinen privilegierten Monitormodus und ersetzt den Kernel-RC-Pfad nicht.
 
 Die native Zustandsprüfung umfasst eine Auswahl erst nach einer Stunde, veraltete
 Antworten und unbestätigtes Senden. Am Gerät sind Eingabe während wartendem Helfer,
-Abbruch und genau eine Startmeldung geprüft. Tatsächliche Standby-/Quellenwechsel
-und Kabelwiederkehr bleiben Nutzerabnahmen. Ohne verwertbares Routingereignis
+Abbruch und genau eine Startmeldung geprüft. Der Nutzer bestätigt unter 0.1.23
+funktionierende Tasten nach mindestens 45 Sekunden TV-Standby und erneuter HDMI1-Wahl
+ohne App-Neustart. Weitere Standby-/Quellenwechseltests und Kabelwiederkehr bleiben
+offen. Ohne verwertbares Routingereignis
 bleibt die ausdrückliche Menü-Neuverbindung verfügbar. Dieser Eingabe-Handshake
 sendet weder Wake noch Standby und ist keine vollständige P2-/CEC01–CEC07-Abnahme.
 
