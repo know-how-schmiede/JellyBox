@@ -1193,6 +1193,14 @@ weil die Verbindung bereits bestand. Startfehler damit als vorübergehender
 Befund dokumentiert; keine neue automatische Fehlerursache behauptet.
 Aktivierung gegen 21:39 MEZ, Nachprüfung gegen 21:42 MEZ; NRestarts=0.
 
+Spätere lesende Nachprüfung während der TV-Bedienung: derselbe verifizierte
+App-Stand, zehn Sprünge am echten Server, zehn erfasste Standbilder, keine
+fehlgeschlagene Standbildübernahme und kein Playerfehler; insgesamt 13
+Streamstarts. CEC-Tasten, zwei TV-Auswahlereignisse und eine Quellenmeldung
+protokolliert. Dienst weiterhin enabled/active, NRestarts=0, Journal committed,
+Vorgänger erhalten. Daraus keine Aussage über sichtbares Flackern ableiten;
+SEEK25-11 bleibt bis zur konkreten Rückmeldung offen.
+
 ## 48. Bewertung eines festen Image-Nutzers
 
 Version **0.1.25** · [Bewertung und Folgeschritte](IMAGE_USER.md).
