@@ -6,6 +6,12 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
+Nach der grundsätzlichen Navigationsbestätigung ist ein neuer Main-Build des
+geprüften App-Stands beauftragt. [Prüfstand und Laufnachweise](TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Dieses Image nutzt weiterhin den bisherigen Imager-Benutzerablauf. Die
+[beauftragte Vereinfachung mit festem Nutzer und Testpasswort](IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev)
+folgt als nächstes Entwicklungspaket auf `dev`.
+
 Der neue [SD-Image-Workflow](../.github/workflows/release-image.yml) baut erstmals
 ein vollständiges Client-Image mit App und Autostart. Benutzeranleitung:
 [Image auf zweitem Pi testen](IMAGE_INSTALL.md). Dieser Versuch hat Vorrang vor

@@ -1,6 +1,7 @@
 pub mod app;
 pub mod catalog;
 pub mod cec_input;
+pub mod cec_recovery;
 pub mod gui_model;
 pub mod input;
 #[cfg(feature = "jellyfin")]

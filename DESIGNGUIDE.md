@@ -35,7 +35,7 @@ Die Vorlage misst 1672 × 941 Pixel. Die folgenden Werte sind gerundete Startwer
 | --- | --- | --- |
 | Kopfzeile | x 64 bis 1856, y 16 bis 96 | Links Logo, mittig Navigation, rechts Suche, Einstellungen und Uhrzeit |
 | Markenbereich | x 64, Breite ca. 304 | Würfel optisch auf 68 px Höhe bringen, transparente Ränder berücksichtigen |
-| Navigation | ab x 496, Mitte bei y 48 | Startseite, Filme, Serien, Favoriten. Aktive Seite mit 7 px hohem, abgerundetem Mintstrich markieren |
+| Navigation | In derselben Zeile nach Logo/Wortmarke; für 1080p und 720p vollständig lesbar | Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen, Ausschalten. Aktive Seite mintfarben unterstreichen; Fokus separat weiß markieren |
 | Titelmotiv | x 0, y 0, Breite 1920, Höhe ca. 544 | Hinter der Kopfzeile beginnen, nach links und unten in die Grundfläche überblenden |
 | Titel und Metadaten | x 72, y 148 bis 312, max. Breite 1056 | Titel groß und fett. Darunter Jahr, Genre und Laufzeit mit Mittelpunkten trennen |
 | Aktionsleiste | x 72, y 348, Höhe 76, Abstand 28 | „Fortsetzen“ oder „Abspielen“, daneben „Details“ |
@@ -77,6 +77,15 @@ Für lange Titel zuerst die Schrift bis 64 px verkleinern, dann höchstens zwei 
 
 ## 4. Wiederverwendbare Komponenten
 
+Der aktuelle Nutzerauftrag ersetzt die frühere Auswahl der Kopfzeile durch
+Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen und Ausschalten.
+Logo links und lokale Uhr rechts bilden dieselbe Zeile; „Mediathek“ entfällt dort.
+Der Navigationspfad steht mit Abstand darunter. Aktive Seite und weißer Fokus
+bleiben getrennt. Aus der ersten Inhaltsreihe führt Hoch zur Kopfzeile, Runter
+kehrt zum erhaltenen Inhaltsfokus zurück. Serververwaltung und Texteingabe sind
+unter [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) beschrieben;
+physische TV-Abnahmen werden separat im Prüfplan geführt.
+
 | Komponente | Inhalt und Verhalten |
 | --- | --- |
 | `TopBar` | Aktive Seite und aktuellen Fokus getrennt führen. Logo und Uhrzeit überspringen. Suche und Einstellungen erhalten eigene Beschriftungen für den Fokuszustand. |
@@ -98,20 +107,21 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 | Kopfzeile | Zwischen verfügbaren Menüpunkten und Symbolen wechseln | Hoch bleibt stehen, runter zur letzten Aktion des Titelbereichs | Seite oder Funktion öffnen |
 | Titelbereich | Zwischen Hauptaktion und Details wechseln | Hoch zur aktiven Seite, runter zur letzten Karte der ersten sichtbaren Reihe | Wiedergabe starten oder Details öffnen |
 | Medienreihe | Vorige oder nächste Karte wählen, bei Bedarf scrollen | In der Nachbarreihe die nächstgelegene Spalte wählen. Von der obersten Reihe hoch zur Hauptaktion | Details des markierten Titels öffnen |
-| Player bei ausgeblendeter Leiste | 10 s zurück oder 30 s vor | Bedienleiste zeigen | Bedienleiste zeigen |
+| Player bei ausgeblendeter Leiste | Leiste zeigen, Zurück-/Vorspulen markieren; kein Sprung | Leiste zeigen, Kapitel +/− markieren, ohne Kapitel Pause/Fortsetzen; kein Sprung | Bedienleiste zeigen |
+| Player bei sichtbarer Leiste | Button wählen; eine alte Spulvorschau dabei verwerfen | Nächstes/voriges Kapitel als Vorschau wählen, Loslassen springt | Markierte Aktion beginnen; Spul-/Kapitelaktion springt beim Loslassen |
 | Dialog | Zwischen Aktionen wechseln | Nächsten verfügbaren Eintrag auswählen | Auswahl bestätigen |
 
 - **Initialer Fokus** liegt wie im Bild auf „Fortsetzen“. Sind keine Medien vorhanden, erhält „Bibliothek aktualisieren“ den Fokus.
 - **An Rändern** bleibt die Auswahl stehen. Nicht ungewollt vom letzten zum ersten Titel springen. Bei kürzeren Reihen auf die letzte vorhandene Karte begrenzen.
 - **Zurück** schließt zuerst einen Dialog oder die Playerleiste, danach die aktuelle Ansicht. Beim Verlassen des Players den Fortschritt melden. Auf der Startseite zur Hauptaktion zurückkehren. Ein weiterer Druck dort beendet die App nicht.
 - **Wiederherstellung** erfolgt über Reihen-ID, Medien-ID und Scrollposition. Wenn der Titel nach dem Abspielen aus „Weiterschauen“ verschwindet, die nächste vorhandene Karte oder die Hauptaktion wählen.
-- **Tastaturtest** nutzt Pfeile, Enter für OK und Escape für Zurück. Nur Richtungstasten dürfen automatisch wiederholen. Keine Aktion setzt Maus, Touch oder Farbtasten voraus.
+- **Tastaturtest** nutzt Pfeile, Enter für OK und Escape für Zurück. Menürichtungen, Links/Rechts und dedizierte Spultasten dürfen automatisch wiederholen; Player-Hoch/Runter, OK, Zurück, Play/Pause und Kapiteltasten wirken einmal je Druck. Keine Aktion setzt Maus, Touch oder Farbtasten voraus.
 
 ## 6. Weitere Ansichten und Sonderfälle
 
 - **Filme und Serien** nutzen dieselbe Kopfzeile. In der Bibliothek sind Hochformatposter möglich. Bei Serien führt der Weg über Staffel und Episode zum Player.
 - **Details** übernehmen Motiv, Verlauf und Typografie. Beschreibung, vollständiger Titel, Tonspur, Untertitel und „Von vorne starten“ ergänzen die Hauptaktion.
-- **Wiedergabe** zeigt bei Bedienung eine abgedunkelte Leiste am unteren Rand mit Position, Dauer und Zeitleiste. Nach etwa vier Sekunden ohne Eingabe ausblenden. Bei geöffneter Auswahl oder Pause sichtbar lassen.
+- **Wiedergabe** zeigt bei Bedienung eine abgedunkelte Leiste am unteren Rand mit Position, Dauer und Zeitleiste. Der erste Pfeildruck zeigt und fokussiert die passende Aktion ohne Sprung. Links/Rechts wählen Buttons; Hoch wählt das nächste, Runter das vorige Kapitel. Spulaktionen halten bewegt nur das animierte Ziel auf der Zeitleiste; erst Loslassen springt. Auch Kapitel werden erst beim Loslassen gewechselt. Kurze weiße Striche markieren bekannte Kapitel. Zurück oder horizontale Navigation verwirft eine offene Vorschau. Die Leiste bleibt während Vorschau und Vorbereitung sichtbar; der Streamwechsel zeigt das letzte Videobild statt des Menühintergrunds. Details unter [Spulen und Kapitel](docs/PLAYBACK_SEEKING.md). Nach etwa vier Sekunden ohne Eingabe ausblenden, bei Pause sichtbar lassen.
 - **Einrichtung** zeigt pro Schritt eine klare Aufgabe, etwa Server auswählen oder Quick Connect bestätigen. Anmeldecode groß gruppieren und eine neue Anforderung nach Ablauf anbieten.
 - **Laden** erhält bereits vorhandene Inhalte und zeigt für fehlende Bilder statische Platzhalter. Ein verspätet geladenes Bild darf den Fokus nicht versetzen.
 - **Verbindungsfehler** zeigen „Server nicht erreichbar“ mit „Erneut versuchen“ und „Einstellungen“. Die gespeicherte Sitzung bleibt erhalten.

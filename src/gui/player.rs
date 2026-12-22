@@ -1,5 +1,4 @@
 //! Nonblocking hardware pipeline; the UI continues to draw on its own DRM plane.
-use crate::player_controls::seek_target;
 use gst::prelude::*;
 use gstreamer as gst;
 use gstreamer_video::VideoCropMeta;
@@ -30,6 +29,7 @@ pub struct PlayerReport {
 pub struct Player {
     pipeline: gst::Pipeline,
     fps: gst::Element,
+    sink: gst::Element,
     paused: bool,
     pauses: u32,
     resumes: u32,
@@ -39,6 +39,7 @@ pub struct Player {
     offset: u64,
     duration: u64,
     initial_seek: Option<u64>,
+    initial_seek_sent: bool,
     buffering: bool,
     buffer_stalls: u32,
 }
@@ -227,11 +228,13 @@ impl Player {
         preserve_pixel_aspect(&parser, &decoder)?;
         let kms = if headless {
             gst::ElementFactory::make("fakesink")
+                .property("enable-last-sample", true)
                 .property("sync", true)
                 .build()
                 .map_err(|e| e.to_string())?
         } else {
             gst::ElementFactory::make("kmssink")
+                .property("enable-last-sample", true)
                 .property("fd", fd)
                 .property("plane-id", plane as i32)
                 .property("restore-crtc", false)
@@ -331,7 +334,8 @@ impl Player {
         let player = Self {
             pipeline,
             fps,
-            paused: false,
+            sink: kms,
+            paused: remote.is_some_and(|p| p.paused),
             pauses: 0,
             resumes: 0,
             seeks: 0,
@@ -345,16 +349,62 @@ impl Player {
                 .filter(|p| !p.transport_stream && p.start_seconds > 0)
                 .map(|p| p.start_seconds),
             buffering: false,
+            initial_seek_sent: false,
             buffer_stalls: 0,
         };
+        if player.initial_seek.is_some()
+            && player.sink.find_property("show-preroll-frame").is_some()
+        {
+            player.sink.set_property("show-preroll-frame", false);
+        }
         player
             .pipeline
-            .set_state(gst::State::Playing)
+            .set_state(if player.paused || player.initial_seek.is_some() {
+                gst::State::Paused
+            } else {
+                gst::State::Playing
+            })
             .map_err(|e| e.to_string())?;
         Ok(player)
     }
     pub fn paused(&self) -> bool {
         self.paused
+    }
+    pub fn picture_count(&self) -> u32 {
+        self.fps.property("frames-rendered")
+    }
+    pub fn picture_after(&self, count: u32, target: Option<u64>) -> bool {
+        if self.initial_seek.is_some() || self.picture_count() <= count {
+            return false;
+        }
+        if self.remote || target.is_none() {
+            return true;
+        }
+        self.sink
+            .property::<Option<gst::Sample>>("last-sample")
+            .and_then(|sample| sample.buffer().and_then(|buffer| buffer.pts()))
+            .is_some_and(|time| time.seconds().abs_diff(target.unwrap_or(0)) <= 1)
+    }
+    pub fn snapshot(&self, size: (u32, u32)) -> Result<super::still_frame::StillFrame, String> {
+        let sample = self
+            .sink
+            .property::<Option<gst::Sample>>("last-sample")
+            .ok_or("Noch kein Videobild verfügbar")?;
+        super::still_frame::capture(&sample, size)
+    }
+    pub fn hold(&mut self) -> Result<(), String> {
+        self.restore_pause(true)
+    }
+    pub fn restore_pause(&mut self, paused: bool) -> Result<(), String> {
+        self.pipeline
+            .set_state(if paused || self.buffering || self.initial_seek.is_some() {
+                gst::State::Paused
+            } else {
+                gst::State::Playing
+            })
+            .map_err(|_| "Videobild konnte nicht angehalten werden")?;
+        self.paused = paused;
+        Ok(())
     }
     pub fn timing(&self) -> (u64, u64) {
         (
@@ -392,18 +442,38 @@ impl Player {
                     }
                     self.buffering = message.percent() < 100;
                     self.pipeline
-                        .set_state(if self.paused || self.buffering {
-                            gst::State::Paused
-                        } else {
-                            gst::State::Playing
-                        })
+                        .set_state(
+                            if self.paused || self.buffering || self.initial_seek.is_some() {
+                                gst::State::Paused
+                            } else {
+                                gst::State::Playing
+                            },
+                        )
                         .map_err(|_| "Pufferzustand konnte nicht geändert werden")?;
                 }
                 gst::MessageView::AsyncDone(_) => {
-                    if let Some(position) = self.initial_seek.take() {
+                    if let Some(position) = self.initial_seek {
+                        if self.initial_seek_sent {
+                            self.initial_seek = None;
+                            self.pipeline
+                                .set_state(
+                                    if self.paused || self.buffering || self.initial_seek.is_some()
+                                    {
+                                        gst::State::Paused
+                                    } else {
+                                        gst::State::Playing
+                                    },
+                                )
+                                .map_err(|_| "Videostart nach Sprung fehlgeschlagen")?;
+                            continue;
+                        }
+                        self.initial_seek_sent = true;
+                        if self.sink.find_property("show-preroll-frame").is_some() {
+                            self.sink.set_property("show-preroll-frame", true);
+                        }
                         self.pipeline
                             .seek_simple(
-                                gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT,
+                                gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE,
                                 gst::ClockTime::from_seconds(position),
                             )
                             .map_err(|_| {
@@ -420,11 +490,13 @@ impl Player {
         if self.remote {
             self.paused = !self.paused;
             self.pipeline
-                .set_state(if self.paused || self.buffering {
-                    gst::State::Paused
-                } else {
-                    gst::State::Playing
-                })
+                .set_state(
+                    if self.paused || self.buffering || self.initial_seek.is_some() {
+                        gst::State::Paused
+                    } else {
+                        gst::State::Playing
+                    },
+                )
                 .map_err(|_| "Pause/Fortsetzen fehlgeschlagen")?;
             if self.paused {
                 self.pauses += 1;
@@ -455,12 +527,12 @@ impl Player {
         eprintln!("JELLYBOX_PLAYER state={state:?}");
         Ok(())
     }
-    pub fn seek(&mut self, delta: i64) -> Result<(), String> {
-        let (position, duration) = self.timing();
+    pub fn seek_to(&mut self, target: u64) -> Result<(), String> {
+        let (_, duration) = self.timing();
         if duration == 0 {
             return Err("Die Videodauer ist noch nicht verfügbar".into());
         }
-        let target = seek_target(position, duration, delta);
+        let target = target.min(duration.saturating_sub(1));
         self.pipeline
             .seek_simple(
                 gst::SeekFlags::FLUSH | gst::SeekFlags::ACCURATE,
@@ -468,7 +540,7 @@ impl Player {
             )
             .map_err(|e| e.to_string())?;
         self.seeks += 1;
-        eprintln!("JELLYBOX_PLAYER seek={target} delta={delta}");
+        eprintln!("JELLYBOX_PLAYER seek={target}");
         Ok(())
     }
     pub fn finish(self, completion: Completion) -> Result<PlayerReport, String> {

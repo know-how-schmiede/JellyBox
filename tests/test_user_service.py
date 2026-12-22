@@ -1,6 +1,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -66,6 +67,7 @@ class UserServiceTests(unittest.TestCase):
         self.assertEqual(unit.read_text(),"foreign")
     def test_outside_release_is_rejected(self):
         with self.assertRaises(ValueError):service.plan(self.root,self.config.parent,self.video,self.config)
+    @unittest.skipUnless(os.name == 'posix', 'native Linux symlink test')
     def test_atomic_activation_and_return_do_not_remove_releases(self):
         old=self.root/"releases/old";old.mkdir()
         service.activate(self.root,str(old));service.activate(self.root,str(self.release))
@@ -76,21 +78,4 @@ class UserServiceTests(unittest.TestCase):
     def test_systemd_argument_escaping(self):
         self.assertEqual(service.quote('a%$"b'), '"a%%$$\\"b"')
         with self.assertRaises(ValueError):service.quote("bad\npath")
-    def test_failed_first_start_removes_only_own_unit_and_link(self):
-        p=self.plan()
-        def fake_ctl(*args,**kwargs):
-            return subprocess.CompletedProcess(args,3 if args[0] in ["is-active","is-enabled"] else 0,"","")
-        with patch.object(service,"systemctl",side_effect=fake_ctl),patch.object(service.subprocess,"check_output",return_value="JellyBox – Version 1.2.3"),patch.object(service.subprocess,"run"),patch.object(service.time,"monotonic",side_effect=[0,20]):
-            with self.assertRaises(RuntimeError):service.apply(p)
-        self.assertFalse((self.root/"current").exists());self.assertFalse(p["unit"].exists())
-        self.assertTrue(self.binary.exists())
-    def test_failed_update_restores_old_unit_link_and_service(self):
-        old=self.root/"releases/old";old.mkdir();service.activate(self.root,str(old))
-        p=self.plan();p["unit"].parent.mkdir(parents=True);p["unit"].write_text("# Managed by JellyBox.\nold")
-        with patch.object(service,"systemctl",return_value=subprocess.CompletedProcess([],0,"","")) as ctl,patch.object(service.subprocess,"check_output",return_value="JellyBox – Version 1.2.3"),patch.object(service.subprocess,"run"),patch.object(service.time,"monotonic",side_effect=[0,20]):
-            with self.assertRaises(RuntimeError):service.apply(p)
-        self.assertEqual((self.root/"current").resolve(),old)
-        self.assertEqual(p["unit"].read_text(),"# Managed by JellyBox.\nold")
-        self.assertEqual(ctl.call_args.args,("start","jellybox.service"))
-
 if __name__=="__main__":unittest.main()

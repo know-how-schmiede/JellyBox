@@ -1,8 +1,34 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.19`
+Projektversion: `0.1.25`
 
-Stand: 21.12.2026. Status: M0-Textdemo, M1-Grafikmenü mit dauerhafter KMS-Ausgabe, Playerleiste und Benutzerdienst sowie erste M2-/M3-Serveranbindung implementiert. Aktuelle Erweiterung: [wählbare Bibliotheksansichten und Anzeigeeinstellungen](docs/LIBRARY_VIEWS.md); die Korrektur des [Video-Seitenverhältnisses](docs/TEST_PLAN.md#37-video-seitenverhältnis) bleibt erhalten; die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) bleiben enthalten; CEC-Fernbedienung am TV auf HDMI 1 nach Quellenanmeldung bestätigt, begrenzte Anmeldung und Menü-Neuverbindung implementiert, nativ geprüft und aktiviert; GUI einschließlich Neustart vom Nutzer bestätigt. Manuelles Ausschalten und Netzwerkzeile bleiben erhalten. Anleitung und Grenzen: [M1](docs/M1.md), [M2](docs/M2.md) und [M3](docs/M3.md); tatsächliche Build-, Geräte- und Installationsstände im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9. Hörbarer HDMI-Ton und etwa 45 Minuten WLAN-Streaming am TV sind vom Nutzer bestätigt; anfängliche Aussetzer, detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen. Manueller Menü-Shutdown und automatischer Full-Shutdown-Modus bleiben getrennt.
+Aktuelles Änderungspaket: [Spulvorschau bis zum Loslassen und Bild beim Streamwechsel](docs/PLAYBACK_SEEKING.md).
+Hoch wählt das nächste, Runter das vorherige Kapitel. Spul- und Kapitelaktionen
+zeigen zunächst das Ziel auf der Zeitleiste und springen erst nach dem Loslassen.
+Der Streamwechsel hält das Videobild während Vorbereitung und Decoderwechsel.
+Nativ geprüft und auf dem Entwicklungs-Pi aktiviert: Code c67666aaf1a0,
+Binärhash 609885d8c650.
+[Prüfungen und offene TV-Abnahme](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
+Nutzer bestätigt die Navigation grundsätzlich; weitere Verbesserungen folgen später.
+Aktueller Folgeauftrag: Main-Übernahme und vollständiges Image dieses App-Stands.
+[Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Fester Image-Nutzer und gewünschtes Testpasswort sind als nächster Umsetzungsschritt
+auf `dev` [vorgemerkt](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+
+Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
+sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
+Nutzerkorrektur: Die Fernsteuerung funktionierte erst nach Umbau und Einspielen
+von 0.1.20 von allein; zuvor funktionierte sie nicht. Nach TV-Standby und manueller
+HDMI1-Wahl ist unter 0.1.20 erneut ein vollständiger Tastenausfall gemeldet.
+Die [Fehlerklärung](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby) belegt eine
+beim Start übersprungene Anmeldung und erfolgreiche einmalige Wiederherstellung.
+Der vorherige Funktionsstand 0.1.24 bleibt als geprüfter Vorgänger erhalten; neue
+weitere Standby-Zyklen bleiben offen. Nutzer bestätigt unter 0.1.23 TV-Steuerung
+nach Pi-Neustart sowie Vor-/Zurückspulen und Kapitel vor/zurück. Die 0.1.24-Bedienung ist grundsätzlich bestätigt; neue Loslassbedienung,
+Kapitelrichtung und Bildwechsel benötigen eine eigene Abnahme.
+Ein echter Standby-/HDMI1-Rückkehrtest ohne App-Neustart ist für 0.1.23 vom Nutzer bestätigt.
+
+Stand: 22.12.2026. Status: M0-Textdemo, M1-Grafikmenü mit dauerhafter KMS-Ausgabe, Playerleiste und Benutzerdienst sowie erste M2-/M3-Serveranbindung implementiert. Aktuelle Erweiterung: [wählbare Bibliotheksansichten und Anzeigeeinstellungen](docs/LIBRARY_VIEWS.md); die Korrektur des [Video-Seitenverhältnisses](docs/TEST_PLAN.md#37-video-seitenverhältnis) bleibt erhalten; die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) bleiben enthalten; CEC-Fernbedienung am TV auf HDMI 1 erst nach Umbau und Einspielen von 0.1.20 selbstständig funktionierend bestätigt, begrenzte Anmeldung und Menü-Neuverbindung implementiert, nativ geprüft und aktiviert; GUI einschließlich Neustart vom Nutzer bestätigt. Manuelles Ausschalten und Netzwerkzeile bleiben erhalten. Anleitung und Grenzen: [M1](docs/M1.md), [M2](docs/M2.md) und [M3](docs/M3.md); tatsächliche Build-, Geräte- und Installationsstände im [Prüfplan](docs/TEST_PLAN.md). Versions-/Timeline-Werkzeug synchronisiert Cargo aus dieser Datei; Buildprüfung über tools/cargo.py. Grundsystem-Buildmarker bleibt 0.0.9. Hörbarer HDMI-Ton und etwa 45 Minuten WLAN-Streaming am TV sind vom Nutzer bestätigt; anfängliche Aussetzer, detaillierte A/V-Prüfung und CEC-Abnahme bleiben offen. Manueller Menü-Shutdown und automatischer Full-Shutdown-Modus bleiben getrennt.
 
 ## Verbindliche Quelle
 

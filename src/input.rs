@@ -7,6 +7,19 @@ pub enum Action {
     Select,
     Back,
     PlayPause,
+    Rewind,
+    FastForward,
+    PreviousChapter,
+    NextChapter,
+}
+
+/// Device events retain release edges so previewing never implies an early seek.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KeyEvent {
+    Press(Action),
+    Repeat(Action),
+    Release(Action),
+    Cancelled,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

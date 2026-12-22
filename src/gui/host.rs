@@ -107,6 +107,56 @@ pub struct Network {
     worker: Option<JoinHandle<Result<String, String>>>,
     next: Instant,
 }
+pub struct Clock {
+    worker: Option<JoinHandle<Result<String, String>>>,
+    next: Instant,
+}
+fn clock(text: &str) -> Option<(String, u64)> {
+    let values = text
+        .trim()
+        .split(':')
+        .map(str::parse::<u64>)
+        .collect::<Result<Vec<_>, _>>()
+        .ok()?;
+    if values.len() != 3 || values[0] > 23 || values[1] > 59 || values[2] > 59 {
+        return None;
+    }
+    Some((format!("{:02}:{:02}", values[0], values[1]), 60 - values[2]))
+}
+impl Clock {
+    pub fn new() -> Self {
+        Self {
+            worker: None,
+            next: Instant::now(),
+        }
+    }
+    pub fn poll(&mut self) -> Option<String> {
+        if self.worker.as_ref().is_some_and(|w| w.is_finished()) {
+            let parsed = self
+                .worker
+                .take()
+                .expect("clock")
+                .join()
+                .ok()
+                .and_then(Result::ok)
+                .and_then(|v| clock(&v));
+            let (label, delay) = parsed.unwrap_or_else(|| ("--:--".into(), 15));
+            self.next = Instant::now() + Duration::from_secs(delay);
+            return Some(label);
+        }
+        if self.worker.is_none() && Instant::now() >= self.next {
+            self.worker = Some(thread::spawn(|| output("/usr/bin/date", &["+%H:%M:%S"])));
+        }
+        None
+    }
+}
+impl Drop for Clock {
+    fn drop(&mut self) {
+        if let Some(worker) = self.worker.take() {
+            let _ = worker.join();
+        }
+    }
+}
 impl Network {
     pub fn new() -> Self {
         Self {
@@ -144,6 +194,14 @@ impl Drop for Network {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn clock_uses_minute_boundary_and_rejects_bad_system_output() {
+        assert_eq!(clock("09:07:59\n"), Some(("09:07".into(), 1)));
+        assert_eq!(clock("23:59:00"), Some(("23:59".into(), 60)));
+        for value in ["24:00:00", "10:60:00", "10:20:60", "10:00", "bad"] {
+            assert!(clock(value).is_none());
+        }
+    }
     #[test]
     fn disconnected_interfaces_do_not_keep_an_old_address() {
         let json = r#"[{"ifname":"eth0","operstate":"DOWN","addr_info":[{"family":"inet","scope":"global","local":"192.0.2.5"}]},{"ifname":"wlan0","operstate":"UP","addr_info":[{"family":"inet6","scope":"global","local":"2001:db8::1"},{"family":"inet","scope":"global","local":"192.0.2.7"}]}]"#;

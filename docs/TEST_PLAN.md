@@ -820,3 +820,413 @@ Screenshots. Bestehende Pi-Installationen werden nicht repariert oder aktualisie
 Quelle zur Erststart-Unterscheidung: [systemd machine-id](https://www.freedesktop.org/software/systemd/man/latest/machine-id.html#First%20Boot%20Semantics).
 Geräteadressen und Fotoabschriften bleiben lokal außerhalb von Git; bereitgestellte
 Originalfotos bleiben unverändert und werden nicht ungeprüft veröffentlicht.
+
+## 41. Serververwaltung und Kopfzeile
+
+Prüfstand 0.1.20. Der Nutzer bestätigt für das zuvor geschriebene Image den Start
+der Oberfläche, Serverzugriff nach manueller Adresskonfiguration und manuelles
+Ausschalten nach lokaler Freigabe. SSH-Anmeldung als normaler Benutzer ist vom
+Nutzer belegt. Nach erneutem Boot startet die App, meldet aber zunächst einen
+Verbindungsfehler. Keine daraus abgeleitete vollständige Bild-/Ton-/CEC-Abnahme.
+
+| ID | Änderung und Prüfung |
+| --- | --- |
+| NET20-01 | Begrenzte Startwiederholung bei Netzwerkfehlern; verzögert gestarteter lokaler Testserver und Abbruch prüfen. Anmeldung bei transientem Fehler erhalten |
+| NET20-02 | Serververwaltung in Einstellungen: Suche, Adresse, Quick Connect, Abmelden und bestätigtes Entfernen. Adresse ohne Geheimnisse atomar speichern; entfernte Adresse nicht aus Image/Startargument neu übernehmen |
+| NET20-03 | Adresse per Bildschirmtastatur mit Pfeilen/OK sowie USB-Text, Rücktaste, Enter und Escape. Protokoll, Port, Unterpfad, ungültige Eingaben und begrenzte Länge prüfen |
+| NAV20-01 | Sieben Kopfzeilenaktionen, aktive Seite und Fokus getrennt, kein Fokus auf Logo/Uhr. Hoch zur Menüzeile, Runter/Zurück zum Inhaltsfokus. Ausschalten weiterhin nur über vorhandene Bestätigung |
+| NAV20-02 | Echte Movie-/Series-/BoxSet-Abfragen und Suche, begrenzte Seitengröße und kodierte Suchbegriffe; Ordner, Details und Rückweg erhalten |
+| UI20-01 | 1080p-/720p-Softwarebilder für Kopfzeile, Serververwaltung, Adresse, Suche, Entfernen und Warteanzeige; Pfad unter Menüzeile und lokale Uhr |
+| DEV09 / H1 | Nativ bestanden: Format/Clippy ohne und mit GUI, 36 Core-/88 reguläre GUI-Tests, 48 Softwareansichten, Releasebuild und echter KMS-Menütest mit injizierten CEC-Kernelereignissen. Tatsächlicher Prozess und Hash nach Aktivierung geprüft |
+
+Implementierung und Grenzen: [Serververwaltung und Kopfzeile](SERVER_NAVIGATION.md).
+Geräteadressen und lokale Testzugänge bleiben außerhalb von Git. Vorhandene
+Diagnosefotos werden erhalten. Aktiver Pi-Stand und neue Kandidaten sind getrennt
+zu dokumentieren; noch keine Installation oder neue Release-Veröffentlichung
+allein aus der Implementierung ableiten.
+
+### Ergebnis am 22.12.2026
+
+Quellbasis `d6400d4` plus Arbeitsbaum, Code `b02870edf6cd`, Binärhash `435b4c912e9f`.
+Zehn KMS-Prüfpunkte bestanden: Sitzungswiederherstellung, Filme, Sammlungen,
+Serien, echte Suche, manuelle Adresse über Bildschirmtastatur mit Speichern,
+Abbrechen des Entfernens, Entfernen über einen App-Neustart, Wiederherstellung
+einer Adresse und Abbrechen des Ausschaltdialogs. Die Kategorien und Suche nutzten
+echte Serverdaten. Die ursprüngliche Sitzung blieb unverändert. Höchster
+beobachteter Menü-RSS-Messwert 92872 KiB; kein vollständiges Video-/Grafikbudget.
+
+Die 88 regulären GUI-Tests umfassen einen deterministisch zunächst mit HTTP 503
+antwortenden Testserver, begrenzte Wiederholung, Abbruch, URL-/Dateiprüfungen,
+dauerhaftes Entfernen und Rückkehr vom Aktionsbereich bei einem kurzen Raster.
+Zusätzlich 36 Core-Tests, Format/Clippy ohne und mit GUI sowie 48 gerenderte
+Ansichten bei 1080p und 720p bestanden. Die Kopfzeile wurde nach Sichtprüfung
+verbreitert, bis alle sieben Beschriftungen vollständig lesbar waren. Tests im
+Release-Cfg mit Paket-Optimierung 0; ausgelieferte App regulär mit Optimierung 1.
+
+Vorläufe: Slint-Subtraktionen benötigten explizite Abstände. Ein zuerst zeitabhängig
+angelegter Verzögerungstest fand den Testserver zu früh bereit; durch die gezielte
+HTTP-503-Antwort deterministisch ersetzt und transiente HTTP-Fehler einbezogen.
+Überholte Zwischenbuilds wurden gezielt beendet, ohne ihre Kandidaten zu aktivieren.
+Die abschließenden Prüfungen beziehen sich auf den oben genannten Code.
+
+Aktiviert als `releases/0.1.20-gui-b02870edf6cd` auf dem bestätigten
+Entwicklungs-Pi. Prozessdatei, Binärhash, Version, enabled/active und NRestarts=0
+geprüft. Vier Bibliotheken geladen, kein Startfehler im aktuellen Prozessjournal,
+gespeicherte Serveradresse mit Modus 0600. Sitzung und Anzeigeeinstellungen per
+Hash unverändert; Vorgänger 0.1.17 unverändert erhalten. Nach dem isolierten
+Menütest war dessen Dienst vor der regulären Aktivierung erfolgreich zurückgekehrt.
+Journalnachweis über `journalctl -b _PID=<aktueller MainPID>`; der Benutzerjournal-
+Filter liefert auf diesem Gerät keine Einträge. Keine Journal-/SSH-Systemänderung.
+
+Der zweite Pi bleibt auf dem zuletzt vom Nutzer bestätigten Image 0.1.19.
+Keine neue Veröffentlichung, kein neues SD-Image und kein OS-Neustart. Die
+physische USB-/Fernbedienungsprüfung, Nutzersichtprüfung und der echte Boot mit
+verzögertem Netzwerk bleiben für diesen neuen Stand offen. Quick Connect ist in
+der Serververwaltung gebündelt; keine neue physische Konto-Freigabe behauptet.
+
+## 42. Spulen und Jellyfin-Kapitel
+
+Auftrag und Quellstand: Version `0.1.21`, Basis `02f53f1` plus Arbeitsbaum auf `dev`.
+[Bedienung und Grenzen](PLAYBACK_SEEKING.md).
+
+**Späterer Nutzernachweis unter 0.1.23:** Nach Pi-Neustart funktionieren TV-Steuerung,
+Vor-/Zurückspulen sowie Kapitel vor/zurück. Die Rückmeldung gilt für diesen
+installierten Stand; sie benennt zugleich eine hakelige Pfeilbedienung. Der neue
+Auftrag und seine eigene Abnahme stehen in [Abschnitt 46](#46-playerpfeile-und-kapitelmarkierungen).
+
+**Nutzerkorrektur vom 22.12.2026 zum Ausgangsstand:** Erst nach Umbau und Einspielen
+von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor funktionierte sie nicht.
+Frühere Zuordnungen einer physischen Nutzerabnahme zu 0.1.16/0.1.17 in Abschnitt 38
+und historischen Timeline-Einträgen sind damit berichtigt. Maschinelle Adapter- und
+Quellenmeldungen bleiben historische Teilnachweise. Keine neue Medientasten- oder
+CEC-Powerabnahme daraus ableiten.
+
+| ID | Prüfung | Tatsächlicher Stand |
+| --- | --- | --- |
+| SEEK21-01 | Vorschau, Wiederholung/Beschleunigung, Richtungswechsel, Grenzen, Übernehmen und Verwerfen | Native Rust-Regressionen bestanden |
+| SEEK21-02 | Fehlende/null/leere/unsortierte/doppelte/ungültige Kapitel; vorheriges/nächstes Kapitel ohne Umlauf | Native Rust-Regressionen bestanden |
+| SEEK21-03 | USB-/CEC-Normalisierung: Spulen darf wiederholen, Kapitel/OK/Zurück nicht; Menüaktionen unbeeinflusst | Native Rust-Regressionen bestanden |
+| SEEK21-04 | Format aller Rust-Quellen, Clippy/Tests ohne und mit GUI, Versionsabfrage und Build | Format aller Quellen, Clippy und Tests ohne/mit GUI sowie regulärer Releasebuild und Versionsabfrage nativ bestanden: 40 Core-/96 reguläre GUI-Prüfungen |
+| SEEK21-05 | Leiste ohne/mit Kapiteln, Zielzeit, Pause und Fokus bei 1080p/720p | 54 Softwareansichten erzeugt; neue Playerleisten ohne/mit Kapiteln und bei Pause bei beiden Auflösungen sowie Hilfeseite ohne Beschnitt geprüft |
+| SEEK21-06 | Reale lokale und HTTP-Wiedergabe: beide Richtungen, Kapitel, Vorschau abbrechen, Pausenerhalt, Fortschritt und Stopp | Echter KMS-/CEC-Adapter mit injizierten Tasten: Vorschau verwerfen, Ziele 0/14/4 Sekunden bei Pause, Fortsetzen/Stopp bestanden. MP4/TS: je 160 Bilder plus 80 nach Zielsprung, keine Drops und Serverposition unverändert. HTTP-Spulen bei Pause und reale Kapitel-/Fernbedienungsserie weiter physisch zu prüfen |
+| SEEK21-07 | Tatsächlicher Installationsstand, geschützte Aktivierung, Sitzungserhalt und Rückkehr | Geschützt aktiviert: Code 320dfc39cacf, Binärhash a33b3791dbb2. Prozessdatei, enabled/active, NRestarts=0, Sitzung/Anzeige-/Servereinstellungen unverändert; Vorgänger 0.1.20 erhalten und Rückkehr nach isoliertem Gerätetest nachgewiesen |
+| SEEK21-08 | Physische Fernbedienung am TV, gehaltene Spultaste, Kapitelaktionen, verständliche Anzeige | Offen; frühere grundlegende Bedienabnahme gilt erst für 0.1.20 |
+
+Lokal: Versionswerkzeug konsistent, 14 Python-Versionsprüfungen ausgeführt
+(12 bestanden, zwei plattformbedingt übersprungen). Dies ersetzt keine Rust-/Pi-Prüfung.
+Vollständige A/V-, CEC-/P2-, TV-Power-, Image- und M5-Abnahmen bleiben getrennt.
+
+## 43. CEC-Tastenausfall nach TV-Standby
+
+Installierter Prüfstand `0.1.20`, 22.12.2026. Der vorbereitete Quellkandidat
+`0.1.21` ist nicht installiert. Bestehende Spuländerungen bleiben erhalten;
+Fehlerklärung wird vorgezogen.
+
+**Erneute Nutzermeldung vom 22.12.2026:** Auf der laufenden Version 0.1.20
+kommt nach TV-Standby, Einschalten und manueller Auswahl von HDMI1 keine Taste
+mehr an. JellyBox zeigt die Sammlung Serien; auch Zurück zur Startseite ist
+nicht bedienbar. Die vorherige positive Beobachtung ist kein Nachweis einer
+zuverlässigen Wiederverbindung nach Standby. Diese Fehlerklärung hat vor der
+weiteren Spulabnahme Vorrang.
+
+| ID | Prüfung | Tatsächlicher Stand |
+| --- | --- | --- |
+| CEC21-01 | Aktive Version und Dienst nach gemeldetem Ausfall | Per SSH 0.1.20 am bisherigen Release, active/running und NRestarts=0 bestätigt |
+| CEC21-02 | HDMI-/CEC-Zuordnung und Kernel-RC-Gerät | HDMI verbunden, gültige eigene CEC-Registrierung als JellyBox mit RC-Passthrough und Kernel-Eingabegerät vorhanden; konkrete Geräteadressen nur lokal |
+| CEC21-03 | Eingabegerät tatsächlich vom Prozess geöffnet, aktuelle CEC-/Tastenlogs, frischer TV-On-/Quellenstatus | Nach anfänglich blockierten Folgeabfragen nachgewiesen: Prozess öffnet CEC-Eingabe; Startanmeldung wegen fehlendem On übersprungen; spätere Abfrage erhält frisches On. Unter aktivierter 0.1.21 genau eine Quellenmeldung und CEC-Tastenempfang protokolliert |
+| CEC21-04 | Begrenzte Wiederherstellung am ausdrücklich ausgewählten HDMI-Anschluss | Erster ausdrücklich freigegebener Aufruf vor Quellenmeldung wegen fehlendem On abgebrochen. Später derselbe freigegebene Schritt nach frischem On und erneuter Zuordnung erfolgreich gesendet; Nutzer bestätigt danach Tastenfunktion unter 0.1.20. Neue 0.1.21 danach separat geprüft und aktiviert; Details im Nachtrag |
+| CEC21-05 | Tatsächliche Tasten und erneute Standby-/HDMI1-Rückkehr ohne manuelle App-Neuverbindung | Fehlgeschlagen laut Nutzer unter 0.1.20; Nachtest nach Korrektur offen. Keine vollständige CEC-/P2-/Powerabnahme |
+
+Quellbefund am Ausgangsstand: Die vorhandene Quellenanmeldung hat ein einmaliges Gate pro
+App-Aktivierung beziehungsweise expliziter Menü-Neuverbindung. Ein weiter
+geöffnetes evdev-Gerät führt nach TV-Standby nicht automatisch zu einer neuen
+Anmeldung. Dies ist eine mögliche Ursache, bis aktuelle Logs und TV-Antworten
+vorliegen. Keine periodische Quellenübernahme oder TV-Wake-/Standby-Aktion
+aus dem Fehlerbericht ableiten.
+
+Nach dem Abbruch bestätigt der Nutzer ausdrücklich: Der TV ist eingeschaltet,
+JellyBox auf HDMI1 sichtbar. Die fehlende erkannte CEC-On-Antwort ist deshalb
+kein Beleg für einen ausgeschalteten Bildschirm. Rohantwort beziehungsweise
+CEC-Erreichbarkeit und Parserergebnis bleiben zu unterscheiden; die Prüfung
+wird nicht durch die sichtbare HDMI-Ausgabe ersetzt.
+
+Historischer Zwischenstand vor erfolgreicher Wiederherstellung: Die anschließende Rohantwort-/Logabfrage einschließlich einmaliger Wiederholung
+und eine engere direkte SSH-Abfrage ausschließlich des TV-Powerstatus wurden
+jeweils durch Zeitüberschreitung der automatischen Freigabeprüfung blockiert.
+Die bereits erteilte Zustimmung zur einmaligen Neuanmeldung gilt weiter;
+es wurde weiterhin keine Quellenmeldung gesendet. Als nächster lesender
+Diagnoseschritt wird die Ausgabe von `cec-ctl -d /dev/cec0 --to 0
+--give-device-power-status` aus der vorhandenen Nutzer-SSH-Konsole benötigt.
+
+### Nachtrag: Wiederherstellung nach erneuter Startdiagnose
+
+Am 22.12.2026 meldet der Nutzer nach einem JellyBox-Neustart weiterhin keinen
+Tastenempfang im Hauptmenü. Die lesende Diagnose zeigt ein vom Prozess geöffnetes
+CEC-evdev-Gerät und beim Start übersprungene Quellenanmeldung wegen fehlender
+frischer TV-On-Antwort. Jetzt antwortet der TV frisch mit On. Der bereits
+ausdrücklich freigegebene einzelne Quellenanmeldeaufruf prüft On und Zuordnung
+erneut und sendet erfolgreich. Der Nutzer bestätigt danach Hoch/Runter und Zurück
+als funktionierend. CEC21-03 und CEC21-04 sind für diesen Lauf damit nachgewiesen;
+CEC21-05 bleibt hinsichtlich zuverlässiger Standby-Rückkehr offen. Die ursprüngliche
+Anmeldung wurde nicht etwa durch den Neustart oder das sichtbare Hauptmenü
+nachgewiesen. Installiert weiterhin 0.1.20; offener Kandidat auf Basis 68839f4.
+
+Der offene Kandidat erweitert den einmaligen Start-/Neuverbindungsablauf um ein
+30-Sekunden-Wartefenster für TV-On mit 500 ms Abstand zwischen erfolglosen
+Statusabfragen. Höchstens eine Quellenmeldung nach frischem On und erneuter
+Zuordnung; keine periodische spätere Übernahme. Neue Regressionen für verspätetes
+On, Ende des Wiederholungsbudgets und geänderte Zuordnung ergänzt. Native
+Ausführung und tatsächliche Start-/Standby-Abnahme werden separat nachgeführt.
+
+### Geprüfter Kandidat mit Startwartephase und Spulen
+
+Version `0.1.21`, Basis `68839f4` plus Arbeitsbaum; Code `320dfc39cacf`, Binärhash
+`a33b3791dbb2`. Das ist der reguläre Releasebuild mit opt-level=1; GUI-Tests
+verwenden den bewährten Release-Testaufbau mit Projektcrate opt-level=0.
+
+- Alle Rust-Quellen formatgeprüft, Clippy ohne und mit GUI ohne Warnungen.
+  40 Core- und 96 reguläre GUI-Prüfungen bestanden. Drei neue CEC-Prüfungen
+  belegen verspätetes On mit genau einer Meldung, Ende des Wiederholungsbudgets
+  ohne Meldung und verhinderte Meldung bei geänderter Zuordnung.
+- Erster Prüflauf scheiterte an large_enum_variant nach erweiterten Mediendaten;
+  Prepare nutzt nun Box<Item>. Vollständige Wiederholung erfolgreich.
+- 54 Softwareansichten bei 1080p/720p erzeugt; sechs neue Playerleisten und
+  die erweiterte Hilfeseite visuell ohne Beschnitt geprüft. Kein Ersatz der TV-Abnahme.
+- Echter KMS-/CEC-Adapter: Spulvorschau abgebrochen, danach Ziele 0/14/4 Sekunden
+  bei Pause, anschließend Fortsetzen und Stopp; drei echte GStreamer-Sprünge,
+  geordneter Testprozess-Exit 0. Nach zehn weiteren Sekunden weiter genau eine
+  Quellenmeldung. Automatische Kernelereignisse, keine neue physische Abnahme.
+- Vorhandene freigegebene reale MP4-/TS-Testmedien: je 160 Bilder, echte
+  Pause/Fortsetzen und weitere 80 Bilder nach Ziel 30 Sekunden. Keine Drops;
+  gespeicherte Serverpositionen nachweislich unverändert. Diese Prüfungen
+  belegen keinen vollständigen HTTP-Spul-/Kapitelablauf im angehaltenen Player.
+- Anschließend bisherigen Dienst wieder gestartet und aktive 0.1.20 geprüft.
+  Schreibfreie Vorschau und geschützter Wechsel auf das separate neue Artefakt.
+  Tatsächlich laufende 0.1.21 mit passendem Hash, enabled/active, NRestarts=0,
+  erhaltene Sitzung/Anzeige-/Servereinstellungen und Vorgänger geprüft. Genau
+  eine Quellenmeldung sowie CEC-Tastenempfang im neuen Prozess protokolliert.
+
+CEC21-06: Die begrenzte Startwartephase ist implementiert und nativ geprüft.
+Echte verspätete TV-On-Antwort nach Neustart, zuverlässige spätere Standby-Rückkehr,
+neue physische Spul-/Kapitelbedienung und vollständige CEC-/P2-/A/V-Abnahmen bleiben
+offen. Ein nach Ablauf des einmaligen Startfensters geweckter TV löst keine
+periodische Quellenübernahme aus; explizite Neuverbindung bleibt verfügbar.
+
+## 44. Zuverlässigkeit und Wiederherstellung
+
+Verbindliche Nutzeranforderung vom 22.12.2026, ausgehend von `d744d6f` auf `dev`.
+[Kriterien und Grenzen](RELIABILITY.md). Version 0.1.22 hat zunächst die Anforderungen
+gesichert; 0.1.23 setzt die folgenden Verfahren um. Der aktive Nachweis steht in
+[Abschnitt 45](#45-fortsetzbare-updates-und-cec-wiederherstellung).
+
+| ID | Fehler-/Wiederherstellungsfall | Stand |
+| --- | --- | --- |
+| ROB01 | TV antwortet erst nach Ende des ersten Wartefensters | Portable Regression bestanden: nach abgelaufenen 30 Sekunden wartet der Auftrag; erst neue TV-Auswahl nach simulierter Stunde erneuert ihn. Physischer Spätstart offen |
+| ROB02 | TV-Standby und spätere manuelle Rückkehr zu JellyBox | Nutzer bestätigt unter 0.1.23 nach mindestens 45 Sekunden Standby, Einschalten und HDMI1-Wahl funktionierende Hoch-/Runter-/Zurück-Tasten ohne App-Neustart. Ein echter Zyklus bestanden; Wiederholungs-/Langzeitserie offen |
+| ROB03 | Andere Quelle, danach späte alte On-Antwort | Generation entwertet alte Ergebnisse; Regression und Routingdecoder bestanden. Echte Quellenwechselserie offen |
+| ROB04 | Eingabe während wartender Quellenanmeldung | Echter KMS-/CEC-Adapterlauf: bei vier Sekunden verzögertem Helfer injizierte Taste spätestens nach 121 ms verarbeitet; Helfer danach beendet. Keine physische Fernbedienungsabnahme daraus |
+| ROB05 | Helferabbruch, fehlender Adapter, Kabelwechsel und geänderte Zuordnung | Abbruch, Zuordnung, Ausgabeflut und vererbte offene Pipe nativ bestanden; ABI gegen Pi-Kernelheader geprüft. Kabel-/Adapterwiederkehr physisch offen |
+| ROB06 | Möglicherweise gesendete Quellenmeldung ohne Bestätigung | Native Regression bestanden: unbestätigtes Senden nicht automatisch wiederholen; neue ausdrückliche Anforderung bleibt möglich |
+| ROB07 | Wiederholte Aufträge und dauerhaft fehlender TV | Ein Worker, generationsgebundener Abbruch, begrenzte Ausgabe und wachsende Lese-/Gerätesuchabstände implementiert; Zustands-/Helferregressionen bestanden. Dauerlauf offen |
+| ROB08 | Unterbrochene Übertragung oder fehlgeschlagener Build | Sieben native Quellvorbereitungstests bestanden, darunter abgeschnittenes Archiv und Abbruch vor Veröffentlichung. Vollständiger echter Quellstand zweimal geprüft wiederverwendet; aktiver Dienst blieb beim Build erhalten |
+| ROB09 | Gleichzeitige oder wiederholte Updates | Native Sperr-/Wiederholungsregressionen bestanden. Tatsächlicher wiederholter --apply unverändert: gleicher Prozess und Journalauftrag, ursprünglicher Vorgänger erhalten |
+| ROB10 | Prozess-/SSH-Abbruch nach Versionslink- oder Unit-Änderung | Native Unterbrechungsregressionen bestanden; zusätzlich echter systemd-Wechsel nach Unit-/Link-Änderung kontrolliert unterbrochen und tatsächliche 0.1.21-Rückkehr mit Prozess/hash bestätigt |
+| ROB11 | Zeitüberschreitung bei Start/Stopp, Ausgang unklar | Native gesteuerte Diensttests bestanden: nach tatsächlicher Ausführung ausgelöste Timeouts durch Istzustand abgeglichen, Start/Stopp je nur einmal gesendet. Echter Journal-/Prozessabgleich bei Aktivierung bestanden |
+| ROB12 | Rückkehr scheitert oder wird unterbrochen | Native Fehler-/Fortsetzungstests bestanden: rollback_pending erhalten, kein Linktausch bei unbestätigtem Stopp, bestehender Stopp nicht doppelt, veränderter Vorgänger nicht gestartet. Reale reguläre Rückkehr nach Aktivierungsabbruch bestanden; Stromausfall offen |
+| ROB13 | Sitzung/Einstellungen bei Abbruch und Wiederaufnahme | Sitzung, Anzeige- und Servereinstellungen vor/nach realem Abbruch, Rückkehr und finaler Aktivierung hashgleich. Vollständige Stromausfall-/SD-Defektserie offen |
+| ROB14 | Externe Freigabezeitüberschreitung vs. gestarteter Remoteauftrag | Ablauf trennt Freigabe, Transfer, Vorbereitung und Aktivierung; nach unklarem Remoteausgang --status/--recover statt blindem --apply. Externe Freigabesysteme bleiben außerhalb der App und werden nicht umgangen |
+
+Automatisierte Zustandsprüfungen, reale Prozesse und physische Bedienbeobachtung
+sind unterschiedliche Nachweise. Wiederholte Standby-Zyklen, Kabelwiederkehr,
+Quellenwechsel und Langzeit-/Stromausfallfälle bleiben separat offen.
+
+## 45. Fortsetzbare Updates und CEC-Wiederherstellung
+
+22.12.2026 · Version **0.1.23**. Basis `67ed18b` plus zugehöriger Arbeitsbaum
+auf `dev`. Code-SHA-256
+`3557e80cc8cff268f15dac863eab7ae394a38f03b264fcbd9d5f7a5b499b272d`,
+Binär-SHA-256
+`45688d5e2fee6465e802e0fa5e5b10a8eb42d1e9ba42f196d471155f914b6e7b`.
+Codekennung umfasst die eingefrorenen Nicht-Markdown-Dateien; der Quellbeleg
+führt jede Datei auf. Dokumentation im archivierten Snapshot beschreibt den
+Vorbereitungsstand; dieses Protokoll ergänzt anschließend die tatsächliche Installation.
+Lokale Rohlogs und Geräte-/Sitzungsdaten bleiben außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| Native Rust-Prüfungen | Format aller Rust-Quellen; Clippy ohne und mit GUI; 44 Kernprüfungen sowie 101 reguläre GUI-Prüfungen bestanden. Zwei echte HTTP-Tests zunächst absichtlich ignoriert und später ausdrücklich am Gerät ausgeführt |
+| Korrekturlauf | Erster GUI-Clippy-Lauf wegen single_match und large_enum_variant fehlgeschlagen; nach Korrektur vollständig erfolgreich wiederholt. Native Formatierung zurück in den Arbeitsbaum übernommen |
+| Native Python-Prüfungen | 87 ausgeführt: 83 bestanden, vier übersprungen; darunter 17 neue Recovery- und sieben neue Quellvorbereitungstests. Systemctl/Prozesszustände der isolierten Recovery-Tests sind gesteuert; Link, Dateien, Sperren und Journal sind echte temporäre Linux-Dateien |
+| CEC-UAPI | Größen und ioctl-Werte gegen installierte Linux-Header kompiliert: cec_msg 56 Byte, cec_event 80 Byte. Nicht exklusiver Follower am echten Adapter geöffnet |
+| Wartender CEC-Helfer | Echter KMS-Lauf mit privatem Ersatz ausschließlich für die Statusabfrage: vier Sekunden Verzögerung, injizierte Up-Taste spätestens nach 121 ms verarbeitet, abgebrochener Helfer danach nicht mehr vorhanden. Keine Quellenmeldung in diesem Test |
+| Lokales Spulen | Echter Decoder/KMS: Vorschau verwerfen ohne Sprung, drei Sprünge bei Pause auf 0/14/4 Sekunden, Fortsetzen und Stopp. Sauberer Exit 0, private Sitzung unverändert. Eingaben injiziert, keine physische neue Spulabnahme |
+| Echtes HTTP-MP4/TS | Je 160 Bilder, Pause/Fortsetzen und weitere 80 Bilder nach Ziel 30 Sekunden; null Drops und keine Pufferunterbrechung. Erste Bilder nach 544/1528 ms; gespeicherte Serverpositionen unverändert |
+| Getrennte Quellvorbereitung | Archivhash vor Entpacken, sämtliche Manifestdateien und Gleichheit des getesteten Codes geprüft. Atomaren vollständigen Snapshot veröffentlicht; derselbe Auftrag beim zweiten Aufruf ohne Überschreiben wiederverwendet. Binärversion und dynamische Bibliotheken geprüft |
+| Reale Unterbrechung/Rückkehr | Echter Kandidatenwechsel nach Link-/Unit-Änderung und daemon-reload kontrolliert mit KeyboardInterrupt unterbrochen. Journal applying/reload erhalten. --recover stellt ursprüngliche Unit, Link und tatsächlichen Prozess/Hash der 0.1.21 nachgeprüft wieder her; Journal rolled_back, Sitzung/Einstellungen unverändert |
+| Finale Aktivierung | Nach Vorschau geschützter Wechsel auf 0.1.23. Tatsächliche Prozessdatei, Binärhash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und erhaltener Vorgänger geprüft |
+| Wiederholung und Status | Wiederholtes unverändertes --apply verändert weder Prozess noch Journal-ID/Vorgängernachweis; --recover bestätigt den abgeschlossenen aktuellen Stand ohne Neustart. Journal committed; mit richtigem Systemjournalfilter Startbereitschaft, Bibliotheksmenü, geöffnete CEC-Eingabe, verfügbare Routingbeobachtung, genau eine Startquellenmeldung und eingehende CEC-Tasten nachgewiesen |
+| Physische Standby-Rückkehr | Nutzer bestätigt nach angefragten mindestens 45 Sekunden TV-Standby, Einschalten und HDMI1-Wahl: Hoch/Runter und Zurück funktionieren ohne JellyBox-Neustart. Nachprüfung: derselbe verifizierte Prozess, NRestarts=0, Journal committed, zwei beobachtete TV-Auswahlereignisse und insgesamt zwei Quellenmeldungen einschließlich Start, CEC-Tasten protokolliert. Vorgänger weiter erhalten |
+
+Aktivierung und Nachprüfung am 22.12.2026 gegen 19:35 MEZ. Keine OS-/SSH-/Netzwerk-
+oder sudo-Änderung, kein Pi-Reboot oder Shutdown und keine Release-/Tag-Erzeugung.
+Nutzer bestätigt den eingeschalteten TV mit sichtbarer JellyBox auf HDMI1.
+Anschließenden Test mit mindestens 45 Sekunden TV-Standby, Einschalten und
+HDMI1-Wahl bestätigt der Nutzer positiv. Das ist ein bestandener echter Zyklus,
+keine vollständige Standby-/Langzeitserie. Weitere physische Spul-/Kapitel-,
+Quellenwechsel-, Kabel- und vollständige P2-/A/V-Abnahmen bleiben offen.
+
+## 46. Playerpfeile und Kapitelmarkierungen
+
+Version **0.1.24**, Basis `e55cffd` plus Arbeitsbaum auf `dev`. Nutzer bestätigt
+zuvor unter 0.1.23 TV-Steuerung nach Pi-Neustart, Spulen und beide Kapitelrichtungen.
+Neue Anforderung: erster Pfeildruck zeigt und fokussiert die Leiste ohne Sprung,
+Hoch/Runter für Kapitel und sichtbare Kapitelpositionen auf der Zeitleiste.
+[Bedienvertrag](PLAYBACK_SEEKING.md).
+
+**Nachfolgende Nutzerrückmeldung zum installierten Stand 0.1.24:** Funktioniert
+grundsätzlich. Gewünscht wird Hoch = nächstes Kapitel; bei Spul-/Kapitelsprüngen
+stört das sichtbare Umschalten zum Hintergrund. Diese Einschränkungen werden
+mit dem neuen Auftrag in Abschnitt 47 behandelt; keine vollständige Abnahme
+des Bildwechsels aus der allgemeinen Bestätigung ableiten.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| NAV24-01 | Ausgeblendete Leiste: alle vier Pfeile zeigen passende Aktion, ohne Sprung | Native Regression für alle vier Pfeile bestanden. Echter KMS-/CEC-Adapterlauf: erster Links-/Rechtsdruck fokussiert 2/3, auch nach 1,2 Sekunden kein Sprung; Eingaben injiziert |
+| NAV24-02 | Links/Rechts wählen Buttons, OK aktiviert; Navigation verwirft alte Vorschau | Native Regression und echter KMS-Lauf bestanden: OK startet/übernimmt den Sprung; Navigation verwirft die Vorschau ohne späteren Sprung |
+| NAV24-03 | Hoch/Runter wählen voriges/nächstes Kapitel, ohne Kapitel keine Aktion | Native Regression bestanden: Hoch/Runter vorheriges/nächstes Kapitel, passende Fokusbuttons; ohne Kapitel keine Aktion. Neue physische Kapitelprüfung bleibt NAV24-09 |
+| NAV24-04 | Halten von Hoch/Runter löst keine Kapitelserie aus; Menüpfeile wiederholen weiter | Gemeinsame kontextabhängige Kernel-Tastenlogik für USB und CEC; native Regression für wiederholtes Press/Repeat/Release und Menürückkehr bestanden |
+| NAV24-05 | Kapitelstriche maßstabsgerecht bei 1080p und 720p, normale/dichte/fehlende Marken | 58 Softwareansichten erzeugt; Playerleiste/Kapitelstriche und Hilfe bei 1080p/720p gezielt geprüft. Im ersten 1000-Kapitel-Fall verdeckten Striche den Fortschritt; über 200 Marken nun verkürzt. GUI-Prüfungen/Render nach Korrektur wiederholt und Fortschritt sichtbar |
+| NAV24-06 | Unbekannte Dauer, doppelte/ungültige Positionen und Randmarken | Portable Regression bestanden: unbekannte Dauer, leere Liste, Sortierung, Duplikate und ungültiges Ende. Softwarefall ohne Dauer zeigt keine Marken, normale Randmarken innerhalb der Leiste |
+| NAV24-07 | Native Format-/Clippy-/Core-/GUI-Prüfungen, Version und Build | Native Formatprüfung aller Rust-Quellen, Clippy ohne/mit GUI, 48 Core- und 105 reguläre GUI-Tests bestanden. Zwei explizite Prüfungen in der regulären GUI-Suite ignoriert; Render separat ausdrücklich ausgeführt, HTTP-Decodertest für diesen UI-Auftrag nicht wiederholt |
+| NAV24-08 | Geschützte Aktivierung, tatsächlicher Prozess/Hash, Sitzung/Einstellungen erhalten | Nach Vorschau geschützt aktiviert: tatsächliche Binärversion/-hash, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und erhaltener Vorgänger 0.1.23 geprüft |
+| NAV24-09 | Nutzerprüfung der neuen Pfeilbedienung und Kapitelmarken am TV | Offen; bisherige positive Spul-/Kapitelprobe nicht auf die neue Bedienung übertragen |
+
+Quell-/Installationsnachweis: Code-SHA-256 `52406a735c19b184c1149de8d1be32af82aff13d78ce4b364a480378cd8feb36`, Binär-SHA-256 `c9f50703fc6684e70ed551219d4ce8fa929b50557a83e0ca318a1b8e477df666`.
+Codekennung umfasst die eingefrorenen Nicht-Markdown-Dateien; alle Dateien stehen
+im Quellmanifest. Erstes vollständiges Archiv atomar geprüft vorbereitet,
+native Rust-Formatierung zurückgeholt. Anschließende kleine Slint-Korrektur zur
+dichten Darstellung separat hashgeprüft in den Buildstand übernommen; danach
+Formatprüfung, GUI-Clippy/-Tests, Render und Artefaktbuild wiederholt. Abschließend
+den gesamten tatsächlichen Code mit dem finalen eingefrorenen Quellstand verglichen.
+
+Echter KMS-Test mit injizierten Kernelereignissen: ausgeblendete Leiste zuerst
+mit Links/Rechts öffnen, Fokus und ausbleibenden Sprung nach jeweils 1,2 Sekunden
+prüfen; OK aktiviert, offene Vorschau bei Fokuswechsel verworfen. Ohne Kapitel
+erzeugen Hoch/Runter keinen Sprung. Pausensprünge auf 0/14/4 Sekunden,
+Fortsetzen/Stopp und Prozess-Exit 0 bestätigt; bisheriger Dienst danach wieder aktiv.
+Diese Prüfung ersetzt weder physische USB-Eingabe noch die Nutzerabnahme am TV.
+Erster Geräteversuch an der Pauseprüfung abgebrochen: CEC-Eingabe protokolliert,
+aber kein Player-Zustandswechsel. Bisherige 0.1.23 danach wieder mit tatsächlichem
+Prozess/hash nachgeprüft. Test anschließend auf abgeschlossene CEC-Anmeldephase
+und zwei Sekunden laufendes Video synchronisiert und vollständig bestanden;
+dafür kein App-Code geändert.
+Kein erneuter echter HTTP-Decodertest, keine vollständige A/V-/P2-Abnahme daraus.
+
+Vor Aktivierung bisherige 0.1.23 mit tatsächlichem Prozess/hash bestätigt;
+geschützter Wechsel über den journalisierten Installer. Private Sitzung sowie
+Anzeige-/Servereinstellungen unverändert; Vorgänger erhalten. Wiederholte
+unveränderte Aktivierung verändert den Prozess nicht, --recover bestätigt den
+aktuellen Journalabschluss. CEC-Eingabe, Routingbeobachtung und Bibliotheksstart
+nach dem Wechsel nachgewiesen. Keine OS-/SSH-/Netzwerk-/Berechtigungsänderung,
+kein Pi-Neustart/Shutdown, kein Image/Release/Tag. Nutzerprüfung der neuen
+Playerbedienung und Kapitelstriche bleibt offen.
+
+## 47. Loslassen und stabiles Bild beim Sprung
+
+22.12.2026 · Version **0.1.25**, Basis `e2a5cb6` plus Arbeitsbaum auf `dev`.
+Nutzerauftrag: Hoch = nächstes Kapitel, Runter = vorheriges Kapitel, animierte
+Zielwahl während des Haltens und ein Sprung beim Loslassen. Bild während der
+Vorbereitung und des Decoderwechsels erhalten, kein Wechsel zum Menühintergrund.
+[Bedienvertrag](PLAYBACK_SEEKING.md).
+
+| ID | Prüfung | Tatsächliches Ergebnis |
+| --- | --- | --- |
+| SEEK25-01 | Hoch vorwärts, Runter rückwärts; erster Pfeil zeigt nur die Leiste | Native Zustandsregression bestanden. Echter KMS-/CEC-Adapterlauf bestätigt Kapitelziele 5/0 Sekunden; erster horizontaler Pfeil ohne Sprung |
+| SEEK25-02 | Gedrückt/Wiederholt/Losgelassen über gemeinsame USB-/CEC-Logik | Portable Regressionen und echter Kernel-Ereignislauf bestanden: 1,3 Sekunden halten ohne Sprung, Loslassen übernimmt genau einmal |
+| SEEK25-03 | Falsche Loslasstaste, kurze RC-Lücke, fehlendes Loslassen, Zurück und Gerätewechsel | Native Zuordnungs-, RC-Lücken- und Watchdog-Regressionen bestanden; echte gehaltene Vorschau mit Zurück verworfen, ohne nachträglichen Sprung. Gerätewechsel liefert Abbruch; physischer Kabeltest bleibt offen |
+| SEEK25-04 | Zielbalken bei Halten und einzelne Kapitelmarke | Zeitbasierte Zielwahl und private Slint-Animation implementiert. Native Hold-/Kapitelregressionen bestanden, Fokus und Hilfe in 1080p/720p sichtbar. Bewegungswirkung am TV bleibt SEEK25-11 |
+| SEEK25-05 | Ein Standbild, Crop/PAR und schwarze Ränder | Zwei neue GStreamer-/Geometrieregressionen bestanden. Reale KMS-/DMABuf-Bilder bei lokalen und HTTP-Sprüngen erfasst und erst bei neuem Videobild freigegeben; keine dauernde CPU-Videokopie |
+| SEEK25-06 | Verzögerte Vorbereitung, angehaltener MP4-Start und schnelle Folgesprünge | Echter Controller mit Loopback-Jellyfin-Testserver: gehaltenes Bild während Vorbereitung und Decoderwechsel, kein normaler Menü-/Abschlusspfad bei Sprüngen. Nächster Decoderwechsel wartet auf erstes neues Bild |
+| SEEK25-07 | Serverfehler, echte Anfrage-Zeitüberschreitung und Abbruch | 503 und absichtlich über sechs Sekunden verzögerte Antwort geprüft: alter Player bleibt erhalten, erneuter Sprung möglich. Zurück bricht laufende Vorbereitung ab; verspätete Antwort startet keinen Ersatzstream |
+| SEEK25-08 | Pause/Fokus und Reihenfolge der Meldesitzungen | Pausierte und laufende Sprünge bestanden. Fokus übernommen, echte Testservermeldungen bestätigen Stop der alten Sitzung vor Start der nächsten. Neue Vorschau läuft unabhängig von wartender Übergabe |
+| SEEK25-09 | Native Prüfungen, echtes HTTP, Version und Quellgleichheit | Format aller Rust-Quellen, Core-/GUI-Clippy, 51 Core- und 110 reguläre GUI-Tests bestanden. Zwei explizite GUI-Prüfungen regulär ignoriert; Render und HTTP-Decodertest separat ausgeführt. 58 Ansichten, gezielte Sichtprüfung bei 1080p/720p; regulärer Artefaktbuild opt-level=1 |
+| SEEK25-10 | Geschützte Aktivierung und Rückkehr | Nach Vorschau aktiviert: tatsächliche Binärdatei/hash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und Vorgänger 0.1.24 geprüft. Unveränderte Wiederholung ohne Prozesswechsel, --recover bestätigt committed |
+| SEEK25-11 | Physische Fernbedienung, Zielanimation und Bildwechsel am TV | Offen; injizierte Kernelereignisse und grundsätzliche 0.1.24-Bestätigung ersetzen diese Nutzerabnahme nicht |
+
+Code-SHA-256 `c67666aaf1a0136df29e79fdc02d171d6ea2c753ca1b22463d9a7d67e76ca9b5`,
+Binär-SHA-256 `609885d8c65005a18d4a2675d938a34a9c44f13d2d6815c3b703950089e186a4`.
+Codekennung umfasst die eingefrorenen Nicht-Markdown-Dateien; alle Dateien sind
+im Quellmanifest enthalten. Finale Quellen mit dem tatsächlich nativ geprüften
+Buildstand verglichen, zweimalige atomare Quellvorbereitung unverändert geprüft.
+Dokumentation im Snapshot beschreibt die Vorbereitung; dieses Protokoll ergänzt
+die tatsächliche Installation. Lokale Rohlogs und Gerätedaten bleiben außerhalb Git.
+
+Erste native API-Prüfung wegen Animation einer Slint-Eingabeeigenschaft
+fehlgeschlagen; auf private Anzeigeeigenschaft verlegt und erfolgreich wiederholt.
+Erster Controller-Testserver wegen falscher Produktkennung zurückgewiesen;
+Fixture korrigiert, ohne die App-Validierung zu lockern. Danach fand die
+Standbildprüfung einen schnellen zweiten Kapitelsprung vor dem ersten neuen Bild.
+Zusätzliche Bildbereitschaft und MP4-Startbarriere implementiert; native Prüfungen,
+Render, Artefaktbuild und gesamte KMS-/Controller-Serie erfolgreich wiederholt.
+Nach isolierten Gerätetests bisherige 0.1.24 jeweils wieder gestartet.
+
+Echtes Jellyfin-HTTP: MP4 und TS jeweils 160 Hardwarebilder, Pause/Fortsetzen und
+weitere 80 Bilder nach Ziel 30 Sekunden, null Drops; gespeicherte Serverpositionen
+unverändert. Erste Bilder nach 1872/1677 ms, Folgepositionen 33/34 Sekunden.
+MP4 ohne Pufferunterbrechung, TS eine Unterbrechung; Prüfung parallel zum nativen
+Artefaktbuild, keine A/V- oder Langzeitabnahme daraus. Controller-Fehlerfälle nutzen
+ausschließlich eine private Loopback-Sitzung, keine echten Fortschrittsmeldungen.
+
+Tatsächliche Aktivierung über den journalisierten Installer, unveränderte
+Wiederholung und --recover-Abschluss nachgeprüft. CEC-Eingabe, verfügbare
+Routingbeobachtung und Bibliotheksstart nachgewiesen. Keine OS-/SSH-/Netzwerk-
+oder Kontenänderung, kein Pi-Neustart/Shutdown und keine Release-/Tag-Erzeugung.
+Weitere physische CEC-/P2-, Kabel-, Standby-, A/V- und Langzeitprüfungen bleiben offen.
+
+Nach Aktivierung zunächst Fehlerseite bei der Serverprüfung und wartende
+CEC-Quellenauswahl. Lesende API-Prüfung danach: Serverkennung und Nutzer passen,
+Sitzung/Dateirechte gültig, alle vier Bibliotheken erreichbar. Anschließend
+TV-Auswahl, eine Quellenmeldung und eingehende CEC-Tasten beobachtet; derselbe
+App-Prozess verbindet vier Bibliotheken und öffnet Inhalte/Details. Eine
+vorsorglich vorbereitete Wiederholung brach vor jeder Tasteneinspeisung ab,
+weil die Verbindung bereits bestand. Startfehler damit als vorübergehender
+Befund dokumentiert; keine neue automatische Fehlerursache behauptet.
+Aktivierung gegen 21:39 MEZ, Nachprüfung gegen 21:42 MEZ; NRestarts=0.
+
+Spätere lesende Nachprüfung während der TV-Bedienung: derselbe verifizierte
+App-Stand, zehn Sprünge am echten Server, zehn erfasste Standbilder, keine
+fehlgeschlagene Standbildübernahme und kein Playerfehler; insgesamt 13
+Streamstarts. CEC-Tasten, zwei TV-Auswahlereignisse und eine Quellenmeldung
+protokolliert. Dienst weiterhin enabled/active, NRestarts=0, Journal committed,
+Vorgänger erhalten. Daraus keine Aussage über sichtbares Flackern ableiten;
+SEEK25-11 bleibt bis zur konkreten Rückmeldung offen.
+
+## 48. Bewertung eines festen Image-Nutzers
+
+Version **0.1.25** · [Bewertung und Folgeschritte](IMAGE_USER.md).
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| IMGUSR25-01 | Image- und Erststartvertrag lesen | Gesperrtes offizielles pi-Skelett wird geprüft; Erststart erfordert eingerichteten UID-1000-Nutzer mit passendem Home und gültiger Shell |
+| IMGUSR25-02 | Fester Anwendungsnutzer vs. gemeinsames Passwort | Fester Name jellybox ist sinnvoll. Für öffentlichen Download gesperrte Passwortanmeldung und optionalen persönlichen Wartungszugang empfohlen; gemeinsames bekanntes Passwort bei aktivierter SSH-Passwortanmeldung eröffnet denselben Zugang im LAN |
+| IMGUSR25-03 | Tatsächliche Umsetzung unterscheiden | Bewertungsauftrag dokumentiert; kein Konto, Passwort, SSH-Dienst oder Image geändert. Autostart ohne Benutzereingabe verlangt eine eigene Änderung und frische Image-Abnahme |
+| IMGUSR25-04 | Nachfolgender Nutzerauftrag | Fester Nutzer jellybox und gewünschte Testpasswort-Vorgabe als nächster Umsetzungsschritt auf dev beauftragt, nach der aktuellen Main-Übernahme und dem Image. Erststart-/Imager-Anpassung und frische Kartenprüfung dazugehören; noch nicht im aktuellen Image umgesetzt |
+
+## 49. Main-Image nach Navigationsprobe
+
+22.12.2026 · Version **0.1.25**. Nutzer bestätigt die Navigation grundsätzlich;
+weitere Verbesserungen werden verschoben. Auftrag: geprüften Entwicklungsstand
+regulär nach `main` übernehmen und ein neues vollständiges Client-Image erstellen.
+Basis `73da00e` auf `dev`; der auf dem Pi getestete Anwendungscode bleibt erhalten.
+Die Rückmeldung bestätigt nicht ausdrücklich jeden Bildwechsel oder die gesamte
+A/V-/CEC-/P2-Serie. Fester Nutzer und Testpasswort sind beauftragte Dev-Folgearbeit,
+noch kein Bestandteil dieses Images.
+
+| ID | Prüfung | Stand |
+| --- | --- | --- |
+| REL25-01 | Nutzerprobe und künftigen Dev-Auftrag dokumentieren | Navigation grundsätzlich bestätigt; feste Benutzer-/Passwortvorgabe für nächsten Dev-Schritt festgehalten |
+| REL25-02 | Main-Historie erhalten, reguläre Übernahme mit eindeutigem Quellstand | Vorbereitet; bisheriger Main d6400d4 und Dev 73da00e nach Remote-Abgleich |
+| REL25-03 | Nativer ARM64-Clientbau, Format/Clippy/Core-/GUI-/Werkzeugtests | GitHub-Lauf ausstehend; vorhandene Pi-Nachweise in Abschnitt 47 |
+| REL25-04 | Image-Bau, Dateisystem, Bibliotheken, Erststart-/Neustart-Containerprüfung | Ausstehend; kein Ersatz für frische SD-/TV-Prüfung |
+| REL25-05 | Version/Commit/Assets und Prüfsummen zum veröffentlichten Download | Ausstehend; manuelle Main-Action veröffentlicht erst nach erfolgreichen Prüfungen |
+| REL25-06 | Rückkehr auf dev und Main-Abgleich, Folgearbeit vorgemerkt | Geplant; keine Konten-/Passwort-/SSH-Änderung auf bestehendem Pi |

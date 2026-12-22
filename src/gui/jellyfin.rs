@@ -1,8 +1,9 @@
 //! Nonblocking onboarding. One worker owns all API calls; cancelled replies are discarded.
 use super::{
     artwork::Artwork,
+    editor::{self, Editor},
     preferences::{self, Preferences, View},
-    MediaCard, MenuWindow,
+    server_settings, MediaCard, MenuWindow,
 };
 use crate::{
     input::Action,
@@ -22,6 +23,7 @@ use std::{
     time::{Duration, Instant},
 };
 
+#[derive(Clone)]
 enum Task {
     Discover,
     Probe(String),
@@ -29,7 +31,7 @@ enum Task {
     Logout(String),
     Browse(String, usize, usize),
     Detail(String),
-    Prepare(Item, u64),
+    Prepare(Box<Item>, u64, bool),
 }
 impl Task {
     fn heading(&self) -> &'static str {
@@ -45,6 +47,7 @@ impl Task {
     }
 }
 enum Event {
+    Waiting(usize),
     Servers(Vec<Discovered>),
     Ready(ServerInfo, bool),
     Code(String),
@@ -62,6 +65,9 @@ struct Job {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Page {
+    Management,
+    Edit,
+    Remove,
     Local,
     Settings,
     Help,
@@ -111,9 +117,273 @@ pub struct Connector {
     media_focus: usize,
     media_first: usize,
     artwork: Artwork,
+    server_path: PathBuf,
+    server_notice: Option<String>,
+    editor: Option<Editor>,
+    nav_focus: Option<usize>,
+    nav_active: usize,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
+}
+impl Connector {
+    fn cancel_requests(&mut self) {
+        if let Some(job) = &self.job {
+            job.cancel.store(true, Ordering::Relaxed);
+        }
+        self.pending = None;
+    }
+    fn save_address(&mut self) {
+        if self.url.is_empty() {
+            return;
+        }
+        if let Ok(url) = server_settings::address(&self.url) {
+            self.url = url;
+        }
+        if server_settings::load(&self.server_path)
+            .ok()
+            .flatten()
+            .and_then(|v| v.address)
+            .as_ref()
+            == Some(&self.url)
+        {
+            return;
+        }
+        if server_settings::save(&self.server_path, Some(self.url.clone())).is_err() {
+            self.server_notice = Some(
+                "Serveradresse konnte nicht gespeichert werden. Bitte Dateirechte prüfen.".into(),
+            );
+        }
+    }
+    fn management(&mut self) {
+        self.cancel_requests();
+        self.editor = None;
+        self.visible = true;
+        self.nav_active = 5;
+        let body = format!(
+            "Aktiver Server: {}\n{}{}",
+            if self.url.is_empty() {
+                "Keiner"
+            } else {
+                &self.url
+            },
+            self.connection_text
+                .as_deref()
+                .unwrap_or("Server verbinden und anschließend per Quick Connect anmelden."),
+            self.server_notice
+                .as_ref()
+                .map(|n| format!("\n{n}"))
+                .unwrap_or_default()
+        );
+        self.content(
+            Page::Management,
+            "Serververwaltung",
+            body,
+            vec![
+                "Server verbinden / erneut prüfen".into(),
+                "Automatisch suchen".into(),
+                "Adresse manuell eingeben".into(),
+                "Quick Connect starten".into(),
+                "Abmelden".into(),
+                "Gespeicherten Server entfernen".into(),
+                "Zurück".into(),
+            ],
+        );
+    }
+    fn edit(&mut self, search: bool) {
+        self.cancel_requests();
+        self.editor = Some(Editor::new(
+            if search {
+                String::new()
+            } else {
+                self.url.clone()
+            },
+            search,
+        ));
+        self.content(Page::Edit,if search {"Suche"} else {"Serveradresse eingeben"},
+            if search {"Suchbegriff eingeben und Suchen wählen."} else {"IP oder Hostname, optional mit Port. Ohne Protokoll gilt HTTP auf Port 8096; HTTPS und Unterpfade können vollständig angegeben werden."}.into(),vec![]);
+    }
+    pub fn input_text(&mut self, text: &str, delete: bool) {
+        if text == "\n" && self.editor.is_some() {
+            self.editor.as_mut().expect("editor").selected = 47;
+            self.editor_action(Action::Select);
+            return;
+        }
+        if let Some(editor) = &mut self.editor {
+            if delete {
+                editor.delete();
+            } else {
+                editor.text(text);
+            }
+            self.error = false;
+            self.dirty = true;
+        }
+    }
+    pub fn editing(&self) -> bool {
+        self.editor.is_some()
+    }
+    fn editor_action(&mut self, action: Action) {
+        let result = self.editor.as_mut().expect("editor").action(action);
+        match result {
+            editor::Result::Changed => {}
+            editor::Result::Cancel => {
+                let search = self.editor.take().expect("editor").search;
+                if search && self.connection_text.is_some() {
+                    self.show_libraries();
+                } else {
+                    self.management();
+                }
+            }
+            editor::Result::Accept => {
+                let editor = self.editor.as_ref().expect("editor");
+                if editor.search {
+                    let term = editor.value.trim().to_owned();
+                    if term.is_empty() {
+                        self.body = "Bitte einen Suchbegriff eingeben.".into();
+                        self.error = true;
+                    } else {
+                        self.editor = None;
+                        self.folders =
+                            vec![(format!("@Search:{term}"), format!("Suche: {term}"), 0, 0)];
+                        self.load_folder();
+                    }
+                } else {
+                    match server_settings::address(&editor.value).and_then(|url| {
+                        server_settings::save(&self.server_path, Some(url.clone()))?;
+                        Ok(url)
+                    }) {
+                        Ok(url) => {
+                            self.editor = None;
+                            self.url = url;
+                            self.server_notice = None;
+                            self.folders.clear();
+                            self.start(Task::Probe(self.url.clone()));
+                        }
+                        Err(error) => {
+                            self.body = error.to_string();
+                            self.error = true;
+                        }
+                    }
+                }
+            }
+        }
+        self.dirty = true;
+    }
+    fn management_action(&mut self, action: Action) {
+        match action {
+            Action::Up => self.selected=self.selected.saturating_sub(1),
+            Action::Down => self.selected=(self.selected+1).min(self.labels.len()),
+            Action::Back => if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
+            Action::Select if self.selected==0 || self.selected==3 => {
+                if self.url.is_empty() {self.edit(false);}
+                else if self.selected==3 {self.start(Task::Login(self.url.clone()));}
+                else {self.start(Task::Probe(self.url.clone()));}
+            }
+            Action::Select if self.selected==1 => self.start(Task::Discover),
+            Action::Select if self.selected==2 => self.edit(false),
+            Action::Select if self.selected==4 && !self.url.is_empty() => self.start(Task::Logout(self.url.clone())),
+            Action::Select if self.selected==5 => self.content(Page::Remove,"Server entfernen?",
+                "Gespeicherte Adresse und Anmeldung auf diesem Gerät entfernen. Der Jellyfin-Server und seine Medien bleiben erhalten.".into(),vec!["Abbrechen".into(),"Server entfernen".into()]),
+            Action::Select if self.selected==6 => if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
+            Action::Select if self.selected==self.labels.len() => self.shutdown_requested=true,
+            _ => {}
+        }
+        self.dirty = true;
+    }
+    fn remove_server(&mut self) -> Result<(), Error> {
+        let session = self.store.load()?;
+        self.store.forget()?;
+        if let Err(error) = server_settings::save(&self.server_path, None) {
+            if let Some(session) = session {
+                self.store.save(&session)?;
+            }
+            return Err(error);
+        }
+        self.url.clear();
+        self.connection_text = None;
+        self.libraries.clear();
+        self.folders.clear();
+        self.items.clear();
+        self.artwork.clear();
+        self.server_notice = None;
+        Ok(())
+    }
+    fn navigate(&mut self, index: usize) {
+        if index == 6 {
+            if self.page == Page::Busy {
+                self.management();
+            }
+            self.nav_focus = Some(6);
+            self.shutdown_requested = true;
+            return;
+        }
+        self.cancel_requests();
+        self.nav_focus = None;
+        self.nav_active = index;
+        match index {
+            5 => self.open_settings(),
+            6 => self.shutdown_requested = true,
+            _ if self.connection_text.is_none() => {
+                if index == 0 && !self.url.is_empty() {
+                    self.start(Task::Probe(self.url.clone()));
+                } else {
+                    self.management();
+                }
+            }
+            0 => {
+                self.folders.clear();
+                self.show_libraries();
+            }
+            1..=3 => {
+                let (kind, title) = match index {
+                    1 => ("Movie", "Filme"),
+                    2 => ("BoxSet", "Sammlungen"),
+                    _ => ("Series", "Serien"),
+                };
+                self.folders = vec![(format!("@{kind}"), title.into(), 0, 0)];
+                self.load_folder();
+            }
+            4 => self.edit(true),
+            _ => {}
+        }
+    }
+    fn top_action(&mut self, action: Action) -> bool {
+        if self.editor.is_some() || self.page == Page::Remove {
+            return false;
+        }
+        if let Some(index) = self.nav_focus {
+            match action {
+                Action::Left => self.nav_focus = Some(index.saturating_sub(1)),
+                Action::Right => self.nav_focus = Some((index + 1).min(6)),
+                Action::Down | Action::Back => self.nav_focus = None,
+                Action::Select => self.navigate(index),
+                _ => {}
+            }
+            self.dirty = true;
+            return true;
+        }
+        let first = if self.page == Page::Items {
+            (self.selected < self.items.len() && self.selected < self.preferences.grid().0)
+                || (self.items.is_empty() && self.selected == 0)
+        } else {
+            self.selected == 0
+        };
+        if action == Action::Up && first {
+            self.nav_focus = Some(self.nav_active);
+            self.dirty = true;
+            return true;
+        }
+        false
+    }
+}
+fn wait(cancel: &AtomicBool, seconds: usize) -> bool {
+    for _ in 0..seconds * 10 {
+        if cancelled(cancel) {
+            return false;
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    !cancelled(cancel)
 }
 fn work(
     task: Task,
@@ -122,9 +392,24 @@ fn work(
     cancel: &AtomicBool,
 ) -> Result<(), Error> {
     if matches!(task, Task::Discover) {
-        let servers = jellyfin::discover()?;
-        if !cancelled(cancel) {
-            let _ = sender.send(Event::Servers(servers));
+        for attempt in 0..4 {
+            let servers = match jellyfin::discover() {
+                Ok(servers) => servers,
+                Err(Error::Network) if attempt < 3 => vec![],
+                Err(error) => return Err(error),
+            };
+            if cancelled(cancel) {
+                return Ok(());
+            }
+            if !servers.is_empty() || attempt == 3 {
+                let _ = sender.send(Event::Servers(servers));
+                break;
+            }
+            let delay = 2usize << attempt;
+            let _ = sender.send(Event::Waiting(delay));
+            if !wait(cancel, delay) {
+                return Ok(());
+            }
         }
         return Ok(());
     }
@@ -136,11 +421,18 @@ fn work(
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
             Task::Browse(parent, start, limit) => {
-                Event::Items(client.items(&session, &parent, start, limit)?)
+                Event::Items(if let Some(scope) = parent.strip_prefix('@') {
+                    let (kind, search) = scope.split_once(':').unwrap_or((scope, ""));
+                    client.catalog(&session, kind, search, start, limit)?
+                } else {
+                    client.items(&session, &parent, start, limit)?
+                })
             }
             Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
-            Task::Prepare(item, start) => {
-                Event::Prepared(Box::new(client.playback(&session, &item, start)?))
+            Task::Prepare(item, start, paused) => {
+                let mut playback = client.playback(&session, &item, start)?;
+                playback.paused = paused;
+                Event::Prepared(Box::new(playback))
             }
             _ => unreachable!(),
         };
@@ -245,6 +537,39 @@ impl Connector {
         ];
         value.connection_text = Some("Testserver · Testkonto".into());
         value.show_libraries();
+        if mode == "navigation" {
+            value.nav_focus = Some(5);
+            return value;
+        }
+        if matches!(
+            mode,
+            "management" | "address" | "search" | "remove" | "waiting"
+        ) {
+            value.url = "http://192.0.2.10:8096".into();
+            value.management();
+            match mode {
+                "address" => value.edit(false),
+                "search" => {
+                    value.edit(true);
+                    value.input_text("Testfilm", false);
+                }
+                "remove" => {
+                    value.selected = 5;
+                    value.action(Action::Select);
+                }
+                "waiting" => {
+                    value.content(
+                        Page::Busy,
+                        "Verbindung herstellen",
+                        "Netzwerk oder Server noch nicht bereit. Neuer Versuch in 4 Sekunden."
+                            .into(),
+                        vec!["Abbrechen".into()],
+                    );
+                }
+                _ => {}
+            }
+            return value;
+        }
         if matches!(mode, "settings" | "settings-cec" | "help") {
             value.open_settings();
             if mode == "settings-cec" {
@@ -344,6 +669,7 @@ impl Connector {
         }
     }
     pub fn open_settings(&mut self) {
+        self.nav_active = 5;
         self.settings_origin = if self.visible { self.page } else { Page::Local };
         self.settings_focus = if self.page == Page::Items {
             self.media_focus
@@ -376,6 +702,7 @@ impl Connector {
                 "Verwerfen".into(),
                 "Hilfe und Bedienung".into(),
                 "TV-Fernbedienung verbinden".into(),
+                "Serververwaltung".into(),
             ],
         );
         self.selected = selected;
@@ -405,6 +732,8 @@ impl Connector {
                 self.show_connection();
                 self.selected = self.settings_focus.min(self.labels.len());
             }
+            Page::Management => self.management(),
+            _ if self.enabled => self.management(),
             _ => {
                 self.visible = false;
                 self.page = Page::Local;
@@ -465,12 +794,16 @@ impl Connector {
                 "Hilfe und Bedienung",
                 concat!(
                     "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
-                    "Poster und Karten: ←/→ Nachbar · ↑/↓ Reihe; oben ↑ öffnet Einstellungen\n",
+                    "Menüzeile: oben ↑; ←/→ Aktion wählen; ↓ zurück zum Inhalt\n",
                     "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
                     "OK am Film öffnet Details; dort OK auf Abspielen/Fortsetzen startet\n\n",
                     "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
-                    "OK zeigt die Leiste; dort ←/→ Aktion wählen, OK führt sie aus\n",
-                    "Ohne Leiste: ← 10 Sekunden zurück · → 30 Sekunden vor\n",
+                    "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
+                    "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
+                    "↑ nächstes / ↓ voriges Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
+                    "Spulaktion halten: Zielbalken bewegen; erst Loslassen springt\n",
+                    "Auch Kapitel springen beim Loslassen; Zurück verwirft das Ziel\n",
+                    "Spultasten: Halten beschleunigt; Bild ↑/↓ wählt Kapitel\n",
                     "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
                     "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
                     "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
@@ -482,6 +815,7 @@ impl Connector {
                 self.cec_requested = true;
                 self.body="CEC-Anmeldung angefordert. Der Verbindungsstatus steht unter Hilfe und Bedienung.".into();
             }
+            Action::Select if self.selected == 7 => self.management(),
             Action::Select => self.shutdown_requested = true,
             _ => {}
         }
@@ -537,22 +871,41 @@ impl Connector {
     pub fn new(url: Option<String>, path: PathBuf) -> Self {
         let mut connector = Self::idle(path);
         connector.enabled = true;
-        let chosen = connector
+        let fallback = connector
             .store
             .load()
             .ok()
             .flatten()
             .map(|session| session.server)
             .or(url);
+        let chosen = match server_settings::load(&connector.server_path) {
+            Ok(Some(settings)) => settings.address,
+            Ok(None) => fallback,
+            Err(_) => {
+                connector.server_notice = Some("Gespeicherte Serveradresse ist ungültig. Bitte in der Serververwaltung prüfen.".into());
+                None
+            }
+        };
         if let Some(url) = chosen {
-            connector.url = url.clone();
-            connector.start(Task::Probe(url));
+            match server_settings::address(&url) {
+                Ok(url) => {
+                    connector.url = url.clone();
+                    connector.start(Task::Probe(url));
+                }
+                Err(_) => connector.management(),
+            }
         } else {
-            connector.start(Task::Discover);
+            // An explicit removal must not re-import an image default or session.
+            if connector.server_path.exists() {
+                connector.management();
+            } else {
+                connector.start(Task::Discover);
+            }
         }
         connector
     }
     fn idle(path: PathBuf) -> Self {
+        let server_path = path.with_file_name("server-settings.json");
         let preference_path = preferences::state_path(Some(&path));
         let loaded = preferences::load(&preference_path);
         let preferences = loaded.unwrap_or_default();
@@ -592,6 +945,11 @@ impl Connector {
             media_focus: 0,
             media_first: 0,
             artwork: Artwork::new(),
+            server_path,
+            server_notice: None,
+            editor: None,
+            nav_focus: None,
+            nav_active: 0,
         }
     }
     fn content(&mut self, page: Page, title: &str, body: String, labels: Vec<String>) {
@@ -600,6 +958,7 @@ impl Connector {
         }
         eprintln!("JELLYBOX_PAGE page={page:?} actions={}", labels.len());
         self.page = page;
+        self.nav_focus = None;
         self.error = false;
         self.title = title.into();
         self.body = body;
@@ -636,9 +995,24 @@ impl Connector {
             if cancelled.load(Ordering::Relaxed) {
                 return;
             }
-            if let Err(error) = work(task, store, &sender, &cancelled) {
-                if !cancelled.load(Ordering::Relaxed) {
-                    let _ = sender.send(Event::Failed(error));
+            for attempt in 0..4 {
+                match work(task.clone(), store.clone(), &sender, &cancelled) {
+                    Err(Error::Network | Error::Http(408 | 502 | 503 | 504))
+                        if matches!(task, Task::Probe(_)) && attempt < 3 =>
+                    {
+                        let delay = 2usize << attempt;
+                        let _ = sender.send(Event::Waiting(delay));
+                        if !wait(&cancelled, delay) {
+                            break;
+                        }
+                    }
+                    Err(error) => {
+                        if !cancelled.load(Ordering::Relaxed) {
+                            let _ = sender.send(Event::Failed(error));
+                        }
+                        break;
+                    }
+                    Ok(()) => break,
                 }
             }
         });
@@ -664,7 +1038,7 @@ impl Connector {
         }
         self.visible = true;
         if self.connection_text.is_some() {
-            self.show_connection();
+            self.management();
         } else if self.url.is_empty() {
             self.start(Task::Discover);
         } else {
@@ -673,14 +1047,22 @@ impl Connector {
     }
     fn event(&mut self, event: Event) {
         match event {
+            Event::Waiting(seconds) => {
+                self.body = format!("Netzwerk oder Server noch nicht bereit. Neuer Versuch in {seconds} Sekunden. Abbrechen ist jederzeit möglich.");
+                self.dirty = true;
+            }
             Event::Servers(servers) => {
                 let mut labels: Vec<_> = servers
                     .iter()
                     .map(|s| format!("{} · {}", s.name, s.address))
                     .collect();
-                labels.extend(["Erneut suchen".into(), "Lokale Testvideos".into()]);
+                labels.extend([
+                    "Erneut suchen".into(),
+                    "Adresse manuell eingeben".into(),
+                    "Serververwaltung".into(),
+                ]);
                 let body = if servers.is_empty() {
-                    "Kein Server gefunden. Netzwerk prüfen oder die Serveradresse bei der Einrichtung angeben."
+                    "Kein Server gefunden. Eine bekannte Serveradresse kann manuell eingegeben werden."
                 } else {
                     "Verfügbaren Jellyfin-Server auswählen."
                 };
@@ -693,6 +1075,8 @@ impl Connector {
                 );
             }
             Event::Ready(info, enabled) => {
+                self.nav_active = 5;
+                self.save_address();
                 self.quick_enabled = enabled;
                 let transport = if self.url.starts_with("http://") {
                     "\nHTTP-Verbindung: Anmeldung und Daten werden unverschlüsselt übertragen."
@@ -712,7 +1096,7 @@ impl Connector {
                 );
                 self.content(
                     Page::Ready,
-                    "Mit Jellyfin anmelden",
+                    "Serververwaltung · Anmeldung",
                     text,
                     vec![
                         if enabled {
@@ -721,7 +1105,7 @@ impl Connector {
                             "Erneut prüfen"
                         }
                         .into(),
-                        "Anderen Server suchen".into(),
+                        "Serververwaltung".into(),
                         "Lokale Testvideos".into(),
                     ],
                 );
@@ -747,6 +1131,10 @@ impl Connector {
                 let text=format!("{}\nAngemeldet als {}\n\nBibliotheken: {}\n\nSitzung auf diesem Gerät gespeichert.",connection.info.server_name,connection.user.name,libraries);
                 self.libraries = connection.libraries.clone();
                 self.url = connection.session.server.clone();
+                if let Ok(url) = server_settings::address(&self.url) {
+                    self.url = url;
+                }
+                self.save_address();
                 self.connection_text = Some(text);
                 self.folders.clear();
                 self.items.clear();
@@ -774,6 +1162,9 @@ impl Connector {
             Event::SignedOut => {
                 self.connection_text = None;
                 self.libraries.clear();
+                self.folders.clear();
+                self.items.clear();
+                self.detail = None;
                 self.start(Task::Probe(self.url.clone()));
             }
             Event::Failed(error) => {
@@ -784,7 +1175,7 @@ impl Connector {
                     error.to_string(),
                     vec![
                         "Erneut versuchen".into(),
-                        "Server suchen".into(),
+                        "Serververwaltung".into(),
                         "Lokale Testvideos".into(),
                     ],
                 );
@@ -820,6 +1211,39 @@ impl Connector {
         }
     }
     pub fn action(&mut self, action: Action) {
+        if self.editor.is_some() {
+            self.editor_action(action);
+            return;
+        }
+        if self.page == Page::Remove {
+            match action {
+                Action::Back => self.management(),
+                Action::Left | Action::Up => self.selected = self.selected.saturating_sub(1),
+                Action::Right | Action::Down => self.selected = (self.selected + 1).min(1),
+                Action::Select if self.selected == 0 => self.management(),
+                Action::Select if self.job.is_some() => {
+                    self.body="Der vorherige Verbindungsauftrag wird beendet. Danach Entfernen erneut wählen.".into();
+                    self.error = false;
+                }
+                Action::Select => match self.remove_server() {
+                    Ok(()) => self.management(),
+                    Err(error) => {
+                        self.body = error.to_string();
+                        self.error = true;
+                    }
+                },
+                _ => {}
+            }
+            self.dirty = true;
+            return;
+        }
+        if self.top_action(action) {
+            return;
+        }
+        if self.page == Page::Management {
+            self.management_action(action);
+            return;
+        }
         if matches!(self.page, Page::Settings | Page::Help) {
             self.settings_action(action);
             self.dirty = true;
@@ -854,20 +1278,21 @@ impl Connector {
             }
             Action::Back => self.back(),
             Action::Select => match self.page {
-                Page::Busy => self.hide(),
+                Page::Busy => self.management(),
                 Page::Servers if self.selected < self.servers.len() => {
                     self.url = self.servers[self.selected].address.clone();
                     self.start(Task::Probe(self.url.clone()));
                 }
                 Page::Servers if self.selected == self.servers.len() => self.start(Task::Discover),
-                Page::Servers => self.hide(),
+                Page::Servers if self.selected == self.servers.len() + 1 => self.edit(false),
+                Page::Servers => self.management(),
                 Page::Ready if self.selected == 0 && self.quick_enabled => {
                     self.start(Task::Login(self.url.clone()))
                 }
                 Page::Ready | Page::Error if self.selected == 0 => {
                     self.start(Task::Probe(self.url.clone()))
                 }
-                Page::Ready | Page::Error if self.selected == 1 => self.start(Task::Discover),
+                Page::Ready | Page::Error if self.selected == 1 => self.management(),
                 Page::Connected if self.selected == 0 => self.show_libraries(),
                 Page::Connected if self.selected == 1 => self.start(Task::Probe(self.url.clone())),
                 Page::Connected if self.selected == 2 => self.start(Task::Logout(self.url.clone())),
@@ -887,6 +1312,7 @@ impl Connector {
         self.dirty = true;
     }
     fn show_libraries(&mut self) {
+        self.nav_active = 0;
         let mut labels: Vec<_> = self.libraries.iter().map(|l| l.name.clone()).collect();
         labels.push("Einstellungen".into());
         labels.push("Verbindung und Konto".into());
@@ -921,6 +1347,13 @@ impl Connector {
         }
     }
     fn show_items(&mut self) {
+        self.nav_active = match self.folders.first().map(|f| f.0.as_str()) {
+            Some("@Movie") => 1,
+            Some("@BoxSet") => 2,
+            Some("@Series") => 3,
+            Some(value) if value.starts_with("@Search:") => 4,
+            _ => 0,
+        };
         let (_, name, start, focus) = self.folders.last().cloned().expect("folder");
         let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
         if start + self.items.len() < self.total {
@@ -1014,13 +1447,14 @@ impl Connector {
             } else {
                 0
             };
-            self.start(Task::Prepare(item, start));
+            self.start(Task::Prepare(Box::new(item), start, false));
         } else {
             self.load_folder();
         }
     }
     fn back(&mut self) {
         match self.page {
+            Page::Busy | Page::Servers | Page::Ready | Page::Code => self.management(),
             Page::Detail => self.load_folder(),
             Page::Items => {
                 self.folders.pop();
@@ -1030,7 +1464,10 @@ impl Connector {
                     self.load_folder();
                 }
             }
-            Page::Libraries => self.show(),
+            Page::Libraries => {
+                self.nav_focus = Some(0);
+                self.dirty = true;
+            }
             Page::Error if !self.folders.is_empty() => self.load_folder(),
             _ => self.hide(),
         }
@@ -1047,11 +1484,19 @@ impl Connector {
     pub fn shutdown_ready(&self) -> bool {
         self.reports.is_empty() && self.job.is_none() && self.pending.is_none()
     }
-    pub fn seek(&mut self, position: u64) {
+    pub fn seek(&mut self, position: u64, paused: bool) {
         if let Some(item) = self.detail.clone() {
-            self.visible = true;
-            self.start(Task::Prepare(item, position));
+            self.visible = false;
+            self.start(Task::Prepare(Box::new(item), position, paused));
         }
+    }
+    pub fn seek_failed(&self) -> bool {
+        self.error && self.job.is_none() && self.pending.is_none()
+    }
+    pub fn abort_seek(&mut self) {
+        self.hide();
+        self.playback = None;
+        self.show_detail(None);
     }
     pub fn take_playback(&mut self) -> Option<Playback> {
         self.playback.take()
@@ -1070,7 +1515,15 @@ impl Connector {
         match self.page {
             Page::Settings => "Einstellungen › Anzeige".into(),
             Page::Help => "Einstellungen › Hilfe und Bedienung".into(),
-            Page::Libraries => "Mediathek".into(),
+            Page::Libraries => "Startseite › Bibliotheken".into(),
+            Page::Management | Page::Remove => "Einstellungen › Serververwaltung".into(),
+            Page::Ready | Page::Code => "Einstellungen › Serververwaltung › Anmeldung".into(),
+            Page::Edit => if self.editor.as_ref().is_some_and(|e| e.search) {
+                "Suche"
+            } else {
+                "Einstellungen › Serververwaltung › Adresse"
+            }
+            .into(),
             Page::Connected => "Einstellungen › Verbindung und Konto".into(),
             Page::Items | Page::Detail | Page::Busy | Page::Error if !self.folders.is_empty() => {
                 let mut parts = vec!["Bibliotheken".to_owned()];
@@ -1129,6 +1582,9 @@ impl Connector {
     }
     fn selection_position(&self) -> String {
         match self.page {
+            Page::Management => {
+                format!("Aktion {} von {}", self.selected + 1, self.labels.len() + 1)
+            }
             Page::Libraries if self.selected < self.libraries.len() => format!(
                 "Bibliothek {} von {}",
                 self.selected + 1,
@@ -1148,6 +1604,27 @@ impl Connector {
             return;
         }
         window.set_jellyfin_visible(self.visible);
+        window.set_nav_selected(self.nav_focus.map_or(-1, |i| i as i32));
+        window.set_nav_active(self.nav_active as i32);
+        window.set_editor_page(self.editor.is_some());
+        window.set_editor_value(
+            self.editor
+                .as_ref()
+                .map(|e| format!("{}│", e.value))
+                .unwrap_or_default()
+                .into(),
+        );
+        window.set_editor_keys(ModelRc::new(VecModel::from(
+            self.editor
+                .as_ref()
+                .map(|e| {
+                    e.keys()
+                        .into_iter()
+                        .map(SharedString::from)
+                        .collect::<Vec<_>>()
+                })
+                .unwrap_or_default(),
+        )));
         window.set_media_page(self.page == Page::Items);
         window.set_help_page(self.page == Page::Help);
         window.set_settings_page(self.page == Page::Settings);
@@ -1214,7 +1691,10 @@ impl Connector {
                 .iter()
                 .skip(self.items.len())
                 .map(|v| v.as_str().into())
-                .chain(std::iter::once("JellyBox ausschalten".into()))
+                .chain(
+                    (self.page != Page::Remove && self.editor.is_none())
+                        .then(|| "JellyBox ausschalten".into()),
+                )
                 .collect();
             window.set_media_actions(ModelRc::new(VecModel::from(actions)));
             window.set_media_view(self.preferences.view.index());
@@ -1263,11 +1743,20 @@ impl Connector {
             self.labels
                 .iter()
                 .map(|s| s.as_str().into())
-                .chain(std::iter::once("JellyBox ausschalten".into()))
+                .chain(
+                    (self.page != Page::Remove && self.editor.is_none())
+                        .then(|| "JellyBox ausschalten".into()),
+                )
                 .collect()
         };
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
-        window.set_jellyfin_selected(self.selected as i32);
+        window.set_jellyfin_selected(if let Some(editor) = &self.editor {
+            editor.selected as i32
+        } else if self.nav_focus.is_some() {
+            -1
+        } else {
+            self.selected as i32
+        });
         self.dirty = false;
     }
 }
@@ -1320,9 +1809,14 @@ mod tests {
         assert_eq!(connector.selected, 0);
         assert_eq!(connector.labels[0], "Filme");
         connector.action(Action::Back);
-        assert_eq!(connector.page, Page::Connected);
+        assert_eq!(connector.nav_focus, Some(0));
+        connector.navigate(5);
+        connector.selected = 7;
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Management);
         assert!(connector.labels.iter().any(|label| label == "Abmelden"));
         assert!(connector.job.is_none());
+        connector.selected = 6;
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::Libraries);
     }
@@ -1340,13 +1834,13 @@ mod tests {
         assert!(connector.take_shutdown_request());
         connector.action(Action::Up);
         connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Connected);
+        assert_eq!(connector.page, Page::Management);
         assert!(connector.job.is_none());
     }
     #[test]
     fn navigation_path_tracks_parent_folders_and_account_page() {
         let mut connector = connected(vec![]);
-        assert_eq!(connector.navigation_path(), "Mediathek");
+        assert_eq!(connector.navigation_path(), "Startseite › Bibliotheken");
         connector.folders = vec![
             ("aa".into(), "Serien".into(), 0, 0),
             ("bb".into(), "Eine Serie".into(), 0, 0),
@@ -1455,12 +1949,30 @@ mod tests {
         connector.action(Action::Up);
         assert_eq!(connector.selected, 2);
         connector.action(Action::Up);
-        assert_eq!(Some(connector.selected), connector.settings_index());
+        assert_eq!(connector.nav_focus, Some(0));
+        for _ in 0..5 {
+            connector.action(Action::Right);
+        }
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::Settings);
         connector.action(Action::Back);
         assert_eq!(connector.page, Page::Items);
         assert_eq!(connector.selected, 2);
+    }
+    #[test]
+    fn short_grid_returns_from_actions_to_media_before_header() {
+        let mut connector = Connector::layout_fixture("cards");
+        connector.items.truncate(1);
+        connector.show_items();
+        connector.selected = 1;
+        connector.action(Action::Up);
+        assert_eq!(connector.selected, 0);
+        assert!(connector.nav_focus.is_none());
+        connector.action(Action::Up);
+        assert!(connector.nav_focus.is_some());
+        connector.action(Action::Down);
+        assert!(connector.nav_focus.is_none());
+        assert_eq!(connector.selected, 0);
     }
     #[test]
     fn help_retains_draft_and_discard_does_not_change_saved_preferences() {
@@ -1495,6 +2007,10 @@ mod tests {
         assert_eq!(connector.page, Page::Settings);
         connector.action(Action::Down);
         connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Management);
+        assert!(!connector.take_shutdown_request());
+        connector.selected = connector.labels.len();
+        connector.action(Action::Select);
         assert!(connector.take_shutdown_request());
     }
     #[test]
@@ -1515,5 +2031,94 @@ mod tests {
         assert_eq!(restored.preferences.page_size, 50);
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(dir).unwrap();
+    }
+    #[test]
+    fn delayed_server_start_retries_and_can_be_cancelled() {
+        use std::{
+            io::{Read, Write},
+            net::TcpListener,
+        };
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let endpoint = listener.local_addr().unwrap();
+        let dir = std::env::temp_dir().join(format!("jellybox-retry-{}", std::process::id()));
+        let worker = thread::spawn(move || {
+            listener.set_nonblocking(true).unwrap();
+            let deadline = Instant::now() + Duration::from_secs(8);
+            let mut replies = 0;
+            while Instant::now() < deadline && replies < 3 {
+                if let Ok((mut stream, _)) = listener.accept() {
+                    stream
+                        .set_read_timeout(Some(Duration::from_secs(2)))
+                        .unwrap();
+                    let mut request = [0; 4096];
+                    let size = stream.read(&mut request).unwrap();
+                    let text = String::from_utf8_lossy(&request[..size]);
+                    let body = if text.contains("System/Info/Public") {
+                        r#"{"Id":"server-a","ServerName":"Late server","Version":"10.11.8","ProductName":"Jellyfin Server"}"#
+                    } else {
+                        "true"
+                    };
+                    let status = if replies == 0 { 503 } else { 200 };
+                    write!(stream,"HTTP/1.1 {status} Test\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",body.len()).unwrap();
+                    replies += 1;
+                } else {
+                    thread::sleep(Duration::from_millis(10));
+                }
+            }
+            assert_eq!(replies, 3);
+        });
+        let mut connector =
+            Connector::new(Some(format!("http://{endpoint}")), dir.join("session.json"));
+        let deadline = Instant::now() + Duration::from_secs(8);
+        let mut waited = false;
+        while Instant::now() < deadline && connector.page != Page::Ready {
+            connector.poll();
+            waited |= connector.body.contains("Neuer Versuch");
+            thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(connector.page, Page::Ready);
+        assert!(waited);
+        worker.join().unwrap();
+        drop(connector);
+        let mut cancelled =
+            Connector::new(Some("http://127.0.0.1:1".into()), dir.join("cancel.json"));
+        cancelled.management();
+        let start = Instant::now();
+        while cancelled.job.is_some() && start.elapsed() < Duration::from_secs(2) {
+            cancelled.poll();
+            thread::sleep(Duration::from_millis(10));
+        }
+        assert!(cancelled.job.is_none());
+        assert_eq!(cancelled.page, Page::Management);
+        drop(cancelled);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+    #[test]
+    fn removing_server_requires_confirmation_and_blocks_default_reimport() {
+        let dir = std::env::temp_dir().join(format!("jellybox-remove-{}", std::process::id()));
+        let mut connector = Connector::idle(dir.join("session.json"));
+        connector.url = "http://192.0.2.1:8096".into();
+        connector.management();
+        connector.selected = 5;
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::Remove);
+        assert_eq!(connector.selected, 0);
+        connector.action(Action::Select);
+        assert_eq!(connector.url, "http://192.0.2.1:8096");
+        connector.selected = 5;
+        connector.action(Action::Select);
+        connector.action(Action::Right);
+        connector.action(Action::Select);
+        assert!(connector.url.is_empty());
+        drop(connector);
+        let restored = Connector::new(
+            Some("http://192.0.2.1:8096".into()),
+            dir.join("session.json"),
+        );
+        assert!(restored.url.is_empty());
+        assert!(restored.job.is_none());
+        assert_eq!(restored.page, Page::Management);
+        drop(restored);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

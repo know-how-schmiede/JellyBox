@@ -113,7 +113,7 @@ pub fn parse_window_reply(output: &str, title_count: usize) -> Result<MenuComman
 }
 
 /// Linux key codes are translated without depending on a graphics or input library.
-/// Only arrows repeat; confirmations, back and play/pause act once per press.
+/// Arrows and seeking repeat; confirmations act once per press.
 pub fn keyboard_action(code: u16, value: i32) -> Option<Action> {
     if value != 1 && value != 2 {
         return None;
@@ -126,12 +126,21 @@ pub fn keyboard_action(code: u16, value: i32) -> Option<Action> {
         28 | 96 => Action::Select,
         1 => Action::Back,
         57 | 164 => Action::PlayPause,
+        168 => Action::Rewind,
+        208 => Action::FastForward,
+        165 | 104 => Action::PreviousChapter,
+        163 | 109 => Action::NextChapter,
         _ => return None,
     };
     if value == 2
         && !matches!(
             action,
-            Action::Up | Action::Down | Action::Left | Action::Right
+            Action::Up
+                | Action::Down
+                | Action::Left
+                | Action::Right
+                | Action::Rewind
+                | Action::FastForward
         )
     {
         return None;
@@ -220,5 +229,22 @@ mod tests {
         assert_eq!(keyboard_action(1, 1), Some(Action::Back));
         assert_eq!(keyboard_action(108, 0), None);
         assert_eq!(keyboard_action(30, 1), None);
+    }
+    #[test]
+    fn media_seek_keys_repeat_but_chapters_act_once() {
+        for (code, action) in [(168, Action::Rewind), (208, Action::FastForward)] {
+            assert_eq!(keyboard_action(code, 1), Some(action));
+            assert_eq!(keyboard_action(code, 2), Some(action));
+            assert_eq!(keyboard_action(code, 0), None);
+        }
+        for (code, action) in [
+            (165, Action::PreviousChapter),
+            (104, Action::PreviousChapter),
+            (163, Action::NextChapter),
+            (109, Action::NextChapter),
+        ] {
+            assert_eq!(keyboard_action(code, 1), Some(action));
+            assert_eq!(keyboard_action(code, 2), None);
+        }
     }
 }

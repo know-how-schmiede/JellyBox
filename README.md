@@ -12,14 +12,39 @@ JellyBox soll direkt nach dem Einschalten die eigene Jellyfin-Mediathek anzeigen
 
 Für den TV-Test sind drei unterschiedliche Dateien als „Testvideo 1–3“ auswählbar: die bisherige Referenz sowie vollständige Hochkant-/Querformat-Testkopien mit etwa 25 und 33 Sekunden. Bildwiedergabe und Zuordnung sind geprüft, der Autostart übernimmt alle drei Dateien. Der Nutzer bestätigt Bild, Start/Pause und Escape auch am TV. Die enthaltenen AAC-Spuren werden für Stereo-PCM über HDMI decodiert; hörbarer Ton ist bestätigt, die detaillierte A/V-Prüfung bleibt offen. Details: [TV-Testvideos](docs/M1.md#videos-für-den-tv-test) und [HDMI-Ton](docs/M1.md#hdmi-ton).
 
-**Aktueller Prüfstand: [Liste, Poster und Posterkarten mit Anzeigeeinstellungen und Hilfeseite](docs/LIBRARY_VIEWS.md) sind implementiert, nativ geprüft und auf dem Pi aktiviert; der Nutzer bestätigt die Funktion einschließlich Neustart.** Der Nutzer bestätigt, dass die zuvor auffälligen Videos nach der [Formatkorrektur](docs/TEST_PLAN.md#37-video-seitenverhältnis) richtig dargestellt erscheinen; vollständige A/V-Abnahme bleibt getrennt. Die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) bleiben enthalten. Die CEC-Fernsteuerung am direkt angeschlossenen TV auf HDMI 1 ist vom Nutzer nach einmaliger Quellenanmeldung bestätigt. Die App übernimmt diese Anmeldung beim Start nach frischer TV-On-Antwort; Einstellungen bieten eine ausdrückliche Neuverbindung. Der geprüfte Stand ist aktiviert, WLAN-Zugriff bestätigt. [CEC-Ablauf und Grenzen](docs/HDMI_CEC.md#8-begrenzte-quellenanmeldung-für-fernbedienungstasten). [Manuelles Ausschalten und aktuelle Netzwerkadressen in der Versionszeile](docs/MENU_SYSTEM.md) sind implementiert, aktiviert und vom Nutzer bestätigt. Die Systemberechtigung ist vom Nutzer eingerichtet; erneuter Boot und Autostart sind für den vorherigen Stand 0.1.9 nachgewiesen. Der GUI-Gesamtstand ist nach Dienstwechsel geprüft; eine neue Neustartabnahme bleibt offen. Der Pi ist für die aktuelle CEC-Prüfung wieder am TV; Fernzugriff ausschließlich über WLAN ist nachgewiesen. Nutzer bestätigt etwa 45 Minuten WLAN-Streaming mit Ton am TV, anfangs kurze Aussetzer, später störungsfrei. Beim früheren Versuch an HDMI3 reagierte die CEC-Bedienung trotz aktivierter TV-Funktion nicht. Die aktuelle Diagnose an HDMI 1 bestätigte die fehlende Quellenanmeldung als Ursache des nun getesteten Eingabepfads; vollständige PowerManager-/CEC-Abnahmen bleiben getrennt. [WLAN und Jellyfin-Serverzugang](docs/M2.md) sind eingerichtet, Quick Connect und vier Bibliotheken bestätigt. Nach Dienstneustart wird dieselbe private Sitzung ohne neuen Code wiederverwendet. [M3](docs/M3.md) ergänzt echte Bibliotheksinhalte und HTTP-Wiedergabe mit dem Hardwaredecoder; native und Geräteprüfungen werden getrennt im [Prüfplan](docs/TEST_PLAN.md#33-echte-jellyfin-medien) erfasst.
+**Aktueller Prüfstand: [Liste, Poster und Posterkarten mit Anzeigeeinstellungen und Hilfeseite](docs/LIBRARY_VIEWS.md) sind implementiert, nativ geprüft und auf dem Pi aktiviert; der Nutzer bestätigt die Funktion einschließlich Neustart.** Der Nutzer bestätigt, dass die zuvor auffälligen Videos nach der [Formatkorrektur](docs/TEST_PLAN.md#37-video-seitenverhältnis) richtig dargestellt erscheinen; vollständige A/V-Abnahme bleibt getrennt. Die [fünf GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) bleiben enthalten. Der Nutzer präzisiert: Die CEC-Fernsteuerung funktionierte erst nach Umbau und Einspielen von 0.1.20 von allein; zuvor funktionierte sie nicht. Die App übernimmt diese Anmeldung beim Start nach frischer TV-On-Antwort; Einstellungen bieten eine ausdrückliche Neuverbindung. Der geprüfte Stand ist aktiviert, WLAN-Zugriff bestätigt. [CEC-Ablauf und Grenzen](docs/HDMI_CEC.md#8-begrenzte-quellenanmeldung-für-fernbedienungstasten). [Manuelles Ausschalten und aktuelle Netzwerkadressen in der Versionszeile](docs/MENU_SYSTEM.md) sind implementiert, aktiviert und vom Nutzer bestätigt. Die Systemberechtigung ist vom Nutzer eingerichtet; erneuter Boot und Autostart sind für den vorherigen Stand 0.1.9 nachgewiesen. Der GUI-Gesamtstand ist nach Dienstwechsel geprüft; eine neue Neustartabnahme bleibt offen. Der Pi ist für die aktuelle CEC-Prüfung wieder am TV; Fernzugriff ausschließlich über WLAN ist nachgewiesen. Nutzer bestätigt etwa 45 Minuten WLAN-Streaming mit Ton am TV, anfangs kurze Aussetzer, später störungsfrei. Beim früheren Versuch an HDMI3 reagierte die CEC-Bedienung trotz aktivierter TV-Funktion nicht. Die aktuelle Diagnose an HDMI 1 bestätigte die fehlende Quellenanmeldung als Ursache des nun getesteten Eingabepfads; vollständige PowerManager-/CEC-Abnahmen bleiben getrennt. [WLAN und Jellyfin-Serverzugang](docs/M2.md) sind eingerichtet, Quick Connect und vier Bibliotheken bestätigt. Nach Dienstneustart wird dieselbe private Sitzung ohne neuen Code wiederverwendet. [M3](docs/M3.md) ergänzt echte Bibliotheksinhalte und HTTP-Wiedergabe mit dem Hardwaredecoder; native und Geräteprüfungen werden getrennt im [Prüfplan](docs/TEST_PLAN.md#33-echte-jellyfin-medien) erfasst.
+
+Der erneut gemeldete Fernbedienungsausfall unter 0.1.20 ist auf eine beim Start übersprungene Anmeldung eingegrenzt; der Nutzer bestätigt die Tasten nach freigegebener einmaliger Wiederherstellung. Der damalige Stand mit begrenzter CEC-Startwartephase wurde nativ geprüft und aktiviert; die anschließende Robustheitskorrektur und neue Standby-Abnahme sind unten dokumentiert. [Fehlerstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und auf dem Entwicklungs-Pi aktiviert; der Nutzer bestätigt diese Funktionen unter 0.1.23 einschließlich TV-Steuerung nach Pi-Neustart. Die Pfeilbedienung und Kapitelstriche sind unter 0.1.24 grundsätzlich bestätigt. Die anschließende Überarbeitung mit Hoch = nächstes Kapitel, animierter Zielwahl bis zum Loslassen und gehaltenem Bild ist nativ geprüft und aktiviert; ihre TV-Abnahme bleibt offen. [Neue Prüfungen](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung). Implementierung, native Prüfung und Aktivierung werden getrennt im [Prüfplan](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel) geführt.
 
 ## Vorschau der TV-Oberfläche
 
-Aktuell wird der [Erststart-Bugfix für das SD-Image](docs/TEST_PLAN.md#40-image-erststart-bugfix)
-geprüft: native SSH-Schlüsselerzeugung, vollständiges Imager-Manifest und klare normale
-Benutzereinrichtung. Die [Installationsanleitung](docs/IMAGE_INSTALL.md) beschreibt den
-neuen Versuch; vorhandene Pi-Installationen bleiben unverändert.
+Der Nutzer bestätigt die Navigation des aktuellen App-Stands grundsätzlich.
+Weitere Verbesserungen folgen später; jetzt ist die Main-Übernahme mit neuem
+[Client-Image](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe) beauftragt.
+Fester Image-Nutzer und Testpasswort folgen im nächsten Entwicklungsschritt auf
+`dev`; [Umsetzungsplan](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+
+[Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md) sind implementiert und
+auf dem Entwicklungs-Pi aktiviert: Eingaben bleiben während einer CEC-Anmeldung
+verfügbar; eine neue TV-Quellenwahl kann die Anmeldung wieder aufnehmen. Updates
+haben eine Sperre, ein dauerhaftes Journal und eine geprüfte Rückkehr.
+Native Regressionen und die reale Rückkehr nach Aktivierungsabbruch sind bestanden.
+Der Nutzer bestätigt funktionierende Tasten nach mindestens 45 Sekunden TV-Standby
+und erneuter HDMI1-Wahl ohne App-Neustart. Weitere Standby-Zyklen und Kabeltests
+bleiben offen. [Nachweise](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
+
+Die [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) ergänzt:
+begrenzte Verbindungswiederholung nach dem Start, manuelle Serveradresse in den
+Einstellungen, Quick Connect und Entfernen der lokalen Serverzuordnung sowie
+Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen, Ausschalten und Uhrzeit
+in der Zeile des Logos. Prüf- und Installationsstand werden getrennt im
+[Prüfplan](docs/TEST_PLAN.md#41-serververwaltung-und-kopfzeile) geführt.
+
+Der [Erststart-Bugfix für das SD-Image](docs/TEST_PLAN.md#40-image-erststart-bugfix)
+wurde veröffentlicht. Der Nutzer bestätigt den Start auf dem zweiten Pi sowie
+Serverzugriff nach manueller Adresse und manuelles Ausschalten nach lokaler Freigabe.
+Der dabei gemeldete Verbindungsfehler unmittelbar nach dem Boot ist Teil der aktuellen
+Bearbeitung. Die [Installationsanleitung](docs/IMAGE_INSTALL.md) beschreibt das Image.
 
 Der nächste Verteilungstest baut den aktuellen Main-Stand als vollständiges SD-Image
 mit JellyBox und Autostart auf GitHub. [Image-Build und Release-Ablauf](docs/IMAGE_BUILD.md),
@@ -147,9 +172,9 @@ Alle Eingabegeräte liefern dieselben internen Aktionen. Die Oberfläche kennt w
 
 | Aktion | Menü | Wiedergabe |
 | --- | --- | --- |
-| Hoch / Runter | Zeile wechseln | Bedienelement auswählen |
-| Links / Rechts | Auswahl wechseln | Bei ausgeblendeter Leiste 10 Sekunden zurück bzw. 30 Sekunden vor |
-| OK | Auswahl öffnen | Leiste einblenden oder markierte Funktion ausführen |
+| Hoch / Runter | Zeile wechseln | Zuerst Leiste und Kapitelbutton zeigen; bei sichtbarer Leiste nächstes/voriges Kapitel wählen, Loslassen springt |
+| Links / Rechts | Auswahl wechseln | Zuerst Leiste und Spulbutton zeigen, danach Button wählen; OK führt die Aktion aus |
+| OK | Auswahl öffnen | Leiste einblenden oder Funktion beginnen; Spulaktion halten, Loslassen springt |
 | Zurück | Vorherige Ansicht | Zuerst Leiste schließen, sonst Wiedergabe beenden |
 | Play/Pause, sofern verfügbar | Titel starten | Wiedergabe umschalten |
 

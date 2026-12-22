@@ -2,13 +2,43 @@
 
 Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
 
-Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
+Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
 
 **Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
 
 ## Status und Reihenfolge
 
-**Aktuelle Nutzerpriorität:** Vor weiterer Anwendungsentwicklung das vollständige
+**Aktueller Auftrag nach der TV-Probe:** Der Nutzer bestätigt die Navigation unter
+0.1.25 grundsätzlich; weitere Bedienverbesserungen folgen später. Den geprüften
+Stand jetzt regulär nach `main` übernehmen und ein vollständiges Client-Image
+erstellen. [Neuer Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Danach ist der nächste Umsetzungsschritt auf `dev` die vereinfachte Image-Einrichtung
+mit festem Nutzer `jellybox` und der gewünschten Testpasswort-Vorgabe, einschließlich
+Erststart-/Imager-Anpassung und frischer Kartenprüfung. [Beauftragte Folgearbeit](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+Diese Kontoänderung gehört noch nicht in das jetzt angeforderte Main-Image.
+
+**Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
+für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare
+Zustände behandeln, unbestätigte schreibende Aktionen abgleichen und die
+Fehlerfälle im Prüfplan nachweisen. CEC-Eingabe während der Anmeldung,
+ereignisbezogene Fortsetzung und gesperrte, journalisierte Updates sind implementiert,
+nativ geprüft und aktiviert. Die echte Rückkehr nach unterbrochener Unit-/Link-Aktivierung
+ist nachgewiesen. Ein echter Standby-Zyklus von mindestens 45 Sekunden mit
+HDMI1-Rückkehr und funktionierenden Tasten ohne App-Neustart ist vom Nutzer
+bestätigt. Nächster Schritt: weitere Standby-/Quellenwechseltests, Kabelwiederkehr
+sowie die neue Pfeilbedienung und Kapitelmarken abnehmen. Nutzer bestätigt für
+0.1.23 zusätzlich TV-Steuerung nach Pi-Neustart, Spulen und Kapitel vor/zurück.
+Die [Überarbeitung der Playerpfeile](docs/PLAYBACK_SEEKING.md) ist als nächster
+beauftragter Schritt implementiert, nativ geprüft und aktiviert. Nutzer bestätigt die
+grundsätzliche Funktion der 0.1.24, meldet aber den störenden Hintergrund bei
+Sprüngen. Aktuelle Überarbeitung nativ geprüft und aktiviert: Loslassen steuert den Sprung,
+Hoch wählt das nächste Kapitel und der Bildwechsel bleibt im Player; [Prüfstand](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
+Die [Bewertung eines festen Image-Nutzers](docs/IMAGE_USER.md) ist dokumentiert;
+die beauftragte Folgeumsetzung auf `dev` steht aus. Stromausfall und die
+vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
+[Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
+
+**Vorherige Nutzerpriorität, erster Downloadversuch ausgeführt:** Das vollständige
 SD-Image aus `main` auf GitHub bauen und als Testrelease herunterladen. Manueller
 Action-Start und Build bei Release-Veröffentlichung sind der erste Umfang;
 automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
@@ -16,10 +46,22 @@ automatische Tags bei Main-Pushes bleiben ein späterer Schritt. Der neue
 vorzeitig abzunehmen. Zweiter Pi einschließlich Erststart und Neustart bleibt offen.
 
 Der erste Gerätetest des vollständigen Images hat fehlende SSH-Hostschlüssel und
-eine unvollständige Einrichtung des normalen Benutzers gezeigt. Aktuell zuerst den
-[Erststart-Bugfix](docs/TEST_PLAN.md#40-image-erststart-bugfix) als neues Image liefern;
-der Nutzer schreibt und testet die zweite Karte selbst erneut. Keine Reparatur
-der bestehenden Installation und keine vorgezogene weitere GUI-Entwicklung.
+eine unvollständige Einrichtung des normalen Benutzers gezeigt. Der
+[Erststart-Bugfix](docs/TEST_PLAN.md#40-image-erststart-bugfix) wurde als neues Image
+geliefert und vom Nutzer erneut geschrieben. Die damals vorhandene Installation
+wurde nicht repariert.
+
+**Aktueller Prüfstand:** Die Startdiagnose zeigt übersprungene CEC-Anmeldung; nach freigegebener einmaliger Anmeldung bestätigt der Nutzer wieder Tastenfunktion. [Prüfstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). Die Robustheitskorrektur ist nativ geprüft und aktiviert. Unter 0.1.23 bestätigt der Nutzer einen Standby-Zyklus, TV-Steuerung nach Pi-Neustart sowie Spulen und Kapitel vor/zurück. Neue Pfeilbedienung und Kapitelmarken erhalten eine eigene Prüfung; kein M1-/P2-Abschluss.
+
+**Nächste Nutzerprüfung:** [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und aktiviert. Die neue Loslassbedienung, Hoch vorwärts und das gehaltene Bild bei Sprüngen am TV prüfen. Die bisherige Spul-/Kapitelbedienung und ein Standby-Zyklus sind unter 0.1.23 bestätigt. Die frühere Korrektur des CEC-Nachweises gilt weiter: Erst nach Umbau und Einspielen von 0.1.20 funktionierte die Fernsteuerung von allein; zuvor nicht. Vollständige CEC-/P2- und M5-Abnahmen bleiben getrennt.
+
+**Vorheriger Auftrag nach dem zweiten Image-Test:** Der Nutzer bestätigt den Start
+von JellyBox, Serverzugriff über die manuell gesetzte Adresse und manuelles
+Ausschalten nach lokaler Berechtigungseinrichtung. Beim Neustart erfolgt die erste
+Serverprüfung zu früh. Der anschließende ausdrückliche Auftrag zieht jetzt
+[Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) vor: begrenzte
+Startwiederholung, manuelle Adresse/Quick Connect in Einstellungen sowie die neue
+Navigation mit Uhr. Vollständige Image-, Hardware- und M5-Abnahmen bleiben getrennt.
 
 - **Dokumentiert:** Konzept vorhanden und dokumentarisch geprüft; noch kein Funktionsnachweis.
 - **Offen:** Umsetzung oder zugehörige Prüfung fehlt.
@@ -79,10 +121,9 @@ Grundsystem- und vollständige Client-Image-Versuche sind im [Image-Build](docs/
 getrennt beschrieben. Der erste Release-Umfang reagiert auf veröffentlichte Releases
 und manuelle Main-Starts; Pull Requests prüfen ohne Veröffentlichung. Automatische Tags
 bei relevanten Main-Pushes bleiben ein späterer Ausbau. Reine Dokumentation löst keinen
-Release aus. Der neue Prüfauftrag zieht den Image-Download vor weiterer GUI-Entwicklung
-vor; zweites Gerät und vollständige M5-Abnahme bleiben offen.
+Release aus. Der Image-Download und der erneute Erststart am zweiten Gerät sind inzwischen belegt; vollständige M5-Abnahme bleibt offen. Der neue ausdrückliche Auftrag zieht nun Spulen und Kapitel vor.
 
-1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. CEC-Fernbedienung mit H2/CEC03 ausdrücklich später prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
+1. WLAN und die [Jellyfin-Verbindungsbasis](docs/M2.md) sind geprüft: echte Anmeldung, vier Bibliotheken und erhaltene Sitzung nach Dienstneustart. Bibliotheksinhalte und M3-Wiedergabe echter Servermedien sind aktiviert und nativ geprüft; Sicht-/Bedienabnahme und vollständige H4/H5/H7-Nachweise nachführen; verbleibende M2-Fehler-/Einrichtungsbedienung nachführen. Entwicklung weiter am Monitor über LAN/WLAN. Grundlegende Fernbedienung erst für 0.1.20 nach Umbau/Einspielen vom Nutzer bestätigt; vollständige H2/CEC03-Serie Spulen und Kapitel vor/zurück sind unter 0.1.23 bestätigt; neue Pfeilbedienung und Kapitelmarken prüfen; detaillierte A/V-, Layout- und App-Langzeitnachweise bleiben offen. M1 insgesamt bleibt offen.
 2. Bestätigte Arbeitsordner und Windows-Agent für Routinezugriff weiterverwenden. Akzeptiertes Konsolenbild beibehalten. Vor erneutem Kartenschreiben weiterhin konkretes Image, Ziel und gesonderte Freigabe klären.
 3. Für den lokalen M1-Dienst sind Fehlerstart/Rückkehr, geordnetes Ende, Positionssicherung und tatsächlicher aktiver Stand geprüft. Spätere echte Versionsupdates einschließlich Jellyfin-Konfiguration/Sitzung bleiben erneut nachzuweisen. M0 bleibt getrennt erhalten.
 4. Hardwarebeobachtung und Image-/Main-Release-Verfahren getrennt weiterführen; kein Merge oder Release aus dem M0-Test ableiten.
