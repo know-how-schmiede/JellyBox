@@ -2425,13 +2425,14 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "jellybox"
-version = "0.1.22"
+version = "0.1.23"
 dependencies = [
  "bytemuck",
  "drm",
  "evdev",
  "gstreamer",
  "gstreamer-video",
+ "libc",
  "png 0.18.1",
  "reqwest",
  "serde",

@@ -3,8 +3,8 @@
 Aktuelle Projektversion: [version.md](../version.md). Nutzeranforderung vom
 22.12.2026: Der gesamte Ablauf soll sicher und robust sein und nicht an
 Zeitüberschreitungen enden. Diese Vorgabe betrifft CEC, Übertragung, Prüfungen
-und den Versionswechsel. Die folgenden Kriterien sind verbindliche Ziele;
-der jeweilige Implementierungs- und Prüfstand steht im
+und den Versionswechsel. Die folgenden Kriterien sind verbindlich;
+der Implementierungs- und Prüfstand steht im
 [Prüfplan](TEST_PLAN.md#44-zuverlässigkeit-und-wiederherstellung).
 
 ## Grundregel
@@ -38,22 +38,35 @@ Aktionen auslösen. Längeres Warten allein ist kein Nachweis von Zuverlässigke
 - Wiederholte Statusabfragen müssen Last und Protokollmenge begrenzen, etwa durch
   wachsende Abstände. Es gibt genau einen Eigentümer und keinen unbegrenzten
   Vorrat an parallelen Helfern oder Einrichtungsaufträgen.
-- Quellenmeldungen sind von lesenden Statusabfragen getrennt. Weiterhin höchstens
-  eine Quellenmeldung je App-Aktivierung beziehungsweise ausdrücklicher
-  Neuverbindung, nur nach frischem TV-On und erneut geprüfter Zuordnung. Eine
+- Quellenmeldungen sind von lesenden Statusabfragen getrennt. Höchstens
+  eine Quellenmeldung je App-Aktivierung, ausdrücklicher Menü-Neuverbindung oder
+  neu beobachteter TV-Auswahl der eigenen Quelle, nur nach frischem TV-On und
+  erneut geprüfter Zuordnung. Wiederholte Routingpakete sind kein neuer Auftrag. Eine
   möglicherweise bereits gesendete Meldung wird nicht automatisch wiederholt.
 - Späte Antworten dürfen keine veralteten Aufträge nach Abbruch, Neuverbindung
   oder Gerätewechsel ausführen. Insbesondere darf eine spätere TV-On-Antwort
   nach manueller Wahl einer anderen Quelle kein ungefragtes Zurückholen auslösen.
 - Allgemeine TV-Wake-/Standby-Befehle und PowerManager-Quellensteuerung bleiben
   gesonderte Aufgaben. Kein zweiter Übersetzer für Fernbedienungstasten neben
-  dem Kernel-RC-/evdev-Pfad. Erweiterungen zur Erkennung einer Quellenwahl sind
-  vor einer Implementierung gegen diese Grenzen zu prüfen.
+  dem Kernel-RC-/evdev-Pfad. Quellenwahl wird ausschließlich als Routingereignis
+  beobachtet; daraus werden keine Tastenaktionen erzeugt.
 
-Die Startwartephase des installierten Stands ist ein vorhandener Teilnachweis.
-Sie garantiert keine Wiederherstellung nach beliebig später TV-Rückkehr. Solange
-eine sichere automatische Fortsetzung nicht nachgewiesen ist, muss dieser
-Rest offen ausgewiesen werden. Details: [HDMI-CEC](HDMI_CEC.md).
+Implementiert: Das Eingabegerät wird sofort nach der Zuordnung bereitgestellt.
+Ein einzelner Hintergrundauftrag prüft TV-On; erfolglose Leseversuche haben
+wachsende Abstände von 1 bis 10 Sekunden. Nach 30 Sekunden endet nur die aktuelle
+Autorisierung: Der Zustand wartet auf eine neue Auswahl von JellyBox am TV oder
+die Menü-Neuverbindung. Auch eine Stunden später beobachtete TV-Auswahl kann den
+Ablauf neu anfordern. On allein erneuert keinen abgelaufenen Auftrag.
+
+Ein nicht exklusiver normaler CEC-Follower beobachtet frische Routingpakete des
+TV, andere aktive Quellen, Standby und Zuordnungsänderungen. Andere Quelle oder
+Verbindungswechsel entwerten ausstehende Antworten über eine Auftragsgeneration.
+Funktionierende Tasten beenden eine noch unnötige Anmeldung. Ein Helfer hat
+höchstens fünf Sekunden Laufzeit und 32 KiB Ausgabe; Abbruch beendet seine
+Prozessgruppe. Die Eingabe wartet darauf nicht. Fehlt die Routingbeobachtung oder
+sendet der TV kein verwertbares Auswahlereignis, bleibt die Menü-Neuverbindung
+der sichere Fortsetzungspfad; eine beliebige automatische TV-Rückkehr ist damit
+noch nicht abgenommen. Details: [HDMI-CEC](HDMI_CEC.md).
 
 ## Übertragung, Prüfungen und Versionswechsel
 
@@ -81,10 +94,25 @@ Rest offen ausgewiesen werden. Details: [HDMI-CEC](HDMI_CEC.md).
   autorisiert keine Ausführung; ein ungeklärter Remoteausgang autorisiert keine
   blinde Wiederholung.
 
-Der vorhandene Installer schützt den Versionslink und hält den Vorgänger für
-eine Rückkehr bereit. Eine vollständige unterbrechungsfeste Transaktion mit
-Sperre und geprüftem Wiederanlauf ist damit noch nicht belegt. Verfahren und
-Grenzen: [Entwicklungsanleitung](DEVELOPMENT.md#3-ablauf-eines-testupdates).
+Implementiert: [Quellvorbereitung](../tools/stage_sources.py) prüft den vollständigen
+Archivhash vor dem Entpacken, anschließend sämtliche Dateien des Quellmanifests.
+Erst dann wird der getrennte Quellordner atomar veröffentlicht. Derselbe Auftrag
+wird nach Prüfung wiederverwendet; veränderte oder fremde Ziele werden abgewiesen.
+Eine separate Buildkopie darf ihre formatierten Dateien behalten; vor dem
+Einfrieren des Artefakts ist ihr tatsächlicher Inhalt erneut zu vergleichen.
+
+Der [Installer](../tools/install_user_service.py) sperrt parallele Wechsel und
+schreibt den Vorgänger sowie jede Phase dauerhaft vor der Aktion. Unklare
+Start-/Stopp-Ergebnisse werden anhand von Dienstzustand, Link, Unit und tatsächlicher
+Prozessdatei mit Hash abgeglichen. `--status` liest Journal und Istzustand;
+`--recover` bestätigt einen bereits vollständig laufenden Kandidaten oder stellt
+den geprüften Vorgänger wieder her. Eine gescheiterte Rückkehr bleibt als
+`rollback_pending` erhalten. Ein neuer `--apply` darf einen offenen Wechsel nicht
+überschreiben. Unveränderte erfolgreiche Wiederholungen starten den Dienst nicht
+erneut und ersetzen den Vorgängernachweis nicht. Dateiaustausch und Journal nutzen
+atomare Umbenennung und Dateisystem-Synchronisation. Das ersetzt keine Abnahme bei
+Stromausfall oder beschädigter SD-Karte. Verfahren und Grenzen:
+[Entwicklungsanleitung](DEVELOPMENT.md#3-ablauf-eines-testupdates).
 
 ## Erforderliche Nachweise
 

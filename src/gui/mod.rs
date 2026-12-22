@@ -2,6 +2,7 @@
 mod artwork;
 mod audio;
 mod cec;
+mod cec_observer;
 mod display;
 mod editor;
 mod host;

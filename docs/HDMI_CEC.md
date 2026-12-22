@@ -102,8 +102,8 @@ Einrichtung und spätere Suche erfolgen mit begrenzten Hilfsaufrufen in einem Hi
 ## 8. Begrenzte Quellenanmeldung für Fernbedienungstasten
 
 Zusätzlich gelten die verbindlichen [Zuverlässigkeitskriterien](RELIABILITY.md#cec-und-fernbedienung).
-Das aktuelle einmalige Startfenster ist keine vollständige Wiederherstellung
-nach beliebig später TV-Rückkehr. Noch offene Fortsetzungs- und Fehlerfälle stehen
+Der Ablauf kann nach einer neuen TV-Auswahl der eigenen Quelle fortgesetzt werden.
+Das ist keine vollständige Abnahme beliebiger TV-Rückkehr. Offene Gerätefälle stehen
 im [Zuverlässigkeitsprüfstand](TEST_PLAN.md#44-zuverlässigkeit-und-wiederherstellung).
 
 **Erneute Nutzermeldung vom 22.12.2026:** Auf der laufenden Version 0.1.20
@@ -125,8 +125,44 @@ bleiben offen. Die neuen Spul-/Kapiteltasten benötigen eine eigene
 
 Am eingeschalteten TV zeigte der Pi ein Bild und war als JellyBox-Wiedergabegerät mit Kernel-RC-Passthrough registriert, erhielt aber keine Fernbedienungstasten. Der TV beantwortete Zustandsabfragen und meldete zunächst sich selbst als aktive CEC-Quelle. Nach einer einmaligen Active-Source-Meldung mit der frisch ermittelten eigenen physischen Adresse wurden Pfeil-, Select- und Back-Ereignisse im App-Log protokolliert. Die damalige Zuordnung einer physischen Nutzerabnahme ist durch die obige Rückmeldung berichtigt; die selbstständige Funktion ist erst für 0.1.20 nach Umbau und Einspielen bestätigt.
 
-Der Adapter ergänzt deshalb eine begrenzte Quellenanmeldung im vorhandenen Einrichtungs-Hintergrundthread. Er prüft erst den Besitz und öffnet das zugeordnete Eingabegerät. Vor Active Source muss der TV frisch als On antworten; physische Adresse, DRM-Zuordnung, logische Adresse und OSD-Besitz werden danach erneut verglichen. Ungültige Adressen, Standby, Übergang, fehlende Antwort, geänderte Zuordnung oder ein veralteter Befund verhindern die Meldung. Die tatsächliche Tastenfunktion wird erst beim ersten empfangenen Eingabeereignis als bestätigt angezeigt; ein erfolgreicher Helferaufruf reicht dafür nicht.
+Der Adapter trennt Gerätezuordnung, Eingabe und Quellenanmeldung. Nach Besitzprüfung
+wird das Eingabegerät sofort bereitgestellt. Ein eigener begrenzter Hintergrundauftrag
+wartet auf TV-On, während evdev weiter abgefragt wird. Vor Active Source muss der TV
+frisch als On antworten; physische Adresse, DRM-Zuordnung, logische Adresse und
+OSD-Besitz werden danach erneut verglichen. Ungültige Adressen, Standby, Übergang,
+fehlende Antwort, geänderte Zuordnung oder ein veralteter Befund verhindern die
+Meldung. Tatsächlicher Tastenempfang und erfolgreiche Quellenmeldung bleiben
+getrennte Anzeigen und Nachweise.
 
-Pro App-Aktivierung gibt es höchstens einen solchen Anmeldeablauf. Der nativ geprüfte und aktivierte Ablauf ergänzt dafür ein einmaliges Startzeitfenster von 30 Sekunden: Bei einer noch fehlenden TV-On-Antwort werden nur Statusabfragen wiederholt, mit 500 ms Abstand und Abbruch beim App-Ende. Nach frischer On-Antwort wird die Zuordnung erneut geprüft und höchstens eine Active-Source-Meldung gesendet. Ein ausgeschöpftes Zeitfenster startet keine spätere Übernahmeschleife. Die neue physische Start-/Standby-Abnahme bleibt offen. Der unmittelbare Start und genau eine Quellenmeldung sind am Gerät protokolliert; verspätetes On ist mit kontrollierten Regressionen geprüft. Die spätere periodische Gerätesuche meldet die Quelle nicht erneut an; ein manueller TV-Eingangswechsel wird nicht durch eine Übernahmeschleife zurückgesetzt. Ein Neustart der App ist eine neue Aktivierung. Unter **Einstellungen → TV-Fernbedienung verbinden** kann der Nutzer eine neue Verbindung ausdrücklich anfordern; laufende Einrichtungsaufträge werden nicht parallel verdoppelt. Ohne TV-On-Bestätigung bleiben USB und manuelle TV-Bedienung verfügbar. Dieser Eingabe-Handshake enthält weder Wake noch Standby und ist keine vollständige P2-/CEC01–CEC07-Abnahme.
+Pro App-Aktivierung gibt es zunächst einen Anmeldeauftrag mit 30 Sekunden
+Autorisierungsfenster und wachsenden Leseabständen von 1 bis 10 Sekunden.
+Einzelne Helfer laufen höchstens fünf Sekunden, lesen höchstens 32 KiB Ausgabe
+und werden bei Abbruch mit ihrer Prozessgruppe beendet. Genau ein Auftrag läuft
+gleichzeitig. Nach Ablauf wartet die App auf eine neue Auswahl von JellyBox am
+TV oder **Einstellungen → TV-Fernbedienung verbinden**. Beide erzeugen eine neue
+Autorisierung; eine späte On-Antwort allein tut dies nicht. Vor einer Quellenmeldung
+gelten erneut alle On-/Zuordnungsprüfungen. Nach Beginn einer möglicherweise
+ausgeführten Sendung gibt es keine automatische Wiederholung. Tatsächlich
+funktionierende Tasten beenden eine noch ausstehende Anmeldung.
 
-Rohpakete wurden nur diagnostisch mit normalem CEC-Follower-Empfang beobachtet. Monitor-Modus erfordert am Gerät zusätzliche Rechte, die nicht eingerichtet wurden. Produktive Tasten bleiben ausschließlich beim Kernel-RC-/evdev-Pfad; kein zweiter Übersetzer wird ergänzt. Schnittstellen: [CEC-Modi und Kernel-RC](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-g-mode.html) sowie [CEC-Senden und Empfangsstatus](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-receive.html). CEC-Quellenmeldung und beobachtete Fernbedienungsfunktion bleiben getrennte Nachweise.
+Der [Routingbeobachter](../src/gui/cec_observer.rs) nutzt einen normalen, nicht
+exklusiven CEC-Follower mit nicht blockierendem Empfang. Frische TV-Pakete
+Set Stream Path, Routing Information und Routing Change zur eigenen physischen
+Adresse sind eine neue Auswahl; wiederholte Pakete erzeugen keinen doppelten
+Auftrag. Andere aktive Quellen, TV-Standby und geänderte Gerätezuordnung entwerten
+ausstehende Antworten. Eine Auftragsgeneration schützt auch nach Menü-Neuverbindung
+vor alten Ergebnissen. Der Beobachter übersetzt keine Tastennachrichten, benötigt
+keinen privilegierten Monitormodus und ersetzt den Kernel-RC-Pfad nicht.
+
+Die native Zustandsprüfung umfasst eine Auswahl erst nach einer Stunde, veraltete
+Antworten und unbestätigtes Senden. Am Gerät sind Eingabe während wartendem Helfer,
+Abbruch und genau eine Startmeldung geprüft. Tatsächliche Standby-/Quellenwechsel
+und Kabelwiederkehr bleiben Nutzerabnahmen. Ohne verwertbares Routingereignis
+bleibt die ausdrückliche Menü-Neuverbindung verfügbar. Dieser Eingabe-Handshake
+sendet weder Wake noch Standby und ist keine vollständige P2-/CEC01–CEC07-Abnahme.
+
+Rohpakete dienen ausschließlich der Routingbeobachtung und Diagnose. Produktive
+Tasten bleiben beim Kernel-RC-/evdev-Pfad. Schnittstellen:
+[CEC-Modi und Kernel-RC](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-g-mode.html)
+sowie [CEC-Senden und Empfangsstatus](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-receive.html).
+CEC-Quellenmeldung und beobachtete Fernbedienungsfunktion bleiben getrennte Nachweise.

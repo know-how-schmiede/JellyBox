@@ -11,9 +11,13 @@ Stand: 21.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare
 Zustände behandeln, unbestätigte schreibende Aktionen abgleichen und die
-Fehlerfälle im Prüfplan nachweisen. Die aktive Startwartephase ist ein Teilstand;
-vollständige automatische Wiederherstellung und unterbrechungsfeste Updates
-bleiben offen. Keine vollständige Robustheitsabnahme aus bisherigen Erfolgen ableiten.
+Fehlerfälle im Prüfplan nachweisen. CEC-Eingabe während der Anmeldung,
+ereignisbezogene Fortsetzung und gesperrte, journalisierte Updates sind implementiert,
+nativ geprüft und aktiviert. Die echte Rückkehr nach unterbrochener Unit-/Link-Aktivierung
+ist nachgewiesen. Nächster Schritt: physische TV-Standby-/Quellenwechselserie,
+Kabelwiederkehr sowie Spul-/Kapitelbedienung abnehmen. Stromausfall und die
+vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
+[Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
 **Vorherige Nutzerpriorität, erster Downloadversuch ausgeführt:** Das vollständige
 SD-Image aus `main` auf GitHub bauen und als Testrelease herunterladen. Manueller

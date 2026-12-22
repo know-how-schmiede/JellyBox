@@ -1010,31 +1010,61 @@ periodische Quellenübernahme aus; explizite Neuverbindung bleibt verfügbar.
 ## 44. Zuverlässigkeit und Wiederherstellung
 
 Verbindliche Nutzeranforderung vom 22.12.2026, ausgehend von `d744d6f` auf `dev`.
-[Kriterien und Grenzen](RELIABILITY.md). Dies ist ein Anforderungs- und Prüfauftrag,
-keine neue Implementierungs- oder Geräteabnahme. Tatsächlich installiert bleibt
-`0.1.21`, Code `320dfc39cacf`, Binärhash `a33b3791dbb2`.
+[Kriterien und Grenzen](RELIABILITY.md). Version 0.1.22 hat zunächst die Anforderungen
+gesichert; 0.1.23 setzt die folgenden Verfahren um. Der aktive Nachweis steht in
+[Abschnitt 45](#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
 | ID | Fehler-/Wiederherstellungsfall | Stand |
 | --- | --- | --- |
-| ROB01 | TV antwortet erst nach Ende des ersten Wartefensters | Offen; bisher nur verspätetes On innerhalb des kontrollierten Startablaufs geprüft |
-| ROB02 | TV-Standby und spätere manuelle Rückkehr zu JellyBox | Echte Beobachtung offen; keine automatische vollständige Wiederherstellung abgenommen |
-| ROB03 | Wechsel zu anderer Quelle, danach späte alte On-Antwort | Offen; kein ungefragtes Zurückholen und keine veraltete Quellenmeldung zulässig |
-| ROB04 | Eingabe funktioniert, während die Quellenanmeldung auf Antwort wartet | Offen; aktueller Einrichtungsworker liefert das Eingabegerät erst nach dem Anmeldeversuch zurück |
-| ROB05 | Helferabbruch, fehlender Adapter, Kabelwechsel und geänderte Zuordnung | Teilweise Zuordnungs-/Abbruchregressionen vorhanden; vollständiger Wiederkehrablauf offen |
-| ROB06 | Möglicherweise gesendete Quellenmeldung ohne Bestätigung | Offen; keine automatische doppelte Meldung aufgrund unklaren Ausgangs zulässig |
-| ROB07 | Wiederholte Verbindungsaufträge und dauerhaft fehlender TV | Offen; keine parallelen Helfer, unbeschränkte Last oder verlorenen Bedienzustände |
-| ROB08 | Unterbrochene Übertragung oder fehlgeschlagener Build | Getrennte Vorbereitung vorhanden; gezielte Unterbrechungs-/Wiederaufnahmeprüfung offen |
-| ROB09 | Zwei gleichzeitige oder wiederholte Updateversuche | Offen; exklusive Transaktionssperre und Schutz eines ungeklärten Vorgängernachweises erforderlich |
-| ROB10 | Prozess-/SSH-Abbruch nach Versionslink- oder Unit-Änderung | Offen; dauerhaftes Ablaufprotokoll und geprüfter Wiederanlauf fehlen als Gesamtverfahren |
-| ROB11 | Zeitüberschreitung beim Start/Stopp, tatsächlicher Dienstzustand zunächst unklar | Offen; tatsächlichen Zustand abgleichen, keine blinde Wiederholung oder Erfolgsbehauptung |
-| ROB12 | Rückkehr scheitert oder wird unterbrochen | Vorhandene Fehlerstart-/Rückkehrnachweise bleiben Teilstand; gezielte Fehler der Rückkehr und fortsetzbare Wiederherstellung offen |
-| ROB13 | Sitzung/Einstellungen bei Abbruch und Wiederaufnahme | Sitzungserhalt bei regulären Wechseln belegt; vollständige Unterbrechungsserie offen |
-| ROB14 | Externe Freigabezeitüberschreitung gegenüber bereits gestarteter Remoteaktion unterscheiden | Vorherige Blockaden dokumentiert; systematischer fortsetzbarer Ablauf offen; externe Freigaben nicht umgehen |
+| ROB01 | TV antwortet erst nach Ende des ersten Wartefensters | Portable Regression bestanden: nach abgelaufenen 30 Sekunden wartet der Auftrag; erst neue TV-Auswahl nach simulierter Stunde erneuert ihn. Physischer Spätstart offen |
+| ROB02 | TV-Standby und spätere manuelle Rückkehr zu JellyBox | Routing-/Standby-Behandlung implementiert; echte Nutzerbeobachtung der neuen Version noch offen |
+| ROB03 | Andere Quelle, danach späte alte On-Antwort | Generation entwertet alte Ergebnisse; Regression und Routingdecoder bestanden. Echte Quellenwechselserie offen |
+| ROB04 | Eingabe während wartender Quellenanmeldung | Echter KMS-/CEC-Adapterlauf: bei vier Sekunden verzögertem Helfer injizierte Taste spätestens nach 121 ms verarbeitet; Helfer danach beendet. Keine physische Fernbedienungsabnahme daraus |
+| ROB05 | Helferabbruch, fehlender Adapter, Kabelwechsel und geänderte Zuordnung | Abbruch, Zuordnung, Ausgabeflut und vererbte offene Pipe nativ bestanden; ABI gegen Pi-Kernelheader geprüft. Kabel-/Adapterwiederkehr physisch offen |
+| ROB06 | Möglicherweise gesendete Quellenmeldung ohne Bestätigung | Native Regression bestanden: unbestätigtes Senden nicht automatisch wiederholen; neue ausdrückliche Anforderung bleibt möglich |
+| ROB07 | Wiederholte Aufträge und dauerhaft fehlender TV | Ein Worker, generationsgebundener Abbruch, begrenzte Ausgabe und wachsende Lese-/Gerätesuchabstände implementiert; Zustands-/Helferregressionen bestanden. Dauerlauf offen |
+| ROB08 | Unterbrochene Übertragung oder fehlgeschlagener Build | Sieben native Quellvorbereitungstests bestanden, darunter abgeschnittenes Archiv und Abbruch vor Veröffentlichung. Vollständiger echter Quellstand zweimal geprüft wiederverwendet; aktiver Dienst blieb beim Build erhalten |
+| ROB09 | Gleichzeitige oder wiederholte Updates | Native Sperr-/Wiederholungsregressionen bestanden. Tatsächlicher wiederholter --apply unverändert: gleicher Prozess und Journalauftrag, ursprünglicher Vorgänger erhalten |
+| ROB10 | Prozess-/SSH-Abbruch nach Versionslink- oder Unit-Änderung | Native Unterbrechungsregressionen bestanden; zusätzlich echter systemd-Wechsel nach Unit-/Link-Änderung kontrolliert unterbrochen und tatsächliche 0.1.21-Rückkehr mit Prozess/hash bestätigt |
+| ROB11 | Zeitüberschreitung bei Start/Stopp, Ausgang unklar | Native gesteuerte Diensttests bestanden: nach tatsächlicher Ausführung ausgelöste Timeouts durch Istzustand abgeglichen, Start/Stopp je nur einmal gesendet. Echter Journal-/Prozessabgleich bei Aktivierung bestanden |
+| ROB12 | Rückkehr scheitert oder wird unterbrochen | Native Fehler-/Fortsetzungstests bestanden: rollback_pending erhalten, kein Linktausch bei unbestätigtem Stopp, bestehender Stopp nicht doppelt, veränderter Vorgänger nicht gestartet. Reale reguläre Rückkehr nach Aktivierungsabbruch bestanden; Stromausfall offen |
+| ROB13 | Sitzung/Einstellungen bei Abbruch und Wiederaufnahme | Sitzung, Anzeige- und Servereinstellungen vor/nach realem Abbruch, Rückkehr und finaler Aktivierung hashgleich. Vollständige Stromausfall-/SD-Defektserie offen |
+| ROB14 | Externe Freigabezeitüberschreitung vs. gestarteter Remoteauftrag | Ablauf trennt Freigabe, Transfer, Vorbereitung und Aktivierung; nach unklarem Remoteausgang --status/--recover statt blindem --apply. Externe Freigabesysteme bleiben außerhalb der App und werden nicht umgangen |
 
-Quellprüfung: Der CEC-Anmeldeversuch wird derzeit auch bei fehlendem On verbraucht;
-nach dem 30-Sekunden-Fenster erfolgt keine spätere sichere Fortsetzung dieses
-Auftrags. Der Installer speichert den Vorgänger und kann im normalen Fehlerpfad
-zurückkehren; parallele/unterbrochene Transaktionen sind nicht vollständig durch
-Sperre und dauerhaftes Ablaufprotokoll abgesichert. Beides bleibt ausdrücklich
-offen. Es wurde für diesen Anforderungsauftrag keine Installation geändert und
-kein Fehler am realen TV oder Dienst künstlich ausgelöst.
+Automatisierte Zustandsprüfungen, reale Prozesse und physische Bedienbeobachtung
+sind unterschiedliche Nachweise. Insbesondere ROB02, Kabelwiederkehr,
+Quellenwechsel und Langzeit-/Stromausfallfälle bleiben separat offen.
+
+## 45. Fortsetzbare Updates und CEC-Wiederherstellung
+
+22.12.2026 · Version **0.1.23**. Basis `67ed18b` plus zugehöriger Arbeitsbaum
+auf `dev`. Code-SHA-256
+`3557e80cc8cff268f15dac863eab7ae394a38f03b264fcbd9d5f7a5b499b272d`,
+Binär-SHA-256
+`45688d5e2fee6465e802e0fa5e5b10a8eb42d1e9ba42f196d471155f914b6e7b`.
+Codekennung umfasst die eingefrorenen Nicht-Markdown-Dateien; der Quellbeleg
+führt jede Datei auf. Dokumentation im archivierten Snapshot beschreibt den
+Vorbereitungsstand; dieses Protokoll ergänzt anschließend die tatsächliche Installation.
+Lokale Rohlogs und Geräte-/Sitzungsdaten bleiben außerhalb von Git.
+
+| Prüfung | Tatsächliches Ergebnis |
+| --- | --- |
+| Native Rust-Prüfungen | Format aller Rust-Quellen; Clippy ohne und mit GUI; 44 Kernprüfungen sowie 101 reguläre GUI-Prüfungen bestanden. Zwei echte HTTP-Tests zunächst absichtlich ignoriert und später ausdrücklich am Gerät ausgeführt |
+| Korrekturlauf | Erster GUI-Clippy-Lauf wegen single_match und large_enum_variant fehlgeschlagen; nach Korrektur vollständig erfolgreich wiederholt. Native Formatierung zurück in den Arbeitsbaum übernommen |
+| Native Python-Prüfungen | 87 ausgeführt: 83 bestanden, vier übersprungen; darunter 17 neue Recovery- und sieben neue Quellvorbereitungstests. Systemctl/Prozesszustände der isolierten Recovery-Tests sind gesteuert; Link, Dateien, Sperren und Journal sind echte temporäre Linux-Dateien |
+| CEC-UAPI | Größen und ioctl-Werte gegen installierte Linux-Header kompiliert: cec_msg 56 Byte, cec_event 80 Byte. Nicht exklusiver Follower am echten Adapter geöffnet |
+| Wartender CEC-Helfer | Echter KMS-Lauf mit privatem Ersatz ausschließlich für die Statusabfrage: vier Sekunden Verzögerung, injizierte Up-Taste spätestens nach 121 ms verarbeitet, abgebrochener Helfer danach nicht mehr vorhanden. Keine Quellenmeldung in diesem Test |
+| Lokales Spulen | Echter Decoder/KMS: Vorschau verwerfen ohne Sprung, drei Sprünge bei Pause auf 0/14/4 Sekunden, Fortsetzen und Stopp. Sauberer Exit 0, private Sitzung unverändert. Eingaben injiziert, keine physische neue Spulabnahme |
+| Echtes HTTP-MP4/TS | Je 160 Bilder, Pause/Fortsetzen und weitere 80 Bilder nach Ziel 30 Sekunden; null Drops und keine Pufferunterbrechung. Erste Bilder nach 544/1528 ms; gespeicherte Serverpositionen unverändert |
+| Getrennte Quellvorbereitung | Archivhash vor Entpacken, sämtliche Manifestdateien und Gleichheit des getesteten Codes geprüft. Atomaren vollständigen Snapshot veröffentlicht; derselbe Auftrag beim zweiten Aufruf ohne Überschreiben wiederverwendet. Binärversion und dynamische Bibliotheken geprüft |
+| Reale Unterbrechung/Rückkehr | Echter Kandidatenwechsel nach Link-/Unit-Änderung und daemon-reload kontrolliert mit KeyboardInterrupt unterbrochen. Journal applying/reload erhalten. --recover stellt ursprüngliche Unit, Link und tatsächlichen Prozess/Hash der 0.1.21 nachgeprüft wieder her; Journal rolled_back, Sitzung/Einstellungen unverändert |
+| Finale Aktivierung | Nach Vorschau geschützter Wechsel auf 0.1.23. Tatsächliche Prozessdatei, Binärhash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und erhaltener Vorgänger geprüft |
+| Wiederholung und Status | Wiederholtes unverändertes --apply verändert weder Prozess noch Journal-ID/Vorgängernachweis; --recover bestätigt den abgeschlossenen aktuellen Stand ohne Neustart. Journal committed; mit richtigem Systemjournalfilter Startbereitschaft, Bibliotheksmenü, geöffnete CEC-Eingabe, verfügbare Routingbeobachtung, genau eine Startquellenmeldung und eingehende CEC-Tasten nachgewiesen |
+
+Aktivierung und Nachprüfung am 22.12.2026 gegen 19:35 MEZ. Keine OS-/SSH-/Netzwerk-
+oder sudo-Änderung, kein Pi-Reboot oder Shutdown und keine Release-/Tag-Erzeugung.
+Nutzer bestätigt den eingeschalteten TV mit sichtbarer JellyBox auf HDMI1.
+Anschließender Test: mindestens 45 Sekunden TV-Standby, wieder einschalten und
+HDMI1 wählen; Tasten ohne App-Neustart prüfen. Ergebnis noch offen. Weitere
+physische Spul-/Kapitel-, Quellenwechsel-, Kabel- und vollständige P2-/A/V-Abnahmen
+bleiben offen; maschinell eingehende Tasten ersetzen diese Beobachtung nicht.

@@ -118,14 +118,15 @@ Ist der Test-Pi eindeutig bestätigt und der Entwicklungszugriff eingerichtet, d
 Zusätzlich gelten die verbindlichen [Zuverlässigkeitskriterien](RELIABILITY.md#übertragung-prüfungen-und-versionswechsel).
 Bei einem unklar beendeten Remoteauftrag zuerst den tatsächlichen Installations-
 und Dienstzustand abgleichen. Eine Zeitüberschreitung belegt weder Erfolg noch
-Rückkehr und rechtfertigt keine blinde Wiederholung. Sperre, dauerhaftes
-Transaktionsprotokoll und geprüfte Wiederaufnahme sind als vollständiger Ablauf
-noch offen; der vorhandene Installer allein ist dafür kein Abschlussnachweis.
+Rückkehr und rechtfertigt keine blinde Wiederholung. Der Installer verwendet eine
+exklusive Sperre und ein dauerhaftes Transaktionsprotokoll; Status und
+Wiederherstellung werden vor einem weiteren Aktivierungsversuch ausgewertet.
+[Native und reale Fehlerprüfungen](TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
 Eine getrennt bereitgestellte native Buildumgebung wird mit ihrem bestätigten `PKG_CONFIG_PATH` in der ausgeschlossenen Gerätekonfiguration erfasst. Entwicklungsmetadaten müssen zur installierten Laufzeit passen; weder Versionsprüfungen umgehen noch eine reine Bereitstellung im Benutzerverzeichnis als Systempaketinstallation dokumentieren. Der [Seitenverhältnis-Prüfnachweis](TEST_PLAN.md#37-video-seitenverhältnis) hält den tatsächlich verwendeten Aufbau fest.
 
 1. Zielidentität und Erreichbarkeit prüfen. Aktuell installierte Version, verfügbaren Speicher und Dienstzustand erfassen; Quelle, geplante Version und konkretes Ziel anzeigen.
-2. Quellstand mit Version und Git-Commit in ein getrenntes Arbeitsverzeichnis auf dem Pi übertragen. Bei noch nicht committierten Quellen zusätzlich den abweichenden Stand eindeutig erfassen; ein Commit allein bezeichnet diese Dateien nicht vollständig. Zugangsdaten, `.git`, Caches und rechnerlokale Konfiguration nicht übertragen.
+2. Quellstand mit Version und Git-Commit in ein getrenntes Arbeitsverzeichnis auf dem Pi übertragen. Bei noch nicht committierten Quellen zusätzlich den abweichenden Stand eindeutig erfassen; ein Commit allein bezeichnet diese Dateien nicht vollständig. Zugangsdaten, `.git`, Caches und rechnerlokale Konfiguration nicht übertragen. Ein Archiv erhält ein `SOURCE.json` mit relativen Dateinamen und SHA-256-Werten; zusätzlich den SHA-256 des gesamten Archivs erfassen. Mit [stage_sources.py](../tools/stage_sources.py) vor dem Entpacken den Archivhash prüfen, die Dateien verifizieren und den Quellordner atomar veröffentlichen. Quelle und optionale Buildkopie sind direkte Unterordner des bestätigten Projektziels. Derselbe vollständige Auftrag darf wiederverwendet werden; ein beschädigter oder fremder Quellordner wird nicht überschrieben.
 
    Bei wiederverwendeten Prüfverzeichnissen gültige Änderungszeiten der übertragenen Dateien sicherstellen. Quellarchive mit Zeitstempel null können Cargo-Änderungserkennung und erneute Buildskript-/UI-Generierung verhindern. Übertragene Dateizeiten vor Cargo auf dem Pi aktualisieren und Inhalt zusätzlich mit dem Quellmanifest vergleichen; ein neuer Quellhash allein beweist keinen neu gebauten UI-Stand.
 3. Nativ auf dem Pi formatprüfen, linten, testen und bauen. Zunächst den bestehenden Dienst weiterlaufen lassen. Ein fehlgeschlagener Build verändert die aktive Version nicht.
@@ -137,6 +138,37 @@ Eine getrennt bereitgestellte native Buildumgebung wird mit ihrem bestätigten `
 Ausgangssystem, SSH und Netzwerk bleiben bei normalen JellyBox-Updates erhalten. Ein Neustart des Pi ist nur erforderlich, wenn die konkrete Änderung ihn benötigt; danach SSH und Versionsstand erneut prüfen. Kompilier- und Diensteprozesse dürfen den SSH-Zugang nicht vom JellyBox-Prozess abhängig machen.
 
 Codex kann Kommandos, Logs und geeignete maschinelle Prüfungen auswerten. SSH allein zeigt das physische Monitorbild nicht. Visuelle Abnahme, hörbarer Ton und Fernbedienung benötigen Nutzerbeobachtung oder später einen gesondert nachgewiesenen Aufnahmeweg. Erfolgreicher Dienststart ersetzt diese Abnahme nicht. Bis zum vorhandenen Dienst läuft M0 als Textdemo in der SSH-Sitzung; die zugehörigen Dienstprüfungen bleiben offen.
+
+### Quellvorbereitung und Wiederaufnahme
+
+Die folgenden Variablen werden aus der bestätigten lokalen Gerätekonfiguration
+und dem konkreten Quellauftrag gesetzt; keine Beispielpfade auf andere Geräte
+übertragen:
+
+```bash
+python3 tools/stage_sources.py --root "$JB_SOURCE_ROOT" \
+  --archive "$JB_ARCHIVE" --sha256 "$JB_ARCHIVE_SHA256" \
+  --destination "$JB_VERIFIED_SOURCE" --build "$JB_BUILD_WORKSPACE"
+python3 tools/install_user_service.py --root "$JB_INSTALL_ROOT" --status
+python3 tools/install_user_service.py --root "$JB_INSTALL_ROOT" --recover
+```
+
+`--status` ist lesend: Journalabschluss und aktuell nachgewiesener Dienstzustand
+werden getrennt ausgegeben. Ein früheres `committed` belegt nach einem externen
+Stopp keinen weiterhin laufenden Prozess. `--recover` braucht keinen noch
+vorhandenen neuen Kandidaten und keine erneute Medienangabe: Es nutzt den
+gespeicherten Auftrag. Ein tatsächlich vollständig laufendes Ziel wird ohne
+Neustart bestätigt; sonst wird der unveränderte Vorgänger geordnet wiederhergestellt.
+Bei unbestätigtem Stopp werden Link und Unit nicht umgeschaltet. Scheitert die
+Rückkehr, bleibt das Journal für denselben Wiederherstellungsbefehl erhalten.
+
+Ein offenes Journal blockiert `--apply`. Bei einer unveränderten erfolgreichen
+Wiederholung werden weder Dienst noch ursprünglicher Vorgängernachweis ersetzt.
+Sitzung und Einstellungen bleiben im getrennten Zustandsordner. Der Installer
+prüft Version, Binärhash, Buildnachweis, tatsächliche Prozessdatei und Unit sowie
+Startbereitschaft des `Type=notify`-Diensts. Er installiert keine sudo-Regel und
+führt keinen OS-Neustart aus. Hardwarebeobachtung, Stromausfall und SD-Defekte
+bleiben separate Prüfungen.
 
 ## 4. Automatische Versionierung und Timeline
 

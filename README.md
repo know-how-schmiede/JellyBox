@@ -18,9 +18,12 @@ Der erneut gemeldete Fernbedienungsausfall unter 0.1.20 ist auf eine beim Start 
 
 ## Vorschau der TV-Oberfläche
 
-Als verbindliche weitere Anforderung gilt [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md):
-Zeitüberschreitungen müssen einen sicheren, fortsetzbaren Zustand ergeben.
-Die vollständige Absicherung von CEC und Versionswechseln ist noch nicht abgenommen.
+[Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md) sind implementiert und
+auf dem Entwicklungs-Pi aktiviert: Eingaben bleiben während einer CEC-Anmeldung
+verfügbar; eine neue TV-Quellenwahl kann die Anmeldung wieder aufnehmen. Updates
+haben eine Sperre, ein dauerhaftes Journal und eine geprüfte Rückkehr.
+Native Regressionen und die reale Rückkehr nach Aktivierungsabbruch sind bestanden.
+Die physische Standby-Serie bleibt offen. [Nachweise](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 
 Die [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) ergänzt:
 begrenzte Verbindungswiederholung nach dem Start, manuelle Serveradresse in den
