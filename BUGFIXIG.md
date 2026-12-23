@@ -15,7 +15,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] Der Titel des aktuell ausgewählten Films soll an der Position der Überschrift z.B. "Filme" stehen. Fontgröße kann übernommen werden, wird der Titel zu lang, kann er auf den maximal mögliche Länge bis zur Info-Anzeige der Clip-Nummer gekürzt werden. Unter dem Filmtitel soll das Jahr, die Einteilung des Films und die Dauer des Films angezeigt werden. Designvorlage zum Aufbau des Demotitels "NORDLICHT" beachten. Unter den Filminfos, sollen die Buttons "Abspielen", "Fortsetzen" (wenn der Film schon angespielt wurde) und "Details" angezeigt werden
 - [x] Unter "Details" soll dann eine zusätzliche Seite mit den Filminfos angezeigt werden. Auf der Linke Seite der Seite soll das Poster des Films angezeigt werden. Besetzung und Mitwirkende müssen noch nicht angezeigt werden. Das wird evtl. später umgesetzt.
 - [x] Wenn es möglich ist, beim Anzeigen der Film-Kacheln die Bilder der nächsten Zeile schon vorab vom Server zu laden, damit der Scrollvorgang flüssiger angezeigt wird.
-- [ ] Auf der Startseite sollen zuerst angefangene Filme angeboten werden, dann die neusten auf dem Server und in einer dritten Rubrik sollen die Favoriten gezeigt werden. Wieviele Kacheln von jeder Rubrik dargestellt werden sollen, soll über eine entsprechede Einstellung in den Einstellungen konfigurierbar sein.
+- [x] Auf der Startseite sollen zuerst angefangene Filme angeboten werden, dann die neusten auf dem Server und in einer dritten Rubrik sollen die Favoriten gezeigt werden. Wieviele Kacheln von jeder Rubrik dargestellt werden sollen, soll über eine entsprechede Einstellung in den Einstellungen konfigurierbar sein.
 - [ ] Wenn eine Liste länger ist als die Bildschirmhöhe sollte das über eine Bildlaufleiste am rechten Rand visuell angezeigt werden. Hier sollte vor der Umsetzung ein pasendes Konzeptbild erstellt werden und dem User gezeigt werden. Nach Abnahme kann es umgesetzt werden.
 
 ## System
@@ -39,3 +39,5 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - BUG05 · 0.1.30: Sichtbare Bilder zuerst, anschließend eine vollständige nächste Rasterzeile vorladen. Implementiert; nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
 
 - BUG06 · 0.1.31: Pi-Modell, System, Temperatur, RAM, SD-/Laufwerksplatz und Betriebszeit. Implementiert; nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
+
+- BUG08 · 0.1.35: Drei Filmrubriken und getrennte Titelzahlen implementiert, nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#53-startseite-mit-filmrubriken).

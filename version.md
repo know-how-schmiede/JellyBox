@@ -1,15 +1,12 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.34`
+Projektversion: `0.1.35`
 
-Aktuelles Änderungspaket: Dokumentation der Nutzerbestätigung zum Testimage
-**0.1.33**. Der Nutzer bestätigt, dass Abschalten direkt nach dem Hochfahren des
-neuen Images funktioniert. Die Ausschaltkorrektur ohne SSH-Nacharbeit ist damit
-im grundlegenden Geräteablauf bestätigt. Ein anschließender manueller Wiederanlauf
-und Autostart wurden noch nicht gemeldet. [Abnahme](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
-Diese Fortschreibung betrifft ausschließlich Dokumentation und abgeleitete
-Versionsangaben; das geprüfte Image bleibt 0.1.33. Kein neuer Image-Build oder
-Gerätewechsel. App-Funktionscode und Berechtigungsregel sind unverändert.
+Aktuelles Änderungspaket: Startseite mit angefangenen Filmen, zuletzt zum
+Server hinzugefügten Filmen und Favoriten des angemeldeten Kontos. Die Anzahl
+je Rubrik ist getrennt einstellbar. [Beschreibung](docs/HOME_SCREEN.md),
+[Prüfplan](docs/TEST_PLAN.md#53-startseite-mit-filmrubriken). Kein neues Image
+und keine Veröffentlichung im Rahmen dieser Oberflächenänderung.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

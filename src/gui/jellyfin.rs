@@ -2,8 +2,9 @@
 use super::{
     artwork::Artwork,
     editor::{self, Editor},
+    home::{self, Home},
     preferences::{self, Preferences, View},
-    server_settings, system_info, MediaCard, MenuWindow,
+    server_settings, system_info, HomeRow, MediaCard, MenuWindow,
 };
 use crate::{
     input::Action,
@@ -30,6 +31,7 @@ enum Task {
     Login(String),
     Logout(String),
     Browse(String, usize, usize),
+    Home([usize; 3]),
     Detail(String),
     Play(String, u64),
     Prepare(Box<Item>, u64, bool),
@@ -42,6 +44,7 @@ impl Task {
             Self::Login(_) => "Anmeldung vorbereiten",
             Self::Logout(_) => "Abmelden",
             Self::Browse(..) => "Bibliothek laden",
+            Self::Home(_) => "Startseite laden",
             Self::Detail(_) => "Titeldetails laden",
             Self::Prepare(..) | Self::Play(..) => "Wiedergabe vorbereiten",
         }
@@ -55,6 +58,7 @@ enum Event {
     Connected(Box<Connection>),
     SignedOut,
     Items(Items),
+    Home([Vec<Item>; 3]),
     Detail(Box<Item>),
     Prepared(Box<Playback>),
     Playing(Box<Item>, Box<Playback>),
@@ -72,6 +76,8 @@ enum Page {
     Remove,
     Local,
     Settings,
+    HomeSettings,
+    Home,
     Help,
     SystemInfo,
     Busy,
@@ -102,6 +108,7 @@ pub struct Connector {
     libraries: Vec<Library>,
     items: Vec<Item>,
     total: usize,
+    home: Option<Home>,
     folders: Vec<(String, String, usize, usize)>,
     detail: Option<Item>,
     description_page: usize,
@@ -371,7 +378,7 @@ impl Connector {
             }
             0 => {
                 self.folders.clear();
-                self.show_libraries();
+                self.load_home();
             }
             1..=3 => {
                 let (kind, title) = match index {
@@ -523,11 +530,21 @@ fn work(
     }
     if matches!(
         task,
-        Task::Browse(..) | Task::Detail(..) | Task::Prepare(..) | Task::Play(..)
+        Task::Home(_) | Task::Browse(..) | Task::Detail(..) | Task::Prepare(..) | Task::Play(..)
     ) {
         let session = store.load()?.ok_or(Error::Unauthorized)?;
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
+            Task::Home(counts) => {
+                let mut rows: [Vec<Item>; 3] = Default::default();
+                for (row, items) in rows.iter_mut().enumerate() {
+                    if cancelled(cancel) {
+                        return Ok(());
+                    }
+                    *items = client.home_items(&session, row, counts[row])?;
+                }
+                Event::Home(rows)
+            }
             Task::Browse(parent, start, limit) => {
                 Event::Items(if let Some(scope) = parent.strip_prefix('@') {
                     let (kind, search) = scope.split_once(':').unwrap_or((scope, ""));
@@ -709,6 +726,22 @@ impl Connector {
             value.event(Event::Failed(Error::Network));
             return value;
         }
+        if mode.starts_with("home") {
+            let rows = std::array::from_fn(|r| {
+                (0..if mode=="home-empty" {0} else {8-r*2}).map(|i|
+                serde_json::from_value(serde_json::json!({"Id":format!("{:08x}",r*20+i),"Name":format!("Film {} – {}",r+1,i+1),"Type":"Movie","RunTimeTicks":60000000000_u64,"UserData":{"PlaybackPositionTicks":if r==0 {20000000000_u64} else {0}}})).unwrap()).collect()
+            });
+            value.event(Event::Home(rows));
+            if mode == "home-favorites" {
+                value.selected = value.home.as_ref().unwrap().start(2);
+                value.home.as_mut().unwrap().reveal(value.selected);
+            }
+            if mode == "home-settings" {
+                value.open_settings();
+                value.show_home_settings();
+            }
+            return value;
+        }
         if mode == "libraries" || mode == "local" || mode == "confirmation" {
             return value;
         }
@@ -861,12 +894,17 @@ impl Connector {
                 "TV-Fernbedienung verbinden".into(),
                 "Serververwaltung".into(),
                 "Pi und System".into(),
+                "Startseite konfigurieren ›".into(),
             ],
         );
         self.selected = selected;
     }
     fn return_from_settings(&mut self, changed_page: bool) {
         match self.settings_origin {
+            Page::Home => {
+                self.show_home();
+                self.selected = self.settings_focus.min(self.labels.len());
+            }
             Page::Items => {
                 if let Some(folder) = self.folders.last_mut() {
                     let absolute = folder.2 + self.settings_focus;
@@ -899,7 +937,61 @@ impl Connector {
             }
         }
     }
+    fn show_home_settings(&mut self) {
+        let selected = if self.page == Page::HomeSettings {
+            self.selected
+        } else {
+            0
+        };
+        let mut labels: Vec<String> = home::TITLES
+            .iter()
+            .enumerate()
+            .map(|(i, title)| format!("{title}: {} Titel", self.draft.home_counts[i]))
+            .collect();
+        labels.extend(["Speichern".into(), "Verwerfen".into()]);
+        self.content(Page::HomeSettings,"Startseite", "Titelzahl je Rubrik: 1–20. ←/→ ändert den Wert; OK erhöht ihn. Weniger verfügbare Titel werden vollständig angezeigt.".into(),labels);
+        self.selected = selected;
+    }
     fn settings_action(&mut self, action: Action) {
+        if self.page == Page::HomeSettings {
+            match action {
+                Action::Up => self.selected = self.selected.saturating_sub(1),
+                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Left | Action::Right | Action::Select if self.selected < 3 => {
+                    let delta = if action == Action::Left { -1 } else { 1 };
+                    self.draft.home_counts[self.selected] =
+                        (self.draft.home_counts[self.selected] as i32 + delta).clamp(1, 20)
+                            as usize;
+                    self.show_home_settings();
+                }
+                Action::Select if self.selected == 3 => {
+                    match preferences::save(&self.preference_path, self.draft) {
+                        Ok(()) => {
+                            self.preferences = self.draft;
+                            self.preference_notice = None;
+                            if self.settings_origin == Page::Home {
+                                self.load_home();
+                            } else {
+                                self.show_settings();
+                                self.selected = 9;
+                            }
+                        }
+                        Err(message) => {
+                            self.body = message.into();
+                            self.error = true;
+                        }
+                    }
+                }
+                Action::Back | Action::Select if action == Action::Back || self.selected == 4 => {
+                    self.draft.home_counts = self.preferences.home_counts;
+                    self.show_settings();
+                    self.selected = 9;
+                }
+                Action::Select => self.shutdown_requested = true,
+                _ => {}
+            }
+            return;
+        }
         if self.page == Page::SystemInfo {
             match action {
                 Action::Select if self.selected == 0 => {
@@ -995,6 +1087,7 @@ impl Connector {
                 self.body="CEC-Anmeldung angefordert. Der Verbindungsstatus steht unter Hilfe und Bedienung.".into();
             }
             Action::Select if self.selected == 7 => self.management(),
+            Action::Select if self.selected == 9 => self.show_home_settings(),
             Action::Select if self.selected == 8 => {
                 self.system_info.refresh();
                 self.content(
@@ -1115,6 +1208,7 @@ impl Connector {
             libraries: vec![],
             items: vec![],
             total: 0,
+            home: None,
             folders: vec![],
             detail: None,
             description_page: 0,
@@ -1330,11 +1424,19 @@ impl Connector {
                 self.connection_text = Some(text);
                 self.folders.clear();
                 self.items.clear();
-                self.show_libraries();
+                self.load_home();
                 eprintln!(
                     "JELLYBOX_SERVER connected=true libraries={}",
                     connection.libraries.len()
                 );
+            }
+            Event::Home(rows) => {
+                self.home = Some(Home {
+                    lengths: rows.each_ref().map(Vec::len),
+                    ..Default::default()
+                });
+                self.items = rows.into_iter().flatten().collect();
+                self.show_home();
             }
             Event::Items(result) => {
                 self.items = result.items;
@@ -1448,9 +1550,16 @@ impl Connector {
             self.management_action(action);
             return;
         }
-        if matches!(self.page, Page::Settings | Page::Help | Page::SystemInfo) {
+        if matches!(
+            self.page,
+            Page::Settings | Page::HomeSettings | Page::Help | Page::SystemInfo
+        ) {
             self.settings_action(action);
             self.dirty = true;
+            return;
+        }
+        if self.page == Page::Home {
+            self.home_action(action);
             return;
         }
         if action == Action::Select && self.selected == self.labels.len() {
@@ -1515,6 +1624,91 @@ impl Connector {
         }
         self.dirty = true;
     }
+    fn load_home(&mut self) {
+        self.home = None;
+        self.folders.clear();
+        self.start(Task::Home(self.preferences.home_counts));
+    }
+    fn return_media(&mut self) {
+        if self.home.is_some() {
+            self.show_home();
+        } else {
+            self.show_items();
+        }
+    }
+    fn show_home(&mut self) {
+        self.nav_active = 0;
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        labels.extend([
+            "Bibliotheken".into(),
+            "Aktualisieren".into(),
+            "Einstellungen".into(),
+        ]);
+        self.content(
+            Page::Home,
+            "Startseite",
+            "←/→ Titel wählen · ↓ nächste Rubrik · OK Details / Fortsetzen".into(),
+            labels,
+        );
+        self.selected = self
+            .home
+            .as_ref()
+            .map_or(0, |h| h.focus)
+            .min(self.items.len().saturating_sub(1));
+    }
+    fn home_action(&mut self, action: Action) {
+        let count = self.items.len();
+        let Some(h) = self.home.as_mut() else {
+            return;
+        };
+        let row = h.selected_row(self.selected);
+        match action {
+            Action::Back => self.nav_focus = Some(0),
+            Action::Left if row.is_some() => {
+                let r = row.unwrap();
+                self.selected = self.selected.saturating_sub(1).max(h.start(r));
+            }
+            Action::Right if row.is_some() => {
+                let r = row.unwrap();
+                self.selected = (self.selected + 1).min(h.start(r) + h.lengths[r] - 1);
+            }
+            Action::Up if row.is_some() => {
+                if let Some(next) = h.vertical(self.selected, false) {
+                    self.selected = next;
+                } else {
+                    self.nav_focus = Some(0);
+                }
+            }
+            Action::Down if row.is_some() => {
+                self.selected = h.vertical(self.selected, true).unwrap_or(count);
+                if self.selected == count {
+                    h.top = 1;
+                }
+            }
+            Action::Down => h.top = 1,
+            Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
+            Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Up if count > 0 => self.selected = h.focus.min(count - 1),
+            Action::Up => self.nav_focus = Some(0),
+            Action::Select if self.selected < count => {
+                let id = self.items[self.selected].id.clone();
+                self.start(Task::Detail(id));
+            }
+            Action::Select => match self.selected - count {
+                0 => self.show_libraries(),
+                1 => self.load_home(),
+                2 => self.open_settings(),
+                _ => self.shutdown_requested = true,
+            },
+            _ => {}
+        }
+        if self.page == Page::Home {
+            if let Some(h) = self.home.as_mut() {
+                h.reveal(self.selected);
+            }
+        }
+        self.dirty = true;
+    }
     fn show_libraries(&mut self) {
         self.nav_active = 0;
         let mut labels: Vec<_> = self.libraries.iter().map(|l| l.name.clone()).collect();
@@ -1546,6 +1740,7 @@ impl Connector {
         );
     }
     fn load_folder(&mut self) {
+        self.home = None;
         if let Some((id, _, start, _)) = self.folders.last() {
             self.start(Task::Browse(id.clone(), *start, self.preferences.page_size));
         }
@@ -1620,7 +1815,7 @@ impl Connector {
     }
     fn show_detail(&mut self, message: Option<&str>) {
         if let Some(detail) = &self.detail {
-            if let Some(item) = self.items.iter_mut().find(|item| item.id == detail.id) {
+            for item in self.items.iter_mut().filter(|item| item.id == detail.id) {
                 item.user_data = detail.user_data.clone();
             }
         }
@@ -1674,13 +1869,13 @@ impl Connector {
             self.show_detail(None);
             self.selected = focus;
         } else {
-            self.show_items();
+            self.return_media();
         }
     }
     fn back(&mut self) {
         match self.page {
             Page::Busy | Page::Servers | Page::Ready | Page::Code => self.management(),
-            Page::Detail => self.show_items(),
+            Page::Detail => self.return_media(),
             Page::Items => {
                 self.folders.pop();
                 if self.folders.is_empty() {
@@ -1738,6 +1933,9 @@ impl Connector {
     }
     fn navigation_path(&self) -> String {
         match self.page {
+            Page::Home => "Startseite".into(),
+            Page::HomeSettings => "Einstellungen › Startseite".into(),
+            Page::Detail if self.home.is_some() => format!("Startseite › {}", self.title),
             Page::Settings => "Einstellungen › Anzeige".into(),
             Page::Help => "Einstellungen › Hilfe und Bedienung".into(),
             Page::SystemInfo => "Einstellungen › Pi und System".into(),
@@ -1842,6 +2040,61 @@ impl Connector {
             .filter_map(|item| item.artwork(self.preferences.view == View::Cards, width))
             .collect()
     }
+    fn draw_home(&mut self, window: &MenuWindow) {
+        if self.page != Page::Home {
+            window.set_home_rows(ModelRc::new(VecModel::<HomeRow>::default()));
+            return;
+        }
+        let Some(h) = self.home.as_ref() else {
+            return;
+        };
+        let top = h.top;
+        let mut requests = vec![];
+        let mut rows = vec![];
+        for r in top..(top + 2).min(3) {
+            let first = h.first[r];
+            let len = h.lengths[r];
+            let start = h.start(r);
+            let end = (first + home::COLUMNS).min(len);
+            let mut cards = vec![];
+            for col in first..end {
+                let item = &self.items[start + col];
+                let request = item.artwork(true, 352);
+                let image = request
+                    .as_ref()
+                    .map(|q| self.artwork.image(&q.key()))
+                    .unwrap_or_default();
+                requests.extend(request);
+                let duration = item.run_time_ticks.unwrap_or(0);
+                cards.push(MediaCard {
+                    index: (start + col) as i32,
+                    title: item.label().into(),
+                    metadata: item.metadata().into(),
+                    has_image: image.size().width > 0,
+                    image,
+                    progress: if duration > 0 {
+                        (item.user_data.playback_position_ticks as f64 / duration as f64)
+                            .clamp(0.0, 1.0) as f32
+                    } else {
+                        0.0
+                    },
+                });
+            }
+            rows.push(HomeRow {
+                title: home::TITLES[r].into(),
+                position: if len == 0 {
+                    "Keine Filme in dieser Rubrik".into()
+                } else {
+                    format!("{}–{} von {}", first + 1, end, len).into()
+                },
+                cards: ModelRc::new(VecModel::from(cards)),
+            });
+        }
+        self.artwork.request(self.store.clone(), requests);
+        window.set_home_rows(ModelRc::new(VecModel::from(rows)));
+        window.set_home_top(top as i32);
+        window.set_home_count(self.items.len() as i32);
+    }
     pub fn draw(&mut self, window: &MenuWindow) {
         if !self.dirty {
             return;
@@ -1868,6 +2121,8 @@ impl Connector {
                 })
                 .unwrap_or_default(),
         )));
+        window.set_home_page(self.page == Page::Home);
+        self.draw_home(window);
         window.set_media_page(self.page == Page::Items);
         window.set_hero_title(
             self.items
@@ -2023,7 +2278,7 @@ impl Connector {
         window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> = if self.page == Page::Items {
+        let labels: Vec<SharedString> = if matches!(self.page, Page::Items | Page::Home) {
             vec![]
         } else {
             self.labels
@@ -2060,6 +2315,46 @@ impl Drop for Connector {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn home_rows_restore_focus_after_details_and_empty_home_keeps_controls() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home");
+        assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4]);
+        c.action(Action::Right);
+        c.action(Action::Down);
+        c.action(Action::Down);
+        assert_eq!(c.selected, 15);
+        c.detail = c.items.get(c.selected).cloned();
+        c.show_detail(None);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        assert_eq!(c.selected, 15);
+        c.action(Action::Down);
+        assert_eq!(c.selected, c.items.len());
+        c.action(Action::Right);
+        c.action(Action::Right);
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Settings);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        let mut empty = Connector::layout_fixture("home-empty");
+        empty.action(Action::Down);
+        assert_eq!(empty.home.as_ref().unwrap().top, 1);
+        empty.action(Action::Select);
+        assert_eq!(empty.page, Page::Libraries);
+    }
+    #[test]
+    fn home_count_draft_is_discarded_on_back() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-settings");
+        c.action(Action::Right);
+        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        c.action(Action::Back);
+        assert_eq!(c.draft.home_counts, c.preferences.home_counts);
+        assert_eq!(c.preferences.home_counts, [8; 3]);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+    }
     use super::*;
     use crate::jellyfin::User;
     fn connected(libraries: Vec<Library>) -> Connector {
@@ -2083,10 +2378,17 @@ mod tests {
             session,
             libraries,
         })));
+        assert_eq!(connector.page, Page::Busy);
+        assert_eq!(connector.title, "Startseite laden");
+        connector.cancel_requests();
+        if let Some(job) = connector.job.take() {
+            job.handle.join().unwrap();
+        }
+        connector.show_libraries();
         connector
     }
     #[test]
-    fn successful_connection_opens_libraries_and_back_keeps_account_controls_reachable() {
+    fn successful_connection_loads_home_and_keeps_libraries_and_account_controls_reachable() {
         let mut connector = connected(vec![Library {
             id: "aa".into(),
             name: "Filme".into(),

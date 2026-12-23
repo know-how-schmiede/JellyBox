@@ -43,6 +43,11 @@ pub struct Preferences {
     pub view: View,
     pub columns: usize,
     pub page_size: usize,
+    #[serde(default = "home_defaults")]
+    pub home_counts: [usize; 3],
+}
+fn home_defaults() -> [usize; 3] {
+    [8; 3]
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -51,12 +56,16 @@ impl Default for Preferences {
             view: View::Cards,
             columns: 4,
             page_size: 25,
+            home_counts: home_defaults(),
         }
     }
 }
 impl Preferences {
     pub fn valid(self) -> bool {
-        self.schema == 1 && (2..=10).contains(&self.columns) && PAGE_SIZES.contains(&self.page_size)
+        self.schema == 1
+            && (2..=10).contains(&self.columns)
+            && PAGE_SIZES.contains(&self.page_size)
+            && self.home_counts.iter().all(|n| (1..=20).contains(n))
     }
     pub fn adjust(&mut self, field: usize, delta: i32) {
         match field {
@@ -175,6 +184,32 @@ pub fn save(path: &Path, value: Preferences) -> Result<(), &'static str> {
 mod tests {
     use super::*;
     #[test]
+    fn legacy_preferences_keep_display_choices_and_home_counts_are_bounded() {
+        let legacy: Preferences =
+            serde_json::from_str(r#"{"schema":1,"view":"poster","columns":6,"page_size":100}"#)
+                .unwrap();
+        assert_eq!(legacy.home_counts, [8; 3]);
+        assert_eq!(
+            (legacy.view, legacy.columns, legacy.page_size),
+            (View::Poster, 6, 100)
+        );
+        for invalid in [0, 21, usize::MAX] {
+            assert!(!Preferences {
+                home_counts: [8, invalid, 8],
+                ..legacy
+            }
+            .valid());
+        }
+        let changed = Preferences {
+            home_counts: [1, 20, 7],
+            ..legacy
+        };
+        assert_eq!(
+            serde_json::from_slice::<Preferences>(&serde_json::to_vec(&changed).unwrap()).unwrap(),
+            changed
+        );
+    }
+    #[test]
     fn persistence_validation_and_failed_save_preserve_last_good_choice() {
         let dir = std::env::temp_dir().join(format!("jellybox-prefs-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
@@ -183,6 +218,7 @@ mod tests {
             view: View::Poster,
             columns: 8,
             page_size: 200,
+            home_counts: [1, 20, 7],
             ..Default::default()
         };
         save(&path, choice).unwrap();

@@ -5,6 +5,7 @@ mod cec;
 mod cec_observer;
 mod display;
 mod editor;
+mod home;
 mod host;
 mod jellyfin;
 mod keyboard;
@@ -1068,6 +1069,10 @@ mod tests {
                 "remove",
                 "waiting",
                 "libraries",
+                "home",
+                "home-favorites",
+                "home-empty",
+                "home-settings",
                 "list",
                 "poster",
                 "poster-dense",

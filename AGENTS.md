@@ -31,6 +31,13 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 
 ## 3. Umsetzung und Versionierung
 
+Aktueller Folgeauftrag: die drei neuen Punkte in [BUGFIXIG.md](BUGFIXIG.md)
+jeweils mit eigener Version und eigenem lokalem Commit umsetzen. Die Konzepte
+für Bildlaufleisten und gegliederte Einstellungen wurden im Chat gezeigt und am
+23.12.2026 ausdrücklich freigegeben. Die Startseite und ihre eigene
+Titelzahlkonfiguration sind unter [Startseite](docs/HOME_SCREEN.md) beschrieben.
+Native Prüfung, tatsächlich aktivierte Version und TV-Abnahme getrennt führen.
+
 Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit je eigenem lokalen Commit umgesetzt; Gesamtstand auf dem Pi aktiviert. Die späteren Bibliotheksansichten und Einstellungen sind einschließlich Neustart vom Nutzer bestätigt; der GitHub-SD-Image-Build und der zweite Erststart sind inzwischen geprüft, vollständige M5-Abnahmen bleiben offen. Der erneute CEC-Ausfall ist auf eine beim Start übersprungene Anmeldung eingegrenzt; nach der ausdrücklich freigegebenen einmaligen Anmeldung bestätigt der Nutzer wieder Tastenfunktion. Spulen und Jellyfin-Kapitel sowie eine begrenzte CEC-Startwartephase sind inzwischen nativ geprüft und auf dem Entwicklungs-Pi aktiviert; Nutzer bestätigt unter 0.1.23 TV-Steuerung nach Pi-Neustart, Spulen und beide Kapitelrichtungen sowie einen Standby-Zyklus; 0.1.24 grundsätzlich bestätigt, neue Loslassbedienung und Bildwechsel sowie weitere Standby-/Kabelprüfungen bleiben offen; siehe [Spulen und Kapitel](docs/PLAYBACK_SEEKING.md). Dieser frühere Auftrag enthielt keine Posterintegration. Der neue ausdrückliche Auftrag ergänzt wählbare Liste, Poster und Posterkarten, Spalten- und Seitengrößen sowie Einstellungen mit eigener Hilfeseite; siehe [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
 
 1. Eine zusammenhängende beauftragte Änderung umsetzen und betroffene Dokumentation gleichzeitig pflegen. Vorhandene Lösungen und Konventionen bevorzugen.

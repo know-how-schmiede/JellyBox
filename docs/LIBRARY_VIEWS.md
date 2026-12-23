@@ -54,3 +54,9 @@ Das Vorladen löst keinen zusätzlichen Bibliotheks-/Seitenabruf aus. Sichtbare 
 Einstellungen → Pi und System zeigt Modell, Betriebssystem, Kernel/Architektur, Temperatur, gesamten/genutzten/verfügbaren RAM, gesamten/freien Platz im Root-Dateisystem, SD-Rohkapazität und Betriebszeit. OS-sichtbares RAM und nomineller Arbeitsspeicher sind zu unterscheiden. SD-Rohkapazität und freier Dateisystemplatz sind verschiedene Werte; bei Start von USB kann das Root-Dateisystem auf einem anderen Laufwerk liegen. Nicht lesbare Daten erscheinen als Nicht verfügbar.
 
 Die Werte werden auf der geöffneten Seite alle fünf Sekunden im Hintergrund gelesen. Aktualisieren fordert eine neue Messung an. Es werden ausschließlich lokale Systemdateien und Dateisystemstatistik gelesen; keine sudo-Aufrufe, Seriennummern, Zugangsdaten oder Netzwerkübertragung. Zurück erhält den Einstellungsentwurf. Die bestehende Fußzeile zeigt die eingebettete App-Version.
+
+## Startseite
+
+Die Startseite ergänzt drei getrennt konfigurierbare Filmrubriken; Bibliotheken
+bleiben über die untere Aktion erreichbar. Bedienung und Grenzen stehen unter
+[Startseite und Filmrubriken](HOME_SCREEN.md).

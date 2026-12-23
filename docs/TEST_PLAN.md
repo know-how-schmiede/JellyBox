@@ -1459,3 +1459,20 @@ Der automatische Full-Shutdown-Modus bleibt gesperrt.
 
 Dokumentationsstand **0.1.34**; getestetes Image unverändert **0.1.33**.
 Keine neue Image-Datei, Installation, Veröffentlichung oder Geräteaktion.
+
+## 53. Startseite mit Filmrubriken
+
+BUG08 · Implementierung 0.1.35. Reihenfolge: Angefangene Filme, Neu auf dem Server,
+Favoriten. Standard jeweils 8, getrennt speicherbar von 1 bis 20. Zwei Rubriken
+und bis zu fünf Karten je Zeile sichtbar; weitere Titel horizontal erreichbar.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| HOME01 | Nutzerbezogene Resume-/Neu-/Favoritenabfragen, Sortierung, Grenzen | Bestanden, native Tests |
+| HOME02 | Alte Einstellungsdatei erhält Standardzahlen; neue Werte gültig und dauerhaft | Bestanden, native Tests |
+| HOME03 | Rubrikenwechsel, leere Rubriken, Details zurück mit gleicher Auswahl, Einstellungen | Bestanden, native Tests |
+| HOME04 | Native Format-, Clippy-, Standard- und GUI-Tests; Softwarebilder bei 1080p/720p | Bestanden: Format/Clippy, 47 Basis-/119 GUI-Tests, 4/5 CLI-Tests, 76 Bilder |
+| HOME05 | Echter Server am TV: Zuordnung, Titelzahlen, CEC-/USB-Bedienung, Wiedergabe und Rückkehr | Offen, Nutzerabnahme erforderlich |
+
+Keine neue Image-/P2-/A/V-Abnahme. Aktive Installation während der getrennten
+Buildprüfung unverändert. Quelle: Quellmanifest 7fa8dee9d76e, formatierter Code 8c43383dc00a. Dienst weiterhin aktiv mit 0.1.31. Softwarebilder mit fehlenden Bildern geprüft; der linksbündige Fortschrittsanker wird im folgenden Indikator-Schritt korrigiert.

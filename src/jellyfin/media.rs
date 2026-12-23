@@ -231,6 +231,59 @@ fn stream_url(base: &Url, supplied: &str) -> Result<Url, Error> {
     Ok(url)
 }
 impl Client {
+    /// User-scoped, bounded movie rows for the home page (resume, latest, favorites).
+    pub fn home_items(
+        &self,
+        session: &Session,
+        row: usize,
+        limit: usize,
+    ) -> Result<Vec<Item>, Error> {
+        if row > 2 || !(1..=20).contains(&limit) {
+            return Err(Error::Response);
+        }
+        let suffix = if row == 0 { "/Resume" } else { "" };
+        let mut query = vec![
+            ("Limit", limit.to_string()),
+            ("Recursive", "true".into()),
+            ("IncludeItemTypes", "Movie".into()),
+            ("EnableUserData", "true".into()),
+            ("EnableImages", "true".into()),
+            ("EnableImageTypes", "Primary,Thumb,Backdrop".into()),
+            ("ImageTypeLimit", "1".into()),
+            ("Fields", "RunTimeTicks,Genres".into()),
+        ];
+        if row == 1 {
+            query.extend([
+                ("SortBy", "DateCreated".into()),
+                ("SortOrder", "Descending".into()),
+            ]);
+        }
+        if row == 2 {
+            query.extend([
+                ("Filters", "IsFavorite".into()),
+                ("SortBy", "SortName".into()),
+                ("SortOrder", "Ascending".into()),
+            ]);
+        }
+        let result: Items = Self::json(
+            self.request(
+                Method::GET,
+                &format!("Users/{}/Items{suffix}", id(&session.user_id)?),
+                Some(&session.token),
+            )?
+            .query(&query),
+        )?;
+        if result.items.len() > limit {
+            return Err(Error::Response);
+        }
+        for item in &result.items {
+            id(&item.id)?;
+            if !item.playable() || item.kind != "Movie" {
+                return Err(Error::Response);
+            }
+        }
+        Ok(result.items)
+    }
     pub fn artwork(&self, session: &Session, image: &Artwork) -> Result<Vec<u8>, Error> {
         if !matches!(image.kind.as_str(), "Primary" | "Thumb" | "Backdrop")
             || image.tag.is_empty()

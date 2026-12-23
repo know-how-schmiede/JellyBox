@@ -1,4 +1,5 @@
 export struct MediaCard { index: int, title: string, metadata: string, image: image, has-image: bool, progress: float }
+export struct HomeRow { title: string, position: string, cards: [MediaCard] }
 
 // Geometric masks also work when the software renderer clips only rectangular bounds.
 component RoundedCorners inherits Rectangle {
@@ -85,6 +86,10 @@ export component MenuWindow inherits Window {
     in property <int> jellyfin-system-start;
     in property <string> jellyfin-position;
     in property <bool> media-page: false;
+    in property <bool> home-page: false;
+    in property <[HomeRow]> home-rows;
+    in property <int> home-count;
+    in property <int> home-top;
     in property <string> hero-title;
     in property <string> hero-metadata;
     in property <[string]> hero-actions;
@@ -181,7 +186,7 @@ export component MenuWindow inherits Window {
         Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
     }
     Rectangle {
-        visible: root.jellyfin-visible && !root.media-page && !root.jellyfin-detail;
+        visible: root.jellyfin-visible && !root.media-page && !root.home-page && !root.jellyfin-detail;
         width: parent.width;
         height: parent.height;
         background: #040C1B;
@@ -232,6 +237,52 @@ export component MenuWindow inherits Window {
             Rectangle { vertical-stretch: 1; background: transparent; }
             if root.help-page: Text {text:root.input-status; color:#CBD3DD;font-size:22px*root.unit-scale;wrap:word-wrap;}
             Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
+        }
+    }
+    Rectangle {
+        visible:root.jellyfin-visible && root.home-page;
+        width:parent.width;height:parent.height;background:#040C1B;
+        VerticalLayout {
+            padding:48px*root.unit-scale;spacing:16px*root.unit-scale;
+            BrandHeader {ui-scale:root.unit-scale;navigation:true;active:root.nav-active;selected:root.nav-selected;time:root.current-time;}
+            Text {text:"Startseite";height:54px*root.unit-scale;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:700;}
+            Text {text:root.jellyfin-body;height:36px*root.unit-scale;color:#CBD3DD;font-size:26px*root.unit-scale;overflow:elide;}
+            Rectangle {
+                height:604px*root.unit-scale;background:transparent;
+                for row[r] in root.home-rows: Rectangle {
+                    y:r*302px*root.unit-scale;height:286px*root.unit-scale;width:parent.width;background:transparent;
+                    HorizontalLayout {
+                        y:0px;height:42px*root.unit-scale;
+                        Text {text:row.title;color:#F8FAFC;font-size:32px*root.unit-scale;font-weight:700;}
+                        Text {text:row.position;color:#CBD3DD;font-size:24px*root.unit-scale;horizontal-alignment:right;}
+                    }
+                    for card[c] in row.cards: Rectangle {
+                        x:c*(parent.width/5);y:54px*root.unit-scale;
+                        width:parent.width/5 - 16px*root.unit-scale;height:self.width*9/16;
+                        background:card.index==root.jellyfin-selected?#00F5B5:#152131;border-radius:20px*root.unit-scale;
+                        Rectangle {
+                            x:4px*root.unit-scale;y:4px*root.unit-scale;width:parent.width - 8px*root.unit-scale;height:parent.height - 8px*root.unit-scale;background:#111C28;
+                            Image {visible:card.has-image;source:card.image;width:parent.width;height:parent.height;image-fit:cover;}
+                            Text {visible:!card.has-image;text:"Kein Bild";width:parent.width;height:parent.height;color:#CBD3DD;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;}
+                            RoundedCorners {radius:16px*root.unit-scale;mask-color:card.index==root.jellyfin-selected?#00F5B5:#152131;}
+                        }
+                        Rectangle {y:parent.height - 90px*root.unit-scale;width:parent.width;height:90px*root.unit-scale;background:@linear-gradient(180deg,#040C1B00,#040C1BF0);}
+                        Text {x:14px*root.unit-scale;y:parent.height - 55px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:42px*root.unit-scale;text:card.title;color:#F8FAFC;font-size:28px*root.unit-scale;font-weight:700;overflow:elide;vertical-alignment:center;}
+                        if card.progress>0: Rectangle {x:14px*root.unit-scale;y:parent.height - 9px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:5px*root.unit-scale;background:#354152;Rectangle {width:parent.width*card.progress;height:parent.height;background:#00F5B5;}}
+                        RoundedCorners {radius:20px*root.unit-scale;}
+                        Rectangle {background:transparent;border-radius:20px*root.unit-scale;border-width:card.index==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:card.index==root.jellyfin-selected?#FFFFFF:#354152;}
+                    }
+                }
+            }
+            HorizontalLayout {
+                height:64px*root.unit-scale;spacing:16px*root.unit-scale;
+                for label[index] in ["Bibliotheken", "Aktualisieren", "Einstellungen", "Ausschalten"]: Rectangle {
+                    border-radius:12px*root.unit-scale;background:index+root.home-count==root.jellyfin-selected?#00F5B5:#152131;
+                    border-width:index+root.home-count==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index+root.home-count==root.jellyfin-selected?#FFFFFF:#354152;
+                    Text {text:label;width:parent.width;height:parent.height;color:index+root.home-count==root.jellyfin-selected?#031321:#F8FAFC;font-size:28px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                }
+            }
+            Text {text:root.status-line;height:32px*root.unit-scale;color:#CBD3DD;font-size:22px*root.unit-scale;overflow:elide;}
         }
     }
     Rectangle {
