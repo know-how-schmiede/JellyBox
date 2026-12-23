@@ -103,6 +103,13 @@ while True:time.sleep(30)
                 ssh = inside("/usr/bin/systemctl", "is-active", "ssh.service", check=False).stdout.strip()
                 if ssh != ("active" if optional_admin else "inactive"):
                     raise ValueError(f"Unexpected SSH state: {ssh}")
+                ssh_socket = inside("/usr/bin/systemctl", "is-active", "ssh.socket", check=False).stdout.strip()
+                if ssh_socket != "inactive":
+                    raise ValueError(f"Unexpected SSH socket state: {ssh_socket}")
+                if not optional_admin:
+                    inside("/usr/bin/python3", "-c",
+                           "import socket; s=socket.socket(); s.settimeout(3); "
+                           "assert s.connect_ex(('127.0.0.1',22)) != 0; s.close()")
                 record = json.loads(observed.read_text())
                 if record != {"uid": 1000, "home": "/home/jellybox"}:
                     raise ValueError("User launcher ran with an unexpected account")
@@ -125,7 +132,7 @@ while True:time.sleep(30)
                                    "--property=ConditionResult", "--value").stdout.strip()
                 if condition != ("yes" if boot == 1 else "no"):
                     raise ValueError(f"Unexpected first-boot condition on boot {boot}: {condition}")
-                records.append({"boot": boot, "ssh": ssh,
+                records.append({"boot": boot, "ssh": ssh, "ssh_socket": ssh_socket,
                                 "user_uid": 1000, "native_key_unit_condition": condition})
                 command("machinectl", "terminate", machine)
                 process.wait(timeout=20)

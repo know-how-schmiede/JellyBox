@@ -15,6 +15,8 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 
 - **Erster vollständiger Imagebau:** Lauf 51367512785 für 6b59170 erfolgreich, einschließlich beider Konto-Overlays und je zweier Systemd-Boots. Noch kein ausgeliefertes Image. Abschließende Nachschärfung: offizielle Pi-Benutzerfertigstellung entfernt auch den vorübergehenden SSH-Umbenennungsbefehl und aktiviert die normale Konsole; Cloud-init behält seine Pi-OS-Kennung. Letzteres und die Ablehnung reservierter Konten sind mit der tatsächlichen Cloud-init-Installation auf dem Pi ohne Kontoänderung geprüft. Abschließender Imagebau prüft außerdem SSH standardmäßig inaktiv und bei optionaler Aktivierung mit gesperrtem App-SSH-Login.
 
+- **SSH-Voreinstellung berichtigt:** Kandidat b59c610, Lauf 51369688545: Clientprüfungen erfolgreich, Imageausgabe durch die neue SSH-Standardprüfung verhindert. Systemds Erststart-Presets aktivierten bisher nicht ausdrücklich ausgeschlossene SSH-Dienste/Sockets. Das Image-Preset schließt nun ssh.service und ssh.socket aus; spätere ausdrückliche Imager-/sshswitch-Aktivierung bleibt möglich. Beide Bootvarianten prüfen Socketzustand und ohne Anpassung zusätzlich den geschlossenen TCP-Port 22. Kein Kandidat dieses fehlgeschlagenen Laufs ausgeliefert.
+
 <!-- /jellybox-change:fixed-image-user -->
 
 <!-- jellybox-change:bugfix-system-info version=0.1.31 -->

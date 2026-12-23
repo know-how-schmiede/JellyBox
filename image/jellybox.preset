@@ -1,2 +1,6 @@
 # Keep JellyBox setup enabled when systemd applies first-boot presets.
 enable jellybox-first-boot.timer
+# First-boot preset-all otherwise enables unlisted services and their sockets.
+# Imager / sshswitch may explicitly enable ssh.service later at the user's choice.
+disable ssh.service
+disable ssh.socket
