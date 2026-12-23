@@ -1476,3 +1476,22 @@ und bis zu fünf Karten je Zeile sichtbar; weitere Titel horizontal erreichbar.
 
 Keine neue Image-/P2-/A/V-Abnahme. Aktive Installation während der getrennten
 Buildprüfung unverändert. Quelle: Quellmanifest 7fa8dee9d76e, formatierter Code 8c43383dc00a. Dienst weiterhin aktiv mit 0.1.31. Softwarebilder mit fehlenden Bildern geprüft; der linksbündige Fortschrittsanker wird im folgenden Indikator-Schritt korrigiert.
+
+## 54. Bildlaufleisten
+
+BUG09 · Umsetzung 0.1.36 nach ausdrücklicher Nutzerfreigabe des gezeigten
+[Konzepts](concepts/scrollbar-concept.md). Passive Anzeige rechts am Inhalt,
+mintfarbener Schieber auf dunkler Spur; weißer Fokus bleibt beim Eintrag.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| SCROLL01 | Native Format-, Clippy-, Standard- und GUI-Tests | Bestanden: 47 Basis-/119 GUI-Tests, 4/5 CLI-Tests; Format/Clippy |
+| SCROLL02 | Lange Karten-/Poster-/Textlisten am Anfang und Ende; kurze und leere Liste ohne Leiste | Bestanden: 82 Bilder bei 1080p/720p |
+| SCROLL03 | Lokale lange Liste mit nachfolgender Auswahl, Startseite mit Rubrikenwechsel, Einstellungen | Bestanden: 82 Bilder bei 1080p/720p |
+| SCROLL04 | TV: Leiste sichtbar, Abstand zum Inhalt, Fokus und Navigation unverändert, Seitenwechsel | Offen |
+
+Die Leiste im Raster zeigt ausschließlich den Ausschnitt der geladenen Seite.
+Der links beginnende Startseiten-Fortschritt wird in diesem Indikator-Schritt
+mitkorrigiert. Geräteabnahme bleibt getrennt; keine Image-Erstellung.
+
+Quelle BUG09: Manifest 5cdd21520eed, formatierter Code 436f3a6a597b. Sichtkontrolle umfasst Listenende, kurze und leere Listen, lokale lange Liste sowie Startseiten-Fortschritt mit linkem Anker. App weiterhin 0.1.31, keine Aktivierung dieses Zwischenstands.

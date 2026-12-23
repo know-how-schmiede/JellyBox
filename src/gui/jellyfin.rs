@@ -745,7 +745,7 @@ impl Connector {
         if mode == "libraries" || mode == "local" || mode == "confirmation" {
             return value;
         }
-        value.preferences.view = if mode == "list" {
+        value.preferences.view = if mode.starts_with("list") {
             View::List
         } else if mode.starts_with("poster") {
             View::Poster
@@ -761,13 +761,19 @@ impl Connector {
         };
         value.preferences.page_size = 200;
         value.folders = vec![("aa".into(), "Filme".into(), 0, 0)];
-        let count: usize = if mode == "empty" { 0 } else { 200 };
+        let count: usize = if mode == "empty" {
+            0
+        } else if mode == "short" {
+            2
+        } else {
+            200
+        };
         let items=(0..count).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("{i:08x}"),"Name":if i==3 {"Ein besonders langer Filmtitel für die Prüfung der Textbegrenzung".to_owned()} else {format!("Film {}",i+1)},"Type":"Movie","RunTimeTicks":60000000000_u64,"ProductionYear":2026,"Genres":["Science-Fiction"],"OfficialRating":"FSK 12","UserData":{"PlaybackPositionTicks":i as u64*1000000000},"ImageTags":if mode=="posters-missing" {serde_json::json!({})} else {serde_json::json!({"Primary":"fixture","Thumb":"fixture"})}})).unwrap()).collect();
         value.event(Event::Items(Items {
             items,
             total_record_count: 413,
         }));
-        value.media_focus = if mode == "cards-last" {
+        value.media_focus = if mode == "cards-last" || mode == "list-last" {
             199
         } else {
             3.min(count.saturating_sub(1))
@@ -2216,6 +2222,8 @@ impl Connector {
             window.set_media_view(self.preferences.view.index());
             window.set_media_columns(columns as i32);
             window.set_media_rows(rows as i32);
+            window.set_media_first_row((self.media_first / columns) as i32);
+            window.set_media_total_rows(self.items.len().div_ceil(columns) as i32);
             let summary = self
                 .items
                 .get(focus)

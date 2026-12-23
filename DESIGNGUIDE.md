@@ -211,3 +211,8 @@ Während „Wiedergabeposition wird gespeichert“ neue Filmstarts sperren. Bei 
 - [ ] Screenshots und Nutzerabnahme später mit Git-Stand, Auflösung und Geräten im Testprotokoll erfassen. Sämtliche PowerManager-Hardware- und UI-Abnahmen sind derzeit offen.
 
 Für eine mögliche zukünftige MakerLab-InfoBox wäre eine zentrale Verwaltungsoberfläche mit Raum-/Gerätegruppen, Zeitplanquelle, letztem Kontakt und Energieübersicht denkbar. Dies ist nur ein Variantenentwurf außerhalb des Projekts; weder diese Oberfläche noch ein InfoBox-Profil oder seine Integration wird in JellyBox umgesetzt oder abgenommen.
+
+## Bildlaufanzeige
+
+Lange Inhalte erhalten eine passive Bildlaufleiste rechts. Verhalten, Grenzen und
+freigegebener Entwurf: [Bildlaufleisten](docs/SCROLLBARS.md).

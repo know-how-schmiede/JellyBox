@@ -16,7 +16,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] Unter "Details" soll dann eine zusätzliche Seite mit den Filminfos angezeigt werden. Auf der Linke Seite der Seite soll das Poster des Films angezeigt werden. Besetzung und Mitwirkende müssen noch nicht angezeigt werden. Das wird evtl. später umgesetzt.
 - [x] Wenn es möglich ist, beim Anzeigen der Film-Kacheln die Bilder der nächsten Zeile schon vorab vom Server zu laden, damit der Scrollvorgang flüssiger angezeigt wird.
 - [x] Auf der Startseite sollen zuerst angefangene Filme angeboten werden, dann die neusten auf dem Server und in einer dritten Rubrik sollen die Favoriten gezeigt werden. Wieviele Kacheln von jeder Rubrik dargestellt werden sollen, soll über eine entsprechede Einstellung in den Einstellungen konfigurierbar sein.
-- [ ] Wenn eine Liste länger ist als die Bildschirmhöhe sollte das über eine Bildlaufleiste am rechten Rand visuell angezeigt werden. Hier sollte vor der Umsetzung ein pasendes Konzeptbild erstellt werden und dem User gezeigt werden. Nach Abnahme kann es umgesetzt werden.
+- [x] Wenn eine Liste länger ist als die Bildschirmhöhe sollte das über eine Bildlaufleiste am rechten Rand visuell angezeigt werden. Hier sollte vor der Umsetzung ein pasendes Konzeptbild erstellt werden und dem User gezeigt werden. Nach Abnahme kann es umgesetzt werden.
 
 ## System
 
@@ -41,3 +41,5 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - BUG06 · 0.1.31: Pi-Modell, System, Temperatur, RAM, SD-/Laufwerksplatz und Betriebszeit. Implementiert; nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
 
 - BUG08 · 0.1.35: Drei Filmrubriken und getrennte Titelzahlen implementiert, nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#53-startseite-mit-filmrubriken).
+
+- BUG09 · 0.1.36: Nach Konzeptfreigabe passive Bildlaufleisten für lange Inhalte implementiert und nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#54-bildlaufleisten).

@@ -1,12 +1,11 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.35`
+Projektversion: `0.1.36`
 
-Aktuelles Änderungspaket: Startseite mit angefangenen Filmen, zuletzt zum
-Server hinzugefügten Filmen und Favoriten des angemeldeten Kontos. Die Anzahl
-je Rubrik ist getrennt einstellbar. [Beschreibung](docs/HOME_SCREEN.md),
-[Prüfplan](docs/TEST_PLAN.md#53-startseite-mit-filmrubriken). Kein neues Image
-und keine Veröffentlichung im Rahmen dieser Oberflächenänderung.
+Aktuelles Änderungspaket: freigegebene passive Bildlaufleisten für lange Listen
+und Raster. [Verhalten und Konzept](docs/SCROLLBARS.md),
+[Prüfplan](docs/TEST_PLAN.md#54-bildlaufleisten). Startseitenrubriken bleiben
+enthalten. Kein neues Image und keine Veröffentlichung in diesem Auftrag.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

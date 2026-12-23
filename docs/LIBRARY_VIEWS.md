@@ -60,3 +60,8 @@ Die Werte werden auf der geöffneten Seite alle fünf Sekunden im Hintergrund ge
 Die Startseite ergänzt drei getrennt konfigurierbare Filmrubriken; Bibliotheken
 bleiben über die untere Aktion erreichbar. Bedienung und Grenzen stehen unter
 [Startseite und Filmrubriken](HOME_SCREEN.md).
+
+## Bildlaufanzeige
+
+Lange Inhalte erhalten eine passive Bildlaufleiste rechts. Verhalten, Grenzen und
+freigegebener Entwurf: [Bildlaufleisten](SCROLLBARS.md).

@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:passive-scrollbars version=0.1.36 -->
+## 2026-12-23T23:13:43+01:00 · Version 0.1.36 · Freigegebene Bildlaufleisten fuer lange Listen und Raster
+
+- **Änderung:** Freigegebene Bildlaufleisten fuer lange Listen und Raster
+- **Quellstand:** dev auf 812b28e, eigener Indikator-Schritt
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden: 47 Basis-, 119 GUI-, 4/5 CLI-Tests; separater Layoutlauf mit 82 Bildern bei 1080p/720p bestanden. Leisten und Abstände visuell kontrolliert. Version/Demo und aktive Vorgänger-App geprüft. Erster Slint-Syntaxfehler korrigiert, vollständiger Wiederholungslauf bestanden. Quellmanifest 5cdd21520eed, formatierter Code 436f3a6a597b. TV-Abnahme offen.
+- **Übertragung/Installation:** Getrennte Vorbereitung; aktive Version bleibt erhalten
+- **Offene Nachtests:** Bildlaufleisten und Navigation am TV pruefen
+
+<!-- /jellybox-change:passive-scrollbars -->
+
 <!-- jellybox-change:home-movie-rows version=0.1.35 -->
 ## 2026-12-23T22:56:43+01:00 · Version 0.1.35 · Startseite mit drei Filmrubriken und eigenen Titelzahlen
 
