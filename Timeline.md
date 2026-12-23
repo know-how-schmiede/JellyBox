@@ -2,6 +2,19 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:bugfix-poster-details version=0.1.29 -->
+## 2026-12-23T14:06:34+01:00 · Version 0.1.29 · Eigene Titeldetailseite mit Poster und vollständiger Beschreibung
+
+- **Änderung:** Eigene Titeldetailseite mit Poster und vollständiger Beschreibung
+- **Quellstand:** dev auf Basis 4abe165; BUG04
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 108 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7a55d7abf408, formatierter Code 06257690ad16. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG04: Poster, Beschreibungsseiten, Fortsetzen und Rückkehr am TV
+
+- **Korrekturen im selben Paket:** Clippy-Befund zur Größe des erweiterten Detailevents durch Box-Übergabe behoben. Layout für lange Titel angepasst. Die erste Sichtprüfung zeigte eine zentrierte Balkenfüllung; links verankert und alle nativen Prüfungen wiederholt. Abschließender Pixeltest in 1080p/720p bestätigt die links beginnende 5-Prozent-Füllung.
+
+<!-- /jellybox-change:bugfix-poster-details -->
+
 <!-- jellybox-change:bugfix-media-hero version=0.1.28 -->
 ## 2026-12-23T13:58:45+01:00 · Version 0.1.28 · Ausgewählter Titel mit Metadaten und direkten Wiedergabeaktionen
 

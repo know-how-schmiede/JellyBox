@@ -1,6 +1,6 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.28`
+Projektversion: `0.1.29`
 
 Aktuelles Änderungspaket: [beauftragte Oberflächenkorrekturen](BUGFIXIG.md).
 Die Punkte werden einzeln versioniert und lokal committiert.

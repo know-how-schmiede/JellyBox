@@ -38,6 +38,7 @@ pub struct Item {
     #[serde(default, deserialize_with = "empty_if_null")]
     pub genres: Vec<String>,
     pub official_rating: Option<String>,
+    pub overview: Option<String>,
     #[serde(default, deserialize_with = "empty_if_null")]
     pub image_tags: std::collections::HashMap<String, String>,
     #[serde(default, deserialize_with = "empty_if_null")]

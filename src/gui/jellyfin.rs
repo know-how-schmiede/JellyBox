@@ -55,7 +55,7 @@ enum Event {
     Connected(Box<Connection>),
     SignedOut,
     Items(Items),
-    Detail(Item),
+    Detail(Box<Item>),
     Prepared(Box<Playback>),
     Playing(Box<Item>, Box<Playback>),
     Failed(Error),
@@ -103,6 +103,7 @@ pub struct Connector {
     total: usize,
     folders: Vec<(String, String, usize, usize)>,
     detail: Option<Item>,
+    description_page: usize,
     playback: Option<Playback>,
     reports: Vec<crate::jellyfin::Reporter>,
     shutdown_requested: bool,
@@ -125,6 +126,39 @@ pub struct Connector {
     nav_focus: Option<usize>,
     hero_focus: Option<usize>,
     nav_active: usize,
+}
+fn description_pages(value: &str) -> Vec<String> {
+    let normalized = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    if normalized.is_empty() {
+        return vec!["Keine Beschreibung vorhanden.".into()];
+    }
+    let chars: Vec<_> = normalized.chars().collect();
+    let mut pages = Vec::new();
+    let mut start = 0;
+    while start < chars.len() {
+        let mut end = (start + 320).min(chars.len());
+        if end < chars.len() {
+            if let Some(space) = chars[start..end]
+                .iter()
+                .rposition(|c| c.is_whitespace())
+                .filter(|v| *v > 160)
+            {
+                end = start + space;
+            }
+        }
+        pages.push(
+            chars[start..end]
+                .iter()
+                .collect::<String>()
+                .trim()
+                .to_owned(),
+        );
+        start = end;
+        while start < chars.len() && chars[start].is_whitespace() {
+            start += 1;
+        }
+    }
+    pages
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -500,7 +534,7 @@ fn work(
                     client.items(&session, &parent, start, limit)?
                 })
             }
-            Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
+            Task::Detail(item) => Event::Detail(Box::new(client.item(&session, &item)?)),
             Task::Play(id, start) => {
                 let item = client.item(&session, &id)?;
                 let playback = client.playback(&session, &item, start)?;
@@ -700,9 +734,35 @@ impl Connector {
             value.items[3].user_data.playback_position_ticks = 0;
             value.hero_focus = Some(0);
         }
-        if mode == "detail" {
+        if mode == "detail" || mode == "detail-missing" {
             value.detail = value.items.get(3).cloned();
+            value.detail.as_mut().unwrap().overview = Some("Ein Film über eine Reise durch die Nacht. Jahr, Genre, Laufzeit und Fortschritt kommen von Jellyfin. ".repeat(18));
             value.show_detail(None);
+            if let Some(request) = value
+                .detail
+                .as_ref()
+                .and_then(|item| item.artwork(false, 384))
+            {
+                let mut pixels = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(160, 240);
+                for pixel in pixels.make_mut_slice() {
+                    *pixel = slint::Rgba8Pixel {
+                        r: 40,
+                        g: 90,
+                        b: 130,
+                        a: 255,
+                    };
+                }
+                value
+                    .artwork
+                    .seed(&request, slint::Image::from_rgba8(pixels));
+            }
+            if mode == "detail-missing" {
+                value.artwork.clear();
+                let item = value.detail.as_mut().unwrap();
+                item.image_tags.clear();
+                item.overview = None;
+                value.show_detail(None);
+            }
             return value;
         }
         let (cols, rows) = value.preferences.grid();
@@ -1013,6 +1073,7 @@ impl Connector {
             total: 0,
             folders: vec![],
             detail: None,
+            description_page: 0,
             playback: None,
             reports: vec![],
             shutdown_requested: false,
@@ -1236,10 +1297,12 @@ impl Connector {
                 self.show_items();
             }
             Event::Detail(item) => {
-                self.detail = Some(item);
+                self.description_page = 0;
+                self.detail = Some(*item);
                 self.show_detail(None);
             }
             Event::Playing(item, playback) => {
+                self.description_page = 0;
                 self.detail = Some(*item);
                 self.event(Event::Prepared(playback));
             }
@@ -1505,6 +1568,11 @@ impl Connector {
         }
     }
     fn show_detail(&mut self, message: Option<&str>) {
+        if let Some(detail) = &self.detail {
+            if let Some(item) = self.items.iter_mut().find(|item| item.id == detail.id) {
+                item.user_data = detail.user_data.clone();
+            }
+        }
         let Some(item) = &self.detail else {
             self.show_libraries();
             return;
@@ -1519,10 +1587,16 @@ impl Connector {
                 crate::player_controls::time_label(position)
             ));
         }
-        labels.extend([
-            "Von Anfang an abspielen".into(),
-            "Zurück zur Titelliste".into(),
-        ]);
+        labels.push("Von Anfang an abspielen".into());
+        let pages = description_pages(item.overview.as_deref().unwrap_or_default());
+        if pages.len() > 1 {
+            labels.push(format!(
+                "Beschreibung weiter ({}/{})",
+                self.description_page + 1,
+                pages.len()
+            ));
+        }
+        labels.push("Zurück zur Titelliste".into());
         self.content(Page::Detail, &title, body, labels);
         self.error = message.is_some();
     }
@@ -1538,14 +1612,24 @@ impl Connector {
                 0
             };
             self.start(Task::Prepare(Box::new(item), start, false));
+        } else if self
+            .labels
+            .get(self.selected)
+            .is_some_and(|s| s.starts_with("Beschreibung weiter"))
+        {
+            let pages = description_pages(item.overview.as_deref().unwrap_or_default());
+            self.description_page = (self.description_page + 1) % pages.len();
+            let focus = self.selected;
+            self.show_detail(None);
+            self.selected = focus;
         } else {
-            self.load_folder();
+            self.show_items();
         }
     }
     fn back(&mut self) {
         match self.page {
             Page::Busy | Page::Servers | Page::Ready | Page::Code => self.management(),
-            Page::Detail => self.load_folder(),
+            Page::Detail => self.show_items(),
             Page::Items => {
                 self.folders.pop();
                 if self.folders.is_empty() {
@@ -1841,6 +1925,31 @@ impl Connector {
         window.set_jellyfin_position(self.selection_position().into());
         let (duration, position, progress) = self.detail_metadata();
         window.set_jellyfin_detail(self.page == Page::Detail);
+        let detail = self.detail.as_ref().filter(|_| self.page == Page::Detail);
+        let poster = detail.and_then(|item| item.artwork(false, 384));
+        if self.page == Page::Detail {
+            self.artwork
+                .request(self.store.clone(), poster.clone().into_iter().collect());
+        }
+        window.set_detail_poster(
+            poster
+                .as_ref()
+                .map(|request| self.artwork.image(&request.key()))
+                .unwrap_or_default(),
+        );
+        window.set_detail_info(detail.map(Item::metadata).unwrap_or_default().into());
+        let pages = description_pages(
+            detail
+                .and_then(|item| item.overview.as_deref())
+                .unwrap_or_default(),
+        );
+        window.set_detail_description(
+            pages
+                .get(self.description_page.min(pages.len() - 1))
+                .cloned()
+                .unwrap_or_default()
+                .into(),
+        );
         window.set_detail_duration(duration.into());
         window.set_detail_position(position.into());
         window.set_detail_progress_known(progress.is_some());
@@ -2005,7 +2114,7 @@ mod tests {
         let item: Item =
             serde_json::from_value(serde_json::json!({"Id":"aa","Name":"Film","Type":"Movie"}))
                 .unwrap();
-        connector.event(Event::Detail(item));
+        connector.event(Event::Detail(Box::new(item)));
         assert_eq!(
             connector.detail_metadata(),
             ("Unbekannt".into(), "Noch nicht begonnen".into(), None)
@@ -2028,6 +2137,36 @@ mod tests {
             connector.detail_metadata(),
             (String::new(), String::new(), None)
         );
+    }
+    #[test]
+    fn descriptions_are_paged_without_losing_unicode_and_return_keeps_selection() {
+        let text = "Äöü Ω ".repeat(300);
+        let pages = description_pages(&text);
+        assert!(pages.len() > 1);
+        assert!(pages.iter().all(|page| page.chars().count() <= 320));
+        assert_eq!(pages.join(" "), text.trim());
+        assert_eq!(description_pages(""), ["Keine Beschreibung vorhanden."]);
+        let mut connector = Connector::layout_fixture("cards");
+        connector.folders.last_mut().unwrap().3 = 3;
+        connector.detail = connector.items.get(3).cloned();
+        connector.detail.as_mut().unwrap().overview = Some(text);
+        connector.show_detail(None);
+        connector.selected = connector
+            .labels
+            .iter()
+            .position(|v| v.starts_with("Beschreibung weiter"))
+            .unwrap();
+        connector.action(Action::Select);
+        assert_eq!(connector.description_page, 1);
+        assert!(connector.job.is_none());
+        connector.playback_done(42, None);
+        assert_eq!(
+            connector.items[3].user_data.playback_position_ticks,
+            42 * 10_000_000
+        );
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Items);
+        assert_eq!(connector.selected, 3);
     }
     #[test]
     fn failures_are_distinct_and_navigation_clears_the_alert() {

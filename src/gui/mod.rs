@@ -1083,6 +1083,7 @@ mod tests {
                 "settings-cec",
                 "help",
                 "detail",
+                "detail-missing",
                 "error",
                 "confirmation",
                 "player-seek",

@@ -42,3 +42,7 @@ Native Tests, 34 unabhängige Softwarebilder bei 1080p/720p und der echte KMS-Me
 ## Titelbereich
 
 Der ausgewählte Titel ersetzt die Überschrift über dem Raster; der Bibliothekspfad bleibt darüber. Lange Namen werden vor dem Seitenzähler gekürzt. Jahr, bis zu drei Genres, Altersfreigabe und Dauer stehen darunter; fehlende Angaben entfallen. Abspielen startet von vorne, Fortsetzen erscheint bei gespeicherter Position, Details öffnet die eigene Titelseite. Die Aktionen sind mit Hoch aus der ersten Reihe erreichbar; Runter oder Zurück kehrt zur Karte zurück. Der Wiedergabestart lädt aktuelle Titeldaten einschließlich Kapitel im Hintergrund. Ordner haben keine Wiedergabeaktionen.
+
+## Titeldetails
+
+Details ist eine eigene Seite mit Poster links und Titel, Jahr, Genre/Altersfreigabe, Laufzeit und Beschreibung rechts. Lange Beschreibungen werden über Beschreibung weiter vollständig seitenweise lesbar. Fehlende Poster und Beschreibungen erhalten einen Hinweis. Dauer und gespeicherte Position bleiben sichtbar. Abspielen/Fortsetzen und Zurück zur Titelliste erhalten die bisherige Funktion; Zurück stellt die geladene Seite und Auswahl ohne neue Listenabfrage wieder her. Ein neuer Wiedergabestand wird dabei in die geladene Liste übernommen. Besetzung und Mitwirkende sind nicht enthalten.
