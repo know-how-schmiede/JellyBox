@@ -14,7 +14,7 @@ Unter **Einstellungen → Anzeige** stehen drei Ansichten zur Verfügung:
 
 Standard sind Posterkarten mit vier Elementen pro Zeile und 25 Titeln pro Seite. Für beide Bildansichten können 2 bis 10 Elemente pro Zeile gewählt werden. Die Einstellung bleibt beim Wechsel zur Liste erhalten. Sehr große Poster werden in der Höhe begrenzt und innerhalb ihrer Spalte zentriert. Die Reihenanzahl passt sich der Kartengröße an; nur der sichtbare Ausschnitt wird als Bildmodell aufgebaut. Der Fokus scrollt mit, auch bei einer unvollständigen letzten Reihe.
 
-Fehlende oder nicht ladbare Bilder zeigen eine neutrale Fläche und den Titel. Die App verwendet echte Jellyfin-Bilder: Hochformat bevorzugt Primary, Karten Thumb, danach Backdrop, danach Primary. Ein Kartenbild darf den Ausschnitt füllen; Hochformatposter verwenden proportional eingepasste Bilder. Die Videodarstellung ist davon unabhängig.
+Poster und Karten haben abgerundete Bildecken mit geometrischen Masken; der weiße Fokusrahmen liegt über dem Bild. Fehlende oder nicht ladbare Bilder zeigen eine neutrale Fläche und den Titel. Die App verwendet echte Jellyfin-Bilder: Hochformat bevorzugt Primary, Karten Thumb, danach Backdrop, danach Primary. Ein Kartenbild darf den Ausschnitt füllen; Hochformatposter verwenden proportional eingepasste Bilder. Die Videodarstellung ist davon unabhängig.
 
 ## Einstellungen und Hilfe
 

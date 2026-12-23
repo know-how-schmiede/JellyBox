@@ -1,5 +1,16 @@
 export struct MediaCard { index: int, title: string, metadata: string, image: image, has-image: bool, progress: float }
 
+// Geometric masks also work when the software renderer clips only rectangular bounds.
+component RoundedCorners inherits Rectangle {
+    in property <length> radius: 20px;
+    in property <color> mask-color: #040C1B;
+    background: transparent;
+    Image {source:@image-url("../assets/corner-tl.png");x:0px;y:0px;width:root.radius;height:root.radius;colorize:root.mask-color;}
+    Image {source:@image-url("../assets/corner-tr.png");y:0px;x:parent.width - self.width;width:root.radius;height:root.radius;colorize:root.mask-color;}
+    Image {source:@image-url("../assets/corner-bl.png");x:0px;y:parent.height - self.height;width:root.radius;height:root.radius;colorize:root.mask-color;}
+    Image {source:@image-url("../assets/corner-br.png");x:parent.width - self.width;y:parent.height - self.height;width:root.radius;height:root.radius;colorize:root.mask-color;}
+}
+
 component BrandHeader inherits Rectangle {
     in property <float> ui-scale: 1;
     in property <string> section;
@@ -278,7 +289,7 @@ export component MenuWindow inherits Window {
                     y: floor(index/root.media-columns)*(viewport.tile-height+(root.media-view==0 ? 12px : 16px)*root.unit-scale);
                     width:root.media-view==1 ? min(viewport.tile-width,(viewport.tile-height - 48px*root.unit-scale)*2/3) : viewport.tile-width;
                     height:viewport.tile-height;
-                    border-radius:14px*root.unit-scale;clip:true;
+                    border-radius:20px*root.unit-scale;clip:true;
                     background:item.index==root.jellyfin-selected ? #00F5B5 : #152131;
                     border-width:item.index==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
                     border-color:item.index==root.jellyfin-selected ? #FFFFFF : #354152;
@@ -288,6 +299,7 @@ export component MenuWindow inherits Window {
                         background:#111C28;
                         Image {visible:item.has-image;source:item.image;width:parent.width;height:parent.height;image-fit:root.media-view==1 ? contain : cover;}
                         Text {visible:!item.has-image;text:"Kein Bild";width:parent.width;height:parent.height;color:#CBD3DD;font-size:24px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                        RoundedCorners {radius:16px*root.unit-scale;mask-color:item.index==root.jellyfin-selected ? #00F5B5 : #152131;}
                     }
                     if root.media-view==2: Rectangle {
                         y:max(0px,parent.height - 100px*root.unit-scale);width:parent.width;height:min(parent.height,100px*root.unit-scale);
@@ -306,6 +318,8 @@ export component MenuWindow inherits Window {
                         x:14px*root.unit-scale;y:parent.height - 9px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:5px*root.unit-scale;background:#354152;
                         Rectangle {x:0px;width:parent.width*item.progress;height:parent.height;background:#00F5B5;}
                     }
+                    RoundedCorners {radius:20px*root.unit-scale;}
+                    Rectangle {background:transparent;border-radius:20px*root.unit-scale;border-width:item.index==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;border-color:item.index==root.jellyfin-selected ? #FFFFFF : #354152;}
                 }
                 if root.media-count==0: Text {text:root.jellyfin-body;width:parent.width;height:parent.height;color:#CBD3DD;font-size:30px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;wrap:word-wrap;}
             }

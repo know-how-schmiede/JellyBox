@@ -1266,4 +1266,5 @@ werden nicht übertragen. TV-Sichtprüfung, neues Image und frische SD-Karte fol
 
 | ID | Version | Änderung | Prüfung und offener Nachweis |
 | --- | --- | --- | --- |
-| BUG01 | 0.1.26 | Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen | Versionskonsistenz und Diff geprüft; native Format-/Clippy-/Test-/Layoutprüfungen durch nicht erreichbaren Entwicklungs-Pi blockiert. TV-Abnahme offen. |
+| BUG01 | 0.1.26 | Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7b44a8e3d294. TV-Abnahme offen. |
+| BUG02 | 0.1.27 | Abgerundete Vorschaubilder mit 20-Pixel-Kartenradius | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 9c5eeaf8fd87. TV-Abnahme offen. |

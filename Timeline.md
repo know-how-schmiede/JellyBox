@@ -2,12 +2,25 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:bugfix-rounded-artwork version=0.1.27 -->
+## 2026-12-23T13:37:15+01:00 · Version 0.1.27 · Abgerundete Vorschaubilder im Software-Renderer
+
+- **Änderung:** Abgerundete Vorschaubilder im Software-Renderer
+- **Quellstand:** dev auf Basis 0294266; BUG02
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 9c5eeaf8fd87. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG02: Poster und Karten in 1080p/720p am TV prüfen
+
+- **Korrekturen im selben Paket:** Erster Build wegen Slint-Subtraktionssyntax abgebrochen; korrigiert. Die erste Sichtprüfung zeigte automatisch zentrierte Eckmasken; Positionen explizit gesetzt und alle nativen Prüfungen wiederholt. Abschließender Pixelvergleich: Bildinneres in 1080p/720p unverändert, alle 16 geprüften Außenecken ausgespart.
+
+<!-- /jellybox-change:bugfix-rounded-artwork -->
+
 <!-- jellybox-change:bugfix-focus version=0.1.26 -->
 ## 2026-12-23T13:34:29+01:00 · Version 0.1.26 · Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen
 
 - **Änderung:** Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen
 - **Quellstand:** dev auf Basis 6fa2ce0; BUG01
-- **Prüfungen:** Statische Prüfung vorbereitet; native GUI-Prüfung ausstehend
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7b44a8e3d294. TV-Abnahme offen.
 - **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
 - **Offene Nachtests:** BUG01: TV-Fokus in Menüs, Dialog, Player und Bibliothek prüfen
 
