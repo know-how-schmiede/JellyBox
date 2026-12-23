@@ -2,11 +2,13 @@
 
 Projektversion: `0.1.33`
 
-Aktuelles Änderungspaket: manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit.
+Abgeschlossenes Änderungspaket: manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit.
+Das korrigierte Testimage ist gebaut und automatisch geprüft; neuer Kartentest,
+echter Halt und manueller Wiederanlauf bleiben offen.
 Der Nutzer bestätigt das neue Image grundsätzlich und meldet die weiterhin nötige
 manuelle Ausschaltfreigabe. Die eng begrenzte Regel für den festen Nutzer jellybox
-und dessen App-Dienst wird jetzt bereits im Image eingerichtet. App und normale
-Benutzer bleiben ohne sudo-Rechte; tatsächlicher Halt und Wiederanlauf benötigen
+und dessen App-Dienst wird jetzt bereits im Image eingerichtet. Die App bleibt
+ohne sudo-Rechte; tatsächlicher Halt und Wiederanlauf benötigen
 weiterhin die Gerätebeobachtung. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
 Die [Oberflächenkorrekturen](BUGFIXIG.md) und der [feste Image-Nutzer](docs/IMAGE_USER.md)
 bleiben enthalten; bisheriges Testimage und Pi-Installation bleiben erhalten.

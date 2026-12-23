@@ -10,8 +10,9 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 **Aktueller Auftrag:** Nutzer bestätigt das neue Testimage grundsätzlich, meldet
 aber fehlendes Ausschalten ohne SSH-Nacharbeit. Die bestehende eng begrenzte
-Polkit-Regel wird für den festen App-Nutzer direkt im Image eingerichtet und
-mit tatsächlicher Polkit-/logind-Abfrage beim Containerstart geprüft.
+Polkit-Regel ist für den festen App-Nutzer direkt im neuen Testimage eingerichtet
+und mit tatsächlicher Polkit-/logind-Abfrage auf vier Containerstarts geprüft.
+Der erneute frische Kartentest am TV mit echtem Halt und manuellem Wiederanlauf folgt.
 [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
 Die App-Bedienung mit vorausgewähltem Abbrechen bleibt erhalten. Echten Halt und
 manuellen Wiederanlauf erst nach Gerätebeobachtung bestätigen; automatischer

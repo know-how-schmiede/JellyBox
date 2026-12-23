@@ -1394,11 +1394,51 @@ Image-Bau installiert. Keine Regeländerung oder Shutdown auf dem Entwicklungs-P
 
 | ID | Prüfung | Ergebnis |
 | --- | --- | --- |
-| IMGPWR01 | Root-eigene Regel nur für jellybox und dessen Benutzerdienst im Image; keine sudo-Änderung | Implementiert; Imageprüfung folgt |
-| IMGPWR02 | Echte Polkit-Abfrage aus dem Dienst: power-off und power-off-multiple-sessions erlaubt, reboot und power-off-ignore-inhibit nicht zusätzlich erlaubt | Containerprüfung vorbereitet |
-| IMGPWR03 | Gleicher Nutzer außerhalb des Diensts und anderer Nutzer ohne Freigabe durch die Image-Regel | Containerprüfung vorbereitet |
-| IMGPWR04 | CanPowerOff aus dem Benutzerdienst bestätigt yes auf beiden Boots ohne Anpassung und mit Wartungskonto | Containerprüfung vorbereitet; keine PowerOff-Methode aufgerufen |
+| IMGPWR01 | Root-eigene Regel nur für jellybox und dessen Benutzerdienst im Image; keine sudo-Änderung | Bestanden: Regel root-eigen, 0644 und bytegleich zur begrenzten Vorlage im fertigen Testimage; App ohne sudo |
+| IMGPWR02 | Echte Polkit-Abfrage aus dem Dienst: power-off und power-off-multiple-sessions erlaubt, reboot und power-off-ignore-inhibit nicht zusätzlich erlaubt | Bestanden: tatsächliche Polkit-Antworten auf allen vier Containerstarts, ohne PowerOff-Aufruf |
+| IMGPWR03 | Gleicher Nutzer außerhalb des Diensts und anderer Nutzer ohne Freigabe durch die Image-Regel | Bestanden: gleiche UID außerhalb der Dienst-Cgroup und nobody verweigert; tatsächliche Polkit-Abfragen |
+| IMGPWR04 | CanPowerOff aus dem Benutzerdienst bestätigt yes auf beiden Boots ohne Anpassung und mit Wartungskonto | Bestanden: tatsächliche logind-Antwort yes auf beiden Boots je Konto-Variante; echter Pi-Halt nicht geprüft |
 | IMGPWR05 | Neue Karte ohne SSH-Nacharbeit: Abbrechen vorausgewählt, Jetzt ausschalten beendet die App geordnet und Pi hält; danach manueller Wiederanlauf und Autostart | Offen; tatsächliche Nutzer-/Geräteprobe erforderlich |
 
 Der normale automatische Full-Shutdown-Modus bleibt gesperrt. Die Imagekorrektur
 betrifft ausschließlich den ausdrücklich bestätigten manuellen Menüauftrag.
+
+### Fertiges Testimage und offene Geräteprobe
+
+23.12.2026: **0.1.33**, Buildcommit **17b5aca214931f72f5c4ec899590d04a8d8d013a**;
+[erfolgreicher ARM64-Lauf 51422679633](https://github.com/know-how-schmiede/JellyBox/actions/runs/51422679633).
+92 Python-Tests (eine fehlende PowerShell-Umgebung ausgenommen), Formatprüfung,
+Clippy ohne/mit GUI, 47 Basis- und 113 GUI-Tests sowie 4/5 CLI-Tests bestanden;
+zwei weitere GUI-Prüfungen regulär ignoriert. Der unveränderte GUI-Funktionscode
+war zuvor auf dem Pi einschließlich explizitem Layoutlauf geprüft. Nativ auf dem
+Pi für diese Version: 92 Werkzeugtests (vier Umgebungs-Ausnahmen), Formatprüfung,
+Clippy, 47 Basistests, vier CLI-Tests, Versionsabfrage und Textdemo bestanden.
+
+Vier Containerstarts mit echten Polkit-/logind-Diensten bestätigen die
+Menüberechtigung ohne nachträgliche Einrichtung. Die beiden Ausschaltaktionen
+sind innerhalb von jellybox.service erlaubt; Neustart und Inhibitor-Umgehung
+sowie Aufrufer außerhalb der Dienst-Cgroup und nobody nicht durch die neue Regel
+freigegeben. Der Test ruft keinen tatsächlichen Shutdown auf. Das Image bleibt
+vor Erststart ohne Gerätekennung und Hostschlüssel.
+
+Lokale Testkopie mit der bereits vereinbarten Passwortvorgabe:
+`.build/test-0.1.33-17b5aca21493/`, Datei `jellybox-0.1.33-949ca391818b-arm64-client.img.xz`.
+Komprimiert **1079774752 Byte**, entpackt **6442450944 Byte**;
+SHA256 `2b4180f9ddfd41e0917b6c4c794a4c94e223e8ac93db16da857c34e7e69b6f5e`. Passendes Imager-Manifest liegt daneben.
+Quelle **949ca391818b70233135f0584935e64161dccc99c1d7f3e6d2afc6db27828835**, Binärdatei **15a09aa89a6e24e146b5167c424db7831dbf7d08882b24e17860bb8c238ad10d**.
+Öffentliches Actions-Artefakt, vollständiges Quellarchiv und Git-Baum geprüft;
+die lokale Passwortkopie bleibt außerhalb öffentlicher Downloads.
+
+Unabhängige Rückleseprüfung der fertigen Testkopie: alle Artefaktprüfsummen,
+komprimierte/entpackte Daten, App, Regelinhalt und Rechte, Bootmarker, unveränderte
+Geräteidentität sowie Übereinstimmung der hinterlegten Passwortvorgabe bestanden.
+Keine SD-Karte beschrieben, keine neue Regel auf dem bestehenden Pi installiert,
+kein Release oder Tag. Entwicklungs-Pi weiterhin mit bestätigter 0.1.31;
+Nutzerrückmeldung zum zuvor vorbereiteten Image 0.1.32 grundsätzlich positiv,
+Ausschalten darin vor dieser Korrektur nur mit Nacharbeit.
+
+**Offen bleibt IMGPWR05:** Karte mit dem korrigierten Image neu schreiben,
+Version kontrollieren, ohne SSH-Nacharbeit Jetzt ausschalten am TV bestätigen,
+vollen Pi-Halt beobachten und den manuellen Wiederanlauf prüfen. Die bestehende
+Karte erhält durch den Dateibuild keine Änderung. Kein automatischer Full-Shutdown
+oder vollständiger P2-/CEC-/A/V-Nachweis aus dieser Korrektur.
