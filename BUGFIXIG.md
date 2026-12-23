@@ -20,6 +20,8 @@ Die sechs markierten Punkte sind implementiert, nativ geprüft und im Gesamtstan
 
 ## System
 
+- [ ] BUG07: Jetzt ausschalten muss im frischen Image ohne nachträgliche SSH-/Polkit-Einrichtung funktionieren. Neue Image-Regel und tatsächliche Berechtigungsprüfung beauftragt; manueller Halt und Wiederanlauf am Pi anschließend prüfen.
+
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
 - [ ] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
 

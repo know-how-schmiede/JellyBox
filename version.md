@@ -1,14 +1,15 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.32`
+Projektversion: `0.1.33`
 
-Abgeschlossenes Änderungspaket: [fester Image-Nutzer](docs/IMAGE_USER.md) und neues Dev-Testimage.
-Image-Datei vollständig gebaut und lokal geprüft; frische SD-Karte und Geräteabnahme bleiben offen.
-Die sechs [Oberflächenkorrekturen](BUGFIXIG.md) sind einzeln versioniert und
-committiert; der Nutzer bestätigt ihren Betrieb auf dem Entwicklungs-Pi unter
-0.1.31. Das neue Image führt diesen App-Stand fort. Die lokale Testpasswort-Vorgabe
-bleibt außerhalb von Git und öffentlichen Buildartefakten. Frische Karte und
-Erststart am TV sind getrennt nachzuweisen; [Image-Prüfplan](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
+Aktuelles Änderungspaket: manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit.
+Der Nutzer bestätigt das neue Image grundsätzlich und meldet die weiterhin nötige
+manuelle Ausschaltfreigabe. Die eng begrenzte Regel für den festen Nutzer jellybox
+und dessen App-Dienst wird jetzt bereits im Image eingerichtet. App und normale
+Benutzer bleiben ohne sudo-Rechte; tatsächlicher Halt und Wiederanlauf benötigen
+weiterhin die Gerätebeobachtung. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+Die [Oberflächenkorrekturen](BUGFIXIG.md) und der [feste Image-Nutzer](docs/IMAGE_USER.md)
+bleiben enthalten; bisheriges Testimage und Pi-Installation bleiben erhalten.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

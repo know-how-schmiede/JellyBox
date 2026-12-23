@@ -35,10 +35,11 @@ lokales Testimage ausdrücklich die hinterlegte Passwortvorgabe gewählt.
   reservierten App-Namen, seine UID oder sein Home zu konfigurieren, wird vor
   einer Kontoänderung abgewiesen. Die interaktive Pi-Benutzereinrichtung ist maskiert.
 
-Die Menüfunktion Ausschalten benötigt weiterhin eine gezielte lokale
-Polkit-Einrichtung nach [Menüfunktionen](MENU_SYSTEM.md). Das Image erteilt keine
-automatische allgemeine Shutdown-/sudo-Freigabe. Die auf dem Entwicklungs-Pi
-bestätigte Regel wird nicht auf ein neues Gerät übertragen.
+Neue Images enthalten die eng begrenzte Ausschaltregel für jellybox.service
+bereits beim Bau. „Jetzt ausschalten“ benötigt damit keine SSH-Nacharbeit.
+Die App bleibt ohne sudo-Rechte; Bestätigung im Menü und tatsächlicher
+Halt-/Wiederanlaufnachweis bleiben erforderlich. Ältere Images bis 0.1.32
+benötigten die lokale Einrichtung nach [Menüfunktionen](MENU_SYSTEM.md).
 
 ## Testpasswort und öffentliche Artefakte
 

@@ -8,13 +8,14 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-**Aktueller Auftrag:** Der Nutzer bestätigt am 23.12.2026 den Betrieb aller sechs
-umgesetzten Punkte in [BUGFIXIG.md](BUGFIXIG.md) auf dem Pi unter 0.1.31 und gibt
-die Fortsetzung mit dem Image frei. Fester Nutzer `jellybox`, getrennte optionale
-Imager-Wartungsanmeldung und lokale Testpasswort-Vorgabe sind im neuen
-Dev-Testimage umgesetzt und automatisch geprüft; frische Karte und Geräteabnahme folgen; [Prüfplan](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
-Bestehende Pi-Konten und das veröffentlichte Main-Image bleiben erhalten.
-Weitere offene GUI-Wünsche sind ein eigener Folgeauftrag; verlangte Konzeptfreigaben vor ihrer Umsetzung beachten.
+**Aktueller Auftrag:** Nutzer bestätigt das neue Testimage grundsätzlich, meldet
+aber fehlendes Ausschalten ohne SSH-Nacharbeit. Die bestehende eng begrenzte
+Polkit-Regel wird für den festen App-Nutzer direkt im Image eingerichtet und
+mit tatsächlicher Polkit-/logind-Abfrage beim Containerstart geprüft.
+[Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+Die App-Bedienung mit vorausgewähltem Abbrechen bleibt erhalten. Echten Halt und
+manuellen Wiederanlauf erst nach Gerätebeobachtung bestätigen; automatischer
+Full Shutdown bleibt gesperrt. Weitere GUI-Wünsche bleiben eigene Folgeaufträge.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare

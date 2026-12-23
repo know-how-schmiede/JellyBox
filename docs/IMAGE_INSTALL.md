@@ -95,11 +95,11 @@ markiert. Wartungszugang und Testpasswort sind getrennt. Details:
   `bash /boot/firmware/jellybox-diagnose.sh` liest den Image-Buildmarker aus.
 - Meldet der Erststart ein inkonsistentes festes Konto, Image-Build und Journal
   prüfen. Einen weiteren Imager-Benutzer anzulegen ersetzt das App-Konto nicht.
-- Die Menüfunktion Ausschalten benötigt auf jedem neuen Pi eine eng begrenzte
-  Polkit-Freigabe. Diese wird im Image nicht stillschweigend erteilt. Zunächst mit
-  `python3 /usr/lib/jellybox/poweroff_policy.py --help` die Vorschau-/Installationsoptionen
-  lesen, Regel für den App-Benutzer jellybox prüfen und als Wartungsnutzer lokal mit sudo installieren.
-  Bis dahin zum Herunterfahren `sudo systemctl poweroff` verwenden.
+- Die Menüfunktion Ausschalten ist im neuen Image ohne SSH-Nacharbeit vorbereitet.
+  Im Bestätigungsfenster ist Abbrechen vorausgewählt; Jetzt ausschalten bewusst
+  wählen und bestätigen. Den vollständigen Halt des Pi abwarten, bevor die Karte
+  gewechselt wird. Diese Korrektur gilt für neue Images nach 0.1.32; ältere
+  Karten erhalten dadurch keine nachträgliche Änderung.
 
 Bei Rückmeldungen Version und Quellkennung aus `build-info.json` nennen. Sitzungen,
 Passwörter und komplette private Konfigurationsdateien nicht veröffentlichen.

@@ -18,6 +18,7 @@ from build_test_image import (
     load_recipe, project_version, sha256, source_manifest, write_json, write_checksums,
 )
 from prune_test_images import prune
+from poweroff_policy import install as install_poweroff_rule, render as render_poweroff_rule
 
 IMAGE_SIZE = 6 * 1024**3
 RUNTIME_PACKAGES = [
@@ -227,6 +228,8 @@ def provision(root, bundle, mounted, boot, source, version, work):
         "#cloud-config\n# JellyBox is already configured as the application account.\n"
         "# Optional Imager user settings create a separate maintenance account.\n")
     provision_account(root, mounted)
+    install_poweroff_rule(mounted / "etc/polkit-1/rules.d/49-jellybox-poweroff.rules",
+                          render_poweroff_rule("jellybox"))
     prepare_first_boot(mounted)
     actual = run("chroot", mounted, "/opt/jellybox/current/jellybox", "--version",
                  capture_output=True, text=True).stdout.strip()
@@ -300,6 +303,8 @@ def build(root, bundle, output, cache):
             "source_sha256": source["source_sha256"], "base": recipe, "client": client,
             "image_user": {"name": "jellybox", "uid": 1000, "home": "/home/jellybox",
                            "password": "locked", "sudo": False, "ssh_default": "disabled"},
+            "manual_poweroff": {"user": "jellybox", "scope": "jellybox.service cgroup only",
+                                "requires_ssh_setup": False},
         }
         write_json(boot / "jellybox-build.json", marker)
         if sha256(mounted / "opt/jellybox/current/jellybox") != client["binary_sha256"]:

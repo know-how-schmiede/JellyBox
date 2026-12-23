@@ -1382,3 +1382,23 @@ erkannte ältere Images nur nach erfolgreichem Abschluss bereinigt.
 Offen bleiben IMGUSER05/06: neue Karte tatsächlich schreiben, vollständiger
 Imager-/Cloud-init-Boot, lokale Anmeldung, Netzwerk, TV-/CEC-/A/V-Prüfung und
 Neustart. Die begrenzte Ausschaltfreigabe auf der neuen Karte separat einrichten.
+
+## 52. Ausschalten direkt im frischen Image
+
+Nutzerrückmeldung zum neuen Image: grundsätzlich funktionsfähig, aber Jetzt
+ausschalten funktioniert weiterhin erst nach SSH-Nacharbeit. Die Rückmeldung
+ersetzt keine detaillierten IMGUSER-/A/V-/CEC- oder Halt-/Wiederanlaufnachweise.
+
+Korrektur **0.1.33**: Die bestehende Regel für den festen App-Nutzer wird beim
+Image-Bau installiert. Keine Regeländerung oder Shutdown auf dem Entwicklungs-Pi.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| IMGPWR01 | Root-eigene Regel nur für jellybox und dessen Benutzerdienst im Image; keine sudo-Änderung | Implementiert; Imageprüfung folgt |
+| IMGPWR02 | Echte Polkit-Abfrage aus dem Dienst: power-off und power-off-multiple-sessions erlaubt, reboot und power-off-ignore-inhibit nicht zusätzlich erlaubt | Containerprüfung vorbereitet |
+| IMGPWR03 | Gleicher Nutzer außerhalb des Diensts und anderer Nutzer ohne Freigabe durch die Image-Regel | Containerprüfung vorbereitet |
+| IMGPWR04 | CanPowerOff aus dem Benutzerdienst bestätigt yes auf beiden Boots ohne Anpassung und mit Wartungskonto | Containerprüfung vorbereitet; keine PowerOff-Methode aufgerufen |
+| IMGPWR05 | Neue Karte ohne SSH-Nacharbeit: Abbrechen vorausgewählt, Jetzt ausschalten beendet die App geordnet und Pi hält; danach manueller Wiederanlauf und Autostart | Offen; tatsächliche Nutzer-/Geräteprobe erforderlich |
+
+Der normale automatische Full-Shutdown-Modus bleibt gesperrt. Die Imagekorrektur
+betrifft ausschließlich den ausdrücklich bestätigten manuellen Menüauftrag.

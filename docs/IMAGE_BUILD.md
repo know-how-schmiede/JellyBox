@@ -59,7 +59,10 @@ und mit unverändertem App-Binärhash. Gerätetests bleiben erforderlich.
   Cloud-Init, ohne das normale Bootziel durch eine zyklische Abhängigkeit zu blockieren.
 - JellyBox läuft als Benutzerdienst mit Linger, Gerätgruppen, privaten Zustandsdateien
   und unverändertem getesteten Anwendungscode. Keine Root-GUI. Ausschaltberechtigung
-  bleibt eine ausdrückliche Einrichtung pro Gerät; siehe Installationsanleitung.
+  wird für neue Images gezielt für den festen App-Nutzer und seine Dienst-Cgroup
+  eingerichtet. Die Imageprüfung fragt echte Polkit-Entscheidungen und CanPowerOff
+  ab; fremde Aufrufer, Neustart und Inhibitor-Umgehung erhalten keine Freigabe durch
+  diese Regel. Kein tatsächlicher Shutdown im Container; siehe Installationsanleitung.
 - Dateisystemprüfung, ARM64-/Versions-/Binärhashprüfung, auflösbare Bibliotheken und
   GStreamer-Plugins werden vor dem Komprimieren geprüft. Das ist keine Boot-/TV-Abnahme.
 - Downloads: `.img.xz`, `build-info.json`, `source-manifest.json`, exaktes `source.tar.gz`,

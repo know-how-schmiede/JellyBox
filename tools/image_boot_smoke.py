@@ -34,6 +34,8 @@ def smoke_test(mounted, work, optional_admin=False):
                              capture_output=True, text=True)
         user_result = json.loads(user_check.stdout)
         helper.unlink()
+        shutil.copyfile(Path(__file__).with_name("image_poweroff_check.py"),
+                        root / "usr/lib/jellybox/image_poweroff_check.py")
         (root / "etc/cloud/cloud-init.disabled").touch()
         (root / "etc/fstab").write_text("# Container test: no Raspberry Pi block devices.\n")
         config = root / "boot/firmware/jellybox-config.json"
@@ -56,11 +58,20 @@ def smoke_test(mounted, work, optional_admin=False):
         # The real user unit, launcher, account setup, permissions and SSH run.
         fake = root / "opt/jellybox/current/jellybox"
         fake.write_text('''#!/usr/bin/python3
-import json, os, signal, socket, time
+import json, os, signal, socket, subprocess, sys, time, traceback
 from pathlib import Path
 assert os.getuid() == 1000 and os.geteuid() == 1000
+try:
+    result=subprocess.run([sys.executable, '/usr/lib/jellybox/image_poweroff_check.py', '--service'],
+                          capture_output=True, text=True, timeout=75, check=False)
+    if result.returncode:
+        raise ValueError(result.stderr)
+    poweroff=json.loads(result.stdout)
+except Exception:
+    Path(os.environ['XDG_RUNTIME_DIR'], 'jellybox-smoke-error.txt').write_text(traceback.format_exc())
+    raise
 Path(os.environ['XDG_RUNTIME_DIR'], 'jellybox-smoke.json').write_text(
-    json.dumps({'uid':os.getuid(), 'home':str(Path.home())}))
+    json.dumps({'uid':os.getuid(), 'home':str(Path.home()), 'manual_poweroff':poweroff}))
 address=os.environ['NOTIFY_SOCKET']
 if address.startswith('@'):address='\\0'+address[1:]
 with socket.socket(socket.AF_UNIX,socket.SOCK_DGRAM) as sender:
@@ -90,6 +101,9 @@ while True:time.sleep(30)
                     leader = result.stdout.strip()
                     if leader.isdigit() and int(leader) > 1:
                         guest = Path("/proc") / leader / "root"
+                        error = guest / "run/user/1000/jellybox-smoke-error.txt"
+                        if error.is_file():
+                            raise ValueError(error.read_text())
                         observed = guest / "run/user/1000/jellybox-smoke.json"
                         if observed.is_file():
                             break
@@ -111,8 +125,12 @@ while True:time.sleep(30)
                            "import socket; s=socket.socket(); s.settimeout(3); "
                            "assert s.connect_ex(('127.0.0.1',22)) != 0; s.close()")
                 record = json.loads(observed.read_text())
-                if record != {"uid": 1000, "home": "/home/jellybox"}:
+                if record.get("uid") != 1000 or record.get("home") != "/home/jellybox":
                     raise ValueError("User launcher ran with an unexpected account")
+                outside = inside("/usr/sbin/runuser", "-u", "jellybox", "--", "/usr/bin/python3",
+                                 "/usr/lib/jellybox/image_poweroff_check.py", "--outside-service")
+                other = inside("/usr/sbin/runuser", "-u", "nobody", "--", "/usr/bin/python3",
+                               "/usr/lib/jellybox/image_poweroff_check.py", "--outside-service")
                 if optional_admin:
                     inside("/usr/bin/python3", "-c",
                            "import socket; s=socket.create_connection(('127.0.0.1',22),3); "
@@ -133,6 +151,9 @@ while True:time.sleep(30)
                 if condition != ("yes" if boot == 1 else "no"):
                     raise ValueError(f"Unexpected first-boot condition on boot {boot}: {condition}")
                 records.append({"boot": boot, "ssh": ssh, "ssh_socket": ssh_socket,
+                                "manual_poweroff": record["manual_poweroff"],
+                                "outside_service": json.loads(outside.stdout),
+                                "other_user": json.loads(other.stdout),
                                 "user_uid": 1000, "native_key_unit_condition": condition})
                 command("machinectl", "terminate", machine)
                 process.wait(timeout=20)
