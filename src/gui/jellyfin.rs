@@ -1773,6 +1773,23 @@ impl Connector {
             _ => String::new(),
         }
     }
+    fn artwork_requests(
+        &self,
+        first: usize,
+        end: usize,
+        width: u32,
+    ) -> Vec<crate::jellyfin::Artwork> {
+        if self.preferences.view == View::List {
+            return vec![];
+        }
+        let last = end
+            .saturating_add(self.preferences.grid().0)
+            .min(self.items.len());
+        self.items[first.min(last)..last]
+            .iter()
+            .filter_map(|item| item.artwork(self.preferences.view == View::Cards, width))
+            .collect()
+    }
     pub fn draw(&mut self, window: &MenuWindow) {
         if !self.dirty {
             return;
@@ -1838,14 +1855,8 @@ impl Connector {
             let end = (first + columns * rows).min(self.items.len());
             let width = ((1824 - 16 * (columns.saturating_sub(1))) / columns.max(1)) as u32;
             let landscape = self.preferences.view == View::Cards;
-            let requests = if self.preferences.view == View::List {
-                vec![]
-            } else {
-                self.items[first..(end + 1).min(self.items.len())]
-                    .iter()
-                    .filter_map(|item| item.artwork(landscape, width))
-                    .collect()
-            };
+            // Visible images come first; only the next row of this server page is prefetched.
+            let requests = self.artwork_requests(first, end, width);
             self.artwork.request(self.store.clone(), requests);
             let cards: Vec<MediaCard> = self.items[first..end]
                 .iter()
@@ -2252,6 +2263,28 @@ mod tests {
         assert_eq!(connector.hero_focus, Some(0));
         connector.items[3].is_folder = true;
         assert!(connector.hero_labels().is_empty());
+    }
+    #[test]
+    fn artwork_prefetches_one_row_after_visible_images_and_stops_at_page_end() {
+        let mut connector = Connector::layout_fixture("cards");
+        let (columns, rows) = connector.preferences.grid();
+        let visible = columns * rows;
+        let requests = connector.artwork_requests(0, visible, 400);
+        assert_eq!(requests.len(), visible + columns);
+        assert_eq!(requests[0].item, connector.items[0].id);
+        assert_eq!(requests[visible].item, connector.items[visible].id);
+        let first = connector.items.len() - columns;
+        assert_eq!(
+            connector
+                .artwork_requests(first, connector.items.len(), 400)
+                .len(),
+            columns
+        );
+        connector.preferences.view = View::List;
+        assert!(connector.artwork_requests(0, 6, 400).is_empty());
+        connector.items.clear();
+        connector.preferences.view = View::Cards;
+        assert!(connector.artwork_requests(0, 0, 400).is_empty());
     }
     #[test]
     fn help_retains_draft_and_discard_does_not_change_saved_preferences() {

@@ -31,7 +31,7 @@ Einstellungen liegen als `ui-settings.json` neben der privaten Sitzungsdatei bez
 
 ## Bildladen auf dem Pi
 
-Ein einzelner abbrechbarer Hintergrundarbeiter lädt nur sichtbare Bilder und höchstens einen folgenden Titel. Bildanfragen bleiben beim angemeldeten Server, verwenden dessen Headeranmeldung und folgen keinen Weiterleitungen. Keine Sitzung oder Bilddatei wird in den Quellstand geschrieben.
+Ein einzelner abbrechbarer Hintergrundarbeiter lädt zuerst sichtbare Bilder und anschließend höchstens die nächste Rasterzeile derselben Serverseite (maximal zehn zusätzliche Bilder). Bildanfragen bleiben beim angemeldeten Server, verwenden dessen Headeranmeldung und folgen keinen Weiterleitungen. Keine Sitzung oder Bilddatei wird in den Quellstand geschrieben.
 
 Anfragen sind auf maximal 512 Pixel Breite bei Karten beziehungsweise 384 bei Postern begrenzt; der Decoder akzeptiert höchstens 512 × 768 Pixel, 2 MiB übertragene PNG-Daten und ein Decoderbudget von 4 MiB. Der Speicher-Cache enthält höchstens 64 Bilder beziehungsweise 32 MiB RGBA-Daten; die Übergabe aus dem Arbeiter ist ebenfalls begrenzt. Beim Verlassen einer Seite werden ausstehende Aufträge abgebrochen, vor der Wiedergabe wird der Cache freigegeben. Eine Serverseite mit 200 Titeln lädt damit keine 200 Bilder gleichzeitig.
 
@@ -46,3 +46,5 @@ Der ausgewählte Titel ersetzt die Überschrift über dem Raster; der Bibliothek
 ## Titeldetails
 
 Details ist eine eigene Seite mit Poster links und Titel, Jahr, Genre/Altersfreigabe, Laufzeit und Beschreibung rechts. Lange Beschreibungen werden über Beschreibung weiter vollständig seitenweise lesbar. Fehlende Poster und Beschreibungen erhalten einen Hinweis. Dauer und gespeicherte Position bleiben sichtbar. Abspielen/Fortsetzen und Zurück zur Titelliste erhalten die bisherige Funktion; Zurück stellt die geladene Seite und Auswahl ohne neue Listenabfrage wieder her. Ein neuer Wiedergabestand wird dabei in die geladene Liste übernommen. Besetzung und Mitwirkende sind nicht enthalten.
+
+Das Vorladen löst keinen zusätzlichen Bibliotheks-/Seitenabruf aus. Sichtbare Bilder stehen vor den vorzuladenden Bildern in der Warteschlange. Listenansicht, leere Listen und das Seitenende erzeugen keine unnötigen Bildanfragen; Abbruch, Cache- und Decoderlimits bleiben erhalten. Die wahrgenommene Scrollflüssigkeit benötigt den anschließenden TV-Test mit echtem Server.

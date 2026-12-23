@@ -1,6 +1,17 @@
-# JellyBox · Timeline
+﻿# JellyBox · Timeline
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
+
+<!-- jellybox-change:bugfix-prefetch-row version=0.1.30 -->
+## 2026-12-23T14:25:06+01:00 · Version 0.1.30 · Nächste Bilderzeile nach den sichtbaren Bibliotheksbildern vorladen
+
+- **Änderung:** Nächste Bilderzeile nach den sichtbaren Bibliotheksbildern vorladen
+- **Quellstand:** dev auf Basis 0176e86; BUG05
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 109 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest df2f1087d0c7, formatierter Code 0b0a540c35b3. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG05: Scrollen mit echten Serverbildern und Speicherverbrauch am TV
+
+<!-- /jellybox-change:bugfix-prefetch-row -->
 
 <!-- jellybox-change:bugfix-poster-details version=0.1.29 -->
 ## 2026-12-23T14:06:34+01:00 · Version 0.1.29 · Eigene Titeldetailseite mit Poster und vollständiger Beschreibung
@@ -620,3 +631,4 @@ Der Nutzer berichtet, dass die bei früheren Tests auffälligen Videos nun richt
 - **Quellstand:** Commit `9b5c277` — `docs: add PowerManager concept, HDMI-CEC control and Tasmota integration`.
 - **Prüfungen:** Damaliger Stand: 6 Markdown-Dateien, 58 lokale Verweise, 7 Mermaid-Diagramme, 3 TOML-Beispiele und 1 Timer-JSON geprüft. Details im [Abschlussprotokoll](docs/TEST_PLAN.md#2-dokumentationsprüfung).
 - **Installation und offene Tests:** Kein Programmcode, kein Image und keine Übertragung; M0–M5, P1–P5 sowie Hardware- und Nutzerabnahmen offen. Kein Push durchgeführt.
+

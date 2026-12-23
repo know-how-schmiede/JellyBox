@@ -132,7 +132,7 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 1. **M0** bleibt eine Textdemo, die nativ auf dem Entwicklungs-Pi gebaut und über SSH getestet wird. Auswahl, Zurücknavigation und Wiedergabestatus als testbare Rust-Logik abbilden. Noch keine Grafikbibliothek hinzufügen. [Pi-Zugang, Testupdates und Versionspflege](docs/DEVELOPMENT.md) gehören zur Entwicklungsbasis; LXC-Tests sind verschoben.
 2. **M1** mit Slint als erstem Kandidaten ein minimales Menü, den Fokusrahmen und den Wechsel zwischen Oberfläche und Vollbildvideo am eigenen Arbeitsplatzmonitor erproben. Grafikausgabe, Start der HDMI-/DRM-Sitzung aus dem SSH-Entwicklungsablauf und Decoder auf dem Pi prüfen. Die Darstellung bleibt unabhängig von der Jellyfin-API. Ein Monitor ohne CEC ersetzt die spätere TV-/Fernbedienungsabnahme nicht.
 3. **Nach dem Grafiktest** Theme und Komponenten an einer lokalen Testansicht aufbauen. Erst danach die Oberflächendaten an die realen Bibliotheken anbinden. Direkte API-Aufrufe aus den UI-Komponenten vermeiden.
-4. Vorschaubilder ungefähr in Zielgröße laden. Sichtbare Karten zuerst verarbeiten und höchstens eine Nachbarkarte pro Seite vorladen. Einen begrenzten Bildcache verwenden, dessen Speicherverbrauch am Pi gemessen wird.
+4. Vorschaubilder ungefähr in Zielgröße laden. Sichtbare Karten zuerst verarbeiten und höchstens die nächste Rasterzeile derselben Serverseite vorladen. Einen begrenzten Bildcache verwenden, dessen Speicherverbrauch am Pi gemessen wird.
 5. Teure Vollbildunschärfe, dauernde Animationen und parallele Videovorschauen vermeiden. Beim Start eines Films große Hintergrundbilder freigeben. Fokuswechsel müssen auch bei ausstehendem Netzwerkzugriff funktionieren.
 
 ## 8. Visuelle Abnahme
