@@ -11,6 +11,8 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 - **Übertragung/Installation:** Entwicklungs-Pi unverändert auf bestätigter 0.1.31; neues Testimage in Vorbereitung
 - **Offene Nachtests:** Frische SD-Karte, Erststart und Neustart am TV mit Nutzer
 
+- **Nachprüfung desselben Pakets:** Ein belegter temporärer Shadow-Dateiname führt zum Abbruch, ohne die fremde Datei oder das bisherige Passwortfeld zu ändern. Mit Einweg-Testdaten geprüft. Die Erststart-Dienstbeschreibung benennt jetzt das feste App-Konto. Erster ARM64-Clientlauf für 6b59170 erfolgreich; vollständiger Image-/Erststartnachweis folgt am abschließenden Quellstand.
+
 <!-- /jellybox-change:fixed-image-user -->
 
 <!-- jellybox-change:bugfix-system-info version=0.1.31 -->

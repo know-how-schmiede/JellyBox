@@ -32,6 +32,13 @@ class TestImageUser(unittest.TestCase):
             shadow.chmod(0o640)
             before = shadow.stat()
             hashed = password_hash("disposable-test-fixture")
+            foreign = root / "etc/.jellybox-shadow"
+            foreign.write_text("unrelated existing file")
+            with self.assertRaises(FileExistsError):
+                set_shadow(root, hashed)
+            self.assertEqual(foreign.read_text(), "unrelated existing file")
+            self.assertEqual(shadow.read_text(), original)
+            foreign.unlink()
             set_shadow(root, hashed)
             updated = shadow.read_text()
             self.assertEqual(updated.splitlines()[0], original.splitlines()[0])

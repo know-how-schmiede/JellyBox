@@ -44,8 +44,10 @@ def set_shadow(root, hashed):
     before = shadow.stat()
     matches[0][1] = hashed
     temporary = shadow.with_name(".jellybox-shadow")
+    created = False
     try:
         with temporary.open("x", encoding="ascii") as stream:
+            created = True
             os.fchmod(stream.fileno(), stat.S_IMODE(before.st_mode))
             os.fchown(stream.fileno(), before.st_uid, before.st_gid)
             stream.write("\n".join(":".join(entry) for entry in entries) + "\n")
@@ -53,7 +55,8 @@ def set_shadow(root, hashed):
             os.fsync(stream.fileno())
         temporary.replace(shadow)
     finally:
-        temporary.unlink(missing_ok=True)
+        if created:
+            temporary.unlink(missing_ok=True)
 
 
 def prepare(directory, output, request_file):
