@@ -8,7 +8,7 @@ Unter **Einstellungen → Anzeige** stehen drei Ansichten zur Verfügung:
 
 | Auswahl | Darstellung |
 | --- | --- |
-| Liste | Acht sichtbare Titelzeilen mit Jahr und Laufzeit, ohne Bildanfragen |
+| Liste | Sieben sichtbare Titelzeilen mit Jahr und Laufzeit, ohne Bildanfragen |
 | Poster | Hochformatbilder mit Titel darunter; Bild bleibt proportional |
 | Posterkarten | Querformatkarten nach der Vorlage, Titel über dunklem Verlauf und mintfarbener Fortschrittsbalken |
 
@@ -19,11 +19,11 @@ Poster und Karten haben abgerundete Bildecken mit geometrischen Masken; der wei�
 ## Einstellungen und Hilfe
 
 Die neue [Kopfzeile und Serververwaltung](SERVER_NAVIGATION.md) ergänzt die bisherigen
-Ansichten. Hoch aus der ersten Reihe führt jetzt zur Menüzeile; Einstellungen sind
+Ansichten. Hoch aus der ersten Reihe führt zu den Titelaktionen; nochmals Hoch führt zur Menüzeile; Einstellungen sind
 dort direkt erreichbar. Die Serververwaltung bietet manuelle Adresse, Suche und
 Quick Connect. Auswahl, Seitenmenge und Bildlimits dieser Anleitung bleiben erhalten.
 
-Einstellungen sind über die obere Menüzeile, in den Bibliotheken, auf der Verbindungsseite, unterhalb der Filmliste und im lokalen Menü erreichbar. Im Raster führt Hoch aus der ersten Reihe zur Menüzeile. Links/Rechts ändern Einstellungswerte, OK schaltet zur nächsten Auswahl. **Speichern** übernimmt die Auswahl, **Verwerfen** oder Zurück erhält den bisherigen Stand. Hilfe und Bedienung öffnet eine eigene Seite, ohne einen Entwurf zu verlieren. Die normalen Menüs, Bestätigung und Playerleiste zeigen keine Tastenlegenden mehr.
+Einstellungen sind über die obere Menüzeile, in den Bibliotheken, auf der Verbindungsseite, unterhalb der Filmliste und im lokalen Menü erreichbar. Im Raster führt Hoch aus der ersten Reihe über die Titelaktionen zur Menüzeile. Links/Rechts ändern Einstellungswerte, OK schaltet zur nächsten Auswahl. **Speichern** übernimmt die Auswahl, **Verwerfen** oder Zurück erhält den bisherigen Stand. Hilfe und Bedienung öffnet eine eigene Seite, ohne einen Entwurf zu verlieren. Die normalen Menüs, Bestätigung und Playerleiste zeigen keine Tastenlegenden mehr.
 
 Die Auswahl **Filme pro Seite** bietet 25, 50, 100 und 200. Sie bestimmt das tatsächliche Jellyfin-Abfragelimit und gilt auch für Ordner, Serien und Episoden. Weitere/Vorherige Titel wechseln die Serverseite; im sichtbaren Raster scrollt der Fokus innerhalb derselben Seite. Beim Ändern der Seitengröße richtet JellyBox die Serverseite am bisher ausgewählten Titel aus. Zurück aus Details erhält Seite und Fokus.
 
@@ -38,3 +38,7 @@ Anfragen sind auf maximal 512 Pixel Breite bei Karten beziehungsweise 384 bei Po
 ## Abnahme
 
 Native Tests, 34 unabhängige Softwarebilder bei 1080p/720p und der echte KMS-Menüpfad sind bestanden und im Prüfplan getrennt dokumentiert. Der geprüfte Stand ist auf dem Pi aktiviert; die vorherige Installation bleibt erhalten. Der Nutzer hat die Funktion einschließlich Neustart bestätigt; Nachweis im Prüfplan. CEC ist als eigener Folgeauftrag wieder aufgenommen. Aus der bisherigen künstlichen Testeingabe folgt keine Fernbedienungsabnahme.
+
+## Titelbereich
+
+Der ausgewählte Titel ersetzt die Überschrift über dem Raster; der Bibliothekspfad bleibt darüber. Lange Namen werden vor dem Seitenzähler gekürzt. Jahr, bis zu drei Genres, Altersfreigabe und Dauer stehen darunter; fehlende Angaben entfallen. Abspielen startet von vorne, Fortsetzen erscheint bei gespeicherter Position, Details öffnet die eigene Titelseite. Die Aktionen sind mit Hoch aus der ersten Reihe erreichbar; Runter oder Zurück kehrt zur Karte zurück. Der Wiedergabestart lädt aktuelle Titeldaten einschließlich Kapitel im Hintergrund. Ordner haben keine Wiedergabeaktionen.

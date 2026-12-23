@@ -85,17 +85,17 @@ impl Preferences {
     }
     pub fn grid(self) -> (usize, usize) {
         if self.view == View::List {
-            return (1, 8);
+            return (1, 7);
         }
         let width = (1824.0 - 16.0 * (self.columns - 1) as f64) / self.columns as f64;
         let height = if self.view == View::Poster {
-            (width * 1.5).min(568.0) + 48.0
+            (width * 1.5).min(488.0) + 48.0
         } else {
             width * 9.0 / 16.0
         };
         (
             self.columns,
-            ((632.0 / (height + 16.0)).floor() as usize).clamp(1, 6),
+            ((552.0 / (height + 16.0)).floor() as usize).clamp(1, 6),
         )
     }
 }

@@ -31,6 +31,7 @@ enum Task {
     Logout(String),
     Browse(String, usize, usize),
     Detail(String),
+    Play(String, u64),
     Prepare(Box<Item>, u64, bool),
 }
 impl Task {
@@ -42,7 +43,7 @@ impl Task {
             Self::Logout(_) => "Abmelden",
             Self::Browse(..) => "Bibliothek laden",
             Self::Detail(_) => "Titeldetails laden",
-            Self::Prepare(..) => "Wiedergabe vorbereiten",
+            Self::Prepare(..) | Self::Play(..) => "Wiedergabe vorbereiten",
         }
     }
 }
@@ -56,6 +57,7 @@ enum Event {
     Items(Items),
     Detail(Item),
     Prepared(Box<Playback>),
+    Playing(Box<Item>, Box<Playback>),
     Failed(Error),
 }
 struct Job {
@@ -121,6 +123,7 @@ pub struct Connector {
     server_notice: Option<String>,
     editor: Option<Editor>,
     nav_focus: Option<usize>,
+    hero_focus: Option<usize>,
     nav_active: usize,
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
@@ -347,6 +350,25 @@ impl Connector {
             _ => {}
         }
     }
+    fn hero_item(&self) -> Option<&Item> {
+        if self.page != Page::Items {
+            return None;
+        }
+        self.items
+            .get(self.media_focus)
+            .filter(|item| item.playable())
+    }
+    fn hero_labels(&self) -> Vec<String> {
+        let Some(item) = self.hero_item() else {
+            return vec![];
+        };
+        let mut labels = vec!["Abspielen".into()];
+        if item.user_data.playback_position_ticks > 0 {
+            labels.push("Fortsetzen".into());
+        }
+        labels.push("Details".into());
+        labels
+    }
     fn top_action(&mut self, action: Action) -> bool {
         if self.editor.is_some() || self.page == Page::Remove {
             return false;
@@ -355,8 +377,51 @@ impl Connector {
             match action {
                 Action::Left => self.nav_focus = Some(index.saturating_sub(1)),
                 Action::Right => self.nav_focus = Some((index + 1).min(6)),
-                Action::Down | Action::Back => self.nav_focus = None,
+                Action::Down => {
+                    self.nav_focus = None;
+                    if self.hero_item().is_some() {
+                        self.hero_focus = Some(0);
+                    }
+                }
+                Action::Back => self.nav_focus = None,
                 Action::Select => self.navigate(index),
+                _ => {}
+            }
+            self.dirty = true;
+            return true;
+        }
+        if let Some(index) = self.hero_focus {
+            let labels = self.hero_labels();
+            match action {
+                Action::Left => self.hero_focus = Some(index.saturating_sub(1)),
+                Action::Right => {
+                    self.hero_focus = Some((index + 1).min(labels.len().saturating_sub(1)))
+                }
+                Action::Up => {
+                    self.hero_focus = None;
+                    self.nav_focus = Some(self.nav_active);
+                }
+                Action::Down | Action::Back => {
+                    self.hero_focus = None;
+                    self.selected = self.media_focus;
+                }
+                Action::Select => {
+                    if let Some(item) = self.hero_item().cloned() {
+                        if let Some(folder) = self.folders.last_mut() {
+                            folder.3 = self.media_focus;
+                        }
+                        if index + 1 == labels.len() {
+                            self.start(Task::Detail(item.id));
+                        } else {
+                            let start = if index == 1 {
+                                item.user_data.playback_position_ticks / 10_000_000
+                            } else {
+                                0
+                            };
+                            self.start(Task::Play(item.id, start));
+                        }
+                    }
+                }
                 _ => {}
             }
             self.dirty = true;
@@ -369,7 +434,14 @@ impl Connector {
             self.selected == 0
         };
         if action == Action::Up && first {
-            self.nav_focus = Some(self.nav_active);
+            if self.selected < self.items.len() && self.page == Page::Items {
+                self.media_focus = self.selected;
+            }
+            if self.hero_item().is_some() {
+                self.hero_focus = Some(usize::from(self.hero_labels().len() == 3));
+            } else {
+                self.nav_focus = Some(self.nav_active);
+            }
             self.dirty = true;
             return true;
         }
@@ -415,7 +487,7 @@ fn work(
     }
     if matches!(
         task,
-        Task::Browse(..) | Task::Detail(..) | Task::Prepare(..)
+        Task::Browse(..) | Task::Detail(..) | Task::Prepare(..) | Task::Play(..)
     ) {
         let session = store.load()?.ok_or(Error::Unauthorized)?;
         let client = Client::new(&session.server, &session.device_id)?;
@@ -429,6 +501,11 @@ fn work(
                 })
             }
             Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
+            Task::Play(id, start) => {
+                let item = client.item(&session, &id)?;
+                let playback = client.playback(&session, &item, start)?;
+                Event::Playing(Box::new(item), Box::new(playback))
+            }
             Task::Prepare(item, start, paused) => {
                 let mut playback = client.playback(&session, &item, start)?;
                 playback.paused = paused;
@@ -605,7 +682,7 @@ impl Connector {
         value.preferences.page_size = 200;
         value.folders = vec![("aa".into(), "Filme".into(), 0, 0)];
         let count: usize = if mode == "empty" { 0 } else { 200 };
-        let items=(0..count).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("{i:08x}"),"Name":if i==3 {"Ein besonders langer Filmtitel für die Prüfung der Textbegrenzung".to_owned()} else {format!("Film {}",i+1)},"Type":"Movie","RunTimeTicks":60000000000_u64,"ProductionYear":2026,"UserData":{"PlaybackPositionTicks":i as u64*1000000000},"ImageTags":if mode=="posters-missing" {serde_json::json!({})} else {serde_json::json!({"Primary":"fixture","Thumb":"fixture"})}})).unwrap()).collect();
+        let items=(0..count).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("{i:08x}"),"Name":if i==3 {"Ein besonders langer Filmtitel für die Prüfung der Textbegrenzung".to_owned()} else {format!("Film {}",i+1)},"Type":"Movie","RunTimeTicks":60000000000_u64,"ProductionYear":2026,"Genres":["Science-Fiction"],"OfficialRating":"FSK 12","UserData":{"PlaybackPositionTicks":i as u64*1000000000},"ImageTags":if mode=="posters-missing" {serde_json::json!({})} else {serde_json::json!({"Primary":"fixture","Thumb":"fixture"})}})).unwrap()).collect();
         value.event(Event::Items(Items {
             items,
             total_record_count: 413,
@@ -616,6 +693,13 @@ impl Connector {
             3.min(count.saturating_sub(1))
         };
         value.selected = value.media_focus;
+        if mode == "hero" {
+            value.hero_focus = Some(1);
+        }
+        if mode == "hero-new" {
+            value.items[3].user_data.playback_position_ticks = 0;
+            value.hero_focus = Some(0);
+        }
         if mode == "detail" {
             value.detail = value.items.get(3).cloned();
             value.show_detail(None);
@@ -796,7 +880,7 @@ impl Connector {
                     "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
                     "Menüzeile: oben ↑; ←/→ Aktion wählen; ↓ zurück zum Inhalt\n",
                     "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
-                    "OK am Film öffnet Details; dort OK auf Abspielen/Fortsetzen startet\n\n",
+                    "Über den Filmen: Abspielen, Fortsetzen und Details; ↑ zur Aktionszeile\n\n",
                     "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
                     "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
                     "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
@@ -949,6 +1033,7 @@ impl Connector {
             server_notice: None,
             editor: None,
             nav_focus: None,
+            hero_focus: None,
             nav_active: 0,
         }
     }
@@ -959,6 +1044,7 @@ impl Connector {
         eprintln!("JELLYBOX_PAGE page={page:?} actions={}", labels.len());
         self.page = page;
         self.nav_focus = None;
+        self.hero_focus = None;
         self.error = false;
         self.title = title.into();
         self.body = body;
@@ -1152,6 +1238,10 @@ impl Connector {
             Event::Detail(item) => {
                 self.detail = Some(item);
                 self.show_detail(None);
+            }
+            Event::Playing(item, playback) => {
+                self.detail = Some(*item);
+                self.event(Event::Prepared(playback));
             }
             Event::Prepared(playback) => {
                 self.artwork.clear();
@@ -1626,6 +1716,29 @@ impl Connector {
                 .unwrap_or_default(),
         )));
         window.set_media_page(self.page == Page::Items);
+        window.set_hero_title(
+            self.items
+                .get(self.media_focus)
+                .filter(|_| self.page == Page::Items)
+                .map(Item::label)
+                .unwrap_or_else(|| self.title.clone())
+                .into(),
+        );
+        window.set_hero_metadata(
+            self.items
+                .get(self.media_focus)
+                .filter(|_| self.page == Page::Items)
+                .map(Item::metadata)
+                .unwrap_or_default()
+                .into(),
+        );
+        window.set_hero_actions(ModelRc::new(VecModel::from(
+            self.hero_labels()
+                .into_iter()
+                .map(SharedString::from)
+                .collect::<Vec<_>>(),
+        )));
+        window.set_hero_selected(self.hero_focus.map_or(-1, |v| v as i32));
         window.set_help_page(self.page == Page::Help);
         window.set_settings_page(self.page == Page::Settings);
         if self.page == Page::Items {
@@ -1752,7 +1865,7 @@ impl Connector {
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
         window.set_jellyfin_selected(if let Some(editor) = &self.editor {
             editor.selected as i32
-        } else if self.nav_focus.is_some() {
+        } else if self.nav_focus.is_some() || self.hero_focus.is_some() {
             -1
         } else {
             self.selected as i32
@@ -1949,6 +2062,8 @@ mod tests {
         connector.action(Action::Up);
         assert_eq!(connector.selected, 2);
         connector.action(Action::Up);
+        assert!(connector.hero_focus.is_some());
+        connector.action(Action::Up);
         assert_eq!(connector.nav_focus, Some(0));
         for _ in 0..5 {
             connector.action(Action::Right);
@@ -1969,10 +2084,35 @@ mod tests {
         assert_eq!(connector.selected, 0);
         assert!(connector.nav_focus.is_none());
         connector.action(Action::Up);
+        assert!(connector.hero_focus.is_some());
+        connector.action(Action::Up);
         assert!(connector.nav_focus.is_some());
+        connector.action(Action::Down);
+        assert!(connector.hero_focus.is_some());
         connector.action(Action::Down);
         assert!(connector.nav_focus.is_none());
         assert_eq!(connector.selected, 0);
+    }
+    #[test]
+    fn hero_actions_distinguish_restart_resume_and_details_without_losing_media() {
+        let mut connector = Connector::layout_fixture("cards");
+        assert_eq!(
+            connector.hero_labels(),
+            ["Abspielen", "Fortsetzen", "Details"]
+        );
+        connector.action(Action::Up);
+        assert_eq!(connector.hero_focus, Some(1));
+        connector.action(Action::Right);
+        assert_eq!(connector.hero_focus, Some(2));
+        connector.action(Action::Back);
+        assert_eq!(connector.selected, 3);
+        assert!(connector.hero_focus.is_none());
+        connector.items[3].user_data.playback_position_ticks = 0;
+        assert_eq!(connector.hero_labels(), ["Abspielen", "Details"]);
+        connector.action(Action::Up);
+        assert_eq!(connector.hero_focus, Some(0));
+        connector.items[3].is_folder = true;
+        assert!(connector.hero_labels().is_empty());
     }
     #[test]
     fn help_retains_draft_and_discard_does_not_change_saved_preferences() {

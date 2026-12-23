@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:bugfix-media-hero version=0.1.28 -->
+## 2026-12-23T13:58:45+01:00 · Version 0.1.28 · Ausgewählter Titel mit Metadaten und direkten Wiedergabeaktionen
+
+- **Änderung:** Ausgewählter Titel mit Metadaten und direkten Wiedergabeaktionen
+- **Quellstand:** dev auf Basis 4bb2ed8; BUG03
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 107 GUI-Tests, CLI-Tests); Layoutlauf bestanden (62 Bilder in 1080p/720p), Version geprüft. Quellmanifest 28b0678456ce, formatierter Code 0c810f458f7f. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG03: Titelwechsel, Abspielen, Fortsetzen und Fokusführung am TV
+
+<!-- /jellybox-change:bugfix-media-hero -->
+
 <!-- jellybox-change:bugfix-rounded-artwork version=0.1.27 -->
 ## 2026-12-23T13:37:15+01:00 · Version 0.1.27 · Abgerundete Vorschaubilder im Software-Renderer
 

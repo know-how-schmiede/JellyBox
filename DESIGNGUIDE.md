@@ -23,7 +23,7 @@ Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgew�
 
 Die aktuelle Menüoberfläche verwendet dieselbe Kopfzeile mit proportionalem Projektlogo und weißer/mintfarbener Wortmarke für lokale und Jellyfin-Seiten. Unter der Jellyfin-Kopfzeile zeigt ein eigener Navigationspfad Bibliothek und geöffnete Ordner; auf der Kontoseite „Einstellungen › Verbindung und Konto“. Langer Pfadtext wird innerhalb der Zeile gekürzt, ohne Seitentitel oder Fokusrahmen zu verschieben. Fortschritt und Abnahme der aktuellen Umsetzung: [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md).
 
-Bibliothekslisten zeigen bis zu sechs Zeilen; Medienlisten acht. Für Medien stehen zusätzlich Hochformatposter und Querformatkarten mit Verlauf und mintfarbenem Wiedergabefortschritt zur Auswahl. Die Standardansicht mit vier Querformatkarten pro Zeile orientiert sich an der Vorlage. Einstellungen erlauben 2–10 Elemente pro Zeile und 25/50/100/200 Einträge pro Serverseite. Der sichtbare Ausschnitt scrollt zum Fokus; Seitenaktionen bleiben darunter. Vorschaubilder und Karten haben abgerundete Ecken (20 logische Pixel außen, 16 innen). Geometrische Eckmasken sichern die Rundung auch im Software-Renderer. Fehlende Bilder erhalten eine neutrale Fläche mit Titel. Der weiße Rahmen bleibt das Fokusmerkmal. Details: [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
+Bibliothekslisten und Medienlisten zeigen bis zu sieben Zeilen. Der markierte Medientitel steht über dem Raster anstelle des Ordnernamens und wird vor dem Seitenzähler gekürzt. Darunter stehen Jahr, Genre/Altersfreigabe und Dauer sowie Abspielen, optional Fortsetzen und Details. Hoch aus der ersten Reihe führt zu diesen Aktionen, nochmals Hoch zur Kopfzeile; Runter kehrt zur erhaltenen Karte zurück. Ordner zeigen ihren Namen und keine Wiedergabeaktionen. Für Medien stehen zusätzlich Hochformatposter und Querformatkarten mit Verlauf und mintfarbenem Wiedergabefortschritt zur Auswahl. Die Standardansicht mit vier Querformatkarten pro Zeile orientiert sich an der Vorlage. Einstellungen erlauben 2–10 Elemente pro Zeile und 25/50/100/200 Einträge pro Serverseite. Der sichtbare Ausschnitt scrollt zum Fokus; Seitenaktionen bleiben darunter. Vorschaubilder und Karten haben abgerundete Ecken (20 logische Pixel außen, 16 innen). Geometrische Eckmasken sichern die Rundung auch im Software-Renderer. Fehlende Bilder erhalten eine neutrale Fläche mit Titel. Der weiße Rahmen bleibt das Fokusmerkmal. Details: [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
 
 Die aktuelle Titeldetailseite verwendet eine eigene Informationskarte für Dauer, gespeicherte Position und Fortschritt. Bei fehlender Dauer erscheint „Unbekannt“ ohne Fortschrittsbalken. Fortsetzen beziehungsweise Abspielen bleibt als primäre Aktion mintfarben, auch wenn eine andere Aktion ausgewählt ist. Der weiße Rahmen markiert die Auswahl in der horizontalen Aktionsreihe.
 
@@ -81,8 +81,8 @@ Der aktuelle Nutzerauftrag ersetzt die frühere Auswahl der Kopfzeile durch
 Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen und Ausschalten.
 Logo links und lokale Uhr rechts bilden dieselbe Zeile; „Mediathek“ entfällt dort.
 Der Navigationspfad steht mit Abstand darunter. Aktive Seite und weißer Fokus
-bleiben getrennt. Aus der ersten Inhaltsreihe führt Hoch zur Kopfzeile, Runter
-kehrt zum erhaltenen Inhaltsfokus zurück. Serververwaltung und Texteingabe sind
+bleiben getrennt. Aus der ersten Inhaltsreihe führt Hoch zu den Titelaktionen, nochmals Hoch
+zur Kopfzeile. Runter führt über die Titelaktionen zur erhaltenen Karte zurück. Serververwaltung und Texteingabe sind
 unter [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) beschrieben;
 physische TV-Abnahmen werden separat im Prüfplan geführt.
 

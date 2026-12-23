@@ -85,6 +85,10 @@ export component MenuWindow inherits Window {
     in property <int> jellyfin-system-start;
     in property <string> jellyfin-position;
     in property <bool> media-page: false;
+    in property <string> hero-title;
+    in property <string> hero-metadata;
+    in property <[string]> hero-actions;
+    in property <int> hero-selected: -1;
     in property <bool> settings-page: false;
     in property <bool> help-page: false;
     in property <[MediaCard]> media-cards;
@@ -277,13 +281,27 @@ export component MenuWindow inherits Window {
             Text {text:root.jellyfin-path;color:#CBD3DD;font-size:24px*root.unit-scale;height:28px*root.unit-scale;overflow:elide;}
             HorizontalLayout {
                 height:54px*root.unit-scale;
-                Text {text:root.jellyfin-heading;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:800;vertical-alignment:center;overflow:elide;}
+                Text {text:root.hero-title;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:800;vertical-alignment:center;overflow:elide;}
                 Text {text:root.media-position;color:#00F5B5;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:right;horizontal-stretch:0;}
             }
+            Text {text:root.hero-metadata;color:#CBD3DD;font-size:28px*root.unit-scale;height:36px*root.unit-scale;overflow:elide;}
+            Rectangle {
+                height:64px*root.unit-scale;background:transparent;
+                HorizontalLayout {
+                    spacing:20px*root.unit-scale;alignment:start;
+                    for label[index] in root.hero-actions: Rectangle {
+                        width:260px*root.unit-scale;border-radius:20px*root.unit-scale;
+                        border-width:index==root.hero-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
+                        border-color:index==root.hero-selected ? #FFFFFF : #354152;
+                        background:index==root.hero-selected || index==0 ? #00F5B5 : #152131;
+                        Text {text:label;width:parent.width;height:parent.height;color:index==root.hero-selected || index==0 ? #031321 : #F8FAFC;font-size:30px*root.unit-scale;font-weight:700;vertical-alignment:center;horizontal-alignment:center;}
+                    }
+                }
+            }
             viewport := Rectangle {
-                height:616px*root.unit-scale; background:transparent;clip:true;
+                height:536px*root.unit-scale; background:transparent;clip:true;
                 property <length> tile-width: (self.width - 16px*root.unit-scale*(root.media-columns - 1))/max(1,root.media-columns);
-                property <length> tile-height: root.media-view==0 ? 64px*root.unit-scale : root.media-view==1 ? min(self.tile-width*1.5,568px*root.unit-scale)+48px*root.unit-scale : self.tile-width*9/16;
+                property <length> tile-height: root.media-view==0 ? 64px*root.unit-scale : root.media-view==1 ? min(self.tile-width*1.5,488px*root.unit-scale)+48px*root.unit-scale : self.tile-width*9/16;
                 for item[index] in root.media-cards: Rectangle {
                     x: mod(index,root.media-columns)*(viewport.tile-width+16px*root.unit-scale)+(viewport.tile-width - self.width)/2;
                     y: floor(index/root.media-columns)*(viewport.tile-height+(root.media-view==0 ? 12px : 16px)*root.unit-scale);
@@ -323,7 +341,6 @@ export component MenuWindow inherits Window {
                 }
                 if root.media-count==0: Text {text:root.jellyfin-body;width:parent.width;height:parent.height;color:#CBD3DD;font-size:30px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;wrap:word-wrap;}
             }
-            Text {text:root.media-summary;color:#CBD3DD;font-size:26px*root.unit-scale;height:32px*root.unit-scale;overflow:elide;}
             media-actions-area := Rectangle {
                 height:64px*root.unit-scale;background:transparent;
                 HorizontalLayout {

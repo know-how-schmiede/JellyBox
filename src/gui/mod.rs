@@ -1072,6 +1072,8 @@ mod tests {
                 "poster-dense",
                 "poster-large",
                 "cards",
+                "hero",
+                "hero-new",
                 "cards-dense",
                 "cards-large",
                 "cards-last",
