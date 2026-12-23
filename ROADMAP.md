@@ -8,13 +8,13 @@ Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-**Aktueller Auftrag nach der TV-Probe:** Der Nutzer bestätigt die Navigation unter
-0.1.25 grundsätzlich; weitere Bedienverbesserungen folgen später. Die reguläre Übernahme des geprüften Stands nach `main` und der vollständige
-Client-Image-Build sind abgeschlossen; Release und lokale Downloads sind geprüft. [Neuer Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
-Danach ist der nächste Umsetzungsschritt auf `dev` die vereinfachte Image-Einrichtung
-mit festem Nutzer `jellybox` und der gewünschten Testpasswort-Vorgabe, einschließlich
-Erststart-/Imager-Anpassung und frischer Kartenprüfung. [Beauftragte Folgearbeit](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
-Diese Kontoänderung gehört noch nicht in das jetzt angeforderte Main-Image.
+**Aktueller Auftrag:** Die sechs offenen Punkte in [BUGFIXIG.md](BUGFIXIG.md) auf dev
+jeweils mit eigener Version und eigenem lokalem Commit umsetzen. Native Prüfung,
+TV-Abnahme und neuer Image-/SD-Kartentest werden getrennt geführt;
+[Prüfstand](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
+Der bereits beauftragte feste Image-Nutzer jellybox mit lokaler Testpasswort-Vorgabe
+bleibt für die anschließende Image-Arbeit vorgemerkt; [Folgeauftrag](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+Bestehende Pi-Konten und das veröffentlichte Main-Image bleiben erhalten.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare

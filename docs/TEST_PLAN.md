@@ -1257,3 +1257,13 @@ behalten; 1 ältere gültige Image-Datei(en) entfernt,
 Quellarchive und kleine Nachweise erhalten. Keine SD-Karte beschrieben, kein
 Pi neu gestartet oder aktualisiert. Die zwischenzeitlich lokal erschienene
 BUGFIXIG.md bleibt als separate Nutzeränderung unberührt und uncommittet.
+
+## 50. Oberflächenkorrekturen und Systeminfos
+
+Auftrag: [BUGFIXIG.md](../BUGFIXIG.md). Je Punkt eigene Version und eigener Commit auf dev.
+Die folgenden Umsetzungen sind bis zur nativen Prüfung Kandidaten. Bestehende Geräteabnahmen
+werden nicht übertragen. TV-Sichtprüfung, neues Image und frische SD-Karte folgen getrennt.
+
+| ID | Version | Änderung | Prüfung und offener Nachweis |
+| --- | --- | --- | --- |
+| BUG01 | 0.1.26 | Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen | Versionskonsistenz und Diff geprüft; native Format-/Clippy-/Test-/Layoutprüfungen durch nicht erreichbaren Entwicklungs-Pi blockiert. TV-Abnahme offen. |

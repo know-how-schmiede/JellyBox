@@ -29,8 +29,8 @@ component BrandHeader inherits Rectangle {
                     border-radius: 10px * root.ui-scale;
                     border-width: index == root.selected ? 4px * root.ui-scale : 0px;
                     border-color: #FFFFFF;
-                    background: index == root.selected ? #20394B : transparent;
-                    Text { text:label; width:parent.width; height:parent.height; color:#F8FAFC; font-size:26px*root.ui-scale; font-weight:600; vertical-alignment:center; horizontal-alignment:center; }
+                    background: index == root.selected ? #00F5B5 : transparent;
+                    Text { text:label; width:parent.width; height:parent.height; color:index == root.selected ? #031321 : #F8FAFC; font-size:26px*root.ui-scale; font-weight:600; vertical-alignment:center; horizontal-alignment:center; }
                     Rectangle { visible:index==root.active; x:12px*root.ui-scale; y:parent.height - 5px*root.ui-scale; width:parent.width - 24px*root.ui-scale; height:5px*root.ui-scale; border-radius:3px*root.ui-scale; background:#00F5B5; }
                 }
             }
@@ -128,14 +128,14 @@ export component MenuWindow inherits Window {
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.selected-index ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
-                    background: index == root.selected-index ? #20394B : index >= root.local-system-start ? #111C28 : #152131;
+                    background: index == root.selected-index ? #00F5B5 : index >= root.local-system-start ? #111C28 : #152131;
                     Rectangle { visible: index == root.local-system-start && index > 0; x: 12px * root.unit-scale; y: 5px * root.unit-scale; width: parent.width - 24px * root.unit-scale; height: 1px * root.unit-scale; background: #354152; }
                     Text {
                         x: 28px * root.unit-scale;
                         width: parent.width - 56px * root.unit-scale;
                         height: parent.height;
                         text: item;
-                        color: #F8FAFC;
+                        color: index == root.selected-index ? #031321 : #F8FAFC;
                         font-size: (index >= root.local-system-start ? 30px : 36px) * root.unit-scale;
                         vertical-alignment: center;
                     }
@@ -183,8 +183,8 @@ export component MenuWindow inherits Window {
                     x:mod(index,10)*(parent.width/10);y:floor(index/10)*68px*root.unit-scale;
                     width:parent.width/10-10px*root.unit-scale;height:58px*root.unit-scale;
                     border-radius:10px*root.unit-scale;border-width:index==root.jellyfin-selected?4px*root.unit-scale:0px;border-color:#FFFFFF;
-                    background:index==root.jellyfin-selected?#20394B:#152131;
-                    Text {text:key;width:parent.width;height:parent.height;color:#F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;}
+                    background:index==root.jellyfin-selected?#00F5B5:#152131;
+                    Text {text:key;width:parent.width;height:parent.height;color:index==root.jellyfin-selected?#031321:#F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;}
                 }
             }
             if root.jellyfin-position != "": Text { text: root.jellyfin-position; color: #00F5B5; font-size: 24px * root.unit-scale; }
@@ -230,8 +230,8 @@ export component MenuWindow inherits Window {
                         border-radius: 12px * root.unit-scale;
                         border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
                         border-color: #F8FAFC;
-                        background: index == root.jellyfin-primary-index ? #00F5B5 : index == root.jellyfin-selected ? #20394B : #111C28;
-                        Text { x: 18px * root.unit-scale; width: parent.width - 36px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-primary-index ? #040C1B : #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow: elide; }
+                        background: index == root.jellyfin-primary-index ? #00F5B5 : index == root.jellyfin-selected ? #00F5B5 : #111C28;
+                        Text { x: 18px * root.unit-scale; width: parent.width - 36px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-primary-index || index == root.jellyfin-selected ? #031321 : #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow: elide; }
                     }
                 }
             }
@@ -246,9 +246,9 @@ export component MenuWindow inherits Window {
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
-                    background: index == root.jellyfin-selected ? #20394B : index >= root.jellyfin-system-start ? #111C28 : #152131;
+                    background: index == root.jellyfin-selected ? #00F5B5 : index >= root.jellyfin-system-start ? #111C28 : #152131;
                     Rectangle { visible: root.jellyfin-gap && index == root.jellyfin-system-start; y: -8px * root.unit-scale; width: parent.width; height: 1px * root.unit-scale; background: #354152; }
-                    Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
+                    Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-selected ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
                 }
             }
             Rectangle { vertical-stretch: 1; background: transparent; }
@@ -279,7 +279,7 @@ export component MenuWindow inherits Window {
                     width:root.media-view==1 ? min(viewport.tile-width,(viewport.tile-height - 48px*root.unit-scale)*2/3) : viewport.tile-width;
                     height:viewport.tile-height;
                     border-radius:14px*root.unit-scale;clip:true;
-                    background:item.index==root.jellyfin-selected ? #20394B : #152131;
+                    background:item.index==root.jellyfin-selected ? #00F5B5 : #152131;
                     border-width:item.index==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
                     border-color:item.index==root.jellyfin-selected ? #FFFFFF : #354152;
                     if root.media-view!=0: Rectangle {
@@ -298,10 +298,10 @@ export component MenuWindow inherits Window {
                         y:root.media-view==0 ? 0px : parent.height - 48px*root.unit-scale;
                         width:parent.width - (root.media-view==0 ? 330px : 28px)*root.unit-scale;
                         height:root.media-view==0 ? parent.height : 40px*root.unit-scale;
-                        text:item.title;color:#F8FAFC;font-size:(root.media-view==0 ? 30px : root.media-columns>=7 ? 23px : 28px)*root.unit-scale;
+                        text:item.title;color:item.index==root.jellyfin-selected && root.media-view!=2 ? #031321 : #F8FAFC;font-size:(root.media-view==0 ? 30px : root.media-columns>=7 ? 23px : 28px)*root.unit-scale;
                         font-weight:root.media-view==0 ? 400 : 700;vertical-alignment:center;overflow:elide;
                     }
-                    if root.media-view==0: Text {text:item.metadata;x:parent.width - 300px*root.unit-scale;width:276px*root.unit-scale;height:parent.height;color:#CBD3DD;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:right;overflow:elide;}
+                    if root.media-view==0: Text {text:item.metadata;x:parent.width - 300px*root.unit-scale;width:276px*root.unit-scale;height:parent.height;color:item.index==root.jellyfin-selected ? #031321 : #CBD3DD;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:right;overflow:elide;}
                     if root.media-view==2 && item.progress>0: Rectangle {
                         x:14px*root.unit-scale;y:parent.height - 9px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:5px*root.unit-scale;background:#354152;
                         Rectangle {x:0px;width:parent.width*item.progress;height:parent.height;background:#00F5B5;}
@@ -317,10 +317,10 @@ export component MenuWindow inherits Window {
                     for label[index] in root.media-actions: Rectangle {
                         width:(media-actions-area.width - 12px*root.unit-scale*(root.media-actions.length - 1))/max(1,root.media-actions.length);
                         horizontal-stretch:0;
-                        border-radius:10px*root.unit-scale;background:#152131;
+                        border-radius:10px*root.unit-scale;background:index+root.media-count==root.jellyfin-selected ? #00F5B5 : #152131;
                         border-width:index+root.media-count==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
                         border-color:index+root.media-count==root.jellyfin-selected ? #FFFFFF : #354152;
-                        Text {text:label;x:12px*root.unit-scale;width:parent.width - 24px*root.unit-scale;height:parent.height;color:#F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
+                        Text {text:label;x:12px*root.unit-scale;width:parent.width - 24px*root.unit-scale;height:parent.height;color:index+root.media-count==root.jellyfin-selected ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
                     }
                 }
             }
@@ -365,8 +365,8 @@ export component MenuWindow inherits Window {
                     height: 60px * root.unit-scale;
                     border-width: index == root.player-focused ? 4px * root.unit-scale : 0px;
                     border-color: #FFFFFF; border-radius: 10px * root.unit-scale;
-                    background: #20394B;
-                    Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow:elide; }
+                    background: index == root.player-focused ? #00F5B5 : #20394B;
+                    Text { width: parent.width; height: parent.height; text: label; color: index == root.player-focused ? #031321 : #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow:elide; }
                 }
             }
         }
@@ -397,8 +397,8 @@ export component MenuWindow inherits Window {
                         border-width: (index == 1) == root.shutdown-confirm ? 4px * root.unit-scale : 0px;
                         border-color: #F8FAFC;
                         border-radius: 10px * root.unit-scale;
-                        background: #20394B;
-                        Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
+                        background: (index == 1) == root.shutdown-confirm ? #00F5B5 : #20394B;
+                        Text { width: parent.width; height: parent.height; text: label; color: (index == 1) == root.shutdown-confirm ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
                     }
                 }
             }

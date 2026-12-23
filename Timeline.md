@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:bugfix-focus version=0.1.26 -->
+## 2026-12-23T13:34:29+01:00 · Version 0.1.26 · Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen
+
+- **Änderung:** Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen
+- **Quellstand:** dev auf Basis 6fa2ce0; BUG01
+- **Prüfungen:** Statische Prüfung vorbereitet; native GUI-Prüfung ausstehend
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG01: TV-Fokus in Menüs, Dialog, Player und Bibliothek prüfen
+
+<!-- /jellybox-change:bugfix-focus -->
+
 ## 2026-12-22T22:15:47+01:00 · Version 0.1.25 · Main-Übernahme und neues Client-Image abgeschlossen
 
 - **Auftrag und Quellstand:** Grundsätzliche Navigation vom Nutzer bestätigt, weitere Verbesserungen später. PR 5 nach erfolgreichen Prüfungen regulär gemergt; Main-Commit 0530c0d197e3c0c2a2abab404e2e7557f6a66ad6, Eltern d6400d4 und 1692425 erhalten. Anschließend lokale Main-/Dev-Zeiger per Fast-forward angeglichen und Dev gepusht. Kein Reset, Force-Push oder Branch-Ersatz.

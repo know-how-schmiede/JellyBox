@@ -1,0 +1,15 @@
+# Beachten
+Bei den nächsten Bearbeitungsschritten die unten aufgeführten Punkte umsetzen bzw. verbessern. Umgesetzte Punkte in der Liste als bearbeitet kennzeichnen. Wenn der User im Chat Fehler aufführt oder Verbesserungen vorschlägt, die nicht sofort umgesetzt werden sollen, oder können, soll dies hier in diesem Dokument notiert werden.
+
+# Design-Anpassungen
+- [x] Anpassung an der Darstellung des aktiven MenuPunktes. Der aktuell ausgewählte Menupunkt soll weiterhin die weiße Umrandung haben, allerdings soll der Menupunkt die Mintfarbe als Hintergrund haben. Schrift soll dann Schwarz oder Dunkelblau wie der Hintergrund sein
+- Die Vorschaubilder der Bibliothekseinträge sollen abgerundete Ecken haben. Der Radius soll in entwa die Größe haben wie die Kacheln der Referenz-Grafik im DEsign-Guide
+- Der Titel des aktuell ausgewählten Films soll an der Position der Überschrift z.B. "Filme" stehen. Fontgröße kann übernommen werden, wird der Titel zu lang, kann er auf den maximal mögliche Länge bis zur Info-Anzeige der Clip-Nummer gekürzt werden. Unter dem Filmtitel soll das Jahr, die Einteilung des Films und die Dauer des Films angezeigt werden. Designvorlage zum Aufbau des Demotitels "NORDLICHT" beachten. Unter den Filminfos, sollen die Buttons "Abspielen", "Fortsetzen" (wenn der Film schon angespielt wurde) und "Details" angezeigt werden
+- Unter "Details" soll dann eine zusätzliche Seite mit den Filminfos angezeigt werden. Auf der Linke Seite der Seite soll das Poster des Films angezeigt werden. Besetzung und Mitwirkende müssen noch nicht angezeigt werden. Das wird evtl. später umgesetzt.
+- Wenn es möglich ist, beim Anzeigen der Film-Kacheln die Bilder der nächsten Zeile schon vorab vom Server zu laden, damit der Scrollvorgang flüssiger angezeigt wird.
+
+# System
+- unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
+## Bearbeitungsnachweise
+
+- BUG01 · 0.1.26: Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen. Implementiert; native Prüfung und TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).

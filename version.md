@@ -1,20 +1,13 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.25`
+Projektversion: `0.1.26`
 
-Aktuelles Änderungspaket: [Spulvorschau bis zum Loslassen und Bild beim Streamwechsel](docs/PLAYBACK_SEEKING.md).
-Hoch wählt das nächste, Runter das vorherige Kapitel. Spul- und Kapitelaktionen
-zeigen zunächst das Ziel auf der Zeitleiste und springen erst nach dem Loslassen.
-Der Streamwechsel hält das Videobild während Vorbereitung und Decoderwechsel.
-Nativ geprüft und auf dem Entwicklungs-Pi aktiviert: Code c67666aaf1a0,
-Binärhash 609885d8c650.
-[Prüfungen und offene TV-Abnahme](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
-Nutzer bestätigt die Navigation grundsätzlich; weitere Verbesserungen folgen später.
-Main-Übernahme und vollständiges Image dieses App-Stands sind abgeschlossen.
-Release v0.1.25 ist an Main-Commit 0530c0d197e3 gebunden; Downloads und SHA256 lokal geprüft.
-[Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
-Fester Image-Nutzer und gewünschtes Testpasswort sind als nächster Umsetzungsschritt
-auf `dev` [vorgemerkt](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+Aktuelles Änderungspaket: [beauftragte Oberflächenkorrekturen](BUGFIXIG.md).
+Die Punkte werden einzeln versioniert und lokal committiert.
+Implementierungsstand und native Prüfungen: [Bugfix-Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
+TV-Abnahme und ein neues SD-Image folgen anschließend gemeinsam mit dem Nutzer.
+Der feste Image-Nutzer bleibt als [eigener Folgeauftrag](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev) vorgemerkt.
+Die bisher installierte App und das veröffentlichte Main-Image bleiben erhalten.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
