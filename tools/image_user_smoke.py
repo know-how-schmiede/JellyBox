@@ -8,7 +8,7 @@ import sys
 from types import SimpleNamespace
 
 from cloudinit import distros, util
-from cloudinit.config import cc_users_groups
+from cloudinit.config import cc_raspberry_pi, cc_users_groups
 from cloudinit.distros import ug_util
 
 
@@ -16,9 +16,11 @@ def check(optional_admin):
     config = util.read_conf_with_confd("/etc/cloud/cloud.cfg")
     klass = distros.fetch(config["system_info"]["distro"])
     distro = klass("jellybox", config["system_info"], None)
+    assert distro.name in cc_raspberry_pi.meta["distros"]
     cloud = SimpleNamespace(distro=distro, get_public_ssh_keys=lambda: [])
     account = pwd.getpwnam("jellybox")
     assert account.pw_uid == 1000 and account.pw_dir == "/home/jellybox"
+    assert not Path("/etc/ssh/sshd_config.d/rename_user.conf").exists()
     shadow = Path("/etc/shadow").read_bytes()
     if optional_admin:
         # Same singular-user shape emitted by Imager 2. Password is a public

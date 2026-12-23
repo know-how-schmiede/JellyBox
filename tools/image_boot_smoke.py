@@ -47,10 +47,11 @@ def smoke_test(mounted, work, optional_admin=False):
             path = root / "etc/systemd/system" / name
             path.unlink(missing_ok=True)
             path.symlink_to("/dev/null")
-        preset = root / "etc/systemd/system-preset/00-jellybox-smoke.preset"
-        preset.write_text("enable ssh.service\n")
-        (root / "etc/ssh/sshd_not_to_be_run").unlink(missing_ok=True)
-        command("systemctl", "--root", root, "enable", "ssh.service")
+        if optional_admin:
+            preset = root / "etc/systemd/system-preset/00-jellybox-smoke.preset"
+            preset.write_text("enable ssh.service\n")
+            (root / "etc/ssh/sshd_not_to_be_run").unlink(missing_ok=True)
+            command("systemctl", "--root", root, "enable", "ssh.service")
         # Replace only the test overlay's player with a notify-capable process.
         # The real user unit, launcher, account setup, permissions and SSH run.
         fake = root / "opt/jellybox/current/jellybox"
@@ -95,16 +96,24 @@ while True:time.sleep(30)
                     time.sleep(1)
                 else:
                     raise ValueError("User service did not become ready in the test boot")
-                def inside(*args):
+                def inside(*args, check=True):
                     return command("nsenter", "--target", leader, "--mount", "--pid", "--net",
-                                   "--root", "--wd=/", *args, capture_output=True, text=True)
-                inside("/usr/bin/systemctl", "is-active", "ssh.service", "user@1000.service")
+                                   "--root", "--wd=/", *args, check=check, capture_output=True, text=True)
+                inside("/usr/bin/systemctl", "is-active", "user@1000.service")
+                ssh = inside("/usr/bin/systemctl", "is-active", "ssh.service", check=False).stdout.strip()
+                if ssh != ("active" if optional_admin else "inactive"):
+                    raise ValueError(f"Unexpected SSH state: {ssh}")
                 record = json.loads(observed.read_text())
                 if record != {"uid": 1000, "home": "/home/jellybox"}:
                     raise ValueError("User launcher ran with an unexpected account")
-                inside("/usr/bin/python3", "-c",
-                       "import socket; s=socket.create_connection(('127.0.0.1',22),3); "
-                       "assert s.recv(128).startswith(b'SSH-2.0-'); s.close()")
+                if optional_admin:
+                    inside("/usr/bin/python3", "-c",
+                           "import socket; s=socket.create_connection(('127.0.0.1',22),3); "
+                           "assert s.recv(128).startswith(b'SSH-2.0-'); s.close()")
+                    options = inside("/usr/sbin/sshd", "-T", "-C",
+                                     "user=jellybox,host=localhost,addr=127.0.0.1").stdout
+                    if "denyusers jellybox" not in options.splitlines():
+                        raise ValueError("The app account is not excluded from SSH")
                 from build_test_image import sha256
                 public_keys = {p.name: sha256(p) for p in (guest / "etc/ssh").glob("ssh_host_*_key.pub")}
                 if not public_keys:
@@ -116,7 +125,7 @@ while True:time.sleep(30)
                                    "--property=ConditionResult", "--value").stdout.strip()
                 if condition != ("yes" if boot == 1 else "no"):
                     raise ValueError(f"Unexpected first-boot condition on boot {boot}: {condition}")
-                records.append({"boot": boot, "ssh": "active; banner verified",
+                records.append({"boot": boot, "ssh": ssh,
                                 "user_uid": 1000, "native_key_unit_condition": condition})
                 command("machinectl", "terminate", machine)
                 process.wait(timeout=20)

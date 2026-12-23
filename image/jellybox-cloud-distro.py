@@ -4,6 +4,10 @@ from cloudinit.distros import debian, raspberry_pi_os
 
 
 class Distro(raspberry_pi_os.Distro):
+    def __init__(self, name, cfg, paths):
+        # Keep eligibility for Raspberry Pi OS-specific Cloud-init modules.
+        super().__init__("raspberry-pi-os", cfg, paths)
+
     def create_user(self, name, **kwargs):
         # Raspberry Pi OS normally renames UID 1000 for the first configured
         # user. JellyBox already owns that identity. Imager creates a separate

@@ -13,6 +13,8 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 
 - **Nachprüfung desselben Pakets:** Ein belegter temporärer Shadow-Dateiname führt zum Abbruch, ohne die fremde Datei oder das bisherige Passwortfeld zu ändern. Mit Einweg-Testdaten geprüft. Die Erststart-Dienstbeschreibung benennt jetzt das feste App-Konto. Erster ARM64-Clientlauf für 6b59170 erfolgreich; vollständiger Image-/Erststartnachweis folgt am abschließenden Quellstand.
 
+- **Erster vollständiger Imagebau:** Lauf 51367512785 für 6b59170 erfolgreich, einschließlich beider Konto-Overlays und je zweier Systemd-Boots. Noch kein ausgeliefertes Image. Abschließende Nachschärfung: offizielle Pi-Benutzerfertigstellung entfernt auch den vorübergehenden SSH-Umbenennungsbefehl und aktiviert die normale Konsole; Cloud-init behält seine Pi-OS-Kennung. Letzteres und die Ablehnung reservierter Konten sind mit der tatsächlichen Cloud-init-Installation auf dem Pi ohne Kontoänderung geprüft. Abschließender Imagebau prüft außerdem SSH standardmäßig inaktiv und bei optionaler Aktivierung mit gesperrtem App-SSH-Login.
+
 <!-- /jellybox-change:fixed-image-user -->
 
 <!-- jellybox-change:bugfix-system-info version=0.1.31 -->

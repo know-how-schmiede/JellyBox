@@ -154,21 +154,17 @@ def prepare_first_boot(mounted):
 def provision_account(root, mounted):
     """Replace only the verified upstream skeleton; never touch a real device."""
     verify_placeholder(mounted)
-    run("chroot", mounted, "usermod", "-l", "jellybox", "-d", "/home/jellybox", "-m",
-        "-s", "/bin/bash", "-G", "video,render,input,audio", "pi")
-    run("chroot", mounted, "groupmod", "-n", "jellybox", "pi")
-    (mounted / "home/jellybox").chmod(0o700)
-    for name in ("subuid", "subgid"):
-        path = mounted / "etc" / name
-        if path.exists():
-            path.write_text("\n".join("jellybox:" + line[3:] if line.startswith("pi:") else line
-                                      for line in path.read_text().splitlines()) + "\n")
     nopass = mounted / "etc/sudoers.d/010_pi-nopasswd"
     if nopass.exists():
         lines = nopass.read_text().splitlines()
         if any(line.strip() and not line.startswith(("#", "pi ")) for line in lines):
             raise ValueError("Unexpected upstream sudo policy")
         nopass.unlink()
+    # Complete Pi OS's own rename workflow, including console setup and removal
+    # of its temporary SSH rename command. No password is passed to userconf.
+    run("chroot", mounted, "/usr/lib/userconf-pi/userconf", "jellybox")
+    run("chroot", mounted, "usermod", "-G", "video,render,input,audio", "jellybox")
+    (mounted / "home/jellybox").chmod(0o700)
     run("systemctl", "--root", mounted, "mask", "userconfig.service")
     copy_file(root / "image/jellybox-cloud-distro.py",
               mounted / "usr/lib/python3/dist-packages/cloudinit/distros/jellybox.py")
