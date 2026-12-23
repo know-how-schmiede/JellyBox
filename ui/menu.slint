@@ -111,6 +111,8 @@ export component MenuWindow inherits Window {
     in property <[string]> hero-actions;
     in property <int> hero-selected: -1;
     in property <bool> settings-page: false;
+    in property <bool> settings-root: false;
+    in property <string> settings-preview;
     in property <bool> help-page: false;
     in property <bool> system-info-page: false;
     in property <[MediaCard]> media-cards;
@@ -245,8 +247,9 @@ export component MenuWindow inherits Window {
                 clip: true;
                 background: transparent;
                 for item[index] in root.jellyfin-actions: Rectangle {
+                    x:0px;
                     y: ((index - root.jellyfin-first) * 76px + (root.jellyfin-gap && index >= root.jellyfin-system-start ? 14px : 0px)) * root.unit-scale;
-                    width: parent.width - (root.jellyfin-actions.length>root.jellyfin-rows?28px:0px)*root.unit-scale;
+                    width: (root.settings-root ? parent.width*0.55 : parent.width) - (root.jellyfin-actions.length>root.jellyfin-rows?28px:0px)*root.unit-scale;
                     height: 64px * root.unit-scale;
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
@@ -255,7 +258,12 @@ export component MenuWindow inherits Window {
                     Rectangle { visible: root.jellyfin-gap && index == root.jellyfin-system-start; y: -8px * root.unit-scale; width: parent.width; height: 1px * root.unit-scale; background: #354152; }
                     Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-selected ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
                 }
-                ScrollIndicator {ui-scale:root.unit-scale;total:root.jellyfin-actions.length;shown:root.jellyfin-rows;first:root.jellyfin-first;x:parent.width - self.width;height:parent.height;}
+                ScrollIndicator {ui-scale:root.unit-scale;total:root.jellyfin-actions.length;shown:root.jellyfin-rows;first:root.jellyfin-first;x:(root.settings-root ? parent.width*0.55 : parent.width) - self.width;height:parent.height;}
+                if root.settings-root: Rectangle {
+                    x:parent.width*0.60;width:parent.width*0.40;height:parent.height;
+                    background:#152131;border-radius:20px*root.unit-scale;
+                    Text {x:32px*root.unit-scale;y:28px*root.unit-scale;width:parent.width - 64px*root.unit-scale;height:parent.height - 56px*root.unit-scale;text:root.settings-preview;color:#CBD3DD;font-size:28px*root.unit-scale;wrap:word-wrap;overflow:elide;}
+                }
             }
             Rectangle { vertical-stretch: 1; background: transparent; }
             if root.help-page: Text {text:root.input-status; color:#CBD3DD;font-size:22px*root.unit-scale;wrap:word-wrap;}

@@ -6,7 +6,7 @@ Aktuelle Projektversion: [version.md](version.md).
 
 Bei den nächsten Bearbeitungsschritten die unten aufgeführten Punkte umsetzen bzw. verbessern. Umgesetzte Punkte in der Liste als bearbeitet kennzeichnen. Wenn der User im Chat Fehler aufführt oder Verbesserungen vorschlägt, die nicht sofort umgesetzt werden sollen, oder können, soll dies hier in diesem Dokument notiert werden.
 
-Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesamtstand 0.1.31 auf dem Entwicklungs-Pi aktiviert. Der Nutzer bestätigt am 23.12.2026, dass diese Punkte auf dem Pi laufen, und beauftragt die Fortsetzung mit dem Image. Neu ergänzte offene Wünsche bleiben vorgemerkt; Konzeptfreigaben und Umsetzung erfolgen getrennt vom laufenden Image-Auftrag.
+Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesamtstand 0.1.31 auf dem Entwicklungs-Pi aktiviert. Der Nutzer bestätigt am 23.12.2026, dass diese Punkte auf dem Pi laufen, und beauftragt die Fortsetzung mit dem Image. Die drei neuen Punkte sind anschließend einzeln in 0.1.35, 0.1.36 und 0.1.37 umgesetzt und nativ geprüft. Die beiden Konzepte wurden ausdrücklich freigegeben. Gemeinsame TV-Abnahme und ein daraus folgendes neues Image bleiben getrennte Schritte.
 
 ## Design-Anpassungen
 
@@ -23,7 +23,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] BUG07: Jetzt ausschalten muss im frischen Image ohne nachträgliche SSH-/Polkit-Einrichtung funktionieren. In 0.1.33 umgesetzt und auf vier Containerstarts geprüft. Nutzer bestätigt Abschalten direkt nach Hochfahren des neuen Images; anschließender manueller Wiederanlauf und Autostart bleiben offen. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
 
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
-- [ ] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
+- [x] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
 
 
 ## Bearbeitungsnachweise
@@ -43,3 +43,5 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - BUG08 · 0.1.35: Drei Filmrubriken und getrennte Titelzahlen implementiert, nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#53-startseite-mit-filmrubriken).
 
 - BUG09 · 0.1.36: Nach Konzeptfreigabe passive Bildlaufleisten für lange Inhalte implementiert und nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#54-bildlaufleisten).
+
+- BUG10 · 0.1.37: Nach Konzeptfreigabe Kategorien mit ›, Vorschau und eigenen Unterseiten implementiert und nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).

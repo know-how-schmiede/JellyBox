@@ -139,7 +139,7 @@ Autorisierungsfenster und wachsenden Leseabständen von 1 bis 10 Sekunden.
 Einzelne Helfer laufen höchstens fünf Sekunden, lesen höchstens 32 KiB Ausgabe
 und werden bei Abbruch mit ihrer Prozessgruppe beendet. Genau ein Auftrag läuft
 gleichzeitig. Nach Ablauf wartet die App auf eine neue Auswahl von JellyBox am
-TV oder **Einstellungen → TV-Fernbedienung verbinden**. Beide erzeugen eine neue
+TV oder **Einstellungen → Fernbedienung → TV-Fernbedienung jetzt verbinden**. Beide erzeugen eine neue
 Autorisierung; eine späte On-Antwort allein tut dies nicht. Vor einer Quellenmeldung
 gelten erneut alle On-/Zuordnungsprüfungen. Nach Beginn einer möglicherweise
 ausgeführten Sendung gibt es keine automatische Wiederholung. Tatsächlich

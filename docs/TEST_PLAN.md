@@ -1495,3 +1495,36 @@ Der links beginnende Startseiten-Fortschritt wird in diesem Indikator-Schritt
 mitkorrigiert. Geräteabnahme bleibt getrennt; keine Image-Erstellung.
 
 Quelle BUG09: Manifest 5cdd21520eed, formatierter Code 436f3a6a597b. Sichtkontrolle umfasst Listenende, kurze und leere Listen, lokale lange Liste sowie Startseiten-Fortschritt mit linkem Anker. App weiterhin 0.1.31, keine Aktivierung dieses Zwischenstands.
+
+## 55. Gegliederte Einstellungen
+
+BUG10 · 0.1.37. [Konzept](concepts/settings-concept.md) am 23.12.2026 gezeigt
+und ausdrücklich freigegeben. Sechs Kategorien mit › öffnen eigene Seiten;
+die rechte Box bleibt eine Vorschau ohne zweiten Fokus.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| SETTINGS01 | Kategorien, klare Namen, Zurück auf richtige Kategorie und ursprünglichen Inhalt | Bestanden, native Regressionstests |
+| SETTINGS02 | Speichern nur der Kategorie, Verwerfen, Schreibfehler, dauerhaft geladene Werte und neuer Startseitenabruf | Bestanden, native Regressionstests |
+| SETTINGS03 | CEC-Neuverbindung, Serververwaltung, Hilfe und Systeminfos bleiben getrennt erreichbar | Bestanden, native Regressionstests |
+| SETTINGS04 | Native Format-/Clippy-/Standard-/GUI-Tests und Softwarebilder bei 1080p/720p | Bestanden: 47 Basis-/124 GUI-Tests, 4/5 CLI-Tests; Format/Clippy und 84 Bilder |
+| SETTINGS05 | Echter TV-Durchgang durch alle Kategorien, Werte speichern/verwerfen, Bibliotheks-/Startseitenrückkehr | Offen |
+
+Keine neue Image-Erstellung. Geschützte Aktivierung und Quellkennung siehe unten. Ältere App-Versionen vor der Startseitenerweiterung
+kennen das neue Feld home_counts nicht; beim Zurückwechseln kann deren
+Standardansicht erscheinen. Eine unveränderte Einstellungsdatei bleibt erhalten.
+
+Quelle BUG10: Manifest 2ea0fdb86601, formatierter Code 6f8c76d2631b. Tatsächliche 0.1.31-/0.1.37-Einstellungsleser nativ mit synthetischer Datei geprüft: alte Anzeigeauswahl beim Upgrade erhalten; älterer Leser lehnt neues Feld ab, verändert die Datei nicht; erneute neue Version liest Titelzahlen unverändert. Kein Eingriff in die echte Einstellungsdatei durch diesen Migrationstest.
+
+### Aktivierter Gesamtstand nach BUG08–BUG10
+
+Geschützter Wechsel am 2026-12-23T23:52:22+01:00 auf dem bestätigten Entwicklungs-Pi: regulärer ARM64-Release-Build opt-level=1; Version 0.1.37, Code 6f8c76d2631b, Binärdatei f98f01346530. Tatsächlicher Prozess/Hash und Grafik-Bereitschaft, enabled/active, NRestarts=0 und abgeschlossenes Journal geprüft. Sitzung, Anzeige- und Servereinstellungen hashgleich; Vorgänger 0.1.31 erhalten. Neue Startseite nach Anmeldung am echten Server erreicht; keine TV-/CEC-/A/V-Abnahme daraus abgeleitet.
+
+Die Startseite wurde im Startprotokoll nach vier Bibliotheken und erfolgreichen
+Rubrikenabfragen erreicht (24 geladene Filme über drei Rubriken, einschließlich
+möglicher Mehrfachzuordnung). Das belegt den echten Serverabruf, keine visuelle
+Zuordnung der Filme oder Fernbedienungsabnahme. Regulärer GUI-Testlauf:
+124 bestanden, zwei Tests regulär ignoriert; Layout separat ausgeführt, der
+zusätzliche Hardware-Zyklustest bleibt offen. Der nächste Nutzerdurchgang am TV
+prüft gemeinsam HOME05, SCROLL04 und SETTINGS05. Danach folgt das gesonderte
+neue Image mit SD-Karten-/Erststarttest.

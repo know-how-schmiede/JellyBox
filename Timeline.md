@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:grouped-settings version=0.1.37 -->
+## 2026-12-23T23:24:53+01:00 · Version 0.1.37 · Freigegebene Kategorien und eigene Einstellungsseiten
+
+- **Änderung:** Freigegebene Kategorien und eigene Einstellungsseiten
+- **Quellstand:** dev auf 0a3e6b8, eigener Menue-Schritt
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden: 47 Basis-, 124 GUI-, 4/5 CLI-Tests; separater Layoutlauf mit 84 Bildern bei 1080p/720p bestanden. Kategorieübersicht und Unterseiten visuell kontrolliert. Migration mit tatsächlichen 0.1.31-/0.1.37-Einstellungsmodulen an synthetischer Datei bestanden. Drei überholte isolierte Prüfläufe zugunsten ergänzter Rückwegfälle und Layoutverankerung beendet; aktive App blieb erhalten. Quellmanifest 2ea0fdb86601, formatierter Code 6f8c76d2631b. TV-Abnahme offen.
+- **Übertragung/Installation:** Geschützter Wechsel am 2026-12-23T23:52:22+01:00 auf dem bestätigten Entwicklungs-Pi: regulärer ARM64-Release-Build opt-level=1; Version 0.1.37, Code 6f8c76d2631b, Binärdatei f98f01346530. Tatsächlicher Prozess/Hash und Grafik-Bereitschaft, enabled/active, NRestarts=0 und abgeschlossenes Journal geprüft. Sitzung, Anzeige- und Servereinstellungen hashgleich; Vorgänger 0.1.31 erhalten. Neue Startseite nach Anmeldung am echten Server erreicht; keine TV-/CEC-/A/V-Abnahme daraus abgeleitet.
+- **Offene Nachtests:** Alle Kategorien, Rueckwege und Speichern am TV pruefen
+
+<!-- /jellybox-change:grouped-settings -->
+
 <!-- jellybox-change:passive-scrollbars version=0.1.36 -->
 ## 2026-12-23T23:13:43+01:00 · Version 0.1.36 · Freigegebene Bildlaufleisten fuer lange Listen und Raster
 

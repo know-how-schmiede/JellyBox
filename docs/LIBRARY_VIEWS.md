@@ -4,7 +4,7 @@ Aktuelle Projektversion: [version.md](../version.md). Gestaltung: [Designguide](
 
 ## Ansichten
 
-Unter **Einstellungen → Anzeige** stehen drei Ansichten zur Verfügung:
+Unter **Einstellungen → Darstellung und Bibliothek** stehen drei Ansichten zur Verfügung:
 
 | Auswahl | Darstellung |
 | --- | --- |
@@ -65,3 +65,8 @@ bleiben über die untere Aktion erreichbar. Bedienung und Grenzen stehen unter
 
 Lange Inhalte erhalten eine passive Bildlaufleiste rechts. Verhalten, Grenzen und
 freigegebener Entwurf: [Bildlaufleisten](SCROLLBARS.md).
+
+## Einstellungsstruktur
+
+Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
+[Einstellungen](SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.

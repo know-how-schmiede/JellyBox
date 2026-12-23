@@ -216,3 +216,8 @@ Für eine mögliche zukünftige MakerLab-InfoBox wäre eine zentrale Verwaltungs
 
 Lange Inhalte erhalten eine passive Bildlaufleiste rechts. Verhalten, Grenzen und
 freigegebener Entwurf: [Bildlaufleisten](docs/SCROLLBARS.md).
+
+## Einstellungsstruktur
+
+Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
+[Einstellungen](docs/SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.

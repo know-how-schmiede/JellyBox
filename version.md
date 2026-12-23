@@ -1,11 +1,12 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.36`
+Projektversion: `0.1.37`
 
-Aktuelles Änderungspaket: freigegebene passive Bildlaufleisten für lange Listen
-und Raster. [Verhalten und Konzept](docs/SCROLLBARS.md),
-[Prüfplan](docs/TEST_PLAN.md#54-bildlaufleisten). Startseitenrubriken bleiben
-enthalten. Kein neues Image und keine Veröffentlichung in diesem Auftrag.
+Aktuelles Änderungspaket: freigegebene Kategorien und eigene Einstellungsseiten
+mit eindeutigen Namen, Untermenükennzeichnung und Vorschau.
+[Bedienung](docs/SETTINGS_MENU.md), [Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
+Startseitenrubriken und Bildlaufleisten sind enthalten. Kein neues Image und
+keine Veröffentlichung im Rahmen dieser Oberflächenänderungen.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

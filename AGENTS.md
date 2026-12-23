@@ -32,11 +32,11 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 ## 3. Umsetzung und Versionierung
 
 Aktueller Folgeauftrag: die drei neuen Punkte in [BUGFIXIG.md](BUGFIXIG.md)
-jeweils mit eigener Version und eigenem lokalem Commit umsetzen. Die Konzepte
+jeweils mit eigener Version und eigenem lokalem Commit umgesetzt und nativ geprüft. Die Konzepte
 für Bildlaufleisten und gegliederte Einstellungen wurden im Chat gezeigt und am
 23.12.2026 ausdrücklich freigegeben. Die Startseite und ihre eigene
 Titelzahlkonfiguration sind unter [Startseite](docs/HOME_SCREEN.md) beschrieben.
-Native Prüfung, tatsächlich aktivierte Version und TV-Abnahme getrennt führen.
+Native Prüfung, tatsächlich aktivierte Version und TV-Abnahme getrennt führen. Der Gesamtstand 0.1.37 ist geschützt auf dem bestätigten Entwicklungs-Pi aktiviert; tatsächliche Binärkennung, Grafik-Bereitschaft, unveränderte Sitzung/Einstellungen und erfolgreicher Startseitenabruf sind nachgewiesen. Gemeinsame TV-Abnahme der drei neuen Punkte und anschließendes neues Image bleiben offen.
 
 Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit je eigenem lokalen Commit umgesetzt; Gesamtstand auf dem Pi aktiviert. Die späteren Bibliotheksansichten und Einstellungen sind einschließlich Neustart vom Nutzer bestätigt; der GitHub-SD-Image-Build und der zweite Erststart sind inzwischen geprüft, vollständige M5-Abnahmen bleiben offen. Der erneute CEC-Ausfall ist auf eine beim Start übersprungene Anmeldung eingegrenzt; nach der ausdrücklich freigegebenen einmaligen Anmeldung bestätigt der Nutzer wieder Tastenfunktion. Spulen und Jellyfin-Kapitel sowie eine begrenzte CEC-Startwartephase sind inzwischen nativ geprüft und auf dem Entwicklungs-Pi aktiviert; Nutzer bestätigt unter 0.1.23 TV-Steuerung nach Pi-Neustart, Spulen und beide Kapitelrichtungen sowie einen Standby-Zyklus; 0.1.24 grundsätzlich bestätigt, neue Loslassbedienung und Bildwechsel sowie weitere Standby-/Kabelprüfungen bleiben offen; siehe [Spulen und Kapitel](docs/PLAYBACK_SEEKING.md). Dieser frühere Auftrag enthielt keine Posterintegration. Der neue ausdrückliche Auftrag ergänzt wählbare Liste, Poster und Posterkarten, Spalten- und Seitengrößen sowie Einstellungen mit eigener Hilfeseite; siehe [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
 

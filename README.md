@@ -26,6 +26,11 @@ Die [Startseite](docs/HOME_SCREEN.md) ergänzt angefangene Filme, neue Filme auf
 dem Server und Favoriten mit getrennt einstellbaren Titelzahlen. Native Prüfungen
 und der noch offene TV-Durchgang stehen im [Prüfplan](docs/TEST_PLAN.md#53-startseite-mit-filmrubriken).
 
+Lange Inhalte zeigen eine [Bildlaufleiste](docs/SCROLLBARS.md). Die
+[Einstellungen](docs/SETTINGS_MENU.md) sind in Kategorien mit eigenen Seiten
+gegliedert. Die drei neuen Punkte sind einzeln versioniert und nativ geprüft;
+der gemeinsame TV-Durchgang bleibt offen.
+
 ## Vorschau der TV-Oberfläche
 
 Der Nutzer bestätigt die Navigation des aktuellen App-Stands grundsätzlich.

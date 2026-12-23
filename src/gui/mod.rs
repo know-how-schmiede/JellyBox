@@ -1090,6 +1090,7 @@ mod tests {
                 "posters-missing",
                 "empty",
                 "settings",
+                "settings-root",
                 "settings-cec",
                 "system-info",
                 "settings-system",

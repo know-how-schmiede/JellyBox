@@ -8,11 +8,12 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-Aktueller GUI-Auftrag: [Startseite mit Filmrubriken](docs/HOME_SCREEN.md), danach
-Bildlaufleisten und gegliederte Einstellungen. Die beiden Konzepte sind am
-23.12.2026 vom Nutzer freigegeben. Native Prüfungen und Geräteabnahmen werden
-je Punkt getrennt im [Prüfplan](docs/TEST_PLAN.md) geführt; keine neue M-Abnahme.
-
+Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:
+[Startseite](docs/HOME_SCREEN.md), [Bildlaufleisten](docs/SCROLLBARS.md) und
+[Einstellungsstruktur](docs/SETTINGS_MENU.md). Beide Konzepte wurden ausdrücklich
+freigegeben. Gemeinsame TV-/Serverabnahme und danach ein neues Image bleiben
+gesondert. Der Gesamtstand ist auf dem bestätigten Entwicklungs-Pi aktiviert;
+[Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
 
 **Aktueller Prüfstand:** Der Nutzer bestätigt für das neue Testimage 0.1.33,
 dass Abschalten direkt nach dem Hochfahren funktioniert. Die Imagekorrektur ohne

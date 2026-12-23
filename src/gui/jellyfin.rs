@@ -76,6 +76,8 @@ enum Page {
     Remove,
     Local,
     Settings,
+    SettingsRoot,
+    Remote,
     HomeSettings,
     Home,
     Help,
@@ -124,6 +126,9 @@ pub struct Connector {
     preference_path: PathBuf,
     preference_notice: Option<&'static str>,
     settings_origin: Page,
+    settings_active: bool,
+    settings_page_changed: bool,
+    home_stale: bool,
     settings_focus: usize,
     media_focus: usize,
     media_first: usize,
@@ -223,7 +228,7 @@ impl Connector {
         );
         self.content(
             Page::Management,
-            "Serververwaltung",
+            "Server und Anmeldung",
             body,
             vec![
                 "Server verbinden / erneut prüfen".into(),
@@ -319,7 +324,7 @@ impl Connector {
         match action {
             Action::Up => self.selected=self.selected.saturating_sub(1),
             Action::Down => self.selected=(self.selected+1).min(self.labels.len()),
-            Action::Back => if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
+            Action::Back => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
             Action::Select if self.selected==0 || self.selected==3 => {
                 if self.url.is_empty() {self.edit(false);}
                 else if self.selected==3 {self.start(Task::Login(self.url.clone()));}
@@ -330,7 +335,7 @@ impl Connector {
             Action::Select if self.selected==4 && !self.url.is_empty() => self.start(Task::Logout(self.url.clone())),
             Action::Select if self.selected==5 => self.content(Page::Remove,"Server entfernen?",
                 "Gespeicherte Adresse und Anmeldung auf diesem Gerät entfernen. Der Jellyfin-Server und seine Medien bleiben erhalten.".into(),vec!["Abbrechen".into(),"Server entfernen".into()]),
-            Action::Select if self.selected==6 => if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
+            Action::Select if self.selected==6 => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
             Action::Select if self.selected==self.labels.len() => self.shutdown_requested=true,
             _ => {}
         }
@@ -366,6 +371,9 @@ impl Connector {
         self.cancel_requests();
         self.nav_focus = None;
         self.nav_active = index;
+        if index != 5 {
+            self.settings_active = false;
+        }
         match index {
             5 => self.open_settings(),
             6 => self.shutdown_requested = true,
@@ -702,23 +710,28 @@ impl Connector {
         }
         if matches!(
             mode,
-            "settings" | "settings-cec" | "help" | "system-info" | "settings-system"
+            "settings"
+                | "settings-root"
+                | "settings-cec"
+                | "help"
+                | "system-info"
+                | "settings-system"
         ) {
             value.open_settings();
-            if mode == "settings-system" {
-                value.selected = 8;
-            }
-            if mode == "system-info" {
-                value.selected = 8;
-                value.settings_action(Action::Select);
-                value.body = "Modell: Raspberry Pi 4 Model B Rev 1.5\nSystem: Debian GNU/Linux 13 (trixie)\nKernel: Testkernel · aarch64\nTemperatur: 48.5 °C\nRAM: 1.8 GiB gesamt · 0.6 GiB genutzt · 1.2 GiB verfügbar\nSystemlaufwerk (/): 29.0 GiB gesamt · 12.0 GiB frei\nSD-Karte (Rohkapazität): 29.7 GiB\nBetriebszeit: 1 Tage · 2 Std. 15 Min.\n\nAktualisierung alle 5 Sekunden. Fehlende Messwerte: Nicht verfügbar.".into();
-            }
-            if mode == "settings-cec" {
-                value.selected = 6;
-            }
-            if mode == "help" {
-                value.selected = 5;
-                value.settings_action(Action::Select);
+            match mode {
+                "settings" => value.show_settings(),
+                "settings-cec" => {
+                    value.selected = 3;
+                    value.settings_action(Action::Select);
+                }
+                "settings-system" => value.selected = 4,
+                "help" => value.show_help(),
+                "system-info" => {
+                    value.selected = 4;
+                    value.settings_action(Action::Select);
+                    value.body="Modell: Raspberry Pi 4 Model B Rev 1.5\nSystem: Debian GNU/Linux 13 (trixie)\nTemperatur: 48.5 °C\nRAM: 1.8 GiB gesamt · 1.2 GiB verfügbar\nSystemlaufwerk: 29.0 GiB gesamt · 12.0 GiB frei\nBetriebszeit: 1 Tage · 2 Std. 15 Min.\n\nAktualisierung alle 5 Sekunden.".into();
+                }
+                _ => {}
             }
             return value;
         }
@@ -866,15 +879,21 @@ impl Connector {
     }
     pub fn open_settings(&mut self) {
         self.nav_active = 5;
+        if self.settings_active {
+            self.show_settings_root(0);
+            return;
+        }
         self.settings_origin = if self.visible { self.page } else { Page::Local };
         self.settings_focus = if self.page == Page::Items {
             self.media_focus
         } else {
             self.selected
         };
+        self.settings_active = true;
+        self.settings_page_changed = false;
         self.draft = self.preferences;
         self.visible = true;
-        self.show_settings();
+        self.show_settings_root(0);
     }
     fn show_settings(&mut self) {
         let selected = if self.page == Page::Settings {
@@ -882,35 +901,27 @@ impl Connector {
         } else {
             0
         };
-        self.content(
-            Page::Settings,
-            "Anzeige",
-            self.preference_notice
-                .unwrap_or(
-                    "Ansicht und Seitengröße wählen. Änderungen werden mit Speichern übernommen.",
-                )
-                .into(),
-            vec![
-                format!("Ansicht: {}", self.draft.view.label()),
-                format!("Elemente pro Zeile: {}", self.draft.columns),
-                format!("Filme pro Seite: {}", self.draft.page_size),
-                "Speichern".into(),
-                "Verwerfen".into(),
-                "Hilfe und Bedienung".into(),
-                "TV-Fernbedienung verbinden".into(),
-                "Serververwaltung".into(),
-                "Pi und System".into(),
-                "Startseite konfigurieren ›".into(),
-            ],
-        );
+        self.content(Page::Settings,"Darstellung und Bibliothek",self.preference_notice.unwrap_or("←/→ ändert den Wert. Speichern übernimmt; Verwerfen und Zurück verwerfen den Entwurf.").into(),vec![
+            format!("Ansicht: {}",self.draft.view.label()),format!("Kacheln pro Zeile: {}",self.draft.columns),format!("Titel pro Seite: {}",self.draft.page_size),"Speichern".into(),"Verwerfen".into()]);
         self.selected = selected;
     }
     fn return_from_settings(&mut self, changed_page: bool) {
+        self.settings_active = false;
         match self.settings_origin {
-            Page::Home => {
-                self.show_home();
-                self.selected = self.settings_focus.min(self.labels.len());
+            Page::Home | Page::Items | Page::Detail | Page::Libraries | Page::Connected
+                if self.connection_text.is_none() =>
+            {
+                self.management()
             }
+            Page::Home => {
+                if self.home_stale || self.home.is_none() {
+                    self.load_home();
+                } else {
+                    self.show_home();
+                    self.selected = self.settings_focus.min(self.labels.len());
+                }
+            }
+            Page::Detail => self.show_detail(None),
             Page::Items => {
                 if let Some(folder) = self.folders.last_mut() {
                     let absolute = folder.2 + self.settings_focus;
@@ -958,106 +969,125 @@ impl Connector {
         self.content(Page::HomeSettings,"Startseite", "Titelzahl je Rubrik: 1–20. ←/→ ändert den Wert; OK erhöht ihn. Weniger verfügbare Titel werden vollständig angezeigt.".into(),labels);
         self.selected = selected;
     }
+    fn show_settings_root(&mut self, selected: usize) {
+        self.content(
+            Page::SettingsRoot,
+            "Einstellungen",
+            "Bereich auswählen. › öffnet eine eigene Seite.".into(),
+            vec![
+                "Darstellung und Bibliothek ›".into(),
+                "Startseite ›".into(),
+                "Server und Anmeldung ›".into(),
+                "Fernbedienung ›".into(),
+                "Pi und System ›".into(),
+                "Hilfe und Bedienung ›".into(),
+                "Zurück".into(),
+            ],
+        );
+        self.selected = selected;
+    }
+    fn settings_preview(&self) -> &'static str {
+        match self.selected {
+            0=>"Darstellung und Bibliothek\n\nAnsicht\nKacheln pro Zeile\nTitel pro Seite\n\nSpeichern / Verwerfen",
+            1=>"Startseite\n\nAngefangene Filme\nNeu auf dem Server\nFavoriten\n\nTitelzahl je Rubrik festlegen",
+            2=>"Server und Anmeldung\n\nServer suchen oder Adresse eingeben\nVerbindung prüfen\nQuick Connect und Abmelden",
+            3=>"Fernbedienung\n\nTV-Fernbedienung über HDMI-CEC erneut verbinden\n\nUSB-Tastatur bleibt verfügbar",
+            4=>"Pi und System\n\nModell, Temperatur und Betriebszeit\nArbeitsspeicher\nFreier Laufwerksplatz",
+            5=>"Hilfe und Bedienung\n\nPfeiltasten und OK\nWiedergabe und Kapitel\nSpeichern und Ausschalten",
+            6=>"Zurück\n\nZum vorherigen Inhalt zurückkehren",
+            _=>"Ausschalten\n\nFährt den Pi nach einer weiteren Bestätigung herunter"
+        }
+    }
     fn settings_action(&mut self, action: Action) {
-        if self.page == Page::HomeSettings {
+        if self.page == Page::SettingsRoot {
             match action {
+                Action::Up=>self.selected=self.selected.saturating_sub(1),
+                Action::Down=>self.selected=(self.selected+1).min(self.labels.len()),
+                Action::Back=>self.return_from_settings(self.settings_page_changed),
+                Action::Select=>match self.selected {
+                    0=>self.show_settings(),1=>self.show_home_settings(),2=>self.management(),
+                    3=>self.content(Page::Remote,"Fernbedienung","HDMI-CEC verbindet die TV-Fernbedienung. USB-Tastatur bleibt verfügbar. Aktueller Status unter Hilfe und Bedienung.".into(),vec!["TV-Fernbedienung jetzt verbinden".into(),"Zurück".into()]),
+                    4=>{self.system_info.refresh();self.content(Page::SystemInfo,"Pi und System","Systemdaten werden gelesen …".into(),vec!["Aktualisieren".into(),"Zurück".into()]);},
+                    5=>self.show_help(),6=>self.return_from_settings(self.settings_page_changed),
+                    _=>self.shutdown_requested=true
+                },_=>{}
+            }
+            return;
+        }
+        if self.page == Page::Remote || self.page == Page::SystemInfo || self.page == Page::Help {
+            let root_index = match self.page {
+                Page::Remote => 3,
+                Page::SystemInfo => 4,
+                _ => 5,
+            };
+            let back = if self.page == Page::Help { 0 } else { 1 };
+            match action {
+                Action::Back => self.show_settings_root(root_index),
                 Action::Up => self.selected = self.selected.saturating_sub(1),
                 Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
-                Action::Left | Action::Right | Action::Select if self.selected < 3 => {
+                Action::Select if self.selected == back => self.show_settings_root(root_index),
+                Action::Select if self.selected == 0 && self.page == Page::Remote => {
+                    self.cec_requested = true;
+                    self.body =
+                        "CEC-Anmeldung angefordert. Der Status steht unter Hilfe und Bedienung."
+                            .into();
+                }
+                Action::Select if self.selected == 0 && self.page == Page::SystemInfo => {
+                    self.system_info.refresh();
+                    self.body = "Systemdaten werden gelesen …".into();
+                }
+                Action::Select => self.shutdown_requested = true,
+                _ => {}
+            }
+            return;
+        }
+        let is_home = self.page == Page::HomeSettings;
+        match action {
+            Action::Up => self.selected = self.selected.saturating_sub(1),
+            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Left | Action::Right | Action::Select if self.selected < 3 => {
+                if is_home {
                     let delta = if action == Action::Left { -1 } else { 1 };
                     self.draft.home_counts[self.selected] =
                         (self.draft.home_counts[self.selected] as i32 + delta).clamp(1, 20)
                             as usize;
+                } else if action == Action::Select {
+                    self.draft.cycle(self.selected);
+                } else {
+                    self.draft
+                        .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
+                }
+                if is_home {
                     self.show_home_settings();
-                }
-                Action::Select if self.selected == 3 => {
-                    match preferences::save(&self.preference_path, self.draft) {
-                        Ok(()) => {
-                            self.preferences = self.draft;
-                            self.preference_notice = None;
-                            if self.settings_origin == Page::Home {
-                                self.load_home();
-                            } else {
-                                self.show_settings();
-                                self.selected = 9;
-                            }
-                        }
-                        Err(message) => {
-                            self.body = message.into();
-                            self.error = true;
-                        }
-                    }
-                }
-                Action::Back | Action::Select if action == Action::Back || self.selected == 4 => {
-                    self.draft.home_counts = self.preferences.home_counts;
+                } else {
                     self.show_settings();
-                    self.selected = 9;
                 }
-                Action::Select => self.shutdown_requested = true,
-                _ => {}
             }
-            return;
-        }
-        if self.page == Page::SystemInfo {
-            match action {
-                Action::Select if self.selected == 0 => {
-                    self.system_info.refresh();
-                    self.body = "Systemdaten werden gelesen …".into();
-                }
-                Action::Back => {
-                    self.show_settings();
-                    self.selected = 8;
-                }
-                Action::Select if self.selected == 1 => {
-                    self.show_settings();
-                    self.selected = 8;
-                }
-                Action::Up => self.selected = self.selected.saturating_sub(1),
-                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
-                Action::Select => self.shutdown_requested = true,
-                _ => {}
-            }
-            return;
-        }
-        if self.page == Page::Help {
-            match action {
-                Action::Back | Action::Select if self.selected == 0 || action == Action::Back => {
-                    self.show_settings();
-                    self.selected = 5;
-                }
-                Action::Up => self.selected = 0,
-                Action::Down => self.selected = 1,
-                Action::Select => self.shutdown_requested = true,
-                _ => {}
-            }
-            return;
-        }
-        match action {
-            Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
-            Action::Left | Action::Right if self.selected < 3 => {
-                self.draft
-                    .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
-                self.show_settings();
-            }
-            Action::Back => self.return_from_settings(false),
-            Action::Select if self.selected < 3 => {
-                self.draft.cycle(self.selected);
-                self.show_settings();
+            Action::Back | Action::Select if action == Action::Back || self.selected == 4 => {
+                self.draft = self.preferences;
+                self.show_settings_root(usize::from(is_home));
             }
             Action::Select if self.selected == 3 => {
-                match preferences::save(&self.preference_path, self.draft) {
+                let candidate = if is_home {
+                    Preferences {
+                        home_counts: self.draft.home_counts,
+                        ..self.preferences
+                    }
+                } else {
+                    Preferences {
+                        home_counts: self.preferences.home_counts,
+                        ..self.draft
+                    }
+                };
+                match preferences::save(&self.preference_path, candidate) {
                     Ok(()) => {
-                        let changed = self.draft.page_size != self.preferences.page_size;
-                        self.preferences = self.draft;
+                        self.settings_page_changed |=
+                            candidate.page_size != self.preferences.page_size;
+                        self.home_stale |= candidate.home_counts != self.preferences.home_counts;
+                        self.preferences = candidate;
+                        self.draft = candidate;
                         self.preference_notice = None;
-                        self.return_from_settings(changed);
-                        eprintln!(
-                            "JELLYBOX_PREFERENCES saved=true view={} columns={} page_size={}",
-                            self.preferences.view.index(),
-                            self.preferences.columns,
-                            self.preferences.page_size
-                        );
+                        self.show_settings_root(usize::from(is_home));
                     }
                     Err(message) => {
                         self.body = message.into();
@@ -1065,47 +1095,34 @@ impl Connector {
                     }
                 }
             }
-            Action::Select if self.selected == 4 => self.return_from_settings(false),
-            Action::Select if self.selected == 5 => self.content(
-                Page::Help,
-                "Hilfe und Bedienung",
-                concat!(
-                    "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
-                    "Menüzeile: oben ↑; ←/→ Aktion wählen; ↓ zurück zum Inhalt\n",
-                    "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
-                    "Über den Filmen: Abspielen, Fortsetzen und Details; ↑ zur Aktionszeile\n\n",
-                    "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
-                    "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
-                    "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
-                    "↑ nächstes / ↓ voriges Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
-                    "Spulaktion halten: Zielbalken bewegen; erst Loslassen springt\n",
-                    "Auch Kapitel springen beim Loslassen; Zurück verwirft das Ziel\n",
-                    "Spultasten: Halten beschleunigt; Bild ↑/↓ wählt Kapitel\n",
-                    "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
-                    "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
-                    "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
-                )
-                .into(),
-                vec!["Zurück".into()],
-            ),
-            Action::Select if self.selected == 6 => {
-                self.cec_requested = true;
-                self.body="CEC-Anmeldung angefordert. Der Verbindungsstatus steht unter Hilfe und Bedienung.".into();
-            }
-            Action::Select if self.selected == 7 => self.management(),
-            Action::Select if self.selected == 9 => self.show_home_settings(),
-            Action::Select if self.selected == 8 => {
-                self.system_info.refresh();
-                self.content(
-                    Page::SystemInfo,
-                    "Pi und System",
-                    "Systemdaten werden gelesen …".into(),
-                    vec!["Aktualisieren".into(), "Zurück".into()],
-                );
-            }
             Action::Select => self.shutdown_requested = true,
             _ => {}
         }
+    }
+
+    fn show_help(&mut self) {
+        self.content(
+            Page::Help,
+            "Hilfe und Bedienung",
+            concat!(
+                "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
+                "Menüzeile: oben ↑; ←/→ Aktion wählen; ↓ zurück zum Inhalt\n",
+                "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
+                "Über den Filmen: Abspielen, Fortsetzen und Details; ↑ zur Aktionszeile\n\n",
+                "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
+                "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
+                "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
+                "↑ nächstes / ↓ voriges Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
+                "Spulaktion halten: Zielbalken bewegen; erst Loslassen springt\n",
+                "Auch Kapitel springen beim Loslassen; Zurück verwirft das Ziel\n",
+                "Spultasten: Halten beschleunigt; Bild ↑/↓ wählt Kapitel\n",
+                "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
+                "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
+                "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
+            )
+            .into(),
+            vec!["Zurück".into()],
+        );
     }
     fn media_direction(&mut self, action: Action) {
         let count = self.items.len();
@@ -1169,7 +1186,7 @@ impl Connector {
             Ok(Some(settings)) => settings.address,
             Ok(None) => fallback,
             Err(_) => {
-                connector.server_notice = Some("Gespeicherte Serveradresse ist ungültig. Bitte in der Serververwaltung prüfen.".into());
+                connector.server_notice = Some("Gespeicherte Serveradresse ist ungültig. Bitte in der Server und Anmeldung prüfen.".into());
                 None
             }
         };
@@ -1230,6 +1247,9 @@ impl Connector {
             preference_path,
             preference_notice: loaded.err(),
             settings_origin: Page::Local,
+            settings_active: false,
+            settings_page_changed: false,
+            home_stale: false,
             settings_focus: 0,
             media_focus: 0,
             media_first: 0,
@@ -1351,7 +1371,7 @@ impl Connector {
                 labels.extend([
                     "Erneut suchen".into(),
                     "Adresse manuell eingeben".into(),
-                    "Serververwaltung".into(),
+                    "Server und Anmeldung".into(),
                 ]);
                 let body = if servers.is_empty() {
                     "Kein Server gefunden. Eine bekannte Serveradresse kann manuell eingegeben werden."
@@ -1388,7 +1408,7 @@ impl Connector {
                 );
                 self.content(
                     Page::Ready,
-                    "Serververwaltung · Anmeldung",
+                    "Server und Anmeldung · Anmeldung",
                     text,
                     vec![
                         if enabled {
@@ -1397,7 +1417,7 @@ impl Connector {
                             "Erneut prüfen"
                         }
                         .into(),
-                        "Serververwaltung".into(),
+                        "Server und Anmeldung".into(),
                         "Lokale Testvideos".into(),
                     ],
                 );
@@ -1481,7 +1501,7 @@ impl Connector {
                     error.to_string(),
                     vec![
                         "Erneut versuchen".into(),
-                        "Serververwaltung".into(),
+                        "Server und Anmeldung".into(),
                         "Lokale Testvideos".into(),
                     ],
                 );
@@ -1558,7 +1578,12 @@ impl Connector {
         }
         if matches!(
             self.page,
-            Page::Settings | Page::HomeSettings | Page::Help | Page::SystemInfo
+            Page::SettingsRoot
+                | Page::Settings
+                | Page::HomeSettings
+                | Page::Remote
+                | Page::Help
+                | Page::SystemInfo
         ) {
             self.settings_action(action);
             self.dirty = true;
@@ -1631,13 +1656,27 @@ impl Connector {
         self.dirty = true;
     }
     fn load_home(&mut self) {
+        self.settings_active = false;
+        self.settings_page_changed = false;
+        self.home_stale = false;
         self.home = None;
         self.folders.clear();
         self.start(Task::Home(self.preferences.home_counts));
     }
     fn return_media(&mut self) {
         if self.home.is_some() {
-            self.show_home();
+            if self.home_stale {
+                self.load_home();
+            } else {
+                self.show_home();
+            }
+        } else if self.settings_page_changed {
+            if let Some(folder) = self.folders.last_mut() {
+                let absolute = folder.2 + folder.3;
+                folder.2 = absolute / self.preferences.page_size * self.preferences.page_size;
+                folder.3 = absolute - folder.2;
+            }
+            self.load_folder();
         } else {
             self.show_items();
         }
@@ -1746,6 +1785,7 @@ impl Connector {
         );
     }
     fn load_folder(&mut self) {
+        self.settings_page_changed = false;
         self.home = None;
         if let Some((id, _, start, _)) = self.folders.last() {
             self.start(Task::Browse(id.clone(), *start, self.preferences.page_size));
@@ -1942,16 +1982,18 @@ impl Connector {
             Page::Home => "Startseite".into(),
             Page::HomeSettings => "Einstellungen › Startseite".into(),
             Page::Detail if self.home.is_some() => format!("Startseite › {}", self.title),
-            Page::Settings => "Einstellungen › Anzeige".into(),
+            Page::SettingsRoot => "Einstellungen".into(),
+            Page::Remote => "Einstellungen › Fernbedienung".into(),
+            Page::Settings => "Einstellungen › Darstellung und Bibliothek".into(),
             Page::Help => "Einstellungen › Hilfe und Bedienung".into(),
             Page::SystemInfo => "Einstellungen › Pi und System".into(),
             Page::Libraries => "Startseite › Bibliotheken".into(),
-            Page::Management | Page::Remove => "Einstellungen › Serververwaltung".into(),
-            Page::Ready | Page::Code => "Einstellungen › Serververwaltung › Anmeldung".into(),
+            Page::Management | Page::Remove => "Einstellungen › Server und Anmeldung".into(),
+            Page::Ready | Page::Code => "Einstellungen › Server und Anmeldung › Anmeldung".into(),
             Page::Edit => if self.editor.as_ref().is_some_and(|e| e.search) {
                 "Suche"
             } else {
-                "Einstellungen › Serververwaltung › Adresse"
+                "Einstellungen › Server und Anmeldung › Adresse"
             }
             .into(),
             Page::Connected => "Einstellungen › Verbindung und Konto".into(),
@@ -2155,7 +2197,12 @@ impl Connector {
         window.set_hero_selected(self.hero_focus.map_or(-1, |v| v as i32));
         window.set_help_page(self.page == Page::Help);
         window.set_system_info_page(self.page == Page::SystemInfo);
-        window.set_settings_page(self.page == Page::Settings);
+        window.set_settings_root(self.page == Page::SettingsRoot);
+        window.set_settings_preview(self.settings_preview().into());
+        window.set_settings_page(matches!(
+            self.page,
+            Page::SettingsRoot | Page::Settings | Page::HomeSettings
+        ));
         if self.page == Page::Items {
             let (columns, rows) = self.preferences.grid();
             let focus = self.media_focus.min(self.items.len().saturating_sub(1));
@@ -2324,6 +2371,101 @@ impl Drop for Connector {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn settings_return_after_sign_out_uses_management_instead_of_stale_media() {
+        use super::*;
+        let mut c = Connector::layout_fixture("cards");
+        c.open_settings();
+        c.connection_text = None;
+        c.folders.clear();
+        c.items.clear();
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Management);
+        assert!(!c.settings_active);
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn detail_return_refreshes_changed_page_size_and_home_counts() {
+        use super::*;
+        let mut c = Connector::layout_fixture("cards-last");
+        c.detail = c.items.get(199).cloned();
+        c.folders[0].3 = 199;
+        c.show_detail(None);
+        c.open_settings();
+        c.preferences.page_size = 50;
+        c.settings_page_changed = true;
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Detail);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Busy);
+        assert_eq!((c.folders[0].2, c.folders[0].3), (150, 49));
+        assert!(!c.settings_page_changed);
+        let mut h = Connector::layout_fixture("home");
+        h.detail = h.items.first().cloned();
+        h.show_detail(None);
+        h.open_settings();
+        h.home_stale = true;
+        h.action(Action::Back);
+        assert_eq!(h.page, Page::Detail);
+        h.action(Action::Back);
+        assert_eq!(h.page, Page::Busy);
+        assert_eq!(h.title, "Startseite laden");
+    }
+    #[test]
+    fn saved_home_counts_return_to_category_then_refresh_home() {
+        use super::*;
+        let dir =
+            std::env::temp_dir().join(format!("jellybox-home-settings-{}", std::process::id()));
+        let path = dir.join("ui-settings.json");
+        let mut c = Connector::layout_fixture("home-settings");
+        c.preference_path = path.clone();
+        c.draft.view = View::List;
+        c.action(Action::Right);
+        c.selected = 3;
+        c.action(Action::Select);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
+        assert_eq!(preferences::load(&path).unwrap().home_counts, [9, 8, 8]);
+        assert_eq!(c.preferences.view, View::Cards);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Busy);
+        assert_eq!(c.title, "Startseite laden");
+        drop(c);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+    #[test]
+    fn failed_submenu_save_preserves_preferences_and_allows_discard() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-settings");
+        c.preference_path = PathBuf::from("/proc/jellybox-impossible/ui.json");
+        c.action(Action::Right);
+        c.selected = 3;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::HomeSettings);
+        assert!(c.error);
+        assert_eq!(c.preferences.home_counts, [8; 3]);
+        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
+        assert_eq!(c.draft.home_counts, [8; 3]);
+    }
+    #[test]
+    fn category_indicators_and_detail_return_keep_one_navigation_level() {
+        use super::*;
+        let mut c = Connector::layout_fixture("detail");
+        c.open_settings();
+        assert!(c.labels[..6].iter().all(|l| l.ends_with('›')));
+        assert!(!c.labels[6].ends_with('›'));
+        c.selected = 1;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::HomeSettings);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Detail);
+        assert!(!c.take_shutdown_request());
+    }
+
+    #[test]
     fn home_rows_restore_focus_after_details_and_empty_home_keeps_controls() {
         use super::*;
         let mut c = Connector::layout_fixture("home");
@@ -2342,7 +2484,7 @@ mod tests {
         c.action(Action::Right);
         c.action(Action::Right);
         c.action(Action::Select);
-        assert_eq!(c.page, Page::Settings);
+        assert_eq!(c.page, Page::SettingsRoot);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Home);
         let mut empty = Connector::layout_fixture("home-empty");
@@ -2407,13 +2549,15 @@ mod tests {
         connector.action(Action::Back);
         assert_eq!(connector.nav_focus, Some(0));
         connector.navigate(5);
-        connector.selected = 7;
+        connector.selected = 2;
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::Management);
         assert!(connector.labels.iter().any(|label| label == "Abmelden"));
         assert!(connector.job.is_none());
         connector.selected = 6;
         connector.action(Action::Select);
+        assert_eq!(connector.page, Page::SettingsRoot);
+        connector.action(Action::Back);
         assert_eq!(connector.page, Page::Libraries);
     }
     #[test]
@@ -2582,7 +2726,7 @@ mod tests {
             connector.action(Action::Right);
         }
         connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Settings);
+        assert_eq!(connector.page, Page::SettingsRoot);
         connector.action(Action::Back);
         assert_eq!(connector.page, Page::Items);
         assert_eq!(connector.selected, 2);
@@ -2650,64 +2794,67 @@ mod tests {
         assert!(connector.artwork_requests(0, 0, 400).is_empty());
     }
     #[test]
-    fn help_retains_draft_and_discard_does_not_change_saved_preferences() {
-        let mut connector = Connector::layout_fixture("libraries");
-        let original = connector.preferences;
-        connector.open_settings();
-        connector.action(Action::Left);
-        assert_ne!(connector.draft.view, original.view);
-        connector.selected = 5;
-        connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Help);
-        connector.action(Action::Back);
-        assert_eq!(connector.page, Page::Settings);
-        assert_eq!(connector.selected, 5);
-        assert_ne!(connector.draft.view, original.view);
-        connector.action(Action::Back);
-        assert_eq!(connector.page, Page::Libraries);
-        assert_eq!(connector.preferences, original);
-        assert!(connector.job.is_none());
+    fn help_retains_draft_and_root_back_does_not_save_preferences() {
+        let mut c = Connector::layout_fixture("libraries");
+        let original = c.preferences;
+        c.open_settings();
+        c.action(Action::Select);
+        c.action(Action::Left);
+        assert_ne!(c.draft.view, original.view);
+        c.navigate(5);
+        c.selected = 5;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Help);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 5));
+        assert_ne!(c.draft.view, original.view);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Libraries);
+        assert_eq!(c.preferences, original);
+        assert!(c.job.is_none());
     }
     #[test]
-    fn system_information_returns_to_settings_without_saving_or_losing_draft() {
-        let mut connector = Connector::layout_fixture("settings");
-        let original = connector.preferences;
-        connector.action(Action::Left);
-        let draft = connector.draft;
-        for _ in 0..8 {
-            connector.action(Action::Down);
-        }
-        assert_eq!(connector.labels[8], "Pi und System");
-        connector.action(Action::Select);
-        assert_eq!(connector.page, Page::SystemInfo);
-        connector.action(Action::Select);
-        assert!(!connector.take_shutdown_request());
-        connector.action(Action::Back);
-        assert_eq!(connector.page, Page::Settings);
-        assert_eq!(connector.selected, 8);
-        assert_eq!(connector.draft, draft);
-        assert_eq!(connector.preferences, original);
-        assert!(connector.job.is_none());
+    fn system_information_returns_to_its_category_without_saving_or_losing_draft() {
+        let mut c = Connector::layout_fixture("settings");
+        let original = c.preferences;
+        c.action(Action::Left);
+        let draft = c.draft;
+        c.navigate(5);
+        c.selected = 4;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::SystemInfo);
+        c.action(Action::Select);
+        assert!(!c.take_shutdown_request());
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 4));
+        assert_eq!(c.draft, draft);
+        assert_eq!(c.preferences, original);
+        assert!(c.job.is_none());
     }
     #[test]
-    fn cec_connection_action_is_separate_from_save_and_shutdown() {
-        let mut connector = Connector::layout_fixture("libraries");
-        let original = connector.preferences;
-        connector.open_settings();
-        connector.selected = 6;
-        connector.action(Action::Select);
-        assert!(connector.take_cec_request());
-        assert!(!connector.take_cec_request());
-        assert!(!connector.take_shutdown_request());
-        assert_eq!(connector.preferences, original);
-        assert_eq!(connector.page, Page::Settings);
-        connector.action(Action::Down);
-        connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Management);
-        assert!(!connector.take_shutdown_request());
-        connector.selected = connector.labels.len();
-        connector.action(Action::Select);
-        assert!(connector.take_shutdown_request());
+    fn cec_connection_submenu_is_separate_from_save_and_shutdown() {
+        let mut c = Connector::layout_fixture("libraries");
+        let original = c.preferences;
+        c.open_settings();
+        c.selected = 3;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Remote);
+        assert!(!c.take_cec_request());
+        c.action(Action::Select);
+        assert!(c.take_cec_request());
+        assert!(!c.take_cec_request());
+        assert!(!c.take_shutdown_request());
+        assert_eq!(c.preferences, original);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 3));
+        c.selected = 2;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Management);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 2));
+        c.selected = c.labels.len();
+        c.action(Action::Select);
+        assert!(c.take_shutdown_request());
     }
     #[test]
     fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {
@@ -2717,9 +2864,12 @@ mod tests {
         connector.preference_path = path.clone();
         connector.folders[0].2 = 200;
         connector.open_settings();
+        connector.action(Action::Select);
         connector.draft.page_size = 50;
         connector.selected = 3;
         connector.action(Action::Select);
+        assert_eq!(connector.page, Page::SettingsRoot);
+        connector.action(Action::Back);
         assert_eq!((connector.folders[0].2, connector.folders[0].3), (350, 49));
         assert_eq!(connector.page, Page::Busy);
         drop(connector);

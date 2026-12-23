@@ -16,7 +16,7 @@ Die automatische Suche wird bei ausbleibender Antwort ebenfalls begrenzt
 wiederholt. Sie benötigt erreichbare Jellyfin-Broadcast-Antworten im Netz;
 eine manuelle Adresse bleibt deshalb als gleichwertiger Weg verfügbar.
 
-## Einstellungen → Serververwaltung
+## Einstellungen → Server und Anmeldung
 
 Ein aktiver Server wird verwaltet. Die Seite bietet:
 
@@ -62,12 +62,13 @@ zurück. Die aktive Seite wird mintfarben unterstrichen, der aktuelle Fokus erh�
 unabhängig davon einen weißen Rahmen. Bearbeitung und Löschbestätigung behalten
 ihren eigenen Fokus. Während der Wiedergabe gelten weiterhin die Player-Tasten.
 
-Startseite öffnet die freigegebenen Bibliotheken. Filme, Sammlungen und Serien
+Startseite öffnet die [drei Filmrubriken](HOME_SCREEN.md); die freigegebenen
+Bibliotheken bleiben über die untere Aktion erreichbar. Filme, Sammlungen und Serien
 fragen die entsprechenden Jellyfin-Inhalte über alle freigegebenen Bibliotheken
 ab. Sammlungen und Serien bleiben als Ordner weiter navigierbar. Suche öffnet
 eine Texteingabe und zeigt echte Serverergebnisse. Seitengröße, Liste, Poster und
 Posterkarten verwenden weiter die vorhandenen Anzeigeeinstellungen und Bildlimits.
-Einstellungen enthalten die Serververwaltung; Ausschalten öffnet die vorhandene
+Einstellungen enthalten die Kategorie Server und Anmeldung; Ausschalten öffnet die vorhandene
 Bestätigung und verwendet die bereits eingerichteten Systemrechte.
 
 ## Nachweise und Grenzen
@@ -81,3 +82,8 @@ Ergebnisse und verbleibende Prüfungen stehen im verlinkten Prüfplan.
 Der geprüfte Kandidat ist auf dem bestätigten Entwicklungs-Pi aktiviert; der zweite
 Pi bleibt auf dem bisherigen Image. Ergebnisse und offene Sicht-/Bootprüfungen
 stehen im oben verlinkten Prüfplan.
+
+## Einstellungsstruktur
+
+Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
+[Einstellungen](SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.
