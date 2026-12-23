@@ -91,6 +91,7 @@ export component MenuWindow inherits Window {
     in property <int> hero-selected: -1;
     in property <bool> settings-page: false;
     in property <bool> help-page: false;
+    in property <bool> system-info-page: false;
     in property <[MediaCard]> media-cards;
     in property <[string]> media-actions;
     in property <int> media-count;
@@ -190,7 +191,7 @@ export component MenuWindow inherits Window {
             BrandHeader { ui-scale: root.unit-scale; navigation:true; active:root.nav-active; selected:root.nav-selected; time:root.current-time; }
             Text { text: root.jellyfin-path; color: #CBD3DD; font-size: 24px * root.unit-scale; height: 32px * root.unit-scale; overflow: elide; }
             Text { text: root.jellyfin-heading; color: root.jellyfin-error ? #FF928B : #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; max-height: 108px * root.unit-scale; overflow: elide; }
-            if root.jellyfin-body != "": Text { text: root.jellyfin-body; color: root.jellyfin-error ? #FF928B : #CBD3DD; font-size: (root.help-page || root.editor-page ? 26px : 28px) * root.unit-scale; wrap: word-wrap; max-height: (root.editor-page ? 80px : root.help-page ? 500px : root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
+            if root.jellyfin-body != "": Text { text: root.jellyfin-body; color: root.jellyfin-error ? #FF928B : #CBD3DD; font-size: (root.help-page || root.system-info-page || root.editor-page ? 26px : 28px) * root.unit-scale; wrap: word-wrap; max-height: (root.editor-page ? 80px : root.help-page || root.system-info-page ? 500px : root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
             if root.editor-page: Rectangle {
                 height:72px*root.unit-scale;background:#152131;border-radius:12px*root.unit-scale;
                 Text {x:20px*root.unit-scale;width:parent.width - 40px*root.unit-scale;height:parent.height;text:root.editor-value;color:#F8FAFC;font-size:32px*root.unit-scale;vertical-alignment:center;overflow:elide;horizontal-alignment:right;}

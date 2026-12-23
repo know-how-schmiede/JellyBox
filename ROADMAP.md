@@ -2,14 +2,14 @@
 
 Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
 
-Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
+Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
 
 **Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
 
 ## Status und Reihenfolge
 
-**Aktueller Auftrag:** Die sechs offenen Punkte in [BUGFIXIG.md](BUGFIXIG.md) auf dev
-jeweils mit eigener Version und eigenem lokalem Commit umsetzen. Native Prüfung,
+**Aktueller Auftrag:** Die sechs Punkte in [BUGFIXIG.md](BUGFIXIG.md) sind auf dev
+jeweils mit eigener Version und eigenem lokalem Commit umgesetzt und nativ geprüft.
 TV-Abnahme und neuer Image-/SD-Kartentest werden getrennt geführt;
 [Prüfstand](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
 Der bereits beauftragte feste Image-Nutzer jellybox mit lokaler Testpasswort-Vorgabe

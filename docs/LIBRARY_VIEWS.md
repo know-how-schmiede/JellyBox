@@ -48,3 +48,9 @@ Der ausgewählte Titel ersetzt die Überschrift über dem Raster; der Bibliothek
 Details ist eine eigene Seite mit Poster links und Titel, Jahr, Genre/Altersfreigabe, Laufzeit und Beschreibung rechts. Lange Beschreibungen werden über Beschreibung weiter vollständig seitenweise lesbar. Fehlende Poster und Beschreibungen erhalten einen Hinweis. Dauer und gespeicherte Position bleiben sichtbar. Abspielen/Fortsetzen und Zurück zur Titelliste erhalten die bisherige Funktion; Zurück stellt die geladene Seite und Auswahl ohne neue Listenabfrage wieder her. Ein neuer Wiedergabestand wird dabei in die geladene Liste übernommen. Besetzung und Mitwirkende sind nicht enthalten.
 
 Das Vorladen löst keinen zusätzlichen Bibliotheks-/Seitenabruf aus. Sichtbare Bilder stehen vor den vorzuladenden Bildern in der Warteschlange. Listenansicht, leere Listen und das Seitenende erzeugen keine unnötigen Bildanfragen; Abbruch, Cache- und Decoderlimits bleiben erhalten. Die wahrgenommene Scrollflüssigkeit benötigt den anschließenden TV-Test mit echtem Server.
+
+## Pi und System
+
+Einstellungen → Pi und System zeigt Modell, Betriebssystem, Kernel/Architektur, Temperatur, gesamten/genutzten/verfügbaren RAM, gesamten/freien Platz im Root-Dateisystem, SD-Rohkapazität und Betriebszeit. OS-sichtbares RAM und nomineller Arbeitsspeicher sind zu unterscheiden. SD-Rohkapazität und freier Dateisystemplatz sind verschiedene Werte; bei Start von USB kann das Root-Dateisystem auf einem anderen Laufwerk liegen. Nicht lesbare Daten erscheinen als Nicht verfügbar.
+
+Die Werte werden auf der geöffneten Seite alle fünf Sekunden im Hintergrund gelesen. Aktualisieren fordert eine neue Messung an. Es werden ausschließlich lokale Systemdateien und Dateisystemstatistik gelesen; keine sudo-Aufrufe, Seriennummern, Zugangsdaten oder Netzwerkübertragung. Zurück erhält den Einstellungsentwurf. Die bestehende Fußzeile zeigt die eingebettete App-Version.

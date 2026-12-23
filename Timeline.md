@@ -1,6 +1,19 @@
-﻿# JellyBox · Timeline
+# JellyBox · Timeline
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
+
+<!-- jellybox-change:bugfix-system-info version=0.1.31 -->
+## 2026-12-23T14:33:07+01:00 · Version 0.1.31 · Lesende Pi- und Systeminfos in Einstellungen ergänzen
+
+- **Änderung:** Lesende Pi- und Systeminfos in Einstellungen ergänzen
+- **Quellstand:** dev auf Basis 82b0025; BUG06
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 113 GUI-Tests, CLI-Tests); Layoutlauf bestanden (68 Bilder in 1080p/720p), Version geprüft. Quellmanifest a249f00479a8, formatierter Code ba64e7b66af4. TV-Abnahme offen.
+- **Übertragung/Installation:** Gesamtstand 0.1.31 auf dem bestätigten Entwicklungs-Pi über den journalisierten Installer aktiviert; Vorgänger 0.1.25 erhalten. Code ba64e7b66af4, optimierte Binärdatei 385a9bc0d0a7. Journal committed/verified_target, tatsächliche Prozessdatei und Hash, --version, GUI-Startmeldung sowie aktiver/aktivierter Benutzerdienst ohne automatische Neustarts bestätigt. Jellyfin-Sitzung, Anzeige- und Servereinstellungen bytegleich erhalten.
+- **Offene Nachtests:** BUG06 und gemeinsamer TV-Durchgang; danach neues Image und SD-Kartentest
+
+- **Abschlussabgleich 2026-12-23T14:57:39+01:00:** Optimierter ARM64-Build und Laufzeitbibliotheken geprüft; Systeminfoseite und Menüeintrag in 1080p/720p visuell geprüft. Der erste Nachtest verwendete ein hier leeres Benutzerjournal; mit Systemjournal, Benutzerdienst und Prozess-ID ist die Startzeile nachgewiesen. Der bereits erfolgreich abgeschlossene Wechsel wurde lesend abgeglichen. Gemeinsame TV-Abnahme sowie neuer Image-/SD-Kartentest bleiben offen.
+
+<!-- /jellybox-change:bugfix-system-info -->
 
 <!-- jellybox-change:bugfix-prefetch-row version=0.1.30 -->
 ## 2026-12-23T14:25:06+01:00 · Version 0.1.30 · Nächste Bilderzeile nach den sichtbaren Bibliotheksbildern vorladen
@@ -631,4 +644,3 @@ Der Nutzer berichtet, dass die bei früheren Tests auffälligen Videos nun richt
 - **Quellstand:** Commit `9b5c277` — `docs: add PowerManager concept, HDMI-CEC control and Tasmota integration`.
 - **Prüfungen:** Damaliger Stand: 6 Markdown-Dateien, 58 lokale Verweise, 7 Mermaid-Diagramme, 3 TOML-Beispiele und 1 Timer-JSON geprüft. Details im [Abschlussprotokoll](docs/TEST_PLAN.md#2-dokumentationsprüfung).
 - **Installation und offene Tests:** Kein Programmcode, kein Image und keine Übertragung; M0–M5, P1–P5 sowie Hardware- und Nutzerabnahmen offen. Kein Push durchgeführt.
-

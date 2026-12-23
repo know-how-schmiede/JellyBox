@@ -16,6 +16,12 @@ Für den TV-Test sind drei unterschiedliche Dateien als „Testvideo 1–3“ au
 
 Der erneut gemeldete Fernbedienungsausfall unter 0.1.20 ist auf eine beim Start übersprungene Anmeldung eingegrenzt; der Nutzer bestätigt die Tasten nach freigegebener einmaliger Wiederherstellung. Der damalige Stand mit begrenzter CEC-Startwartephase wurde nativ geprüft und aktiviert; die anschließende Robustheitskorrektur und neue Standby-Abnahme sind unten dokumentiert. [Fehlerstand](docs/TEST_PLAN.md#43-cec-tastenausfall-nach-tv-standby). [Schnelles Vor-/Zurückspulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md) sind implementiert, nativ geprüft und auf dem Entwicklungs-Pi aktiviert; der Nutzer bestätigt diese Funktionen unter 0.1.23 einschließlich TV-Steuerung nach Pi-Neustart. Die Pfeilbedienung und Kapitelstriche sind unter 0.1.24 grundsätzlich bestätigt. Die anschließende Überarbeitung mit Hoch = nächstes Kapitel, animierter Zielwahl bis zum Loslassen und gehaltenem Bild ist nativ geprüft und aktiviert; der Nutzer bestätigt die Navigation grundsätzlich. Detaillierte Bild-/A/V-Nachtests bleiben offen. [Neue Prüfungen](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung). Implementierung, native Prüfung und Aktivierung werden getrennt im [Prüfplan](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel) geführt.
 
+Die sechs Punkte aus [BUGFIXIG.md](BUGFIXIG.md) sind einzeln versioniert und
+nativ geprüft: mintfarbener Fokus, runde Vorschaubilder, Titelaktionen,
+Titeldetails mit Poster, Vorladen einer Bilderzeile und Pi-/Systeminfos.
+Die gemeinsame TV-Abnahme und der anschließende neue Image-/SD-Kartentest
+folgen getrennt; [Prüfstand und Ablauf](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
+
 ## Vorschau der TV-Oberfläche
 
 Der Nutzer bestätigt die Navigation des aktuellen App-Stands grundsätzlich.

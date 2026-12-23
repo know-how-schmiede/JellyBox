@@ -3,7 +3,7 @@ use super::{
     artwork::Artwork,
     editor::{self, Editor},
     preferences::{self, Preferences, View},
-    server_settings, MediaCard, MenuWindow,
+    server_settings, system_info, MediaCard, MenuWindow,
 };
 use crate::{
     input::Action,
@@ -73,6 +73,7 @@ enum Page {
     Local,
     Settings,
     Help,
+    SystemInfo,
     Busy,
     Servers,
     Ready,
@@ -125,6 +126,7 @@ pub struct Connector {
     editor: Option<Editor>,
     nav_focus: Option<usize>,
     hero_focus: Option<usize>,
+    system_info: system_info::Monitor,
     nav_active: usize,
 }
 fn description_pages(value: &str) -> Vec<String> {
@@ -681,8 +683,19 @@ impl Connector {
             }
             return value;
         }
-        if matches!(mode, "settings" | "settings-cec" | "help") {
+        if matches!(
+            mode,
+            "settings" | "settings-cec" | "help" | "system-info" | "settings-system"
+        ) {
             value.open_settings();
+            if mode == "settings-system" {
+                value.selected = 8;
+            }
+            if mode == "system-info" {
+                value.selected = 8;
+                value.settings_action(Action::Select);
+                value.body = "Modell: Raspberry Pi 4 Model B Rev 1.5\nSystem: Debian GNU/Linux 13 (trixie)\nKernel: Testkernel · aarch64\nTemperatur: 48.5 °C\nRAM: 1.8 GiB gesamt · 0.6 GiB genutzt · 1.2 GiB verfügbar\nSystemlaufwerk (/): 29.0 GiB gesamt · 12.0 GiB frei\nSD-Karte (Rohkapazität): 29.7 GiB\nBetriebszeit: 1 Tage · 2 Std. 15 Min.\n\nAktualisierung alle 5 Sekunden. Fehlende Messwerte: Nicht verfügbar.".into();
+            }
             if mode == "settings-cec" {
                 value.selected = 6;
             }
@@ -847,6 +860,7 @@ impl Connector {
                 "Hilfe und Bedienung".into(),
                 "TV-Fernbedienung verbinden".into(),
                 "Serververwaltung".into(),
+                "Pi und System".into(),
             ],
         );
         self.selected = selected;
@@ -886,6 +900,27 @@ impl Connector {
         }
     }
     fn settings_action(&mut self, action: Action) {
+        if self.page == Page::SystemInfo {
+            match action {
+                Action::Select if self.selected == 0 => {
+                    self.system_info.refresh();
+                    self.body = "Systemdaten werden gelesen …".into();
+                }
+                Action::Back => {
+                    self.show_settings();
+                    self.selected = 8;
+                }
+                Action::Select if self.selected == 1 => {
+                    self.show_settings();
+                    self.selected = 8;
+                }
+                Action::Up => self.selected = self.selected.saturating_sub(1),
+                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Select => self.shutdown_requested = true,
+                _ => {}
+            }
+            return;
+        }
         if self.page == Page::Help {
             match action {
                 Action::Back | Action::Select if self.selected == 0 || action == Action::Back => {
@@ -960,6 +995,15 @@ impl Connector {
                 self.body="CEC-Anmeldung angefordert. Der Verbindungsstatus steht unter Hilfe und Bedienung.".into();
             }
             Action::Select if self.selected == 7 => self.management(),
+            Action::Select if self.selected == 8 => {
+                self.system_info.refresh();
+                self.content(
+                    Page::SystemInfo,
+                    "Pi und System",
+                    "Systemdaten werden gelesen …".into(),
+                    vec!["Aktualisieren".into(), "Zurück".into()],
+                );
+            }
             Action::Select => self.shutdown_requested = true,
             _ => {}
         }
@@ -1095,6 +1139,7 @@ impl Connector {
             editor: None,
             nav_focus: None,
             hero_focus: None,
+            system_info: system_info::Monitor::new(),
             nav_active: 0,
         }
     }
@@ -1337,6 +1382,12 @@ impl Connector {
         }
     }
     pub fn poll(&mut self) {
+        if self.page == Page::SystemInfo {
+            if let Some(snapshot) = self.system_info.poll() {
+                self.body = snapshot;
+                self.dirty = true;
+            }
+        }
         if self.artwork.poll() {
             self.dirty = true;
         }
@@ -1397,7 +1448,7 @@ impl Connector {
             self.management_action(action);
             return;
         }
-        if matches!(self.page, Page::Settings | Page::Help) {
+        if matches!(self.page, Page::Settings | Page::Help | Page::SystemInfo) {
             self.settings_action(action);
             self.dirty = true;
             return;
@@ -1689,6 +1740,7 @@ impl Connector {
         match self.page {
             Page::Settings => "Einstellungen › Anzeige".into(),
             Page::Help => "Einstellungen › Hilfe und Bedienung".into(),
+            Page::SystemInfo => "Einstellungen › Pi und System".into(),
             Page::Libraries => "Startseite › Bibliotheken".into(),
             Page::Management | Page::Remove => "Einstellungen › Serververwaltung".into(),
             Page::Ready | Page::Code => "Einstellungen › Serververwaltung › Anmeldung".into(),
@@ -1841,6 +1893,7 @@ impl Connector {
         )));
         window.set_hero_selected(self.hero_focus.map_or(-1, |v| v as i32));
         window.set_help_page(self.page == Page::Help);
+        window.set_system_info_page(self.page == Page::SystemInfo);
         window.set_settings_page(self.page == Page::Settings);
         if self.page == Page::Items {
             let (columns, rows) = self.preferences.grid();
@@ -2302,6 +2355,27 @@ mod tests {
         assert_ne!(connector.draft.view, original.view);
         connector.action(Action::Back);
         assert_eq!(connector.page, Page::Libraries);
+        assert_eq!(connector.preferences, original);
+        assert!(connector.job.is_none());
+    }
+    #[test]
+    fn system_information_returns_to_settings_without_saving_or_losing_draft() {
+        let mut connector = Connector::layout_fixture("settings");
+        let original = connector.preferences;
+        connector.action(Action::Left);
+        let draft = connector.draft;
+        for _ in 0..8 {
+            connector.action(Action::Down);
+        }
+        assert_eq!(connector.labels[8], "Pi und System");
+        connector.action(Action::Select);
+        assert_eq!(connector.page, Page::SystemInfo);
+        connector.action(Action::Select);
+        assert!(!connector.take_shutdown_request());
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Settings);
+        assert_eq!(connector.selected, 8);
+        assert_eq!(connector.draft, draft);
         assert_eq!(connector.preferences, original);
         assert!(connector.job.is_none());
     }

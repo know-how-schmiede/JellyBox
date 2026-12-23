@@ -12,6 +12,7 @@ mod player;
 mod preferences;
 mod server_settings;
 mod still_frame;
+mod system_info;
 
 use crate::{
     gui_model::{MenuCommand, MenuState},
@@ -1081,6 +1082,8 @@ mod tests {
                 "empty",
                 "settings",
                 "settings-cec",
+                "system-info",
+                "settings-system",
                 "help",
                 "detail",
                 "detail-missing",

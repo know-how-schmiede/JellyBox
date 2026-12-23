@@ -1271,3 +1271,44 @@ werden nicht übertragen. TV-Sichtprüfung, neues Image und frische SD-Karte fol
 | BUG03 | 0.1.28 | Ausgewählter Titel mit Metadaten, Abspielen, Fortsetzen und Details | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 107 GUI-Tests, CLI-Tests); Layoutlauf bestanden (62 Bilder in 1080p/720p), Version geprüft. Quellmanifest 28b0678456ce, formatierter Code 0c810f458f7f. TV-Abnahme offen. |
 | BUG04 | 0.1.29 | Titeldetails mit Poster, Metadaten und seitenweiser Beschreibung | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 108 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7a55d7abf408, formatierter Code 06257690ad16. TV-Abnahme offen. |
 | BUG05 | 0.1.30 | Sichtbare Bilder zuerst, anschließend eine vollständige nächste Rasterzeile vorladen | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 109 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest df2f1087d0c7, formatierter Code 0b0a540c35b3. TV-Abnahme offen. |
+| BUG06 | 0.1.31 | Pi-Modell, System, Temperatur, RAM, SD-/Laufwerksplatz und Betriebszeit | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 113 GUI-Tests, CLI-Tests); Layoutlauf bestanden (68 Bilder in 1080p/720p), Version geprüft. Quellmanifest a249f00479a8, formatierter Code ba64e7b66af4. TV-Abnahme offen. |
+
+### Gemeinsamer TV-Durchgang (noch offen)
+
+| Fall | Nutzerbeobachtung am tatsächlich aktivierten Stand |
+| --- | --- |
+| BUG01 | Menüs, Einstellungen, Bestätigung und Player: Mint, dunkle Schrift und genau ein weißer Fokusrahmen |
+| BUG02 | Poster und Karten: vier runde Bildecken, kein Bildausschnitt oder Fokusrahmen abgeschnitten; auch fehlende Bilder prüfen |
+| BUG03 | Ausgewählter Titel und Metadaten wechseln mit; langer Titel lässt den Seitenzähler frei. Abspielen beginnt vorn, Fortsetzen nutzt die gespeicherte Position. Hoch/Runter zwischen Karte, Titelaktionen und Kopfzeile prüfen |
+| BUG04 | Poster links, Metadaten/Beschreibung rechts; Beschreibung vollständig durchblättern. Zurück erhält Karte und Seite, nach Wiedergabe stimmt der Fortschritt. Fehlendes Poster/Beschreibung prüfen |
+| BUG05 | Über mehrere Zeilen mit echten Bildern scrollen, anschließend Seitenwechsel und Listenansicht prüfen. Flüssigkeit, Netzwerkfehler und Speicherverbrauch beobachten |
+| BUG06 | Einstellungen → Pi und System: aktuelle Werte plausibel, Änderungen innerhalb etwa fünf Sekunden sichtbar, Aktualisieren und Zurück funktionieren; ungespeicherte Anzeigeauswahl bleibt erhalten |
+
+Bisherige offene Bild-/A/V-, Player- und CEC-Serien bleiben unabhängig bestehen;
+insbesondere [Loslassen und Bildwechsel](#47-loslassen-und-stabiles-bild-beim-sprung)
+und [CEC-Wiederherstellung](#45-fortsetzbare-updates-und-cec-wiederherstellung).
+Ein Dienststart oder Softwarebild ersetzt keine Nutzerbeobachtung am Fernseher.
+Danach folgt der ausdrücklich gesonderte neue Image-/SD-Kartentest einschließlich
+des [festen Image-Nutzers](IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+
+### Aktivierung des Gesamtstands
+
+Abschlussabgleich 2026-12-23T14:57:39+01:00: Version **0.1.31**, Code **ba64e7b66af4**,
+optimierte ARM64-Binärdatei **385a9bc0d0a7**. Alle sechs Punkte sind
+in diesem Gesamtstand auf dem bestätigten Entwicklungs-Pi aktiviert. Der Installer
+hat geordnet von 0.1.25 umgeschaltet und Grafikbereitschaft geprüft; der Vorgänger
+ist erhalten. Das Journal ist mit committed/verified_target abgeschlossen und der
+laufende Zielprozess erneut verifiziert. Benutzerdienst aktiv/aktiviert, keine
+automatischen Neustarts; tatsächliche Prozessdatei, Binärhash, Versionsabfrage und
+GUI-Startprotokoll stimmen überein. Private Sitzung sowie Anzeige- und
+Servereinstellungen sind unverändert.
+
+Die erste nachgelagerte Startlog-Prüfung las ein leeres Benutzerjournal. Der
+lesende Abgleich mit dem Systemjournal und _SYSTEMD_USER_UNIT/Prozess-ID bestätigte
+die Startmeldung; die Installation war bereits erfolgreich abgeschlossen.
+Native Tests: 47 Basis- und 113 GUI-Tests sowie 4/5 CLI-Tests bestanden. Der
+explizite Software-Layoutlauf erzeugte 68 Bilder in 1080p/720p; neue Systeminfos
+und ihr Menüeintrag wurden visuell geprüft. Lokale Dokumentationsprüfung:
+Links/Anker und Codeblock-Paare geprüft, Git-Diff ohne Formatfehler.
+Die physische Menü-/Bild-/Ton-/CEC- und Nutzersichtprüfung bleibt beim gemeinsamen
+TV-Durchgang offen. Neues Image, frische Karte und fester Image-Nutzer folgen danach.
