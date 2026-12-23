@@ -1,17 +1,15 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.33`
+Projektversion: `0.1.34`
 
-Abgeschlossenes Änderungspaket: manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit.
-Das korrigierte Testimage ist gebaut und automatisch geprüft; neuer Kartentest,
-echter Halt und manueller Wiederanlauf bleiben offen.
-Der Nutzer bestätigt das neue Image grundsätzlich und meldet die weiterhin nötige
-manuelle Ausschaltfreigabe. Die eng begrenzte Regel für den festen Nutzer jellybox
-und dessen App-Dienst wird jetzt bereits im Image eingerichtet. Die App bleibt
-ohne sudo-Rechte; tatsächlicher Halt und Wiederanlauf benötigen
-weiterhin die Gerätebeobachtung. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
-Die [Oberflächenkorrekturen](BUGFIXIG.md) und der [feste Image-Nutzer](docs/IMAGE_USER.md)
-bleiben enthalten; bisheriges Testimage und Pi-Installation bleiben erhalten.
+Aktuelles Änderungspaket: Dokumentation der Nutzerbestätigung zum Testimage
+**0.1.33**. Der Nutzer bestätigt, dass Abschalten direkt nach dem Hochfahren des
+neuen Images funktioniert. Die Ausschaltkorrektur ohne SSH-Nacharbeit ist damit
+im grundlegenden Geräteablauf bestätigt. Ein anschließender manueller Wiederanlauf
+und Autostart wurden noch nicht gemeldet. [Abnahme](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+Diese Fortschreibung betrifft ausschließlich Dokumentation und abgeleitete
+Versionsangaben; das geprüfte Image bleibt 0.1.33. Kein neuer Image-Build oder
+Gerätewechsel. App-Funktionscode und Berechtigungsregel sind unverändert.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

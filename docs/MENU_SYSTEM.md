@@ -4,6 +4,11 @@ Aktuelle Projektversion: [version.md](../version.md). Tatsächliche Prüfungen u
 
 Am bestätigten Testgerät hat der Nutzer die Systemberechtigung eingerichtet und Ausschaltfunktion sowie IP-Anzeige bestätigt. Ein anschließender neuer Boot mit aktiver geprüfter App ist nachgewiesen. Die einmalige Berechtigungseinrichtung ist dort abgeschlossen. Spezifische Nachtests und Grenzen stehen im [Prüfplan](TEST_PLAN.md#35-menü-ausschalten-und-netzwerkadressen).
 
+Für das neue Testimage 0.1.33 bestätigt der Nutzer zusätzlich das funktionierende
+Abschalten direkt nach dem Hochfahren ohne die frühere SSH-Nacharbeit. Ein
+anschließender manueller Wiederanlauf nach dieser Probe wurde noch nicht gemeldet.
+[Image-Abnahme](TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+
 ## Bedienung
 
 „JellyBox ausschalten“ ist sowohl in der lokalen Testmediathek als auch am Ende der Aktionsliste jeder Jellyfin-Menüseite erreichbar. Während eines Films zuerst die Wiedergabe über Zurück/Stopp beenden. Im Ausschaltfenster ist „Abbrechen“ vorausgewählt. Rechts/Runter wählt „Jetzt ausschalten“, OK bestätigt. Zurück bricht ab. Ein gehaltener Bestätigungsknopf oder Play/Pause darf keinen Shutdown auslösen.

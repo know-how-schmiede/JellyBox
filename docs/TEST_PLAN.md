@@ -1398,7 +1398,7 @@ Image-Bau installiert. Keine Regeländerung oder Shutdown auf dem Entwicklungs-P
 | IMGPWR02 | Echte Polkit-Abfrage aus dem Dienst: power-off und power-off-multiple-sessions erlaubt, reboot und power-off-ignore-inhibit nicht zusätzlich erlaubt | Bestanden: tatsächliche Polkit-Antworten auf allen vier Containerstarts, ohne PowerOff-Aufruf |
 | IMGPWR03 | Gleicher Nutzer außerhalb des Diensts und anderer Nutzer ohne Freigabe durch die Image-Regel | Bestanden: gleiche UID außerhalb der Dienst-Cgroup und nobody verweigert; tatsächliche Polkit-Abfragen |
 | IMGPWR04 | CanPowerOff aus dem Benutzerdienst bestätigt yes auf beiden Boots ohne Anpassung und mit Wartungskonto | Bestanden: tatsächliche logind-Antwort yes auf beiden Boots je Konto-Variante; echter Pi-Halt nicht geprüft |
-| IMGPWR05 | Neue Karte ohne SSH-Nacharbeit: Abbrechen vorausgewählt, Jetzt ausschalten beendet die App geordnet und Pi hält; danach manueller Wiederanlauf und Autostart | Offen; tatsächliche Nutzer-/Geräteprobe erforderlich |
+| IMGPWR05 | Neue Karte ohne SSH-Nacharbeit: Abbrechen vorausgewählt, Jetzt ausschalten beendet die App geordnet und Pi hält; danach manueller Wiederanlauf und Autostart | Teilbestanden: Nutzer bestätigt Abschalten direkt nach Hochfahren des neuen Images 0.1.33; anschließender manueller Wiederanlauf und Autostart noch nicht bestätigt |
 
 Der normale automatische Full-Shutdown-Modus bleibt gesperrt. Die Imagekorrektur
 betrifft ausschließlich den ausdrücklich bestätigten manuellen Menüauftrag.
@@ -1442,3 +1442,20 @@ Version kontrollieren, ohne SSH-Nacharbeit Jetzt ausschalten am TV bestätigen,
 vollen Pi-Halt beobachten und den manuellen Wiederanlauf prüfen. Die bestehende
 Karte erhält durch den Dateibuild keine Änderung. Kein automatischer Full-Shutdown
 oder vollständiger P2-/CEC-/A/V-Nachweis aus dieser Korrektur.
+
+### Nutzerbestätigung nach dem neuen Kartenstart
+
+23.12.2026: Nutzer bestätigt: „Abschalten funktioniert jetzt direkt nach dem
+Hochfahren mit den neuen Image.“ Zuordnung zum zuletzt bereitgestellten Testimage
+**0.1.33**, Buildcommit **17b5aca214931f72f5c4ec899590d04a8d8d013a**,
+Quelle **949ca391818b**. Der grundlegende manuelle Ausschaltablauf nach dem
+Image-Start ist damit am Gerät bestätigt; die frühere SSH-Nacharbeit ist für
+diesen geprüften Ablauf entfallen.
+
+Die Rückmeldung enthält keine Bestätigung des anschließenden manuellen
+Wiederanlaufs und Autostarts nach diesem Halt. Weitere Wiederholungen,
+Abbruch-/Fehlerfälle und vollständige P2-/CEC-/A/V-Abnahmen bleiben getrennt.
+Der automatische Full-Shutdown-Modus bleibt gesperrt.
+
+Dokumentationsstand **0.1.34**; getestetes Image unverändert **0.1.33**.
+Keine neue Image-Datei, Installation, Veröffentlichung oder Geräteaktion.

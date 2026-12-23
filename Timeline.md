@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:image-poweroff-user-confirmation version=0.1.34 -->
+## 2026-12-23T22:43:33+01:00 · Version 0.1.34 · Nutzer bestätigt Ausschalten direkt nach dem Image-Start
+
+- **Änderung:** Nutzer bestätigt Ausschalten direkt nach dem Image-Start
+- **Quellstand:** dev auf Basis 9b230cd; Gerätebeobachtung zum bereitgestellten Testimage 0.1.33, Build 17b5aca
+- **Prüfungen:** Nutzer bestätigt manuelles Abschalten unmittelbar nach Hochfahren des neuen Images. Sieben Markdown-Dateien mit 210 lokalen Links/Ankern und Codeblock-Paaren, Versions-/Cargo-Konsistenz und git diff --check bestanden. Keine App-Code-Änderung und keine neue App-/Image-Abnahme für den reinen Dokumentationsstand.
+- **Übertragung/Installation:** Nur Abnahmedokumentation; geprüftes Image bleibt 0.1.33, keine neue Installation oder neues Image
+- **Offene Nachtests:** Manueller Wiederanlauf und Autostart nach diesem Ausschalten noch nicht bestätigt; vollständige P2-/CEC-/A/V-Prüfungen getrennt
+
+<!-- /jellybox-change:image-poweroff-user-confirmation -->
+
 <!-- jellybox-change:image-manual-poweroff version=0.1.33 -->
 ## 2026-12-23T20:33:53+01:00 · Version 0.1.33 · Manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit einrichten
 

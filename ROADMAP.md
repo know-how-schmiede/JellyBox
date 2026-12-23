@@ -8,15 +8,13 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-**Aktueller Auftrag:** Nutzer bestätigt das neue Testimage grundsätzlich, meldet
-aber fehlendes Ausschalten ohne SSH-Nacharbeit. Die bestehende eng begrenzte
-Polkit-Regel ist für den festen App-Nutzer direkt im neuen Testimage eingerichtet
-und mit tatsächlicher Polkit-/logind-Abfrage auf vier Containerstarts geprüft.
-Der erneute frische Kartentest am TV mit echtem Halt und manuellem Wiederanlauf folgt.
+**Aktueller Prüfstand:** Der Nutzer bestätigt für das neue Testimage 0.1.33,
+dass Abschalten direkt nach dem Hochfahren funktioniert. Die Imagekorrektur ohne
+SSH-Nacharbeit ist im grundlegenden Geräteablauf bestätigt. Anschließender
+manueller Wiederanlauf und Autostart nach diesem Halt bleiben unbestätigt;
 [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
-Die App-Bedienung mit vorausgewähltem Abbrechen bleibt erhalten. Echten Halt und
-manuellen Wiederanlauf erst nach Gerätebeobachtung bestätigen; automatischer
-Full Shutdown bleibt gesperrt. Weitere GUI-Wünsche bleiben eigene Folgeaufträge.
+Der aktuelle Dokumentationsstand erzeugt kein neues Image. Automatischer
+Full Shutdown bleibt gesperrt; weitere GUI-Wünsche bleiben eigene Folgeaufträge.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare

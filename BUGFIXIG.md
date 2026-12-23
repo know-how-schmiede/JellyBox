@@ -20,7 +20,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 
 ## System
 
-- [x] BUG07: Jetzt ausschalten muss im frischen Image ohne nachträgliche SSH-/Polkit-Einrichtung funktionieren. In 0.1.33 umgesetzt und mit tatsächlicher Polkit-/logind-Abfrage auf vier Containerstarts geprüft; realer Halt und Wiederanlauf am Pi bleiben offen. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+- [x] BUG07: Jetzt ausschalten muss im frischen Image ohne nachträgliche SSH-/Polkit-Einrichtung funktionieren. In 0.1.33 umgesetzt und auf vier Containerstarts geprüft. Nutzer bestätigt Abschalten direkt nach Hochfahren des neuen Images; anschließender manueller Wiederanlauf und Autostart bleiben offen. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
 
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
 - [ ] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
