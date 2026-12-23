@@ -16,7 +16,10 @@ def authorized(action):
     subject = f"{os.getpid()},{fields[19]},{os.getuid()}"
     result = subprocess.run(["pkcheck", "--action-id", PREFIX + action, "--process", subject],
                             capture_output=True, text=True, timeout=15)
-    if result.returncode not in (0, 1):
+    # pkcheck documents 1..3 as non-authorized results (including a challenge
+    # without interaction), and 126/127 as invocation/authority failures:
+    # https://manpages.debian.org/trixie/polkitd/pkcheck.1.en.html
+    if result.returncode not in (0, 1, 2, 3):
         raise ValueError(f"Polkit check failed for {action}: {result.returncode}: {result.stderr}")
     return result.returncode == 0
 

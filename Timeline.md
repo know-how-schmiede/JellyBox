@@ -11,6 +11,8 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 - **Übertragung/Installation:** Keine Änderung am bestehenden Pi; neues Image in Vorbereitung
 - **Offene Nachtests:** Jetzt ausschalten nach frischem Kartenstart, Pi-Halt und manueller Wiederanlauf
 
+- **Erster Image-Prüflauf:** Lauf 51421078108 für 3c18b02: ARM64-Client erfolgreich; Image im Berechtigungs-Gegentest gestoppt. pkcheck meldet eine erforderliche Authentifizierung ohne Interaktion als Status 2, nicht als technischen Fehler. Prüfauswertung auf die dokumentierten Ablehnungs-/Challenge-Status 1–3 korrigiert; Status 126/127 bleiben harte Fehler. Gezielt durch Regressionstests abgesichert. Die Image-Regel wird dabei nicht erweitert. Referenz: [Debian-Trixie-Handbuch](https://manpages.debian.org/trixie/polkitd/pkcheck.1.en.html). Noch kein neues Image ausgeliefert.
+
 <!-- /jellybox-change:image-manual-poweroff -->
 
 <!-- jellybox-change:fixed-image-user version=0.1.32 -->
