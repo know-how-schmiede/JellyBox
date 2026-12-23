@@ -15,10 +15,14 @@ Die sechs markierten Punkte sind implementiert, nativ geprüft und im Gesamtstan
 - [x] Der Titel des aktuell ausgewählten Films soll an der Position der Überschrift z.B. "Filme" stehen. Fontgröße kann übernommen werden, wird der Titel zu lang, kann er auf den maximal mögliche Länge bis zur Info-Anzeige der Clip-Nummer gekürzt werden. Unter dem Filmtitel soll das Jahr, die Einteilung des Films und die Dauer des Films angezeigt werden. Designvorlage zum Aufbau des Demotitels "NORDLICHT" beachten. Unter den Filminfos, sollen die Buttons "Abspielen", "Fortsetzen" (wenn der Film schon angespielt wurde) und "Details" angezeigt werden
 - [x] Unter "Details" soll dann eine zusätzliche Seite mit den Filminfos angezeigt werden. Auf der Linke Seite der Seite soll das Poster des Films angezeigt werden. Besetzung und Mitwirkende müssen noch nicht angezeigt werden. Das wird evtl. später umgesetzt.
 - [x] Wenn es möglich ist, beim Anzeigen der Film-Kacheln die Bilder der nächsten Zeile schon vorab vom Server zu laden, damit der Scrollvorgang flüssiger angezeigt wird.
+- [ ] Auf der Startseite sollen zuerst angefangene Filme angeboten werden, dann die neusten auf dem Server und in einer dritten Rubrik sollen die Favoriten gezeigt werden. Wieviele Kacheln von jeder Rubrik dargestellt werden sollen, soll über eine entsprechede Einstellung in den Einstellungen konfigurierbar sein.
+- [ ] Wenn eine Liste länger ist als die Bildschirmhöhe sollte das über eine Bildlaufleiste am rechten Rand visuell angezeigt werden. Hier sollte vor der Umsetzung ein pasendes Konzeptbild erstellt werden und dem User gezeigt werden. Nach Abnahme kann es umgesetzt werden.
 
 ## System
 
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
+- [ ] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
+
 
 ## Bearbeitungsnachweise
 
