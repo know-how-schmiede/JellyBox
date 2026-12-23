@@ -8,13 +8,14 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-**Aktueller Auftrag:** Die sechs Punkte in [BUGFIXIG.md](BUGFIXIG.md) sind auf dev
-jeweils mit eigener Version und eigenem lokalem Commit umgesetzt und nativ geprüft.
-TV-Abnahme und neuer Image-/SD-Kartentest werden getrennt geführt;
-[Prüfstand](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
-Der bereits beauftragte feste Image-Nutzer jellybox mit lokaler Testpasswort-Vorgabe
-bleibt für die anschließende Image-Arbeit vorgemerkt; [Folgeauftrag](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+**Aktueller Auftrag:** Der Nutzer bestätigt am 23.12.2026 den Betrieb aller sechs
+umgesetzten Punkte in [BUGFIXIG.md](BUGFIXIG.md) auf dem Pi unter 0.1.31 und gibt
+die Fortsetzung mit dem Image frei. Fester Nutzer `jellybox`, getrennte optionale
+Imager-Wartungsanmeldung und lokale Testpasswort-Vorgabe werden gemeinsam im neuen
+Dev-Testimage geprüft; [Prüfplan](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
 Bestehende Pi-Konten und das veröffentlichte Main-Image bleiben erhalten.
+Neu ergänzte offene GUI-Wünsche werden anschließend separat bearbeitet;
+Bildlaufleiste und Einstellungsstruktur benötigen vorher die verlangte Konzeptfreigabe.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare
@@ -33,7 +34,7 @@ grundsätzliche Funktion der 0.1.24, meldet aber den störenden Hintergrund bei
 Sprüngen. Aktuelle Überarbeitung nativ geprüft und aktiviert: Loslassen steuert den Sprung,
 Hoch wählt das nächste Kapitel und der Bildwechsel bleibt im Player; [Prüfstand](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
 Die [Bewertung eines festen Image-Nutzers](docs/IMAGE_USER.md) ist dokumentiert;
-die beauftragte Folgeumsetzung auf `dev` steht aus. Stromausfall und die
+die beauftragte Folgeumsetzung auf `dev` ist Bestandteil des aktuellen Image-Auftrags. Stromausfall und die
 vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
 [Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 

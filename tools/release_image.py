@@ -26,9 +26,12 @@ def resolve(event, ref, release_tag="", check_remote=False):
     if event == "pull_request":
         publish = False
     elif event == "workflow_dispatch":
-        if ref != "refs/heads/main" or commit != git("rev-parse", "origin/main"):
-            raise ValueError("Manual releases must run on the current main checkout")
-        publish = True
+        if ref not in ("refs/heads/main", "refs/heads/dev"):
+            raise ValueError("Manual images require main or dev")
+        branch = ref.removeprefix("refs/heads/")
+        if commit != git("rev-parse", f"origin/{branch}"):
+            raise ValueError("Manual images must use the current selected branch checkout")
+        publish = branch == "main"
     elif event == "release":
         if release_tag != f"v{version}":
             raise ValueError("Release tag and central project version differ")
@@ -165,6 +168,8 @@ def verified_assets(folder):
         raise ValueError("Artifact has missing or unrecorded files")
     entries["SHA256SUMS"] = sha256(sums)
     info = json.loads((folder / "build-info.json").read_text())
+    if info.get("local_test_personalization"):
+        raise ValueError("Locally personalized test images must not be published")
     if (info.get("kind") != "jellybox-client" or info.get("git_dirty") is not False
             or info.get("contains_jellybox_app") is not True
             or info.get("image") not in entries

@@ -141,10 +141,10 @@ class ImageValidation(unittest.TestCase):
 
 class ImageSession(unittest.TestCase):
     def test_missing_normal_user_is_reported_without_running_as_root_or_unlocking_pi(self):
-        user = SimpleNamespace(pw_uid=1000, pw_name="pi", pw_dir="/home/pi", pw_shell="/bin/bash")
+        user = SimpleNamespace(pw_uid=1000, pw_name="jellybox", pw_dir="/home/jellybox", pw_shell="/bin/bash")
         first_boot.validate_account(user)
         for changes in ({"pw_uid": 0}, {"pw_shell": "/usr/sbin/nologin"},
-                        {"pw_dir": "/root"}, {"pw_name": "root"}):
+                        {"pw_dir": "/root"}, {"pw_name": "root"}, {"pw_name": "maintenance"}):
             bad = SimpleNamespace(**(vars(user) | changes))
             with self.subTest(changes=changes), self.assertRaises(first_boot.UserSetupRequired):
                 first_boot.validate_account(bad)
@@ -188,6 +188,14 @@ class ImageSession(unittest.TestCase):
 
 
 class ReleaseValidation(unittest.TestCase):
+    def test_local_test_credentials_prevent_publication_even_with_valid_checksums(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            write_json(folder / "build-info.json", {"local_test_personalization": True})
+            write_checksums(folder)
+            with self.assertRaisesRegex(ValueError, "must not be published"):
+                release.verified_assets(folder)
+
     def test_completed_release_skips_rebuild_and_publication_inputs_stay_pinned(self):
         with patch.object(release, "git", return_value="a" * 40), \
                 patch.object(release, "project_version", return_value="0.1.18"), \
@@ -230,11 +238,13 @@ class ReleaseValidation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.validate_release_source({**draft, "target_commitish": "main"}, "v0.1.18", "a" * 40)
 
-    def test_manual_requires_main_and_release_requires_matching_tag(self):
+    def test_manual_dev_builds_without_publishing_and_release_requires_matching_tag(self):
         with patch.object(release, "git", return_value="a" * 40), \
                 patch.object(release, "project_version", return_value="0.1.18"):
+            self.assertEqual(release.resolve("workflow_dispatch", "refs/heads/dev")["publish"], "false")
+            self.assertEqual(release.resolve("workflow_dispatch", "refs/heads/main")["publish"], "true")
             with self.assertRaises(ValueError):
-                release.resolve("workflow_dispatch", "refs/heads/dev")
+                release.resolve("workflow_dispatch", "refs/heads/unapproved")
             with self.assertRaises(ValueError):
                 release.resolve("release", "refs/tags/v0.1.17", "v0.1.17")
             self.assertEqual(release.resolve("pull_request", "refs/pull/3/merge")["publish"], "false")

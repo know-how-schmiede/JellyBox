@@ -1312,3 +1312,33 @@ und ihr Menüeintrag wurden visuell geprüft. Lokale Dokumentationsprüfung:
 Links/Anker und Codeblock-Paare geprüft, Git-Diff ohne Formatfehler.
 Die physische Menü-/Bild-/Ton-/CEC- und Nutzersichtprüfung bleibt beim gemeinsamen
 TV-Durchgang offen. Neues Image, frische Karte und fester Image-Nutzer folgen danach.
+
+### Nutzerbestätigung des Gesamtstands
+
+23.12.2026: Der Nutzer bestätigt, dass die einzelnen sechs umgesetzten Punkte auf
+dem Pi laufen, und gibt die Fortsetzung mit dem Image frei. Bezug ist der oben
+nachgewiesene aktive Gesamtstand **0.1.31**, Code **ba64e7b66af4**. Die neu im
+Bugfixdokument ergänzten offenen Wünsche gehören nicht zu dieser Bestätigung.
+Die Rückmeldung schließt den grundlegenden Funktionsdurchgang von BUG01–BUG06 ab;
+sie belegt keine einzeln protokollierten Fehlbild-, Speicher-, A/V- oder CEC-Serientests.
+
+## 51. Fester Image-Nutzer und neues Testimage
+
+Auftrag: [Image-Nutzer](IMAGE_USER.md). Neue Version **0.1.32** auf `dev`;
+Entwicklungs-Pi unverändert mit bestätigter 0.1.31. Der öffentliche ARM64-Build
+enthält das feste, zunächst passwortgesperrte App-Konto. Die beauftragte
+Testpasswort-Vorgabe wird ausschließlich in einer lokalen Imagekopie ergänzt.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| IMGUSER01 | Fester Nutzer jellybox/UID 1000, eigenes Home, Grafik-/Ton-/Eingabegruppen, kein sudo und kein SSH-Login | Implementiert; native Imageprüfung folgt |
+| IMGUSER02 | Ohne Imager-Konto sowie mit optionalem Wartungskonto: reale Cloud-init-Nutzerbehandlung, kein Umbenennen/Überschreiben von jellybox, Wartungs-sudo nur mit eigenem Passwort | Automatisierte Overlayprüfung vorbereitet |
+| IMGUSER03 | Je zwei Systemd-Testboots, Autostart ohne Login, eigene und rebootstabile SSH-Hostschlüssel, produktives Image ungestartet | Buildprüfung folgt; Player im Container simuliert |
+| IMGUSER04 | Lokale Passwortvorgabe: nur gesperrtes App-Konto verändern, Rechte/andere Konten erhalten, App unverändert, neue vollständige Prüfsummen | Werkzeugtests bestanden; tatsächliche Imagekopie folgt |
+| IMGUSER05 | Frische Karte ohne Imager-Benutzereingabe: LAN, Autostart, App-Nutzer, lokale Anmeldung, TV-Menü/Bild/Ton/CEC und Neustart | Offen; tatsächlicher Pi-/Nutzertest erforderlich |
+| IMGUSER06 | Frische Karte mit optionalem Wartungsnutzer und WLAN/SSH: getrennte Konten, eigene Anmeldung, App bleibt jellybox, Neustart | Offen; tatsächlicher Imager-/Pi-/Nutzertest erforderlich |
+
+Die vollständige Cloud-init-Bootreihenfolge und Raspberry-Pi-Hardware werden vom
+Container nicht abgenommen. Die begrenzte Ausschaltregel bleibt ein gesonderter
+lokaler Einrichtungsschritt. Kein Neuschreiben einer Karte und keine Änderung
+am vorhandenen Pi-Konto aus dem Image-Build ableiten.

@@ -6,7 +6,7 @@ Aktuelle Projektversion: [version.md](version.md).
 
 Bei den nächsten Bearbeitungsschritten die unten aufgeführten Punkte umsetzen bzw. verbessern. Umgesetzte Punkte in der Liste als bearbeitet kennzeichnen. Wenn der User im Chat Fehler aufführt oder Verbesserungen vorschlägt, die nicht sofort umgesetzt werden sollen, oder können, soll dies hier in diesem Dokument notiert werden.
 
-Markierte Punkte sind implementiert und nativ geprüft. Der Gesamtstand ist auf dem Entwicklungs-Pi aktiviert. Die gemeinsame TV-Abnahme sowie der anschließende Image-/SD-Kartentest stehen noch aus.
+Die sechs markierten Punkte sind implementiert, nativ geprüft und im Gesamtstand 0.1.31 auf dem Entwicklungs-Pi aktiviert. Der Nutzer bestätigt am 23.12.2026, dass diese Punkte auf dem Pi laufen, und beauftragt die Fortsetzung mit dem Image. Neu ergänzte offene Wünsche bleiben vorgemerkt; Konzeptfreigaben und Umsetzung erfolgen getrennt vom laufenden Image-Auftrag.
 
 ## Design-Anpassungen
 

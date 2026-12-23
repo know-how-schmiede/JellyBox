@@ -14,9 +14,9 @@ def command(*args, check=True, **kwargs):
     return subprocess.run(list(map(str, args)), check=check, **kwargs)
 
 
-def smoke_test(mounted, work):
+def smoke_test(mounted, work, optional_admin=False):
     """Exercise first boot and reboot without a real display or network identity."""
-    test = work / "boot-smoke"
+    test = work / ("boot-smoke-admin" if optional_admin else "boot-smoke-default")
     test.mkdir()
     for name in ("upper", "overlay-work", "root"):
         (test / name).mkdir()
@@ -26,17 +26,22 @@ def smoke_test(mounted, work):
     machine = "jellybox-test-" + uuid.uuid4().hex[:12]
     process = None
     try:
-        # Simulate the ordinary Imager-created user. No credentials or fixture
-        # changes reach the lower filesystem which will become the SD image.
-        command("chroot", root, "usermod", "-s", "/bin/bash", "pi")
+        import shutil
+        helper = root / "tmp/jellybox-image-user-smoke.py"
+        shutil.copyfile(Path(__file__).with_name("image_user_smoke.py"), helper)
+        user_check = command("chroot", root, "python3", "/tmp/jellybox-image-user-smoke.py",
+                             *(["--optional-admin"] if optional_admin else []),
+                             capture_output=True, text=True)
+        user_result = json.loads(user_check.stdout)
+        helper.unlink()
         (root / "etc/cloud/cloud-init.disabled").touch()
         (root / "etc/fstab").write_text("# Container test: no Raspberry Pi block devices.\n")
         config = root / "boot/firmware/jellybox-config.json"
         config.write_text('{"server_url":""}\n')
         config.chmod(0o644)
         # Isolate tests from hardware discovery, network wait and interactive
-        # OS prompts. Cloud-init's user creation is simulated above; Pi testing
-        # still has to verify the real Imager/Cloud-init path.
+        # OS prompts. The actual Cloud-init user module ran above; the full
+        # Imager/Cloud-init boot sequence still needs a fresh-card Pi test.
         for name in ("systemd-firstboot.service", "NetworkManager-wait-online.service",
                      "systemd-networkd-wait-online.service"):
             path = root / "etc/systemd/system" / name
@@ -95,7 +100,7 @@ while True:time.sleep(30)
                                    "--root", "--wd=/", *args, capture_output=True, text=True)
                 inside("/usr/bin/systemctl", "is-active", "ssh.service", "user@1000.service")
                 record = json.loads(observed.read_text())
-                if record != {"uid": 1000, "home": "/home/pi"}:
+                if record != {"uid": 1000, "home": "/home/jellybox"}:
                     raise ValueError("User launcher ran with an unexpected account")
                 inside("/usr/bin/python3", "-c",
                        "import socket; s=socket.create_connection(('127.0.0.1',22),3); "
@@ -116,8 +121,8 @@ while True:time.sleep(30)
                 command("machinectl", "terminate", machine)
                 process.wait(timeout=20)
                 process = None
-        return {"scope": "systemd container; simulated Imager user and player; no Pi hardware",
-                "boots": records, "host_keys_stable_after_reboot": True}
+        return {"scope": "real Cloud-init user module; systemd container; simulated player; no Pi hardware",
+                "users": user_result, "boots": records, "host_keys_stable_after_reboot": True}
     except Exception:
         log = test / "container.log"
         if log.exists():

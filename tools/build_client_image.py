@@ -151,8 +151,33 @@ def prepare_first_boot(mounted):
         dbus_id.unlink()
 
 
+def provision_account(root, mounted):
+    """Replace only the verified upstream skeleton; never touch a real device."""
+    verify_placeholder(mounted)
+    run("chroot", mounted, "usermod", "-l", "jellybox", "-d", "/home/jellybox", "-m",
+        "-s", "/bin/bash", "-G", "video,render,input,audio", "pi")
+    run("chroot", mounted, "groupmod", "-n", "jellybox", "pi")
+    (mounted / "home/jellybox").chmod(0o700)
+    for name in ("subuid", "subgid"):
+        path = mounted / "etc" / name
+        if path.exists():
+            path.write_text("\n".join("jellybox:" + line[3:] if line.startswith("pi:") else line
+                                      for line in path.read_text().splitlines()) + "\n")
+    nopass = mounted / "etc/sudoers.d/010_pi-nopasswd"
+    if nopass.exists():
+        lines = nopass.read_text().splitlines()
+        if any(line.strip() and not line.startswith(("#", "pi ")) for line in lines):
+            raise ValueError("Unexpected upstream sudo policy")
+        nopass.unlink()
+    run("systemctl", "--root", mounted, "mask", "userconfig.service")
+    copy_file(root / "image/jellybox-cloud-distro.py",
+              mounted / "usr/lib/python3/dist-packages/cloudinit/distros/jellybox.py")
+    copy_file(root / "image/jellybox-cloud.cfg", mounted / "etc/cloud/cloud.cfg.d/99_z_jellybox.cfg")
+    (mounted / "etc/ssh/sshd_config.d/20-jellybox.conf").write_text("DenyUsers jellybox\n")
+
+
 def provision(root, bundle, mounted, boot, source, version, work):
-    """Install into the mounted image; no identity, account or session is baked in."""
+    """Install the fixed app account, without device identity or personal sessions."""
     if (mounted / "opt/jellybox").exists():
         raise ValueError("Upstream image already contains JellyBox")
     resolver = mounted / "etc/resolv.conf"
@@ -202,8 +227,10 @@ def provision(root, bundle, mounted, boot, source, version, work):
     for name in ("config.txt", "user-data", "meta-data", "network-config"):
         if not (boot / name).is_file():
             raise ValueError(f"Missing upstream Imager configuration: {name}")
-    # Preserve only the official locked skeleton; reject a personalized base.
-    verify_placeholder(mounted)
+    (boot / "user-data").write_text(
+        "#cloud-config\n# JellyBox is already configured as the application account.\n"
+        "# Optional Imager user settings create a separate maintenance account.\n")
+    provision_account(root, mounted)
     prepare_first_boot(mounted)
     actual = run("chroot", mounted, "/opt/jellybox/current/jellybox", "--version",
                  capture_output=True, text=True).stdout.strip()
@@ -275,6 +302,8 @@ def build(root, bundle, output, cache):
             "hardware_tested": False, "console_video": list(HDMI_VIDEO),
             "git_commit": source["git_commit"], "git_dirty": False,
             "source_sha256": source["source_sha256"], "base": recipe, "client": client,
+            "image_user": {"name": "jellybox", "uid": 1000, "home": "/home/jellybox",
+                           "password": "locked", "sudo": False, "ssh_default": "disabled"},
         }
         write_json(boot / "jellybox-build.json", marker)
         if sha256(mounted / "opt/jellybox/current/jellybox") != client["binary_sha256"]:
@@ -283,7 +312,8 @@ def build(root, bundle, output, cache):
             run("umount", mounts[-1])
             mounts.pop()
         from image_boot_smoke import smoke_test
-        boot_check = smoke_test(mounted, work)
+        boot_check = {"without_customization": smoke_test(mounted, work),
+                      "optional_maintenance_user": smoke_test(mounted, work, optional_admin=True)}
         if ((mounted / "etc/machine-id").read_text() != "uninitialized\n"
                 or list((mounted / "etc/ssh").glob("ssh_host_*_key*"))
                 or sha256(mounted / "opt/jellybox/current/jellybox") != client["binary_sha256"]):

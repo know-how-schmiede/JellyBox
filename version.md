@@ -1,13 +1,13 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.31`
+Projektversion: `0.1.32`
 
-Aktuelles Änderungspaket: [beauftragte Oberflächenkorrekturen](BUGFIXIG.md).
-Die sechs Punkte sind einzeln versioniert, nativ geprüft und lokal committiert.
-Implementierungsstand und native Prüfungen: [Bugfix-Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).
-TV-Abnahme und ein neues SD-Image folgen anschließend gemeinsam mit dem Nutzer.
-Der feste Image-Nutzer bleibt als [eigener Folgeauftrag](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev) vorgemerkt.
-Die bisher installierte App und das veröffentlichte Main-Image bleiben erhalten.
+Aktuelles Änderungspaket: [fester Image-Nutzer](docs/IMAGE_USER.md) und neues Dev-Testimage.
+Die sechs [Oberflächenkorrekturen](BUGFIXIG.md) sind einzeln versioniert und
+committiert; der Nutzer bestätigt ihren Betrieb auf dem Entwicklungs-Pi unter
+0.1.31. Das neue Image führt diesen App-Stand fort. Die lokale Testpasswort-Vorgabe
+bleibt außerhalb von Git und öffentlichen Buildartefakten. Frische Karte und
+Erststart am TV sind getrennt nachzuweisen; [Image-Prüfplan](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
@@ -44,8 +44,9 @@ Die Projektversion gilt gemeinsam für Quelltext, Dokumentation und die daraus g
 Der aktuelle Nutzerauftrag erprobt zuerst ein vollständiges SD-Image bei einem neuen
 Release sowie einen manuellen Action-Start auf `main`. Der
 [SD-Image-Workflow](.github/workflows/release-image.yml) hält den Main-Commit fest
-und baut App und Image mit derselben zentralen Version. Ein manuell gestarteter
-erfolgreicher Lauf veröffentlicht ein Vorabrelease; ein veröffentlichtes Release
+und baut App und Image mit derselben zentralen Version. Ein manuell auf `main` gestarteter
+erfolgreicher Lauf veröffentlicht ein Vorabrelease; ein manueller `dev`-Lauf
+erzeugt ausschließlich Testartefakte ohne Veröffentlichung; ein veröffentlichtes Release
 baut seinen zur Version passenden Tag, dessen Commit in `main` enthalten sein muss.
 Ein Main-Push allein erstellt in dieser ersten Ausbaustufe kein Release.
 

@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:fixed-image-user version=0.1.32 -->
+## 2026-12-23T16:09:34+01:00 · Version 0.1.32 · Festen Image-Nutzer und getrennten optionalen Wartungszugang vorbereiten
+
+- **Änderung:** Festen Image-Nutzer und getrennten optionalen Wartungszugang vorbereiten
+- **Quellstand:** dev auf Basis e4cb0c9; Nutzer bestätigt BUG01 bis BUG06 auf Pi
+- **Prüfungen:** Auf dem bestätigten Pi: 89 Python-Werkzeugtests (4 umgebungsbedingte Ausnahmen), Rust-Formatprüfung, Clippy, 47 Basistests und 4 CLI-Tests bestanden; Versionsabfrage und Textdemo 0.1.32 geprüft. Quellmanifest c88487efa16b. PowerShell-Imager-Test sowie lokale Shadow-Dateirechte/-Abbruchtests bestanden. ARM64-Gesamtbuild und Imageprüfung folgen.
+- **Übertragung/Installation:** Entwicklungs-Pi unverändert auf bestätigter 0.1.31; neues Testimage in Vorbereitung
+- **Offene Nachtests:** Frische SD-Karte, Erststart und Neustart am TV mit Nutzer
+
+<!-- /jellybox-change:fixed-image-user -->
+
 <!-- jellybox-change:bugfix-system-info version=0.1.31 -->
 ## 2026-12-23T14:33:07+01:00 · Version 0.1.31 · Lesende Pi- und Systeminfos in Einstellungen ergänzen
 
