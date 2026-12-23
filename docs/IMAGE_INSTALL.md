@@ -1,4 +1,4 @@
-# JellyBox-SD-Image auf einem zweiten Pi testen
+# JellyBox-SD-Image auf einer neuen Karte testen
 
 Das Image enthält Raspberry Pi OS Lite (64 Bit), JellyBox mit Grafikoberfläche,
 die Laufzeitpakete und Autostart. Zielgerät ist ein Raspberry Pi 4 mit mindestens
@@ -6,8 +6,10 @@ die Laufzeitpakete und Autostart. Zielgerät ist ein Raspberry Pi 4 mit mindeste
 Benutzerdienst. Die synthetischen Testvideos enthalten Testbild und Testton.
 
 Der GitHub-Build prüft Anwendung und Image-Datei. Ein erfolgreicher Build ersetzt
-keinen Start-, Bild-, Ton- oder CEC-Test am zweiten Pi. Eine vorhandene Karte wird
-beim Schreiben überschrieben; die Karte des funktionierenden ersten Pi behalten.
+keinen Start-, Bild-, Ton- oder CEC-Test am Pi. Eine vorhandene Karte wird
+beim Schreiben überschrieben; die bisher funktionierende Karte getrennt behalten.
+Der Test ist mit dem vorhandenen Pi und einer neuen Karte oder mit einem weiteren
+passenden Pi möglich. Karten nur bei geordnet ausgeschaltetem Pi wechseln.
 
 ## Herunterladen und vorbereiten
 
@@ -33,7 +35,7 @@ beim Schreiben überschrieben; die Karte des funktionierenden ersten Pi behalten
    dieses Downloads** stehen. Den angebotenen JellyBox-Eintrag verwenden. Eine erneute
    Dateiauswahl über **Eigenes Image / Benutzerdefiniertes Image** entfernt die Angaben
    zur Einrichtung; in diesem Fall Imager schließen und das Manifest erneut öffnen.
-5. Die **für den zweiten Pi bestimmte Karte** wählen. Das App-Konto **jellybox**
+5. Die **für den neuen Test bestimmte Karte** wählen. Das App-Konto **jellybox**
    ist bereits eingerichtet. Für LAN-Betrieb kann die Benutzeranpassung entfallen.
    Bei WLAN/SSH-Anpassung gegebenenfalls einen **getrennten Wartungsnutzer** mit
    eigenem Passwort einrichten, beispielsweise `wartung`. Weder `jellybox` noch

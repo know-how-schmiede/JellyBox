@@ -11,11 +11,10 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 **Aktueller Auftrag:** Der Nutzer bestätigt am 23.12.2026 den Betrieb aller sechs
 umgesetzten Punkte in [BUGFIXIG.md](BUGFIXIG.md) auf dem Pi unter 0.1.31 und gibt
 die Fortsetzung mit dem Image frei. Fester Nutzer `jellybox`, getrennte optionale
-Imager-Wartungsanmeldung und lokale Testpasswort-Vorgabe werden gemeinsam im neuen
-Dev-Testimage geprüft; [Prüfplan](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
+Imager-Wartungsanmeldung und lokale Testpasswort-Vorgabe sind im neuen
+Dev-Testimage umgesetzt und automatisch geprüft; frische Karte und Geräteabnahme folgen; [Prüfplan](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
 Bestehende Pi-Konten und das veröffentlichte Main-Image bleiben erhalten.
-Neu ergänzte offene GUI-Wünsche werden anschließend separat bearbeitet;
-Bildlaufleiste und Einstellungsstruktur benötigen vorher die verlangte Konzeptfreigabe.
+Weitere offene GUI-Wünsche sind ein eigener Folgeauftrag; verlangte Konzeptfreigaben vor ihrer Umsetzung beachten.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare

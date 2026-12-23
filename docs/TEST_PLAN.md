@@ -1273,7 +1273,7 @@ werden nicht übertragen. TV-Sichtprüfung, neues Image und frische SD-Karte fol
 | BUG05 | 0.1.30 | Sichtbare Bilder zuerst, anschließend eine vollständige nächste Rasterzeile vorladen | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 109 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest df2f1087d0c7, formatierter Code 0b0a540c35b3. TV-Abnahme offen. |
 | BUG06 | 0.1.31 | Pi-Modell, System, Temperatur, RAM, SD-/Laufwerksplatz und Betriebszeit | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 113 GUI-Tests, CLI-Tests); Layoutlauf bestanden (68 Bilder in 1080p/720p), Version geprüft. Quellmanifest a249f00479a8, formatierter Code ba64e7b66af4. TV-Abnahme offen. |
 
-### Gemeinsamer TV-Durchgang (noch offen)
+### Geplanter TV-Prüfumfang und Detailfälle
 
 | Fall | Nutzerbeobachtung am tatsächlich aktivierten Stand |
 | --- | --- |
@@ -1331,10 +1331,10 @@ Testpasswort-Vorgabe wird ausschließlich in einer lokalen Imagekopie ergänzt.
 
 | ID | Prüfung | Ergebnis |
 | --- | --- | --- |
-| IMGUSER01 | Fester Nutzer jellybox/UID 1000, eigenes Home, Grafik-/Ton-/Eingabegruppen, kein sudo und kein SSH-Login | Implementiert; native Imageprüfung folgt |
-| IMGUSER02 | Ohne Imager-Konto sowie mit optionalem Wartungskonto: reale Cloud-init-Nutzerbehandlung, kein Umbenennen/Überschreiben von jellybox, Wartungs-sudo nur mit eigenem Passwort | Automatisierte Overlayprüfung vorbereitet |
-| IMGUSER03 | Je zwei Systemd-Testboots, Autostart ohne Login, eigene und rebootstabile SSH-Hostschlüssel, produktives Image ungestartet | Buildprüfung folgt; Player im Container simuliert |
-| IMGUSER04 | Lokale Passwortvorgabe: nur gesperrtes App-Konto verändern, Rechte/andere Konten erhalten, App unverändert, neue vollständige Prüfsummen | Werkzeugtests bestanden; tatsächliche Imagekopie folgt |
+| IMGUSER01 | Fester Nutzer jellybox/UID 1000, eigenes Home, Grafik-/Ton-/Eingabegruppen, kein sudo und kein SSH-Login | Bestanden im ARM64-Imagebau und unabhängig in der lokalen Imagekopie geprüft; reale Gerätebedienung offen |
+| IMGUSER02 | Ohne Imager-Konto sowie mit optionalem Wartungskonto: reale Cloud-init-Nutzerbehandlung, kein Umbenennen/Überschreiben von jellybox, Wartungs-sudo nur mit eigenem Passwort | Bestanden mit tatsächlichem Cloud-init-Nutzermodul in getrennten Overlays; reservierter App-Name abgewiesen, keine NOPASSWD-Regel |
+| IMGUSER03 | Je zwei Systemd-Testboots, Autostart ohne Login, eigene und rebootstabile SSH-Hostschlüssel, produktives Image ungestartet | Vier Boots bestanden: ohne Anpassung SSH inaktiv, mit aktivierter Wartung SSH aktiv und App-Login ausgeschlossen; Hostschlüssel je Variante rebootstabil. Keine Hardwareabnahme |
+| IMGUSER04 | Lokale Passwortvorgabe: nur gesperrtes App-Konto verändern, Rechte/andere Konten erhalten, App unverändert, neue vollständige Prüfsummen | Bestanden: Standard-libcrypt bestätigt lokal die hinterlegte Vorgabe, Rechte/andere Konten geschützt, App unverändert, komprimierte und entpackte Prüfsummen unabhängig geprüft. Reale Anmeldung bleibt IMGUSER05 |
 | IMGUSER05 | Frische Karte ohne Imager-Benutzereingabe: LAN, Autostart, App-Nutzer, lokale Anmeldung, TV-Menü/Bild/Ton/CEC und Neustart | Offen; tatsächlicher Pi-/Nutzertest erforderlich |
 | IMGUSER06 | Frische Karte mit optionalem Wartungsnutzer und WLAN/SSH: getrennte Konten, eigene Anmeldung, App bleibt jellybox, Neustart | Offen; tatsächlicher Imager-/Pi-/Nutzertest erforderlich |
 
@@ -1342,3 +1342,43 @@ Die vollständige Cloud-init-Bootreihenfolge und Raspberry-Pi-Hardware werden vo
 Container nicht abgenommen. Die begrenzte Ausschaltregel bleibt ein gesonderter
 lokaler Einrichtungsschritt. Kein Neuschreiben einer Karte und keine Änderung
 am vorhandenen Pi-Konto aus dem Image-Build ableiten.
+
+### Erzeugtes und lokal geprüftes Testimage
+
+23.12.2026: Version **0.1.32**, Buildcommit **ef9d40fc195f3ebfc3022538a5a43821262d80b4**.
+[Abschließender ARM64-Lauf 51371373741](https://github.com/know-how-schmiede/JellyBox/actions/runs/51371373741) erfolgreich:
+90 Python-Tests (eine fehlende PowerShell-Umgebung ausgenommen), Rust-Formatprüfung,
+Clippy ohne/mit GUI, 47 Basis- und 113 GUI-Tests sowie 4/5 CLI-Tests bestanden;
+zwei weitere GUI-Prüfungen sind regulär ignoriert. Die unveränderte Oberfläche
+war im vorherigen Pi-Durchgang einschließlich des expliziten Layoutlaufs geprüft.
+Der PowerShell-Imager-Test ist zusätzlich auf Windows bestanden. Native Pi-Prüfung
+am vorbereiteten Stand: 89 Werkzeugtests mit vier umgebungsbedingten Ausnahmen,
+Formatprüfung, Clippy, 47 Basistests, vier CLI-Tests, Versionsabfrage und Textdemo.
+Die Pi-OS-Kennung des neuen Cloud-init-Adapters und die Ablehnung reservierter
+Konten sind zusätzlich mit der tatsächlichen Pi-Installation lesend geprüft.
+
+Quellmanifest **e454c0fb08388388fce8663532ebe4544dd9d7e59a9b3272406cae99391b18aa**; ARM64-Binärdatei
+**7a37d6cdf27ce34198c9ef66565d9ff8a97f586049e67e04c9f5bb8a0b7b1c67**. Das heruntergeladene öffentliche Artefakt
+ist vollständig geprüft, einschließlich des exakten Git-Baums und Quellarchivs.
+Es enthält das feste Konto mit gesperrtem Passwort. Keine Veröffentlichung und
+kein Tag erzeugt; das Main-Release bleibt unverändert.
+
+Lokale Testkopie: `.build/test-0.1.32-ef9d40fc195f/`.
+Datei: `jellybox-0.1.32-e454c0fb0838-arm64-client.img.xz`, komprimiert **1056386588 Byte**,
+entpackt **6442450944 Byte**. Image-SHA256:
+`d41fe8f961fd6623a4469dd02772f2f9fba172214d422881285b0c3ce1657eb4`. Das passende lokale Imager-Manifest sowie Anleitung,
+Prüfsummen und Quellnachweise liegen im selben Ordner. Das lokale Passwort wird
+nicht dokumentiert; nur sein Übereinstimmungsergebnis ist lokal festgehalten.
+Die Testkopie ist ausdrücklich nicht zur öffentlichen Verteilung vorgesehen.
+
+Unabhängige lokale Rückleseprüfung: XZ-Daten und sämtliche Artefaktprüfsummen,
+vollständiger entpackter Hash, Bootmarker, festes Konto, Standard-libcrypt-
+Passwortprüfung, unveränderte App sowie noch uninitialisierte Geräteidentität
+ohne Hostschlüssel bestanden. Nur Image-Dateien wurden geöffnet; keine Karte
+beschrieben. Entwicklungs-Pi weiterhin mit bestätigter 0.1.31, keine Konto-,
+SSH- oder Dienständerung. Vier erfolgreiche lokale Images werden beibehalten;
+erkannte ältere Images nur nach erfolgreichem Abschluss bereinigt.
+
+Offen bleiben IMGUSER05/06: neue Karte tatsächlich schreiben, vollständiger
+Imager-/Cloud-init-Boot, lokale Anmeldung, Netzwerk, TV-/CEC-/A/V-Prüfung und
+Neustart. Die begrenzte Ausschaltfreigabe auf der neuen Karte separat einrichten.

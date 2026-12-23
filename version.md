@@ -2,7 +2,8 @@
 
 Projektversion: `0.1.32`
 
-Aktuelles Änderungspaket: [fester Image-Nutzer](docs/IMAGE_USER.md) und neues Dev-Testimage.
+Abgeschlossenes Änderungspaket: [fester Image-Nutzer](docs/IMAGE_USER.md) und neues Dev-Testimage.
+Image-Datei vollständig gebaut und lokal geprüft; frische SD-Karte und Geräteabnahme bleiben offen.
 Die sechs [Oberflächenkorrekturen](BUGFIXIG.md) sind einzeln versioniert und
 committiert; der Nutzer bestätigt ihren Betrieb auf dem Entwicklungs-Pi unter
 0.1.31. Das neue Image führt diesen App-Stand fort. Die lokale Testpasswort-Vorgabe
