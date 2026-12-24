@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.43`
+Projektversion: `0.1.44`
 
-Aktuelles Änderungspaket: BUG13 – Alle Anzeigen und vollständige Rubrikseiten ergänzen.
+Aktuelles Änderungspaket: BUG14 – Rubrikenzähler an der Kartenkante ausrichten.
 Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
 getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.

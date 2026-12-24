@@ -70,3 +70,12 @@ Titeln oder zur Startseite erhalten.
 API-Verträge: [Jellyfin Resume-Abfrage](https://kotlin-sdk.jellyfin.org/dokka/jellyfin-api/org.jellyfin.sdk.api.operations/-library-api/get-resume-items.html)
 und [Jellyfin Filter-/Sortierparameter einschließlich Random](https://typescript-sdk.jellyfin.org/interfaces/generated-client.LibraryApiGetItemsRequest.html).
 Geräteabnahme und Prüfergebnisse stehen im [Prüfplan](TEST_PLAN.md#53-startseite-mit-filmrubriken).
+
+### Gemeinsame rechte Kartenkante
+
+Rubrikzähler enden an der rechten Außenkante der fünften Karte. Der Kartenraster
+reserviert 28 logische Pixel für die Bildlaufleiste und 16 Pixel am letzten
+Kartenplatz; der Zähler erhält denselben zusätzlichen 16-Pixel-Einzug. Damit
+liegen 44 Pixel zwischen Zählerende und äußerer Rasterkante. Die vollständige
+Rubrikseite verwendet dieselbe Kante. Alle Maße skalieren proportional bei 720p;
+auch mehrstellige Zähler bleiben rechtsbündig und haben Abstand zum Balken.

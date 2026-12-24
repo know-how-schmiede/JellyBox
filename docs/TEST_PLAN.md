@@ -1651,7 +1651,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | BUG11 | Untere Startseitenaktionen entfernen und Header-Fokus erhalten | 0.1.41: nativ bestanden; 47 Basis-/ 124 GUI-Tests, 84 Layoutbilder; TV offen |
 | BUG12 | Zufällig entdecken mit eigener Titelzahl ergänzen | 0.1.42: nativ bestanden; 47 Basis-/ 127 GUI-Tests, 86 Layoutbilder; TV offen |
 | BUG13 | Alle Anzeigen und vollständige Rubrikseiten ergänzen | 0.1.43: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 90 Layoutbilder; TV offen |
-| BUG14 | Rubrikenzähler an der Kartenkante ausrichten | Ausstehend |
+| BUG14 | Rubrikenzähler an der Kartenkante ausrichten | 0.1.44: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 92 Layoutbilder; TV offen |
 | BUG15 | Serienübersicht in Staffeln und Informationen teilen | Ausstehend |
 | BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | Ausstehend |
 | BUG17 | Abstand vor Menüaktionen ergänzen | Ausstehend |
@@ -1675,3 +1675,9 @@ Quellkennung `858b6179b5e5ad5c2573efc6a8939c7b22db76c28dd11a634569690b20d92bac`,
 Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 90 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code f166864b5dc5, Quellarchiv fd47fd855d61. Keine TV-Abnahme.
 
 Quellkennung `fd47fd855d61b3b0d732bbceb89b5acca9ec92d3dae27ebf769558eb4bc0e68f`, Codekennung `f166864b5dc5442a9186bf4cb5ec0dddda26dde6da3ac1e4f3c77ba13d460c3d`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.43 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG14 · Version 0.1.44
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 92 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code d38d4a2faf0a, Quellarchiv 048ee749519a. Keine TV-Abnahme.
+
+Quellkennung `048ee749519a2d05205a910e1fe06fe656c3a10c583e272befe8cd33e7c0977d`, Codekennung `d38d4a2faf0a44069879b65287011558f42c244fc767f9df97685b44b0db28b6`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.44 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.

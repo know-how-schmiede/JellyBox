@@ -787,11 +787,11 @@ impl Connector {
                     .start(if mode == "home-random" { 3 } else { 2 });
                 value.home.as_mut().unwrap().reveal(value.selected);
             }
-            if mode == "home-more" || mode == "home-all" {
+            if mode == "home-more" || mode.starts_with("home-all") {
                 let more = value.home.as_ref().unwrap().more_index(0);
                 value.selected = more;
                 value.home.as_mut().unwrap().reveal(more);
-                if mode == "home-all" {
+                if mode.starts_with("home-all") {
                     let home = value.home.take().unwrap();
                     let items = std::mem::take(&mut value.items);
                     let template = items[0].clone();
@@ -825,6 +825,12 @@ impl Connector {
             if mode == "home-settings" {
                 value.open_settings();
                 value.show_home_settings();
+            }
+            if mode == "home-all-large" {
+                value.shelf.as_mut().unwrap().loaded_start = 100000;
+                value.shelf.as_mut().unwrap().start = 100000;
+                value.total = 999999;
+                value.show_shelf();
             }
             return value;
         }

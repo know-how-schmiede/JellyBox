@@ -1076,6 +1076,7 @@ mod tests {
                 "home-random",
                 "home-more",
                 "home-all",
+                "home-all-large",
                 "home-empty",
                 "home-settings",
                 "list",
