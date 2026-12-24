@@ -17,7 +17,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] Wenn es möglich ist, beim Anzeigen der Film-Kacheln die Bilder der nächsten Zeile schon vorab vom Server zu laden, damit der Scrollvorgang flüssiger angezeigt wird.
 - [x] Auf der Startseite sollen zuerst angefangene Filme angeboten werden, dann die neusten auf dem Server und in einer dritten Rubrik sollen die Favoriten gezeigt werden. Wieviele Kacheln von jeder Rubrik dargestellt werden sollen, soll über eine entsprechede Einstellung in den Einstellungen konfigurierbar sein.
 - [x] Wenn eine Liste länger ist als die Bildschirmhöhe sollte das über eine Bildlaufleiste am rechten Rand visuell angezeigt werden. Hier sollte vor der Umsetzung ein pasendes Konzeptbild erstellt werden und dem User gezeigt werden. Nach Abnahme kann es umgesetzt werden.
-- [ ] BUG11: Auf der Startseite können die 4 Buttons Bibliotheken, Aktualisieren, Einstellungen und Ausschalten entfernt werden.
+- [x] BUG11: Auf der Startseite können die 4 Buttons Bibliotheken, Aktualisieren, Einstellungen und Ausschalten entfernt werden.
 - [ ] BUG12: Auf der Startseite sollte noch eine 4te Art von Filmen angeboten werden: Zufällige Auswahl. Unter Favoriten sollte die Zufällige Auswahl (überlege dir eine passende Bezeichnung) angezeigt werden.
 - [ ] BUG13: Wenn bei der Auswahl der Kacheln (z.B. unter Angefangene Filme) die letzte erreicht wird, soll rechtsdaneben noch eine zusätzliche Kachel angezeigt werden (mit der Beschriftung "Alle Anzeigen"). Wird dann diese Kachel ausgewählt wird eine neue Seite mit allen angefangenen Filmen (oder allen neuen Filmen oder allen Favoriten) angezeigt. Die Darstellung der Kacheln soll mit der von der Startseite übereinstimmen.
 - [ ] BUG14: die Anzeige der in der Rubrik enhaltenen Filme auf der Startseite (z.B. Angefangene Filme    ...  1-5 von 15 auf der rechten Seite wird sehr dicht neben dem Bildlaufbalken angezeigt. Diese Angaben sollten rechtbündig mit den letzten Kacheln auf der Startseite angeiegt werden - also im aktuellen Fall ca. 20 Pixel nach links verschieben)
@@ -43,7 +43,7 @@ README und Installationsanleitung sind als eigenes Dokumentationspaket 0.1.39
 überarbeitet und auf dev gepusht. Die neun oben neu erfassten Nutzerpunkte bleiben
 inhaltlich erhalten und erhalten zur eindeutigen Zuordnung die IDs BUG11–BUG19.
 
-**Konzeptfreigabe steht aus; BUG11–BUG19 sind noch nicht implementiert.**
+**Konzepte A–D am 24.12.2026 ausdrücklich freigegeben.** Zusätzlicher Nutzerauftrag: Icons für alle sieben Einträge der oberen Navigationsleiste. Die Bearbeitung von BUG11–BUG19 erfolgt nun einzeln; Checkboxen erst nach jeweiliger Umsetzung und Prüfung setzen.
 [Vier Bilder und verbindlicher Bedienplan](docs/concepts/gui-round2/README.md).
 
 | Konzept | Enthaltene Punkte |
@@ -78,3 +78,5 @@ optional weitere Gestaltungsfragen sind danach nicht erforderlich.
 - BUG09 · 0.1.36: Nach Konzeptfreigabe passive Bildlaufleisten für lange Inhalte implementiert und nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#54-bildlaufleisten).
 
 - BUG10 · 0.1.37: Nach Konzeptfreigabe Kategorien mit ›, Vorschau und eigenen Unterseiten implementiert und nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
+
+- BUG11 · 0.1.41: Untere Startseitenaktionen entfernen und Header-Fokus erhalten. Implementiert und nativ geprüft, 84 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).

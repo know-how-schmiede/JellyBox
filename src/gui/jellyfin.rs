@@ -429,11 +429,15 @@ impl Connector {
                 Action::Left => self.nav_focus = Some(index.saturating_sub(1)),
                 Action::Right => self.nav_focus = Some((index + 1).min(6)),
                 Action::Down => {
+                    if self.page == Page::Home && self.items.is_empty() {
+                        return true;
+                    }
                     self.nav_focus = None;
                     if self.hero_item().is_some() {
                         self.hero_focus = Some(0);
                     }
                 }
+                Action::Back if self.page == Page::Home && self.items.is_empty() => {}
                 Action::Back => self.nav_focus = None,
                 Action::Select => self.navigate(index),
                 _ => {}
@@ -1683,12 +1687,7 @@ impl Connector {
     }
     fn show_home(&mut self) {
         self.nav_active = 0;
-        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
-        labels.extend([
-            "Bibliotheken".into(),
-            "Aktualisieren".into(),
-            "Einstellungen".into(),
-        ]);
+        let labels: Vec<_> = self.items.iter().map(Item::label).collect();
         self.content(
             Page::Home,
             "Startseite",
@@ -1700,6 +1699,9 @@ impl Connector {
             .as_ref()
             .map_or(0, |h| h.focus)
             .min(self.items.len().saturating_sub(1));
+        if self.items.is_empty() {
+            self.nav_focus = Some(0);
+        }
     }
     fn home_action(&mut self, action: Action) {
         let count = self.items.len();
@@ -1725,26 +1727,15 @@ impl Connector {
                 }
             }
             Action::Down if row.is_some() => {
-                self.selected = h.vertical(self.selected, true).unwrap_or(count);
-                if self.selected == count {
-                    h.top = 1;
+                if let Some(next) = h.vertical(self.selected, true) {
+                    self.selected = next;
                 }
             }
-            Action::Down => h.top = 1,
-            Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
-            Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
-            Action::Up if count > 0 => self.selected = h.focus.min(count - 1),
             Action::Up => self.nav_focus = Some(0),
             Action::Select if self.selected < count => {
                 let id = self.items[self.selected].id.clone();
                 self.start(Task::Detail(id));
             }
-            Action::Select => match self.selected - count {
-                0 => self.show_libraries(),
-                1 => self.load_home(),
-                2 => self.open_settings(),
-                _ => self.shutdown_requested = true,
-            },
             _ => {}
         }
         if self.page == Page::Home {
@@ -2466,7 +2457,7 @@ mod tests {
     }
 
     #[test]
-    fn home_rows_restore_focus_after_details_and_empty_home_keeps_controls() {
+    fn home_rows_restore_focus_without_removed_actions_and_empty_home_keeps_header() {
         use super::*;
         let mut c = Connector::layout_fixture("home");
         assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4]);
@@ -2480,18 +2471,27 @@ mod tests {
         assert_eq!(c.page, Page::Home);
         assert_eq!(c.selected, 15);
         c.action(Action::Down);
-        assert_eq!(c.selected, c.items.len());
-        c.action(Action::Right);
-        c.action(Action::Right);
+        assert_eq!(c.selected, 15);
+        assert_eq!(c.labels.len(), c.items.len());
+        c.action(Action::Back);
+        for _ in 0..5 {
+            c.action(Action::Right);
+        }
         c.action(Action::Select);
         assert_eq!(c.page, Page::SettingsRoot);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Home);
         let mut empty = Connector::layout_fixture("home-empty");
+        assert!(empty.labels.is_empty());
         empty.action(Action::Down);
-        assert_eq!(empty.home.as_ref().unwrap().top, 1);
+        empty.action(Action::Back);
+        assert_eq!(empty.nav_focus, Some(0));
+        for _ in 0..5 {
+            empty.action(Action::Right);
+        }
         empty.action(Action::Select);
-        assert_eq!(empty.page, Page::Libraries);
+        assert_eq!(empty.page, Page::SettingsRoot);
+        assert!(!empty.take_shutdown_request());
     }
     #[test]
     fn home_count_draft_is_discarded_on_back() {

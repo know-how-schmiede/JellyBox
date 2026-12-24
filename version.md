@@ -1,13 +1,11 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.40`
+Projektversion: `0.1.41`
 
-Aktuelles Änderungspaket: vier Designkonzepte für die neun neuen GUI-Punkte
-BUG11–BUG19. [Bilder und Bedienplan](docs/concepts/gui-round2/README.md).
-Die Nutzerfreigabe steht aus; keine App-Anpassung oder neue Installation daraus
-ableiten. README, Einsteigerinstallation und technische Projektübersicht sind
-bereits als eigenes Dokumentationspaket abgeschlossen. Danach je freigegebenem
-Punkt eine eigene neue Version, native Prüfung, eigener Commit und Push auf dev.
+Aktuelles Änderungspaket: BUG11 – Untere Startseitenaktionen entfernen und Header-Fokus erhalten.
+Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
+getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
+Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.
 
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)

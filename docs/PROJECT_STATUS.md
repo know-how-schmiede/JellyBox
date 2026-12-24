@@ -21,7 +21,7 @@ Funktionsumfang. Maßgeblich sind [Roadmap](../ROADMAP.md), [Prüfplan](TEST_PLA
 und die jeweiligen Fachdokumente. InfoBox bleibt außerhalb dieses Projekts.
 
 Die nächste GUI-Runde ist als [Konzeptpaket A–D](concepts/gui-round2/README.md)
-für neun einzelne Umsetzungen vorbereitet; Nutzerfreigabe steht aus.
+für neun einzelne Umsetzungen freigegeben; zusätzlich sind Icons für alle sieben Hauptmenüpunkte beauftragt.
 
 ## Übernommene technische Übersicht
 

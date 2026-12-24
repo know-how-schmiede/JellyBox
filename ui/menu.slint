@@ -306,14 +306,6 @@ export component MenuWindow inherits Window {
                     }
                 }
             }
-            HorizontalLayout {
-                height:64px*root.unit-scale;spacing:16px*root.unit-scale;
-                for label[index] in ["Bibliotheken", "Aktualisieren", "Einstellungen", "Ausschalten"]: Rectangle {
-                    border-radius:12px*root.unit-scale;background:index+root.home-count==root.jellyfin-selected?#00F5B5:#152131;
-                    border-width:index+root.home-count==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index+root.home-count==root.jellyfin-selected?#FFFFFF:#354152;
-                    Text {text:label;width:parent.width;height:parent.height;color:index+root.home-count==root.jellyfin-selected?#031321:#F8FAFC;font-size:28px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
-                }
-            }
             Text {text:root.status-line;height:32px*root.unit-scale;color:#CBD3DD;font-size:22px*root.unit-scale;overflow:elide;}
         }
     }

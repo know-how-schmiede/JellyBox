@@ -2,7 +2,7 @@
 
 Stand: 24.12.2026. Aktuelle Projektversion: [version.md](../../../version.md).
 Auftrag: neun neue Punkte in [BUGFIXIG.md](../../../BUGFIXIG.md).
-**Nutzerfreigabe steht aus. Keine der neun App-Anpassungen ist bereits umgesetzt.**
+**Konzepte A–D am 24.12.2026 ausdrücklich freigegeben.** Zusatzauftrag: Icons für alle sieben Einträge der oberen Navigationsleiste. Die Einzelumsetzungen und ihre Prüfungen werden in BUGFIXIG.md und im Prüfplan getrennt nachgeführt.
 
 Die Bilder wurden mit dem eingebauten Imagegen-Werkzeug aus vorhandenen
 JellyBox-Oberflächenaufnahmen als Designkonzepte erzeugt. Sie zeigen erfundene
@@ -110,12 +110,10 @@ Leerzustand mit Rückweg.
   Abstand ist kein unsichtbarer Fokusplatz. Reine Aktionslisten erhalten keine
   künstliche leere Wertegruppe. Aktionsbuttons bleiben untereinander gleich weit
   auseinander; lange Listen scrollen weiterhin passend zum Fokus.
-- **BUG18, alle Bilder:** Vier einheitliche Liniensymbole: **Haus** für Startseite,
-  **Lupe** für Suche, **Zahnrad** für Einstellungen und **Ein/Aus-Symbol** für
-  Ausschalten. Symbole stehen vor dem vorhandenen Text, verwenden dieselben
+- **BUG18, alle Bilder:** Nachträgliche Nutzerergänzung zur Freigabe: Alle sieben Hauptmenüpunkte erhalten einheitliche Liniensymbole: **Haus** für Startseite, **Filmstreifen** für Filme, **gestapelte Karten** für Sammlungen, **TV-/Episodensymbol** für Serien, **Lupe** für Suche, **Zahnrad** für Einstellungen und **Ein/Aus-Symbol** für Ausschalten. Symbole stehen vor dem vorhandenen Text, verwenden dieselben
   Proportionen und Strichstärken und werden überall aus denselben Ressourcen
   bezogen. Keine Emoji-/Systemschriftzeichen. Weiß bzw. Dunkelblau auf Mint folgt
-  dem bisherigen Fokuszustand. Andere Hauptmenüpunkte behalten ihre Textlabels.
+  dem bisherigen Fokuszustand. Alle sieben Hauptmenüpunkte behalten ihre Textlabels. Die Bilder mit vier Icons dokumentieren den ursprünglichen Entwurf; die ausdrücklich freigegebene Erweiterung auf sieben Icons hat Vorrang.
 - **BUG19:** Zusätzliche Buttons **JellyBox ausschalten** entfallen in sämtlichen
   Einstellungs-Unterseiten, einschließlich Hilfe, System- und Serverseiten.
   Der Eintrag Ausschalten in der Kopfzeile und sein Bestätigungsdialog bleiben
@@ -132,7 +130,7 @@ Leerzustand mit Rückweg.
 | BUG15 · Geteilte Serienübersicht | C | Staffeln, Episoden-Rückkehr, lange/fehlende Infos, leere Liste |
 | BUG16 · Ansichten je Bereich | D | Drei getrennte Wertepakete, Migration, Speichern/Verwerfen und Neustart |
 | BUG17 · Abstand vor Aktionen | D | Gemischte/reine Listen, Scrollen und Fokus ohne Leerplatz |
-| BUG18 · Vier konsistente Icons | A–D | Gleiche Ressourcen, Kontrast, Text-/Icon-Abstand bei 1080p/720p |
+| BUG18 · Sieben konsistente Icons | A–D | Gleiche Ressourcen, Kontrast, Text-/Icon-Abstand bei 1080p/720p |
 | BUG19 · Ausschalten in Einstellungen entfernen | D | Alle Unterseiten, Rückwege und erreichbarer Header-Abschaltdialog |
 
 Nach ausdrücklicher Nutzerfreigabe werden diese neun Pakete in dieser Reihenfolge

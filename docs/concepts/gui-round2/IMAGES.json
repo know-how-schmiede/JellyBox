@@ -1,6 +1,6 @@
 {
   "method": "built-in image_gen.imagegen",
-  "status": "proposed; user approval pending",
+  "status": "approved 2026-12-24; user extends header icons to all seven navigation entries",
   "images": [
     {
       "file": "a-startseite.png",

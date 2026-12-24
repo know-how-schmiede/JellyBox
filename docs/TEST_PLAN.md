@@ -1628,7 +1628,7 @@ und Dokumentationsprüfung 0.1.39 bleiben getrennte Nachweise.
 | CONCEPT01 | Vier vollständige Bilder, lesbare Beschriftung, Karten-/Fokus-/Symbolkonzept, Abstände und Zweiteilung | Visuell geprüft; vier gewünschte Header-Icons vereinheitlicht; endgültige PNGs im Projekt gespeichert |
 | CONCEPT02 | Alle neun Nutzerpunkte vollständig erhalten und eindeutig zugeordnet; Bedienung und Migration vor Umsetzung beschrieben | Bestanden: BUG11–BUG19 zu A–D zugeordnet; ursprüngliche Nutzerformulierungen vollständig abgeglichen; alle Checkboxen weiter offen |
 | CONCEPT03 | PNG-Metadaten/Prüfsummen, Prompt-JSONs, Version/Cargo, lokale Markdown-Verweise und Diff | Bestanden: 4 PNGs samt SHA256/Abmessungen, 2 Prompt-JSONs, 36 Markdown-Dateien mit 603 lokalen Links/Ankern und Codeblock-Paaren; Version/Cargo und git diff --check |
-| CONCEPT04 | Ausdrückliche Freigabe der Konzepte A–D durch den Nutzer | Offen; die gewünschte Freigabe wird im Chat erfragt |
+| CONCEPT04 | Ausdrückliche Freigabe der Konzepte A–D durch den Nutzer | Am 24.12.2026 freigegeben; zusätzlich Icons für alle sieben Hauptmenüpunkte beauftragt. Keine Funktions-/TV-Abnahme daraus ableiten |
 | CONCEPT05 | Native Rust-/GUI-/Hardwareprüfungen der neun Änderungen | Nicht ausgeführt; App-Anpassungen erst nach Konzeptfreigabe |
 
 Nach der Freigabe jede Einzelumsetzung mit eigener neuer Projektversion,
@@ -1637,3 +1637,29 @@ Clippy und Tests ohne/mit GUI sowie den betroffenen Ablauf nachweisen; Layouts
 bei 1080p/720p getrennt prüfen. Vorgesehene Einzelkriterien stehen in der
 Zuordnungstabelle des Bedienplans. TV-Abnahme und tatsächliche Aktivierung bleiben
 eigene Nachweise; Konzeptfreigabe erfüllt sie nicht.
+
+## 59. Neun freigegebene GUI-Verbesserungen
+
+24.12.2026: Konzepte A–D ausdrücklich freigegeben. Der Nutzer erweitert BUG18
+auf Icons für alle sieben Einträge der oberen Navigationsleiste. Die Prüfung
+erfolgt pro eigenem Versions-/Commitpaket nativ auf dem bestätigten Entwicklungs-Pi.
+Aktivierung und TV-Abnahme bleiben getrennte Nachweise; kein neues veröffentlichtes
+Image und kein Main-Merge im Rahmen dieser Umsetzung.
+
+| ID | Einzelpunkt | Version und tatsächliche Prüfung |
+| --- | --- | --- |
+| BUG11 | Untere Startseitenaktionen entfernen und Header-Fokus erhalten | 0.1.41: nativ bestanden; 47 Basis-/ 124 GUI-Tests, 84 Layoutbilder; TV offen |
+| BUG12 | Zufällig entdecken mit eigener Titelzahl ergänzen | Ausstehend |
+| BUG13 | Alle Anzeigen und vollständige Rubrikseiten ergänzen | Ausstehend |
+| BUG14 | Rubrikenzähler an der Kartenkante ausrichten | Ausstehend |
+| BUG15 | Serienübersicht in Staffeln und Informationen teilen | Ausstehend |
+| BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | Ausstehend |
+| BUG17 | Abstand vor Menüaktionen ergänzen | Ausstehend |
+| BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | Ausstehend |
+| BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | Ausstehend |
+
+### BUG11 · Version 0.1.41
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 124 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 84 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code dc2e27c75926, Quellarchiv 2508845d97ff. Keine TV-Abnahme.
+
+Quellkennung `2508845d97ffa50ae277de0785c0de0d701d076b2121a46becff5d86e85f92fe`, Codekennung `dc2e27c7592621ec21ee1baa60c0954b91bc351e1199cf77f4e2372d23fb8662`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.41 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.

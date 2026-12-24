@@ -11,13 +11,14 @@ Rubriken erscheinen. Serien und Folgen bleiben über die Bibliotheken erreichbar
 
 Die Startseite zeigt zwei Rubriken gleichzeitig mit jeweils bis zu fünf Karten.
 Links/Rechts wählt Titel innerhalb der Rubrik und verschiebt den sichtbaren
-Ausschnitt; Runter wechselt zur nächsten belegten Rubrik und schließlich zu den
-unteren Aktionen. Dort macht Runter auch die letzten beiden Rubriken sichtbar,
-wenn diese leer sind. Hoch führt zurück zum zuletzt gewählten Film, darüber zur
+Ausschnitt; Runter wechselt zur nächsten belegten Rubrik und bleibt am unteren
+Ende bei der letzten Auswahl. Hoch führt über die vorherigen Rubriken zur
 Menüzeile. OK öffnet die Details mit Abspielen und gegebenenfalls Fortsetzen.
 Zurück aus den Details erhält Auswahl und Ausschnitt. Leere Rubriken zeigen einen
-Hinweis. Bibliotheken, Aktualisieren, Einstellungen und Ausschalten bleiben unten
-erreichbar. Ausschalten behält die bestehende Bestätigung.
+Hinweis. Die vier unteren Startseitenaktionen entfallen nach Konzeptfreigabe.
+Bibliotheksbereiche, Einstellungen und Ausschalten bleiben in der Kopfzeile
+erreichbar. Ein neuer Besuch über Startseite lädt die Rubriken neu; eine leere
+Startseite behält ihren Fokus in der Kopfzeile. Ausschalten behält die Bestätigung.
 
 Unter Einstellungen → Startseite lässt sich die Anzahl je Rubrik von 1 bis 20
 festlegen; Standard ist jeweils 8. Es handelt sich um die angeforderte Titelzahl,
