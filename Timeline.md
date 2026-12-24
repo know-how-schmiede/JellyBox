@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui2-bug12 version=0.1.42 -->
+## 2026-12-24T21:48:19+01:00 · Version 0.1.42 · BUG12: Zufällig entdecken mit eigener Titelzahl ergänzen
+
+- **Änderung:** BUG12: Zufällig entdecken mit eigener Titelzahl ergänzen
+- **Quellstand:** dev auf 1fd8bd2; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 127 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 86 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 8beb77aec5be, Quellarchiv 858b6179b5e5. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug12 -->
+
 <!-- jellybox-change:home-header-actions version=0.1.41 -->
 ## 2026-12-24T21:33:44+01:00 · Version 0.1.41 · BUG11: Untere Startseitenaktionen entfernen und Header-Fokus erhalten
 

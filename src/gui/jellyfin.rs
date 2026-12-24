@@ -31,7 +31,7 @@ enum Task {
     Login(String),
     Logout(String),
     Browse(String, usize, usize),
-    Home([usize; 3]),
+    Home([usize; home::ROWS]),
     Detail(String),
     Play(String, u64),
     Prepare(Box<Item>, u64, bool),
@@ -58,7 +58,7 @@ enum Event {
     Connected(Box<Connection>),
     SignedOut,
     Items(Items),
-    Home([Vec<Item>; 3]),
+    Home([Vec<Item>; home::ROWS]),
     Detail(Box<Item>),
     Prepared(Box<Playback>),
     Playing(Box<Item>, Box<Playback>),
@@ -548,7 +548,7 @@ fn work(
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
             Task::Home(counts) => {
-                let mut rows: [Vec<Item>; 3] = Default::default();
+                let mut rows: [Vec<Item>; home::ROWS] = Default::default();
                 for (row, items) in rows.iter_mut().enumerate() {
                     if cancelled(cancel) {
                         return Ok(());
@@ -749,8 +749,12 @@ impl Connector {
                 serde_json::from_value(serde_json::json!({"Id":format!("{:08x}",r*20+i),"Name":format!("Film {} – {}",r+1,i+1),"Type":"Movie","RunTimeTicks":60000000000_u64,"UserData":{"PlaybackPositionTicks":if r==0 {20000000000_u64} else {0}}})).unwrap()).collect()
             });
             value.event(Event::Home(rows));
-            if mode == "home-favorites" {
-                value.selected = value.home.as_ref().unwrap().start(2);
+            if mode == "home-favorites" || mode == "home-random" {
+                value.selected = value
+                    .home
+                    .as_ref()
+                    .unwrap()
+                    .start(if mode == "home-random" { 3 } else { 2 });
                 value.home.as_mut().unwrap().reveal(value.selected);
             }
             if mode == "home-settings" {
@@ -993,7 +997,7 @@ impl Connector {
     fn settings_preview(&self) -> &'static str {
         match self.selected {
             0=>"Darstellung und Bibliothek\n\nAnsicht\nKacheln pro Zeile\nTitel pro Seite\n\nSpeichern / Verwerfen",
-            1=>"Startseite\n\nAngefangene Filme\nNeu auf dem Server\nFavoriten\n\nTitelzahl je Rubrik festlegen",
+            1=>"Startseite\n\nAngefangene Filme\nNeu auf dem Server\nFavoriten\nZufällig entdecken\n\nTitelzahl je Rubrik festlegen",
             2=>"Server und Anmeldung\n\nServer suchen oder Adresse eingeben\nVerbindung prüfen\nQuick Connect und Abmelden",
             3=>"Fernbedienung\n\nTV-Fernbedienung über HDMI-CEC erneut verbinden\n\nUSB-Tastatur bleibt verfügbar",
             4=>"Pi und System\n\nModell, Temperatur und Betriebszeit\nArbeitsspeicher\nFreier Laufwerksplatz",
@@ -1046,10 +1050,11 @@ impl Connector {
             return;
         }
         let is_home = self.page == Page::HomeSettings;
+        let fields = if is_home { home::ROWS } else { 3 };
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
             Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
-            Action::Left | Action::Right | Action::Select if self.selected < 3 => {
+            Action::Left | Action::Right | Action::Select if self.selected < fields => {
                 if is_home {
                     let delta = if action == Action::Left { -1 } else { 1 };
                     self.draft.home_counts[self.selected] =
@@ -1067,11 +1072,13 @@ impl Connector {
                     self.show_settings();
                 }
             }
-            Action::Back | Action::Select if action == Action::Back || self.selected == 4 => {
+            Action::Back | Action::Select
+                if action == Action::Back || self.selected == fields + 1 =>
+            {
                 self.draft = self.preferences;
                 self.show_settings_root(usize::from(is_home));
             }
-            Action::Select if self.selected == 3 => {
+            Action::Select if self.selected == fields => {
                 let candidate = if is_home {
                     Preferences {
                         home_counts: self.draft.home_counts,
@@ -2090,7 +2097,7 @@ impl Connector {
         let top = h.top;
         let mut requests = vec![];
         let mut rows = vec![];
-        for r in top..(top + 2).min(3) {
+        for r in top..(top + 2).min(home::ROWS) {
             let first = h.first[r];
             let len = h.lengths[r];
             let start = h.start(r);
@@ -2411,10 +2418,10 @@ mod tests {
         c.preference_path = path.clone();
         c.draft.view = View::List;
         c.action(Action::Right);
-        c.selected = 3;
+        c.selected = 4;
         c.action(Action::Select);
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
-        assert_eq!(preferences::load(&path).unwrap().home_counts, [9, 8, 8]);
+        assert_eq!(preferences::load(&path).unwrap().home_counts, [9, 8, 8, 8]);
         assert_eq!(c.preferences.view, View::Cards);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Busy);
@@ -2429,15 +2436,15 @@ mod tests {
         let mut c = Connector::layout_fixture("home-settings");
         c.preference_path = PathBuf::from("/proc/jellybox-impossible/ui.json");
         c.action(Action::Right);
-        c.selected = 3;
+        c.selected = 4;
         c.action(Action::Select);
         assert_eq!(c.page, Page::HomeSettings);
         assert!(c.error);
-        assert_eq!(c.preferences.home_counts, [8; 3]);
-        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        assert_eq!(c.preferences.home_counts, [8; 4]);
+        assert_eq!(c.draft.home_counts, [9, 8, 8, 8]);
         c.action(Action::Back);
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
-        assert_eq!(c.draft.home_counts, [8; 3]);
+        assert_eq!(c.draft.home_counts, [8; 4]);
     }
     #[test]
     fn category_indicators_and_detail_return_keep_one_navigation_level() {
@@ -2460,7 +2467,7 @@ mod tests {
     fn home_rows_restore_focus_without_removed_actions_and_empty_home_keeps_header() {
         use super::*;
         let mut c = Connector::layout_fixture("home");
-        assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4]);
+        assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4, 2]);
         c.action(Action::Right);
         c.action(Action::Down);
         c.action(Action::Down);
@@ -2471,7 +2478,9 @@ mod tests {
         assert_eq!(c.page, Page::Home);
         assert_eq!(c.selected, 15);
         c.action(Action::Down);
-        assert_eq!(c.selected, 15);
+        assert_eq!(c.selected, 19);
+        c.action(Action::Down);
+        assert_eq!(c.selected, 19);
         assert_eq!(c.labels.len(), c.items.len());
         c.action(Action::Back);
         for _ in 0..5 {
@@ -2494,14 +2503,32 @@ mod tests {
         assert!(!empty.take_shutdown_request());
     }
     #[test]
+    fn random_row_count_is_independent_and_back_preserves_its_focus() {
+        let mut c = Connector::layout_fixture("home-random");
+        assert_eq!(c.home.as_ref().unwrap().row, 3);
+        let selected = c.selected;
+        c.detail = c.items.get(selected).cloned();
+        c.show_detail(None);
+        c.action(Action::Back);
+        assert_eq!(c.selected, selected);
+        c.open_settings();
+        c.show_home_settings();
+        c.selected = 3;
+        c.action(Action::Right);
+        assert_eq!(c.draft.home_counts, [8, 8, 8, 9]);
+        c.action(Action::Back);
+        assert_eq!(c.draft.home_counts, [8; 4]);
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
     fn home_count_draft_is_discarded_on_back() {
         use super::*;
         let mut c = Connector::layout_fixture("home-settings");
         c.action(Action::Right);
-        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        assert_eq!(c.draft.home_counts, [9, 8, 8, 8]);
         c.action(Action::Back);
         assert_eq!(c.draft.home_counts, c.preferences.home_counts);
-        assert_eq!(c.preferences.home_counts, [8; 3]);
+        assert_eq!(c.preferences.home_counts, [8; 4]);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Home);
     }

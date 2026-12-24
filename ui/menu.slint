@@ -280,7 +280,7 @@ export component MenuWindow inherits Window {
             Text {text:root.jellyfin-body;height:36px*root.unit-scale;color:#CBD3DD;font-size:26px*root.unit-scale;overflow:elide;}
             Rectangle {
                 height:604px*root.unit-scale;background:transparent;
-                ScrollIndicator {ui-scale:root.unit-scale;total:3;shown:2;first:root.home-top;x:parent.width - self.width;height:parent.height;}
+                ScrollIndicator {ui-scale:root.unit-scale;total:4;shown:2;first:root.home-top;x:parent.width - self.width;height:parent.height;}
                 for row[r] in root.home-rows: Rectangle {
                     y:r*302px*root.unit-scale;height:286px*root.unit-scale;width:parent.width - 28px*root.unit-scale;background:transparent;
                     HorizontalLayout {

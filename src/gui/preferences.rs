@@ -43,11 +43,24 @@ pub struct Preferences {
     pub view: View,
     pub columns: usize,
     pub page_size: usize,
-    #[serde(default = "home_defaults")]
-    pub home_counts: [usize; 3],
+    #[serde(default = "home_defaults", deserialize_with = "read_home_counts")]
+    pub home_counts: [usize; 4],
 }
-fn home_defaults() -> [usize; 3] {
-    [8; 3]
+fn home_defaults() -> [usize; 4] {
+    [8; 4]
+}
+fn read_home_counts<'de, D>(de: D) -> Result<[usize; 4], D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let values = Vec::<usize>::deserialize(de)?;
+    match values.as_slice() {
+        [a, b, c] => Ok([*a, *b, *c, 8]),
+        [a, b, c, d] => Ok([*a, *b, *c, *d]),
+        _ => Err(serde::de::Error::custom(
+            "Expected three legacy or four home counts",
+        )),
+    }
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -188,26 +201,40 @@ mod tests {
         let legacy: Preferences =
             serde_json::from_str(r#"{"schema":1,"view":"poster","columns":6,"page_size":100}"#)
                 .unwrap();
-        assert_eq!(legacy.home_counts, [8; 3]);
+        assert_eq!(legacy.home_counts, [8; 4]);
         assert_eq!(
             (legacy.view, legacy.columns, legacy.page_size),
             (View::Poster, 6, 100)
         );
         for invalid in [0, 21, usize::MAX] {
             assert!(!Preferences {
-                home_counts: [8, invalid, 8],
+                home_counts: [8, invalid, 8, 8],
                 ..legacy
             }
             .valid());
         }
         let changed = Preferences {
-            home_counts: [1, 20, 7],
+            home_counts: [1, 20, 7, 8],
             ..legacy
         };
         assert_eq!(
             serde_json::from_slice::<Preferences>(&serde_json::to_vec(&changed).unwrap()).unwrap(),
             changed
         );
+    }
+    #[test]
+    fn three_row_settings_migrate_without_changing_existing_counts() {
+        let value: Preferences = serde_json::from_str(
+            r#"{"schema":1,"view":"cards","columns":5,"page_size":50,"home_counts":[2,9,17]}"#,
+        )
+        .unwrap();
+        assert_eq!(value.home_counts, [2, 9, 17, 8]);
+        assert_eq!((value.columns, value.page_size), (5, 50));
+        assert!(value.valid());
+        assert!(serde_json::from_str::<Preferences>(
+            r#"{"schema":1,"view":"cards","columns":5,"page_size":50,"home_counts":[2,9]}"#
+        )
+        .is_err());
     }
     #[test]
     fn persistence_validation_and_failed_save_preserve_last_good_choice() {
@@ -218,7 +245,7 @@ mod tests {
             view: View::Poster,
             columns: 8,
             page_size: 200,
-            home_counts: [1, 20, 7],
+            home_counts: [1, 20, 7, 8],
             ..Default::default()
         };
         save(&path, choice).unwrap();

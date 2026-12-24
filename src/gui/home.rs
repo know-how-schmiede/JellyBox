@@ -1,10 +1,16 @@
-//! Three independent horizontal movie rows; focus and viewport remain bounded.
-pub const TITLES: [&str; 3] = ["Angefangene Filme", "Neu auf dem Server", "Favoriten"];
+//! Four independent horizontal movie rows; focus and viewport remain bounded.
+pub const ROWS: usize = 4;
+pub const TITLES: [&str; ROWS] = [
+    "Angefangene Filme",
+    "Neu auf dem Server",
+    "Favoriten",
+    "Zufällig entdecken",
+];
 pub const COLUMNS: usize = 5;
 #[derive(Default)]
 pub struct Home {
-    pub lengths: [usize; 3],
-    pub first: [usize; 3],
+    pub lengths: [usize; ROWS],
+    pub first: [usize; ROWS],
     pub row: usize,
     pub top: usize,
     pub focus: usize,
@@ -14,7 +20,7 @@ impl Home {
         self.lengths[..row].iter().sum()
     }
     pub fn selected_row(&self, selected: usize) -> Option<usize> {
-        (0..3).find(|&r| selected >= self.start(r) && selected < self.start(r) + self.lengths[r])
+        (0..ROWS).find(|&r| selected >= self.start(r) && selected < self.start(r) + self.lengths[r])
     }
     pub fn reveal(&mut self, selected: usize) {
         if let Some(row) = self.selected_row(selected) {
@@ -31,7 +37,7 @@ impl Home {
         let row = self.selected_row(selected)?;
         let column = selected - self.start(row);
         let next = if down {
-            ((row + 1)..3).find(|&r| self.lengths[r] > 0)
+            ((row + 1)..ROWS).find(|&r| self.lengths[r] > 0)
         } else {
             (0..row).rev().find(|&r| self.lengths[r] > 0)
         }?;
@@ -44,11 +50,11 @@ mod tests {
     #[test]
     fn focus_skips_empty_rows_and_reveals_far_cards() {
         let mut h = Home {
-            lengths: [8, 0, 2],
+            lengths: [8, 0, 2, 0],
             ..Default::default()
         };
         h.reveal(7);
-        assert_eq!(h.first, [3, 0, 0]);
+        assert_eq!(h.first, [3, 0, 0, 0]);
         assert_eq!(h.vertical(7, true), Some(9));
         h.reveal(9);
         assert_eq!((h.row, h.top), (2, 1));

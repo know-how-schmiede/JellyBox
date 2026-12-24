@@ -1649,7 +1649,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | ID | Einzelpunkt | Version und tatsächliche Prüfung |
 | --- | --- | --- |
 | BUG11 | Untere Startseitenaktionen entfernen und Header-Fokus erhalten | 0.1.41: nativ bestanden; 47 Basis-/ 124 GUI-Tests, 84 Layoutbilder; TV offen |
-| BUG12 | Zufällig entdecken mit eigener Titelzahl ergänzen | Ausstehend |
+| BUG12 | Zufällig entdecken mit eigener Titelzahl ergänzen | 0.1.42: nativ bestanden; 47 Basis-/ 127 GUI-Tests, 86 Layoutbilder; TV offen |
 | BUG13 | Alle Anzeigen und vollständige Rubrikseiten ergänzen | Ausstehend |
 | BUG14 | Rubrikenzähler an der Kartenkante ausrichten | Ausstehend |
 | BUG15 | Serienübersicht in Staffeln und Informationen teilen | Ausstehend |
@@ -1663,3 +1663,9 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 124 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 84 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code dc2e27c75926, Quellarchiv 2508845d97ff. Keine TV-Abnahme.
 
 Quellkennung `2508845d97ffa50ae277de0785c0de0d701d076b2121a46becff5d86e85f92fe`, Codekennung `dc2e27c7592621ec21ee1baa60c0954b91bc351e1199cf77f4e2372d23fb8662`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.41 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG12 · Version 0.1.42
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 127 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 86 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 8beb77aec5be, Quellarchiv 858b6179b5e5. Keine TV-Abnahme.
+
+Quellkennung `858b6179b5e5ad5c2573efc6a8939c7b22db76c28dd11a634569690b20d92bac`, Codekennung `8beb77aec5be0b376d2163f6d10c6613c514ad8d518d5eb2928ee433974771af`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.42 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.

@@ -19,7 +19,7 @@ und schon kannst du deine eigene Mediathek entdecken.
 ## Das kannst du mit JellyBox machen
 
 - **Direkt weiterschauen:** Die Startseite zeigt angefangene Filme, neue Filme
-  auf deinem Server und deine Favoriten.
+  auf deinem Server, deine Favoriten und die Rubrik **Zufällig entdecken**.
 - **Die eigene Mediathek durchstöbern:** Filme, Sammlungen und Serien öffnen,
   Titel suchen und Beschreibungen sowie Filminformationen ansehen.
 - **Deine Ansicht wählen:** Zwischen Liste, Postern und Posterkarten wechseln
@@ -78,6 +78,8 @@ und Systeminformationen. Eine Vorschau erklärt den ausgewählten Bereich.
 Das aktuelle Ziel ist Full HD auf dem Pi 4. JellyBox wird aktiv weiterentwickelt
 und als Vorabrelease zum Ausprobieren angeboten. Wiedergabe und Fernbedienung
 können je nach Medienformat, Server und Fernseher unterschiedlich funktionieren.
+Neue Funktionen können zunächst im Entwicklungsstand enthalten sein; beachte
+den beschriebenen Funktionsstand deines veröffentlichten Downloads.
 
 ## Installation
 

@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.41`
+Projektversion: `0.1.42`
 
-Aktuelles Änderungspaket: BUG11 – Untere Startseitenaktionen entfernen und Header-Fokus erhalten.
+Aktuelles Änderungspaket: BUG12 – Zufällig entdecken mit eigener Titelzahl ergänzen.
 Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
 getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.

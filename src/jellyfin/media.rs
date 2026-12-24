@@ -231,14 +231,14 @@ fn stream_url(base: &Url, supplied: &str) -> Result<Url, Error> {
     Ok(url)
 }
 impl Client {
-    /// User-scoped, bounded movie rows for the home page (resume, latest, favorites).
+    /// User-scoped, bounded movie rows for the home page (resume, latest, favorites, random).
     pub fn home_items(
         &self,
         session: &Session,
         row: usize,
         limit: usize,
     ) -> Result<Vec<Item>, Error> {
-        if row > 2 || !(1..=20).contains(&limit) {
+        if row > 3 || !(1..=20).contains(&limit) {
             return Err(Error::Response);
         }
         let suffix = if row == 0 { "/Resume" } else { "" };
@@ -265,6 +265,9 @@ impl Client {
                 ("SortOrder", "Ascending".into()),
             ]);
         }
+        if row == 3 {
+            query.push(("SortBy", "Random".into()));
+        }
         let result: Items = Self::json(
             self.request(
                 Method::GET,
@@ -276,9 +279,10 @@ impl Client {
         if result.items.len() > limit {
             return Err(Error::Response);
         }
+        let mut seen = std::collections::HashSet::new();
         for item in &result.items {
             id(&item.id)?;
-            if !item.playable() || item.kind != "Movie" {
+            if !item.playable() || item.kind != "Movie" || !seen.insert(item.id.as_str()) {
                 return Err(Error::Response);
             }
         }

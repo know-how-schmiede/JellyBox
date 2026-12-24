@@ -1073,6 +1073,7 @@ mod tests {
                 "libraries",
                 "home",
                 "home-favorites",
+                "home-random",
                 "home-empty",
                 "home-settings",
                 "list",
