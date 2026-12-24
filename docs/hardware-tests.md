@@ -1,6 +1,6 @@
 # Hardwaretests · JellyBox
 
-Aktuelle Projektversion: [version.md](../version.md). Kriterien aus [README](../README.md#hardwaretests), [Designguide](../DESIGNGUIDE.md) und [Prüfplan](TEST_PLAN.md) gelten gemeinsam. Reine SSH-/Textdemo-Prüfungen ersetzen keine Beobachtung am Gerät.
+Aktuelle Projektversion: [version.md](../version.md). Kriterien aus der [Projektübersicht](PROJECT_STATUS.md#hardwaretests), dem [Designguide](../DESIGNGUIDE.md) und dem [Prüfplan](TEST_PLAN.md) gelten gemeinsam. Reine SSH-/Textdemo-Prüfungen ersetzen keine Beobachtung am Gerät.
 
 ## Nachgewiesene Ausgangsbasis
 

@@ -31,6 +31,17 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 
 ## 3. Umsetzung und Versionierung
 
+Neuer Nutzerauftrag vom 24.12.2026: Installation von 0.1.38 grundsätzlich
+erfolgreich bestätigt. Zuerst README und Installationsanleitung für Einsteiger
+überarbeiten, technische Inhalte in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
+erhalten und echte Oberflächenaufnahmen einbinden. Danach die neun neu ergänzten
+GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Ihre Implementierung erst
+nach der vom Nutzer gewünschten Konzeptfreigabe beginnen; anschließend jeden
+Punkt eigenständig mit eigener Projektversion und eigenem Commit auf dev umsetzen,
+prüfen und zu GitHub pushen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
+daraus ableiten; genaue TV-/CEC-/A/V-Abnahmen bleiben getrennt.
+
+
 Aktueller Folgeauftrag: die drei neuen Punkte in [BUGFIXIG.md](BUGFIXIG.md)
 jeweils mit eigener Version und eigenem lokalem Commit umgesetzt und nativ geprüft. Die Konzepte
 für Bildlaufleisten und gegliederte Einstellungen wurden im Chat gezeigt und am

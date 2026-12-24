@@ -8,6 +8,14 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
+Der Nutzer bestätigt am 24.12.2026 die erfolgreiche Installation des veröffentlichten
+Images 0.1.38. README und Installation werden für Einsteiger überarbeitet;
+technische Informationen stehen in der [Projektübersicht](docs/PROJECT_STATUS.md).
+Neun neue GUI-Punkte aus BUGFIXIG.md erhalten vor ihrer Umsetzung Designkonzepte.
+Nach Freigabe jeden Punkt mit eigener Version und eigenem Commit auf dev umsetzen
+und zu GitHub pushen. [Dokumentationsnachweis](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
+
+
 Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:
 [Startseite](docs/HOME_SCREEN.md), [Bildlaufleisten](docs/SCROLLBARS.md) und
 [Einstellungsstruktur](docs/SETTINGS_MENU.md). Beide Konzepte wurden ausdrücklich
@@ -99,7 +107,7 @@ Zuerst Entwicklungszugang und M0, anschließend M1 bis M5. Nutzerentscheidung vo
 | M4 · Bedienung | Nach M3: Einrichtungsassistent, Filme, Serien, Fehlerbehandlung und Diagnose-/Infoansicht | H6 bestanden; vollständiger Ablauf per Fernbedienung, 1080p/720p-Fokusführung und zentrale Versionsanzeige am Gerät abgenommen | Offen |
 | M5 · Verteilung | Nach M4: reproduzierbares SD-Image und Installationsanleitung; frühe Image-Arbeit weiterführen | Frische Karte ohne Entwicklungsrechner eingerichtet; Versions-/Buildnachweis, gerätespezifischer Zugang und Rückkehr-/Wiederherstellungsweg geprüft; automatischer Main-Release-Ablauf nachgewiesen | Offen |
 
-H1–H7 sind in der [README](README.md#hardwaretests) definiert, DEV01–DEV10 im [Prüfplan](docs/TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung). Der konkrete M0-Auftrag steht in der [README](README.md#erster-arbeitsauftrag-für-codex); der [Designguide](DESIGNGUIDE.md) regelt die spätere grafische Umsetzung.
+H1–H7 sind in der [Projektübersicht](docs/PROJECT_STATUS.md#hardwaretests) definiert, DEV01–DEV10 im [Prüfplan](docs/TEST_PLAN.md#6-entwicklungszugang-updates-und-versionierung). Der ursprüngliche M0-Auftrag steht ebenfalls in der [Projektübersicht](docs/PROJECT_STATUS.md#erster-arbeitsauftrag-für-codex); der [Designguide](DESIGNGUIDE.md) regelt die spätere grafische Umsetzung.
 
 ## PowerManager
 

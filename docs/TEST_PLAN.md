@@ -10,7 +10,7 @@ Der damalige Auftrag erweiterte ausschließlich die deutsche Projektplanung um e
 
 | Anforderung | Nachweis |
 | --- | --- |
-| JellyBox identifizieren, Always On als Standard | [README](../README.md#powermanager), [Betriebsmodi](POWER_MANAGER.md#1-funktionsumfang-und-betriebsmodi) |
+| JellyBox identifizieren, Always On als Standard | [README](PROJECT_STATUS.md#powermanager), [Betriebsmodi](POWER_MANAGER.md#1-funktionsumfang-und-betriebsmodi) |
 | Drei Modi und modularer, simulierbarer Kern | [Architektur und Verträge](POWER_MANAGER.md#2-architektur-und-schnittstellen) |
 | TV-Wake, HDMI-Quelle, Standby und Fernbedienung | [HDMI-CEC](HDMI_CEC.md) |
 | HTTP/MQTT, Timer, Messung und spätere TasmotaFleet-Anbindung | [Tasmota-Integration](TASMOTA_INTEGRATION.md) |
@@ -1589,3 +1589,26 @@ Quellarchive und Buildnachweise erhalten.
 Kein Kartenschreiben, kein Pi-Update und keine zusätzliche Geräteabnahme.
 Ergebnisdokumentation im selben Release-Arbeitspaket auf dev; das veröffentlichte
 Release und sein Quellcommit werden dadurch nicht ersetzt.
+
+## 57. Einsteiger-Dokumentation und Installationsrückmeldung
+
+24.12.2026 · Dokumentationspaket 0.1.39. Nutzer bestätigt: Installation des
+veröffentlichten Images 0.1.38 hat gut geklappt. Grundsätzliche Installation
+damit bestätigt; keine zusätzlichen Detailangaben zu TV-/CEC-/A/V-Funktionen,
+Wiederanlauf oder zu HOME05/SCROLL04/SETTINGS05 ableiten.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| DOC39-01 | README enthält Funktionen, echte UI-Aufnahmen, Voraussetzungen und Installationskurzfassung | Bestanden: Inhalt geprüft, 3 unveränderte native UI-Aufnahmen mit Beispieldaten |
+| DOC39-02 | Bisherige technische README-Inhalte erhalten, Links und Anker umgezogen | Bestanden: vollständige frühere Übersicht in PROJECT_STATUS.md, eingehende Anker angepasst |
+| DOC39-03 | Aktuelle Anleitung: Release-Dateien, Manifest, LAN/WLAN, fester Nutzer, Quick Connect, Bedienung | Anhand vorhandener Werkzeuge und Menütexte überarbeitet; Quellen Imager/Jellyfin geprüft |
+| DOC39-04 | Originale UI-Aufnahmen und Versions-/Cargo-Konsistenz, lokale Links, Markdown und Diff | Bestanden: 35 Markdown-Dateien, 587 lokale Links/Anker und Codeblock-Paare; Version/Cargo und Diff; Nutzerergänzungen unverändert |
+| DOC39-05 | Neue Image-/Pi-Installation oder App-Laufzeitprüfung | Nicht ausgeführt; reiner Dokumentationsauftrag |
+
+Die README verwendet drei unveränderte Aufnahmen des nativen Slint-Layouttests
+von 0.1.37. Die entsprechende App-/UI-Funktion ist in 0.1.38 enthalten; keine
+neuen GUI-Entwürfe als Screenshots ausgegeben. Synthetische Inhalte und
+Dokumentationsadresse sind gekennzeichnet; [Herkunft](screenshots/ui/README.md).
+Die historische SD-Schreibprobe bleibt mit Originalbildern erhalten und weist
+auf die aktuelle Installationsanleitung hin. Kein neues Release, Image oder
+Pi-Update; öffentliche Image-Dateien bleiben unverändert.

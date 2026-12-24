@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:beginner-documentation version=0.1.39 -->
+## 2026-12-24T21:10:12+01:00 · Version 0.1.39 · README und Installation für Einsteiger neu aufbauen und technische Übersicht auslagern
+
+- **Änderung:** README und Installation für Einsteiger neu aufbauen und technische Übersicht auslagern
+- **Quellstand:** dev auf c60566a; neue Nutzerpunkte in BUGFIXIG.md unverändert erhalten
+- **Prüfungen:** 35 Markdown-Dateien mit 587 lokalen Links/Ankern und Codeblock-Paaren, 3 unveränderte native UI-Aufnahmen, Version/Cargo und git diff --check bestanden. Nutzerergänzungen bytegleich erhalten; App-/Build-Code unverändert. Imager-/Quick-Connect-Anleitung mit offiziellen Quellen und vorhandenen Menütexten abgeglichen. Dokumentationscommit ohne CI-Imagebau; keine neue App-Laufzeitprüfung.
+- **Übertragung/Installation:** Nutzer bestätigt erfolgreiche Installation des veröffentlichten Images 0.1.38; keine eigene Geräteaktion, kein neues Image oder Release
+- **Offene Nachtests:** Neun neue GUI-Punkte erhalten zunächst Konzepte zur Nutzerfreigabe; detaillierte Karten-/TV-/CEC-/A/V-Abnahmen bleiben getrennt
+
+<!-- /jellybox-change:beginner-documentation -->
+
 <!-- jellybox-change:main-image-promotion version=0.1.38 -->
 ## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release veröffentlichen
 

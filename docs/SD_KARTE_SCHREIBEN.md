@@ -1,5 +1,9 @@
 # JellyBox-Image auf die MicroSD schreiben
 
+> Historische bebilderte Schreibprobe für ein frühes Grundsystem ohne JellyBox-App.
+> Für aktuelle Client-Images verwende [JellyBox installieren](IMAGE_INSTALL.md).
+
+
 Eine Anleitung für Anfänger unter Windows mit Raspberry Pi Imager 2.x. Die bisher im Projekt beobachtete Oberfläche stammt aus **Imager 2.0.3**. Bezeichnungen können bei anderen Versionen etwas abweichen.
 
 Aktueller Dokumentationsstand: [version.md](../version.md). Das hier beschriebene erste Testimage trägt weiterhin **Version 0.0.5**. Es enthält Raspberry Pi OS Lite als Grundsystem und **noch keine JellyBox-App**. Für diese Anleitung wurde kein neues Image oder Release erstellt.
