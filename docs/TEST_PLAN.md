@@ -1653,7 +1653,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | BUG13 | Alle Anzeigen und vollständige Rubrikseiten ergänzen | 0.1.43: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 90 Layoutbilder; TV offen |
 | BUG14 | Rubrikenzähler an der Kartenkante ausrichten | 0.1.44: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 92 Layoutbilder; TV offen |
 | BUG15 | Serienübersicht in Staffeln und Informationen teilen | 0.1.45: nativ bestanden; 47 Basis-/ 135 GUI-Tests, 98 Layoutbilder; TV offen |
-| BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | Ausstehend |
+| BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | 0.1.46: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 98 Layoutbilder; TV offen |
 | BUG17 | Abstand vor Menüaktionen ergänzen | Ausstehend |
 | BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | Ausstehend |
 | BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | Ausstehend |
@@ -1689,3 +1689,9 @@ Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-,
 Quellkennung `7d3256dbec489c4b2694eb023892aa7d09563bc1de3f21b44e8198e0d7951be3`, Codekennung `42acb8dc5bdf681ca82a6dc8cd5cccc89be49d91c39641b92f733d8ee778d26f`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.45 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
 
 Vorprüfung `f5273c93cb24`: GUI-Build 101: Slint interpretierte Minuszeichen ohne Leerzeichen als Bestandteil eines Bezeichners. Betroffene Layoutausdrücke korrigiert; vollständige Prüfung anschließend erneut gestartet. Keine Aktivierung des fehlgeschlagenen Stands.
+
+### BUG16 · Version 0.1.46
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 844e8040dfff, Quellarchiv e32202a1fce8. Keine TV-Abnahme.
+
+Quellkennung `e32202a1fce8ceb094500f1326ab8c97eacf484172a01aab9bdbf31ed3b7598c`, Codekennung `844e8040dfff6642e121009e2340bfdc8542ed9ddab037b616a1d3b0426621d0`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.46 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.

@@ -156,6 +156,7 @@ pub struct Connector {
     enabled: bool,
     preferences: Preferences,
     draft: Preferences,
+    draft_scope: usize,
     preference_path: PathBuf,
     preference_notice: Option<&'static str>,
     settings_origin: Page,
@@ -523,7 +524,7 @@ impl Connector {
             return true;
         }
         let first = if self.page == Page::Items {
-            (self.selected < self.items.len() && self.selected < self.preferences.grid().0)
+            (self.selected < self.items.len() && self.selected < self.display().grid().0)
                 || (self.items.is_empty() && self.selected == 0)
         } else {
             self.selected == 0
@@ -999,6 +1000,18 @@ impl Connector {
     pub fn release_artwork(&mut self) {
         self.artwork.clear();
     }
+    fn display_scope(&self) -> Option<usize> {
+        match self.folders.first().map(|f| f.0.as_str()) {
+            Some("@Movie") => Some(0),
+            Some("@BoxSet") => Some(1),
+            Some("@Series") => Some(2),
+            _ => Some(0),
+        }
+    }
+    fn display(&self) -> preferences::Display {
+        self.display_scope()
+            .map_or(self.preferences.display(), |i| self.preferences.scoped(i))
+    }
     fn settings_index(&self) -> Option<usize> {
         match self.page {
             Page::Items => Some(self.labels.len().saturating_sub(1)),
@@ -1022,6 +1035,8 @@ impl Connector {
         self.settings_active = true;
         self.settings_page_changed = false;
         self.draft = self.preferences;
+        self.draft.migrate_scopes();
+        self.draft_scope = self.display_scope().unwrap_or(0);
         self.visible = true;
         self.show_settings_root(0);
     }
@@ -1031,11 +1046,13 @@ impl Connector {
         } else {
             0
         };
-        self.content(Page::Settings,"Darstellung und Bibliothek",self.preference_notice.unwrap_or("←/→ ändert den Wert. Speichern übernimmt; Verwerfen und Zurück verwerfen den Entwurf.").into(),vec![
-            format!("Ansicht: {}",self.draft.view.label()),format!("Kacheln pro Zeile: {}",self.draft.columns),format!("Titel pro Seite: {}",self.draft.page_size),"Speichern".into(),"Verwerfen".into()]);
+        let display = self.draft.scoped(self.draft_scope);
+        self.content(Page::Settings,"Darstellung und Bibliothek",self.preference_notice.unwrap_or("←/→ ändert den Wert. Bereich wechseln erhält Entwürfe. Speichern übernimmt alle drei Bereiche; Verwerfen und Zurück verwerfen sie.").into(),vec![
+            format!("Bereich: {}",preferences::SCOPES[self.draft_scope]),format!("Ansicht: {}",display.view.label()),format!("Kacheln pro Zeile: {}",display.columns),format!("Titel pro Seite: {}",display.page_size),"Speichern".into(),"Verwerfen".into(),"Zurück".into()]);
         self.selected = selected;
     }
     fn return_from_settings(&mut self, changed_page: bool) {
+        let page_size = self.display().page_size;
         self.settings_active = false;
         match self.settings_origin {
             Page::Home
@@ -1053,9 +1070,8 @@ impl Connector {
                 if changed_page {
                     if let Some(s) = self.shelf.as_mut() {
                         let absolute = s.loaded_start + self.settings_focus;
-                        s.start =
-                            absolute / self.preferences.page_size * self.preferences.page_size;
-                        s.focus = absolute % self.preferences.page_size;
+                        s.start = absolute / page_size * page_size;
+                        s.focus = absolute % page_size;
                     }
                     self.load_shelf();
                 } else {
@@ -1080,8 +1096,7 @@ impl Connector {
                 if let Some(folder) = self.folders.last_mut() {
                     let absolute = folder.2 + self.settings_focus;
                     if changed_page {
-                        folder.2 =
-                            absolute / self.preferences.page_size * self.preferences.page_size;
+                        folder.2 = absolute / page_size * page_size;
                     }
                     folder.3 = absolute.saturating_sub(folder.2);
                 }
@@ -1196,7 +1211,7 @@ impl Connector {
             return;
         }
         let is_home = self.page == Page::HomeSettings;
-        let fields = if is_home { home::ROWS } else { 3 };
+        let fields = if is_home { home::ROWS } else { 4 };
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
             Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
@@ -1206,11 +1221,24 @@ impl Connector {
                     self.draft.home_counts[self.selected] =
                         (self.draft.home_counts[self.selected] as i32 + delta).clamp(1, 20)
                             as usize;
-                } else if action == Action::Select {
-                    self.draft.cycle(self.selected);
+                } else if self.selected == 0 {
+                    self.draft_scope = if action == Action::Select {
+                        (self.draft_scope + 1) % 3
+                    } else {
+                        (self.draft_scope as i32 + if action == Action::Left { -1 } else { 1 })
+                            .clamp(0, 2) as usize
+                    };
                 } else {
-                    self.draft
-                        .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
+                    self.draft.migrate_scopes();
+                    let d = &mut self.draft.scopes.as_mut().unwrap()[self.draft_scope];
+                    if action == Action::Select {
+                        d.cycle(self.selected - 1);
+                    } else {
+                        d.adjust(
+                            self.selected - 1,
+                            if action == Action::Left { -1 } else { 1 },
+                        );
+                    }
                 }
                 if is_home {
                     self.show_home_settings();
@@ -1219,7 +1247,9 @@ impl Connector {
                 }
             }
             Action::Back | Action::Select
-                if action == Action::Back || self.selected == fields + 1 =>
+                if action == Action::Back
+                    || self.selected == fields + 1
+                    || (!is_home && self.selected == fields + 2) =>
             {
                 self.draft = self.preferences;
                 self.show_settings_root(usize::from(is_home));
@@ -1238,8 +1268,10 @@ impl Connector {
                 };
                 match preferences::save(&self.preference_path, candidate) {
                     Ok(()) => {
-                        self.settings_page_changed |=
-                            candidate.page_size != self.preferences.page_size;
+                        self.settings_page_changed |= self
+                            .display_scope()
+                            .map_or(candidate.page_size, |i| candidate.scoped(i).page_size)
+                            != self.display().page_size;
                         self.home_stale |= candidate.home_counts != self.preferences.home_counts;
                         self.preferences = candidate;
                         self.draft = candidate;
@@ -1283,11 +1315,11 @@ impl Connector {
     }
     fn media_direction(&mut self, action: Action) {
         let count = self.items.len();
-        let (columns, _) = self.preferences.grid();
+        let (columns, _) = self.display().grid();
         if self.selected < count {
             self.media_focus = self.selected;
         }
-        if self.preferences.view == View::List {
+        if self.display().view == View::List {
             match action {
                 Action::Up if self.selected == 0 => self.selected = self.labels.len() - 1,
                 Action::Up => self.selected = self.selected.saturating_sub(1),
@@ -1404,6 +1436,7 @@ impl Connector {
             enabled: false,
             preferences,
             draft: preferences,
+            draft_scope: 0,
             preference_path,
             preference_notice: loaded.err(),
             settings_origin: Page::Local,
@@ -1893,6 +1926,7 @@ impl Connector {
         self.load_shelf();
     }
     fn load_shelf(&mut self) {
+        let page_size = self.display().page_size;
         let Some(shelf) = self.shelf.as_ref() else {
             return;
         };
@@ -1902,7 +1936,7 @@ impl Connector {
                 .random
                 .iter()
                 .skip(start)
-                .take(self.preferences.page_size)
+                .take(page_size)
                 .cloned()
                 .collect();
             if let Some(s) = self.shelf.as_mut() {
@@ -1914,15 +1948,12 @@ impl Connector {
             self.start(Task::Shelf(
                 shelf.row,
                 shelf.start,
-                if shelf.row == 3 {
-                    200
-                } else {
-                    self.preferences.page_size
-                },
+                if shelf.row == 3 { 200 } else { page_size },
             ));
         }
     }
     fn receive_shelf(&mut self, row: usize, start: usize, result: Items) {
+        let page_size = self.display().page_size;
         if self
             .shelf
             .as_ref()
@@ -1949,12 +1980,7 @@ impl Connector {
                 .take(200)
                 .collect();
             self.total = shelf.random.len();
-            self.items = shelf
-                .random
-                .iter()
-                .take(self.preferences.page_size)
-                .cloned()
-                .collect();
+            self.items = shelf.random.iter().take(page_size).cloned().collect();
         } else {
             self.total = result.total_record_count;
             self.items = result.items;
@@ -2015,6 +2041,7 @@ impl Connector {
         }
     }
     fn shelf_action(&mut self, action: Action) {
+        let page_size = self.display().page_size;
         let count = self.items.len();
         let selected = self.selected;
         if action == Action::Back {
@@ -2062,11 +2089,11 @@ impl Connector {
                 let next = s.loaded_start + count < self.total;
                 let extra = selected - count;
                 if next && extra == 0 {
-                    s.start = s.loaded_start + self.preferences.page_size;
+                    s.start = s.loaded_start + page_size;
                     s.focus = 0;
                     self.load_shelf();
                 } else if s.loaded_start > 0 && extra == usize::from(next) {
-                    s.start = s.loaded_start.saturating_sub(self.preferences.page_size);
+                    s.start = s.loaded_start.saturating_sub(page_size);
                     s.focus = 0;
                     self.load_shelf();
                 } else {
@@ -2406,6 +2433,7 @@ impl Connector {
         self.start(Task::Home(self.preferences.home_counts));
     }
     fn return_media(&mut self) {
+        let page_size = self.display().page_size;
         if self.shelf.is_some() {
             self.show_shelf();
             return;
@@ -2419,7 +2447,7 @@ impl Connector {
         } else if self.settings_page_changed {
             if let Some(folder) = self.folders.last_mut() {
                 let absolute = folder.2 + folder.3;
-                folder.2 = absolute / self.preferences.page_size * self.preferences.page_size;
+                folder.2 = absolute / page_size * page_size;
                 folder.3 = absolute - folder.2;
             }
             self.load_folder();
@@ -2532,6 +2560,7 @@ impl Connector {
         );
     }
     fn load_folder(&mut self) {
+        let page_size = self.display().page_size;
         if self.at_series() {
             let s = self.series.as_ref().unwrap();
             self.items = s.seasons.clone();
@@ -2542,7 +2571,7 @@ impl Connector {
         self.settings_page_changed = false;
         self.home = None;
         if let Some((id, _, start, _)) = self.folders.last() {
-            self.start(Task::Browse(id.clone(), *start, self.preferences.page_size));
+            self.start(Task::Browse(id.clone(), *start, page_size));
         }
     }
     fn show_items(&mut self) {
@@ -2578,14 +2607,15 @@ impl Connector {
             "JELLYBOX_LIBRARY items={} start={} limit={} view={} columns={}",
             self.items.len(),
             start,
-            self.preferences.page_size,
-            self.preferences.view.index(),
-            self.preferences.columns
+            self.display().page_size,
+            self.display().view.index(),
+            self.display().columns
         );
         self.selected = focus.min(self.items.len().saturating_sub(1));
         self.media_focus = self.selected;
     }
     fn select_item(&mut self) {
+        let page_size = self.display().page_size;
         if let Some(folder) = self.folders.last_mut() {
             folder.3 = self.selected;
         }
@@ -2604,11 +2634,11 @@ impl Connector {
         let next = folder.2 + self.items.len() < self.total;
         let extra = self.selected - self.items.len();
         if next && extra == 0 {
-            folder.2 += self.preferences.page_size;
+            folder.2 += page_size;
             folder.3 = 0;
             self.load_folder();
         } else if folder.2 > 0 && extra == usize::from(next) {
-            folder.2 = folder.2.saturating_sub(self.preferences.page_size);
+            folder.2 = folder.2.saturating_sub(page_size);
             folder.3 = 0;
             self.load_folder();
         } else {
@@ -2848,15 +2878,15 @@ impl Connector {
         end: usize,
         width: u32,
     ) -> Vec<crate::jellyfin::Artwork> {
-        if self.preferences.view == View::List {
+        if self.display().view == View::List {
             return vec![];
         }
         let last = end
-            .saturating_add(self.preferences.grid().0)
+            .saturating_add(self.display().grid().0)
             .min(self.items.len());
         self.items[first.min(last)..last]
             .iter()
-            .filter_map(|item| item.artwork(self.preferences.view == View::Cards, width))
+            .filter_map(|item| item.artwork(self.display().view == View::Cards, width))
             .collect()
     }
     fn draw_home(&mut self, window: &MenuWindow) {
@@ -2975,7 +3005,7 @@ impl Connector {
             Page::SettingsRoot | Page::Settings | Page::HomeSettings
         ));
         if self.page == Page::Items {
-            let (columns, rows) = self.preferences.grid();
+            let (columns, rows) = self.display().grid();
             let focus = self.media_focus.min(self.items.len().saturating_sub(1));
             self.media_first = self.media_first / columns * columns;
             if focus < self.media_first {
@@ -2986,7 +3016,7 @@ impl Connector {
             let first = self.media_first;
             let end = (first + columns * rows).min(self.items.len());
             let width = ((1824 - 16 * (columns.saturating_sub(1))) / columns.max(1)) as u32;
-            let landscape = self.preferences.view == View::Cards;
+            let landscape = self.display().view == View::Cards;
             // Visible images come first; only the next row of this server page is prefetched.
             let requests = self.artwork_requests(first, end, width);
             self.artwork.request(self.store.clone(), requests);
@@ -3038,7 +3068,7 @@ impl Connector {
                 )
                 .collect();
             window.set_media_actions(ModelRc::new(VecModel::from(actions)));
-            window.set_media_view(self.preferences.view.index());
+            window.set_media_view(self.display().view.index());
             window.set_media_columns(columns as i32);
             window.set_media_rows(rows as i32);
             window.set_media_first_row((self.media_first / columns) as i32);
@@ -3056,8 +3086,8 @@ impl Connector {
                     if self.items.is_empty() { 0 } else { start + 1 },
                     start + self.items.len(),
                     total,
-                    start / self.preferences.page_size + 1,
-                    total.div_ceil(self.preferences.page_size).max(1)
+                    start / self.display().page_size + 1,
+                    total.div_ceil(self.display().page_size).max(1)
                 )
                 .into(),
             );
@@ -3749,15 +3779,16 @@ mod tests {
         let original = c.preferences;
         c.open_settings();
         c.action(Action::Select);
+        c.selected = 1;
         c.action(Action::Left);
-        assert_ne!(c.draft.view, original.view);
+        assert_ne!(c.draft.scoped(0).view, original.view);
         c.navigate(5);
         c.selected = 5;
         c.action(Action::Select);
         assert_eq!(c.page, Page::Help);
         c.action(Action::Back);
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 5));
-        assert_ne!(c.draft.view, original.view);
+        assert_ne!(c.draft.scoped(0).view, original.view);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Libraries);
         assert_eq!(c.preferences, original);
@@ -3807,6 +3838,81 @@ mod tests {
         assert!(c.take_shutdown_request());
     }
     #[test]
+    fn scoped_drafts_save_all_three_together_and_follow_subfolders() {
+        let dir = std::env::temp_dir().join(format!("jellybox-scopes-{}", std::process::id()));
+        let path = dir.join("ui.json");
+        let mut c = Connector::layout_fixture("settings");
+        c.preference_path = path.clone();
+        c.selected = 1;
+        c.action(Action::Left);
+        let film = c.draft.scoped(0);
+        c.selected = 0;
+        c.action(Action::Right);
+        c.selected = 2;
+        c.action(Action::Right);
+        let collection = c.draft.scoped(1);
+        c.selected = 0;
+        c.action(Action::Right);
+        c.selected = 3;
+        c.action(Action::Right);
+        let series = c.draft.scoped(2);
+        c.selected = 0;
+        c.action(Action::Left);
+        c.action(Action::Left);
+        assert_eq!(c.draft.scoped(0), film);
+        c.selected = 4;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::SettingsRoot);
+        assert_eq!(
+            preferences::load(&path).unwrap().scopes,
+            Some([film, collection, series])
+        );
+        for (root, expected) in [
+            ("@Movie", film),
+            ("@BoxSet", collection),
+            ("@Series", series),
+        ] {
+            c.folders = vec![
+                (root.into(), "Bereich".into(), 0, 0),
+                ("abc".into(), "Unterordner".into(), 0, 0),
+            ];
+            assert_eq!(c.display(), expected);
+        }
+        c.open_settings();
+        c.show_settings();
+        let original = c.preferences;
+        c.selected = 1;
+        c.action(Action::Left);
+        c.selected = 6;
+        c.action(Action::Select);
+        assert_eq!(c.preferences, original);
+        assert_eq!(preferences::load(&path).unwrap(), original);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+    #[test]
+    fn failed_scope_save_retains_all_drafts_and_last_good_preferences() {
+        let mut c = Connector::layout_fixture("settings");
+        c.preference_path = PathBuf::from("/proc/jellybox-impossible/ui.json");
+        let original = c.preferences;
+        c.selected = 1;
+        c.action(Action::Left);
+        c.selected = 0;
+        c.action(Action::Right);
+        c.selected = 2;
+        c.action(Action::Right);
+        let draft = c.draft;
+        c.selected = 4;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Settings);
+        assert!(c.error);
+        assert_eq!(c.preferences, original);
+        assert_eq!(c.draft, draft);
+        c.action(Action::Back);
+        assert_eq!(c.preferences, original);
+        assert_eq!(c.draft, original);
+    }
+    #[test]
     fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {
         let dir = std::env::temp_dir().join(format!("jellybox-controller-{}", std::process::id()));
         let path = dir.join("ui-settings.json");
@@ -3815,8 +3921,8 @@ mod tests {
         connector.folders[0].2 = 200;
         connector.open_settings();
         connector.action(Action::Select);
-        connector.draft.page_size = 50;
-        connector.selected = 3;
+        connector.draft.scopes.as_mut().unwrap()[0].page_size = 50;
+        connector.selected = 4;
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::SettingsRoot);
         connector.action(Action::Back);
@@ -3824,7 +3930,7 @@ mod tests {
         assert_eq!(connector.page, Page::Busy);
         drop(connector);
         let restored = Connector::local(path.clone());
-        assert_eq!(restored.preferences.page_size, 50);
+        assert_eq!(restored.preferences.scoped(0).page_size, 50);
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(dir).unwrap();
     }

@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui2-bug16 version=0.1.46 -->
+## 2026-12-24T22:30:04+01:00 · Version 0.1.46 · BUG16: Eigene Ansichten für Filme, Sammlungen und Serien speichern
+
+- **Änderung:** BUG16: Eigene Ansichten für Filme, Sammlungen und Serien speichern
+- **Quellstand:** dev auf a0d1310; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 844e8040dfff, Quellarchiv e32202a1fce8. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug16 -->
+
 <!-- jellybox-change:gui2-bug15 version=0.1.45 -->
 ## 2026-12-24T22:18:57+01:00 · Version 0.1.45 · BUG15: Serienübersicht in Staffeln und Informationen teilen
 

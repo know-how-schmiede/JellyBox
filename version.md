@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.45`
+Projektversion: `0.1.46`
 
-Aktuelles Änderungspaket: BUG15 – Serienübersicht in Staffeln und Informationen teilen.
+Aktuelles Änderungspaket: BUG16 – Eigene Ansichten für Filme, Sammlungen und Serien speichern.
 Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
 getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.

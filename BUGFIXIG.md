@@ -30,7 +30,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
 - [x] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
-- [ ] BUG16: Ergänze unter den Einstellugnen noch die Möglichkeit die Ansicht für Filme, Sammlungen, Serien getrennt einzustellen
+- [x] BUG16: Ergänze unter den Einstellugnen noch die Möglichkeit die Ansicht für Filme, Sammlungen, Serien getrennt einzustellen
 - [ ] BUG17: baue in den Menülisten zwischen den Buttons wo etwas eingestellt wird und den Buttons die eine Akttion auslösen (z.B. Speichern oder Verwerfen oder Zurück usw.) einen kleinen vertikalen Abstand ein
 - [ ] BUG18: Icons verwenden. Verwende für die Buttons "Startseite", Einstellugnen, Ausschalten, Suche ein passendes Icon. Die Icon sollen innerhalb von JeyyBox überall gleich gestaltet sein.
 - [ ] BUG19: In den EInstellungen ist stellenweise der Button enthalten "JellyBox ausschalten" dieser kann dort überall entfernt werden, da er ja schon in der obenen Menüleiste enthalten ist.
@@ -88,3 +88,5 @@ optional weitere Gestaltungsfragen sind danach nicht erforderlich.
 - BUG14 · 0.1.44: Rubrikenzähler an der Kartenkante ausrichten. Implementiert und nativ geprüft, 92 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 
 - BUG15 · 0.1.45: Serienübersicht in Staffeln und Informationen teilen. Implementiert und nativ geprüft, 98 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
+
+- BUG16 · 0.1.46: Eigene Ansichten für Filme, Sammlungen und Serien speichern. Implementiert und nativ geprüft, 98 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
