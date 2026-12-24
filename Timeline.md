@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:cec50-user-reboot-acceptance version=0.1.51 -->
+## 2026-12-25T00:13:38+01:00 · Version 0.1.51 · Nutzerabnahme der CEC-Bedienung unter 0.1.50 einschließlich Neustartrückmeldung dokumentieren
+
+- **Änderung:** Nutzerabnahme der CEC-Bedienung unter 0.1.50 einschließlich Neustartrückmeldung dokumentieren
+- **Quellstand:** dev auf 1cb8d60999e483e27437e7bbee0922619dbc1eb8; reine Abnahmedokumentation
+- **Prüfungen:** Nutzer bestätigt sichtbare Version 0.1.50, funktionierende Fernbedienung und erfolgreiche Bedienung nach Pi-Neustart. SSH bestätigt unveränderten Binärhash 19b8a8fbfda9, Grafik-/CEC-Bereitschaft und reale Tastenereignisse; weiterhin dieselbe App-PID wie bei Aktivierung, daher kein unabhängiger Bootnachweis. GitHub-Prüflauf 51683694735 für Fix-Commit 1cb8d60 erfolgreich. Dokumentation: Versionskonsistenz, 36 Markdown-Dateien mit 636 lokalen Links/Ankern und Codeblock-Paaren sowie git diff --check bestanden. Keine erneuten App-Tests für diese reine Abnahmedokumentation.
+- **Übertragung/Installation:** Tatsächlich installiert bleibt 0.1.50 mit CEC-Fix und allen sieben Menü-Icons. Keine neue App-Aktivierung, kein Image, Release oder Main-Merge durch Dokumentationsversion 0.1.51.
+- **Offene Nachtests:** Unabhängiger technischer Bootnachweis wegen unveränderter App-Instanz offen; weitere Standby-/Quellenwechsel-/Kabelserien, vollständige CEC-/P2-/A/V- und detaillierte GUI-Abnahmen offen
+
+<!-- /jellybox-change:cec50-user-reboot-acceptance -->
+
 <!-- jellybox-change:cec-first-selection-after-boot version=0.1.50 -->
 ## 2026-12-24T23:46:02+01:00 · Version 0.1.50 · CEC: erste tatsächliche TV-Auswahl nach Startmeldung als eigenen Auftrag behandeln
 

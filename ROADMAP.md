@@ -8,12 +8,12 @@ Stand: 24.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-Aktuelle Priorität: erneuten CEC-Ausfall nach Pi-Neustart prüfen. Der unveränderte App-Neustart stellte die Bedienung wieder her. Die Korrektur der ersten TV-Auswahl nach Startmeldung ist nativ geprüft und im aktuellen Gesamtstand geschützt aktiviert. Erneuten Pi-Start und weitere Geräteabnahmen getrennt führen. [Nachweise](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+Aktuelle Priorität: erneuten CEC-Ausfall nach Pi-Neustart prüfen. Der unveränderte App-Neustart stellte die Bedienung wieder her. Die Korrektur der ersten TV-Auswahl nach Startmeldung ist nativ geprüft und im aktuellen Gesamtstand geschützt aktiviert. Der Nutzer bestätigt Bedienung unter 0.1.50 einschließlich Pi-Neustart. Die SSH-Abfrage zeigt weiter dieselbe App-Instanz; unabhängiger technischer Bootnachweis und weitere Geräteabnahmen bleiben offen. [Nachweise](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
 
 Der Nutzer bestätigt am 24.12.2026 die erfolgreiche Installation des veröffentlichten
 Images 0.1.38. README und Installation sind für Einsteiger überarbeitet;
 technische Informationen stehen in der [Projektübersicht](docs/PROJECT_STATUS.md).
-Neun neue GUI-Punkte aus BUGFIXIG.md sind als [vier Designkonzepte](docs/concepts/gui-round2/README.md) mit Bedienplan vorbereitet. Die Konzepte sind am 24.12.2026 ausdrücklich freigegeben, einschließlich Icons für alle sieben Hauptmenüpunkte. Die neun Einzelumsetzungen sind mit eigenen Versionen und Commits auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise und offene TV-Abnahme](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Gemeinsame Aktivierung und Geräteabnahme bleiben eigene Schritte. [Dokumentationsnachweis](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
+Neun neue GUI-Punkte aus BUGFIXIG.md sind als [vier Designkonzepte](docs/concepts/gui-round2/README.md) mit Bedienplan vorbereitet. Die Konzepte sind am 24.12.2026 ausdrücklich freigegeben, einschließlich Icons für alle sieben Hauptmenüpunkte. Die neun Einzelumsetzungen sind mit eigenen Versionen und Commits auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise und offene TV-Abnahme](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Der Gesamtstand ist inzwischen mit dem CEC-Fix als 0.1.50 aktiviert und grundsätzlich bedienbar bestätigt; die detaillierte GUI-Geräteabnahme bleibt offen. [Dokumentationsnachweis](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
 
 
 Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:

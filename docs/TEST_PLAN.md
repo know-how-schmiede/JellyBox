@@ -1743,7 +1743,7 @@ noch nicht aktiviert. Prüfungen und Geräteadressen ausschließlich lokal erfas
 | CEC50-03 | Unveränderten Stand wieder bedienbar machen | App geordnet neu gestartet, tatsächliche Version 0.1.37 und identische Binärhashes geprüft. Danach sieben Press-/Release-Paare beobachtet; Nutzer bestätigt wieder funktionierende Bedienung. Kein OS-Neustart und keine neue App aktiviert |
 | CEC50-04 | Erste echte TV-Auswahl nach gesendeter Startmeldung | Altstand mit neuer Regression nativ fehlgeschlagen; korrigierter Stand bestanden. Erster beobachteter TV-Auswahlauftrag wird angenommen, Wiederholungen zusammengefasst |
 | CEC50-05 | Keine Wiederholungen oder veralteten Freigaben | Native Regressionen für doppelte Auswahl, funktionierende Tasten, alte Antworten, fremde Quelle und unbestätigtes Senden bestanden. Keine periodische Quellenmeldung, keine TV-Wake-/Standby-Erweiterung |
-| CEC50-06 | Neuer Stand und echter Pi-Neustart | 0.1.50 geschützt aktiviert und maschinell verifiziert; Binary `19b8a8fbfda9`, Sitzung/Einstellungen und Vorgänger erhalten. Erneuter echter Pi-Start und physische Rückkehr noch offen |
+| CEC50-06 | Neuer Stand und echter Pi-Neustart | 0.1.50 geschützt aktiviert und maschinell verifiziert; Binary `19b8a8fbfda9`, Sitzung/Einstellungen und Vorgänger erhalten. Nutzer bestätigt sichtbare 0.1.50 und Bedienung einschließlich Pi-Neustart; technischer Bootnachweis getrennt offen, siehe Rückmeldung unten |
 
 Die Diagnose grenzt einen konkreten Zustandsfehler ein: `Outcome::Sent` setzte
 die Auswahlbestätigung, obwohl noch keine TV-Auswahl oder Taste beobachtet war.
@@ -1753,8 +1753,8 @@ Pi-Starts. CEC-/P2- und allgemeine A/V-Abnahmen bleiben offen.
 
 Nach Aktivierung von 0.1.50 sind geöffnete CEC-Eingabe, empfangene Tasten und
 Menüwechsel im tatsächlichen App-Journal nachgewiesen; bislang genau eine
-Quellenmeldung dieses App-Starts. Die physische Bestätigung der neuen Version
-und der erneute Pi-Neustart bleiben getrennte Nutzerprüfungen.
+Quellenmeldung dieses App-Starts. Die anschließend eingegangenen Nutzerbestätigungen
+sind unten mit ihrer technischen Nachweisgrenze erfasst.
 
 ### Native Korrekturprüfung 0.1.50
 
@@ -1765,3 +1765,25 @@ Quellkennung `23e8bae83bd0c22af571f670d9dffcf5e123a50f1daa139e81887aeb361b29d8`,
 ### Aktivierung der Korrektur
 
 0.1.50 geschützt auf bestätigtem Entwicklungs-Pi aktiviert; Produktionsprofil opt-level=1, Binärhash 19b8a8fbfda9. Tatsächlicher Prozess/Version, Grafikbereitschaft, active/enabled, NRestarts=0, unveränderte Sitzung/Einstellungen sowie erhaltener Vorgänger 0.1.37 geprüft. Physische Tastenprüfung und erneuter Pi-Start getrennt.
+
+### Nutzerrückmeldung vom 25.12.2026
+
+Der Nutzer bestätigt ausdrücklich die sichtbare Version 0.1.50 und funktionierende
+TV-Fernbedienung. Auf die gesonderte Frage zum Pi-Neustart bei eingeschaltetem TV
+auf HDMI1 bestätigt er danach funktionierende Fernbedienung unter 0.1.50 ohne
+zusätzlichen JellyBox-Neustart. Diese Rückmeldung ist als Nutzerabnahme erfasst.
+
+Die anschließende SSH-Abfrage bestätigt dieselbe Produktionsbinärdatei
+`19b8a8fbfda9eef10cdca1f407799eccf5371129aea049ea2c254a41e9a44033`,
+Grafik-/CEC-Bereitschaft und reale CEC-Tastenereignisse. Sie zeigt allerdings
+weiterhin dieselbe App-PID und Startzeit wie bei der Aktivierung; ein neuer
+OS-Boot ist darüber nicht unabhängig belegt. Nutzerbericht und technische
+Beobachtung bleiben daher getrennt. Es wurde kein weiterer Geräte-Neustart
+ausgelöst. Boot-/Gerätekennungen und Rohprotokolle bleiben ausschließlich lokal.
+
+Der [GitHub-Testworkflow für den Fix-Commit 1cb8d60](https://github.com/know-how-schmiede/JellyBox/actions/runs/51683694735)
+ist erfolgreich. Dieser Bootstrap-Prüflauf ist kein neues vollständiges
+Client-Image oder Release. Dokumentationsversion 0.1.51 ändert die installierte
+App-Version 0.1.50 nicht; native App-Prüfungen oben gehören weiterhin zu 0.1.50.
+Weitere Standby-, Quellenwechsel- und Kabelserien sowie vollständige CEC-/P2-/A/V-
+und detaillierte GUI-Abnahmen bleiben offen.

@@ -35,8 +35,9 @@ Aktueller Fehlerauftrag: TV-Fernbedienung nach Pi-Neustart unter 0.1.37 ausgefal
 Unveränderter App-Neustart hat die Bedienung wiederhergestellt, vom Nutzer bestätigt.
 Die erste tatsächliche TV-Auswahl nach einer gesendeten Startmeldung wurde
 falsch dedupliziert. Korrektur und native Regression sind bestanden; der Gesamtstand ist auf dem bestätigten
-Entwicklungs-Pi geschützt aktiviert. Tatsächlicher Pi-Neustart und TV-Rückkehr bleiben
-getrennt nachzuweisen: [CEC-Neustartprüfung](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+Entwicklungs-Pi als 0.1.50 geschützt aktiviert. Der Nutzer bestätigt sichtbare Version,
+Bedienung und funktionierende Fernbedienung nach Pi-Neustart. Die SSH-Abfrage zeigt
+weiterhin dieselbe App-Instanz; unabhängiger Bootnachweis bleibt offen. Details: [CEC-Neustartprüfung](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
 Keine periodische Quellenübernahme oder allgemeine TV-Power-Steuerung ergänzen.
 
 
@@ -44,7 +45,7 @@ Neuer Nutzerauftrag vom 24.12.2026: Installation von 0.1.38 grundsätzlich
 erfolgreich bestätigt. Zuerst README und Installationsanleitung für Einsteiger
 überarbeiten, technische Inhalte in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 erhalten und echte Oberflächenaufnahmen einbinden. Danach die neun neu ergänzten
-GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Die [vier Konzepte A–D](docs/concepts/gui-round2/README.md) und ihr Bedienplan sind am 24.12.2026 ausdrücklich freigegeben. Zusätzlich sind Icons für alle sieben Einträge der oberen Navigationsleiste beauftragt. Die neun Einzelpunkte sind anschließend mit jeweils eigener Projektversion und eigenem Commit auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Eine neue Aktivierung wurde durch diese Pakete nicht vorgenommen; gemeinsame TV-Abnahme bleibt offen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
+GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Die [vier Konzepte A–D](docs/concepts/gui-round2/README.md) und ihr Bedienplan sind am 24.12.2026 ausdrücklich freigegeben. Zusätzlich sind Icons für alle sieben Einträge der oberen Navigationsleiste beauftragt. Die neun Einzelpunkte sind anschließend mit jeweils eigener Projektversion und eigenem Commit auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Diese Einzelpakete aktivierten keine neue App; der spätere CEC-Auftrag aktiviert ihren Gesamtstand als 0.1.50. Grundlegende Bedienung ist bestätigt, detaillierte gemeinsame GUI-Abnahme bleibt offen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
 daraus ableiten; genaue TV-/CEC-/A/V-Abnahmen bleiben getrennt.
 
 

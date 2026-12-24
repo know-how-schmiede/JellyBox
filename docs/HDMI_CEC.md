@@ -190,3 +190,9 @@ Die ebenfalls beobachteten Gerätestatusabfragen sind keine belegte Ursache:
 Ein begrenzter Antwortversuch erhielt keine neue Anfrage und sendete nichts.
 Daraus wird weder eine erfolgreiche Protokollkorrektur noch ein neuer
 PowerManager-Auftrag abgeleitet. [Prüfung und offene Geräteabnahme](TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+
+25.12.2026: Nutzer bestätigt sichtbare 0.1.50 und funktionierende TV-Bedienung,
+auch nach seinem Pi-Neustart. Technisch sind Binärkennung und CEC-Tastenereignisse
+bestätigt; die SSH-Abfrage zeigt jedoch dieselbe App-Instanz wie bei Aktivierung.
+Ein neuer OS-Boot ist deshalb nicht unabhängig belegt. Weitere Standby-,
+Quellenwechsel- und Kabelserien sowie vollständige P2-Abnahmen bleiben offen.
