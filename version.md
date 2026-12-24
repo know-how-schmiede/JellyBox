@@ -1,12 +1,13 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.37`
+Projektversion: `0.1.38`
 
-Aktuelles Änderungspaket: freigegebene Kategorien und eigene Einstellungsseiten
-mit eindeutigen Namen, Untermenükennzeichnung und Vorschau.
-[Bedienung](docs/SETTINGS_MENU.md), [Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
-Startseitenrubriken und Bildlaufleisten sind enthalten. Kein neues Image und
-keine Veröffentlichung im Rahmen dieser Oberflächenänderungen.
+Aktuelles Änderungspaket: beauftragte reguläre Übernahme von `dev` nach `main`
+mit neuem vollständigem SD-Image und Release. Enthalten sind Startseitenrubriken,
+Bildlaufleisten, gegliederte Einstellungen, fester Image-Nutzer und manuelles
+Ausschalten im frischen Image. Testbild-Clips sind stumm; die Release-Hinweise
+erklären den getrennten Wartungszugang. [Release-Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+Gemeinsame TV-Abnahmen und der neue Kartenstart bleiben getrennte Nachtests.
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

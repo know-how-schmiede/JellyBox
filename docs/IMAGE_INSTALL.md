@@ -3,7 +3,7 @@
 Das Image enthält Raspberry Pi OS Lite (64 Bit), JellyBox mit Grafikoberfläche,
 die Laufzeitpakete und Autostart. Zielgerät ist ein Raspberry Pi 4 mit mindestens
 2 GB RAM und einer MicroSD-Karte ab 16 GB. Die App startet ohne Desktop als
-Benutzerdienst. Die synthetischen Testvideos enthalten Testbild und Testton.
+Benutzerdienst. Die synthetischen Testvideos enthalten ein stummes Testbild.
 
 Der GitHub-Build prüft Anwendung und Image-Datei. Ein erfolgreicher Build ersetzt
 keinen Start-, Bild-, Ton- oder CEC-Test am Pi. Eine vorhandene Karte wird

@@ -11,8 +11,10 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:
 [Startseite](docs/HOME_SCREEN.md), [Bildlaufleisten](docs/SCROLLBARS.md) und
 [Einstellungsstruktur](docs/SETTINGS_MENU.md). Beide Konzepte wurden ausdrücklich
-freigegeben. Gemeinsame TV-/Serverabnahme und danach ein neues Image bleiben
-gesondert. Der Gesamtstand ist auf dem bestätigten Entwicklungs-Pi aktiviert;
+freigegeben. Gemeinsame TV-/Serverabnahme bleibt gesondert offen. Der Nutzer hat
+nun unabhängig davon ein neues Image und die reguläre Main-Übernahme samt Release
+beauftragt; [Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+Der bisherige Gesamtstand ist auf dem bestätigten Entwicklungs-Pi aktiviert;
 [Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
 
 **Aktueller Prüfstand:** Der Nutzer bestätigt für das neue Testimage 0.1.33,
@@ -20,7 +22,7 @@ dass Abschalten direkt nach dem Hochfahren funktioniert. Die Imagekorrektur ohne
 SSH-Nacharbeit ist im grundlegenden Geräteablauf bestätigt. Anschließender
 manueller Wiederanlauf und Autostart nach diesem Halt bleiben unbestätigt;
 [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
-Der aktuelle Dokumentationsstand erzeugt kein neues Image. Automatischer
+Der neue Image-/Release-Auftrag ist keine zusätzliche Geräteabnahme. Automatischer
 Full Shutdown bleibt gesperrt; weitere GUI-Wünsche bleiben eigene Folgeaufträge.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)

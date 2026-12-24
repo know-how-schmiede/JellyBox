@@ -31,6 +31,10 @@ Lange Inhalte zeigen eine [Bildlaufleiste](docs/SCROLLBARS.md). Die
 gegliedert. Die drei neuen Punkte sind einzeln versioniert und nativ geprüft;
 der gemeinsame TV-Durchgang bleibt offen.
 
+Der Nutzer hat ein neues vollständiges Image und die reguläre Main-Übernahme
+samt Release beauftragt. [Aktueller Build-/Release-Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+Die offenen TV-Prüfungen werden dadurch nicht als bestanden gewertet.
+
 ## Vorschau der TV-Oberfläche
 
 Der Nutzer bestätigt die Navigation des aktuellen App-Stands grundsätzlich.

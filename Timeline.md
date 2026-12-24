@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:main-image-promotion version=0.1.38 -->
+## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
+
+- **Änderung:** Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
+- **Quellstand:** dev auf 000692f; regulärer PR-Merge nach main und anschließender vollständiger Image-Build beauftragt
+- **Prüfungen:** Version/Cargo und 8 Markdown-Dateien mit 307 lokalen Links/Ankern, Codeblock-Paaren sowie git diff --check bestanden. Ein zunächst unter Windows gestarteter Werkzeugtestlauf ist wegen fehlender Linux-APIs/OpenSSL und abweichender Dateirechte nicht bestanden (77 Fälle, 34 übersprungen, 2 Fehler, 1 Fehlschlag); kein neuer Windows-Laufzeittestauftrag. Native Pi-Nachweise zu 0.1.37 vorhanden; maßgebliche neue ARM64-/Image-Prüfungen im PR und Main-Lauf noch ausstehend.
+- **Übertragung/Installation:** Keine Änderung am Entwicklungs-Pi und keine SD-Karte beschrieben; Veröffentlichung nach erfolgreichen Prüfungen
+- **Offene Nachtests:** HOME05, SCROLL04, SETTINGS05 sowie neuer SD-Erststart, Wiederanlauf und vollständige TV-/CEC-/A/V-Abnahmen bleiben offen
+
+<!-- /jellybox-change:main-image-promotion -->
+
 <!-- jellybox-change:grouped-settings version=0.1.37 -->
 ## 2026-12-23T23:24:53+01:00 · Version 0.1.37 · Freigegebene Kategorien und eigene Einstellungsseiten
 

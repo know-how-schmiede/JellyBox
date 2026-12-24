@@ -23,9 +23,8 @@ mkdir -p .build/client/media
 cp target/release/jellybox .build/client/jellybox
 for number in 1 2 3; do
   ffmpeg -hide_banner -loglevel error -f lavfi -i "testsrc2=size=1280x720:rate=25" \
-    -f lavfi -i "sine=frequency=$((number * 220)):sample_rate=48000" \
     -t 5 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -profile:v high -level:v 4.1 \
-    -c:a aac -ac 2 -movflags +faststart ".build/client/media/test-$number.mp4"
+    -an -movflags +faststart ".build/client/media/test-$number.mp4"
 done
 python3 tools/client_bundle.py
 tar -C .build/client -czf .build/client.tar.gz .

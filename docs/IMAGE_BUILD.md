@@ -48,7 +48,7 @@ und mit unverändertem App-Binärhash. Gerätetests bleiben erforderlich.
 - [ci_client_bundle.sh](../tools/ci_client_bundle.sh) baut und prüft auf einem
   nativen ARM64-Runner in einem per Datum und Digest fixierten Debian-Trixie-Container. Core und GUI
   durchlaufen Formatprüfung, Clippy und Tests; der Releasebuild wird zuletzt gebaut.
-  Drei kurze Testbild-/Testton-Clips werden synthetisch erzeugt. Private Medien fehlen.
+  Drei kurze stumme Testbild-Clips werden erzeugt. Private Medien fehlen.
 - [build_client_image.py](../tools/build_client_image.py) verifiziert die feste
   OS-Basis und den passenden Client. Es erweitert ausschließlich eine temporäre
   Image-Datei auf 6 GiB, prüft Partitionen und Loop-Zuordnung, installiert Laufzeitpakete

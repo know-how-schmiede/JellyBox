@@ -1528,3 +1528,25 @@ Zuordnung der Filme oder Fernbedienungsabnahme. Regulärer GUI-Testlauf:
 zusätzliche Hardware-Zyklustest bleibt offen. Der nächste Nutzerdurchgang am TV
 prüft gemeinsam HOME05, SCROLL04 und SETTINGS05. Danach folgt das gesonderte
 neue Image mit SD-Karten-/Erststarttest.
+
+## 56. Main-Release mit aktuellem dev-Stand
+
+24.12.2026: Nutzer beauftragt ausdrücklich ein neues vollständiges Image,
+regulären Merge von dev nach main und ein neues Release. Vorbereitung 0.1.38
+auf Basis 000692f; Pi-Funktionsstand 0.1.37 bleibt unverändert. Enthalten sind
+BUG01–BUG06, fester Image-Nutzer samt optionalem Wartungskonto, manuelles
+Ausschalten im Image und BUG08–BUG10. Öffentliche Downloads erhalten kein
+Testpasswort. Die drei mitgelieferten Testbild-Clips sind stumm; Tonprüfungen
+benötigen eigene freigegebene Medien.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| MAIN01 | Version/Cargo, Python-Werkzeugtests, Dokumentationslinks, Diff | Ausstehend |
+| MAIN02 | PR: ARM64-Format/Clippy/Core-/GUI-Tests und vollständiger Image-Bau einschließlich Boot-/Berechtigungsprüfungen | Ausstehend |
+| MAIN03 | Regulärer PR-Merge; Main-Lauf, Tag und Release an denselben Commit gebunden | Ausstehend |
+| MAIN04 | Öffentliche Assets lokal herunterladen, SHA256/Quellarchiv/Git-Baum und Imager-Manifest prüfen | Ausstehend |
+| MAIN05 | Neue Karte, Erststart und Wiederanlauf; HOME05, SCROLL04, SETTINGS05 und TV-/CEC-/A/V-Nachtests | Offen, keine neue Nutzerabnahme |
+
+Kein Kartenschreiben, keine Konten-/SSH-Änderung und keine Aktivierung auf dem
+Entwicklungs-Pi im Rahmen dieser Veröffentlichung. Automatischer Full Shutdown
+bleibt gesperrt. Frühere Gerätebeobachtungen behalten ihre konkrete Version.

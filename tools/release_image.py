@@ -209,8 +209,12 @@ def publish(folder, prerelease=True):
                      "Image-Dateisystem, Bibliotheken und Prüfsummen geprüft. Der erste Start auf "
                      "einem zweiten Raspberry Pi und dessen Bild/Ton/CEC sind noch zu prüfen.\n\n"
                      "Anleitung: INSTALLATION.md. Image, build-info.json und New-ImagerManifest.ps1 "
-                     "in denselben Ordner herunterladen. Keine Zugangsdaten enthalten; Imager "
-                     "konfiguriert Benutzer und Netzwerk. SHA256SUMS enthält die Prüfsummen.\n")})
+                     "in denselben Ordner herunterladen. Das feste App-Konto jellybox/UID 1000 "
+                     "hat ein gesperrtes Passwort und keinen SSH-Zugang. SSH ist standardmäßig aus; "
+                     "Imager kann Netzwerk und einen getrennten optionalen Wartungsnutzer einrichten. "
+                     "Keine privaten Zugangsdaten enthalten. Manuelles Ausschalten ist im Image "
+                     "vorbereitet; automatischer Full Shutdown bleibt gesperrt. Die enthaltenen "
+                     "Testbild-Clips sind stumm. SHA256SUMS enthält die Prüfsummen.\n")})
     assets = api(f"/releases/{release['id']}/assets?per_page=100")
     known = {asset["name"]: asset for asset in assets}
     # Validate every existing asset before the first mutation. No clobber/delete API.
