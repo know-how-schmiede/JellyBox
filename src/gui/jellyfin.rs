@@ -32,6 +32,7 @@ enum Task {
     Logout(String),
     Browse(String, usize, usize),
     Home([usize; home::ROWS]),
+    Shelf(usize, usize, usize),
     Detail(String),
     Play(String, u64),
     Prepare(Box<Item>, u64, bool),
@@ -45,6 +46,7 @@ impl Task {
             Self::Logout(_) => "Abmelden",
             Self::Browse(..) => "Bibliothek laden",
             Self::Home(_) => "Startseite laden",
+            Self::Shelf(..) => "Rubrik laden",
             Self::Detail(_) => "Titeldetails laden",
             Self::Prepare(..) | Self::Play(..) => "Wiedergabe vorbereiten",
         }
@@ -59,6 +61,7 @@ enum Event {
     SignedOut,
     Items(Items),
     Home([Vec<Item>; home::ROWS]),
+    Shelf(usize, usize, Items),
     Detail(Box<Item>),
     Prepared(Box<Playback>),
     Playing(Box<Item>, Box<Playback>),
@@ -80,6 +83,7 @@ enum Page {
     Remote,
     HomeSettings,
     Home,
+    Shelf,
     Help,
     SystemInfo,
     Busy,
@@ -91,6 +95,18 @@ enum Page {
     Items,
     Detail,
     Error,
+}
+struct HomeOrigin {
+    home: Home,
+    items: Vec<Item>,
+}
+struct Shelf {
+    row: usize,
+    start: usize,
+    loaded_start: usize,
+    focus: usize,
+    loaded: bool,
+    random: Vec<Item>,
 }
 pub struct Connector {
     pub visible: bool,
@@ -111,6 +127,8 @@ pub struct Connector {
     items: Vec<Item>,
     total: usize,
     home: Option<Home>,
+    home_origin: Option<HomeOrigin>,
+    shelf: Option<Shelf>,
     folders: Vec<(String, String, usize, usize)>,
     detail: Option<Item>,
     description_page: usize,
@@ -369,6 +387,10 @@ impl Connector {
             return;
         }
         self.cancel_requests();
+        if index != 5 {
+            self.shelf = None;
+            self.home_origin = None;
+        }
         self.nav_focus = None;
         self.nav_active = index;
         if index != 5 {
@@ -542,11 +564,19 @@ fn work(
     }
     if matches!(
         task,
-        Task::Home(_) | Task::Browse(..) | Task::Detail(..) | Task::Prepare(..) | Task::Play(..)
+        Task::Home(_)
+            | Task::Shelf(..)
+            | Task::Browse(..)
+            | Task::Detail(..)
+            | Task::Prepare(..)
+            | Task::Play(..)
     ) {
         let session = store.load()?.ok_or(Error::Unauthorized)?;
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
+            Task::Shelf(row, start, limit) => {
+                Event::Shelf(row, start, client.home_page(&session, row, start, limit)?)
+            }
             Task::Home(counts) => {
                 let mut rows: [Vec<Item>; home::ROWS] = Default::default();
                 for (row, items) in rows.iter_mut().enumerate() {
@@ -757,6 +787,41 @@ impl Connector {
                     .start(if mode == "home-random" { 3 } else { 2 });
                 value.home.as_mut().unwrap().reveal(value.selected);
             }
+            if mode == "home-more" || mode == "home-all" {
+                let more = value.home.as_ref().unwrap().more_index(0);
+                value.selected = more;
+                value.home.as_mut().unwrap().reveal(more);
+                if mode == "home-all" {
+                    let home = value.home.take().unwrap();
+                    let items = std::mem::take(&mut value.items);
+                    let template = items[0].clone();
+                    value.home_origin = Some(HomeOrigin { home, items });
+                    value.shelf = Some(Shelf {
+                        row: 0,
+                        start: 0,
+                        loaded_start: 0,
+                        focus: 0,
+                        loaded: false,
+                        random: Vec::new(),
+                    });
+                    let items = (0..23)
+                        .map(|i| {
+                            let mut item = template.clone();
+                            item.id = format!("aa{i:06x}");
+                            item.name = format!("Film {}", i + 1);
+                            item
+                        })
+                        .collect();
+                    value.receive_shelf(
+                        0,
+                        0,
+                        Items {
+                            items,
+                            total_record_count: 23,
+                        },
+                    );
+                }
+            }
             if mode == "home-settings" {
                 value.open_settings();
                 value.show_home_settings();
@@ -916,10 +981,29 @@ impl Connector {
     fn return_from_settings(&mut self, changed_page: bool) {
         self.settings_active = false;
         match self.settings_origin {
-            Page::Home | Page::Items | Page::Detail | Page::Libraries | Page::Connected
+            Page::Home
+            | Page::Shelf
+            | Page::Items
+            | Page::Detail
+            | Page::Libraries
+            | Page::Connected
                 if self.connection_text.is_none() =>
             {
                 self.management()
+            }
+            Page::Shelf => {
+                if changed_page {
+                    if let Some(s) = self.shelf.as_mut() {
+                        let absolute = s.loaded_start + self.settings_focus;
+                        s.start =
+                            absolute / self.preferences.page_size * self.preferences.page_size;
+                        s.focus = absolute % self.preferences.page_size;
+                    }
+                    self.load_shelf();
+                } else {
+                    self.show_shelf();
+                    self.selected = self.settings_focus.min(self.labels.len().saturating_sub(1));
+                }
             }
             Page::Home => {
                 if self.home_stale || self.home.is_none() {
@@ -1243,6 +1327,8 @@ impl Connector {
             items: vec![],
             total: 0,
             home: None,
+            home_origin: None,
+            shelf: None,
             folders: vec![],
             detail: None,
             description_page: 0,
@@ -1467,6 +1553,7 @@ impl Connector {
                     connection.libraries.len()
                 );
             }
+            Event::Shelf(row, start, result) => self.receive_shelf(row, start, result),
             Event::Home(rows) => {
                 self.home = Some(Home {
                     lengths: rows.each_ref().map(Vec::len),
@@ -1497,6 +1584,8 @@ impl Connector {
                 self.dirty = true;
             }
             Event::SignedOut => {
+                self.shelf = None;
+                self.home_origin = None;
                 self.connection_text = None;
                 self.libraries.clear();
                 self.folders.clear();
@@ -1600,6 +1689,29 @@ impl Connector {
             self.dirty = true;
             return;
         }
+        if self.page == Page::Shelf {
+            self.shelf_action(action);
+            return;
+        }
+        if matches!(self.page, Page::Busy | Page::Error) && self.shelf.is_some() {
+            if action == Action::Back {
+                self.cancel_requests();
+                if self.shelf.as_ref().is_some_and(|s| s.loaded) {
+                    if let Some(s) = self.shelf.as_mut() {
+                        s.start = s.loaded_start;
+                    }
+                    self.show_shelf();
+                } else {
+                    self.return_home_origin();
+                }
+                self.dirty = true;
+                return;
+            }
+            if action == Action::Select && self.page == Page::Error && self.selected == 0 {
+                self.load_shelf();
+                return;
+            }
+        }
         if self.page == Page::Home {
             self.home_action(action);
             return;
@@ -1666,7 +1778,304 @@ impl Connector {
         }
         self.dirty = true;
     }
+    fn open_shelf(&mut self, row: usize) {
+        if row >= home::ROWS || self.home.as_ref().is_none_or(|h| h.lengths[row] == 0) {
+            return;
+        }
+        self.home_origin = self.home.take().map(|home| HomeOrigin {
+            home,
+            items: std::mem::take(&mut self.items),
+        });
+        self.shelf = Some(Shelf {
+            row,
+            start: 0,
+            loaded_start: 0,
+            focus: 0,
+            loaded: false,
+            random: Vec::new(),
+        });
+        self.load_shelf();
+    }
+    fn load_shelf(&mut self) {
+        let Some(shelf) = self.shelf.as_ref() else {
+            return;
+        };
+        if shelf.row == 3 && !shelf.random.is_empty() {
+            let start = shelf.start;
+            self.items = shelf
+                .random
+                .iter()
+                .skip(start)
+                .take(self.preferences.page_size)
+                .cloned()
+                .collect();
+            if let Some(s) = self.shelf.as_mut() {
+                s.loaded_start = start;
+                s.loaded = true;
+            }
+            self.show_shelf();
+        } else {
+            self.start(Task::Shelf(
+                shelf.row,
+                shelf.start,
+                if shelf.row == 3 {
+                    200
+                } else {
+                    self.preferences.page_size
+                },
+            ));
+        }
+    }
+    fn receive_shelf(&mut self, row: usize, start: usize, result: Items) {
+        if self
+            .shelf
+            .as_ref()
+            .is_none_or(|s| s.row != row || s.start != start)
+        {
+            return;
+        }
+        let shelf = self.shelf.as_mut().unwrap();
+        if row == 3 {
+            let mut selected = Vec::new();
+            if let Some(origin) = self.home_origin.as_ref() {
+                let begin = origin.home.start(row);
+                selected.extend(
+                    origin.items[begin..begin + origin.home.lengths[row]]
+                        .iter()
+                        .cloned(),
+                );
+            }
+            selected.extend(result.items);
+            let mut seen = std::collections::HashSet::new();
+            shelf.random = selected
+                .into_iter()
+                .filter(|item| seen.insert(item.id.clone()))
+                .take(200)
+                .collect();
+            self.total = shelf.random.len();
+            self.items = shelf
+                .random
+                .iter()
+                .take(self.preferences.page_size)
+                .cloned()
+                .collect();
+        } else {
+            self.total = result.total_record_count;
+            self.items = result.items;
+        }
+        shelf.loaded_start = start;
+        shelf.loaded = true;
+        self.show_shelf();
+    }
+    fn show_shelf(&mut self) {
+        let Some(s) = self.shelf.as_ref() else {
+            return;
+        };
+        let row = s.row;
+        let start = s.loaded_start;
+        let focus = s.focus;
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        if start + self.items.len() < self.total {
+            labels.push("Weitere Titel →".into());
+        }
+        if start > 0 {
+            labels.push("← Vorherige Titel".into());
+        }
+        labels.push("Zurück zur Startseite".into());
+        self.nav_active = 0;
+        self.content(
+            Page::Shelf,
+            home::TITLES[row],
+            if self.items.is_empty() {
+                "Keine Filme in dieser Rubrik."
+            } else if row == 3 {
+                "Zufällige Auswahl von bis zu 200 Filmen."
+            } else {
+                "Alle Filme dieser Rubrik."
+            }
+            .into(),
+            labels,
+        );
+        self.selected = focus.min(self.items.len().saturating_sub(1));
+    }
+    fn return_home_origin(&mut self) {
+        self.cancel_requests();
+        self.shelf = None;
+        if let Some(mut origin) = self.home_origin.take() {
+            if let Some(detail) = self.detail.as_ref() {
+                for item in origin.items.iter_mut().filter(|item| item.id == detail.id) {
+                    item.user_data = detail.user_data.clone();
+                }
+            }
+            self.items = origin.items;
+            self.home = Some(origin.home);
+            if self.home_stale {
+                self.load_home();
+            } else {
+                self.show_home();
+            }
+        } else {
+            self.load_home();
+        }
+    }
+    fn shelf_action(&mut self, action: Action) {
+        let count = self.items.len();
+        let selected = self.selected;
+        if action == Action::Back {
+            self.return_home_origin();
+            return;
+        }
+        match action {
+            Action::Up if selected < count && selected < home::COLUMNS => self.nav_focus = Some(0),
+            Action::Up if selected < count => self.selected -= home::COLUMNS,
+            Action::Down if selected < count && selected + home::COLUMNS < count => {
+                self.selected += home::COLUMNS
+            }
+            Action::Down
+                if selected < count && selected / home::COLUMNS < (count - 1) / home::COLUMNS =>
+            {
+                self.selected = count - 1
+            }
+            Action::Down if selected < count => self.selected = count,
+            Action::Left if selected < count && selected % home::COLUMNS > 0 => self.selected -= 1,
+            Action::Right
+                if selected < count
+                    && selected % home::COLUMNS + 1 < home::COLUMNS
+                    && selected + 1 < count =>
+            {
+                self.selected += 1
+            }
+            Action::Up if count > 0 => {
+                self.selected = self.shelf.as_ref().map_or(0, |s| s.focus).min(count - 1)
+            }
+            Action::Up => self.nav_focus = Some(0),
+            Action::Left if selected >= count => {
+                self.selected = self.selected.saturating_sub(1).max(count)
+            }
+            Action::Right if selected >= count => {
+                self.selected = (self.selected + 1).min(self.labels.len().saturating_sub(1))
+            }
+            Action::Select if selected < count => {
+                if let Some(s) = self.shelf.as_mut() {
+                    s.focus = selected;
+                }
+                self.start(Task::Detail(self.items[selected].id.clone()));
+            }
+            Action::Select => {
+                let s = self.shelf.as_mut().unwrap();
+                let next = s.loaded_start + count < self.total;
+                let extra = selected - count;
+                if next && extra == 0 {
+                    s.start = s.loaded_start + self.preferences.page_size;
+                    s.focus = 0;
+                    self.load_shelf();
+                } else if s.loaded_start > 0 && extra == usize::from(next) {
+                    s.start = s.loaded_start.saturating_sub(self.preferences.page_size);
+                    s.focus = 0;
+                    self.load_shelf();
+                } else {
+                    self.return_home_origin();
+                }
+            }
+            _ => {}
+        }
+        if self.page == Page::Shelf && self.selected < count {
+            if let Some(s) = self.shelf.as_mut() {
+                s.focus = self.selected;
+            }
+        }
+        self.dirty = true;
+    }
+    fn home_card(
+        &self,
+        item: &Item,
+        index: usize,
+    ) -> (MediaCard, Option<crate::jellyfin::Artwork>) {
+        let request = item.artwork(true, 352);
+        let image = request
+            .as_ref()
+            .map(|q| self.artwork.image(&q.key()))
+            .unwrap_or_default();
+        let duration = item.run_time_ticks.unwrap_or(0);
+        (
+            MediaCard {
+                index: index as i32,
+                title: item.label().into(),
+                metadata: item.metadata().into(),
+                has_image: image.size().width > 0,
+                image,
+                is_more: false,
+                progress: if duration > 0 {
+                    (item.user_data.playback_position_ticks as f64 / duration as f64)
+                        .clamp(0.0, 1.0) as f32
+                } else {
+                    0.0
+                },
+            },
+            request,
+        )
+    }
+    fn draw_shelf(&mut self, window: &MenuWindow) {
+        let Some(s) = self.shelf.as_ref() else {
+            return;
+        };
+        let count = self.items.len();
+        let focus = if self.selected < count {
+            self.selected
+        } else {
+            s.focus
+        };
+        let first = (focus / home::COLUMNS).saturating_sub(1) * home::COLUMNS;
+        let mut rows = Vec::new();
+        let mut requests = Vec::new();
+        for r in 0..2 {
+            let begin = (first + r * home::COLUMNS).min(count);
+            let end = (begin + home::COLUMNS).min(count);
+            let mut cards = Vec::new();
+            for i in begin..end {
+                let (card, request) = self.home_card(&self.items[i], i);
+                cards.push(card);
+                requests.extend(request);
+            }
+            rows.push(HomeRow {
+                title: "".into(),
+                position: "".into(),
+                cards: ModelRc::new(VecModel::from(cards)),
+            });
+        }
+        window.set_shelf_position(
+            format!(
+                "{}–{} von {}",
+                if count == 0 {
+                    0
+                } else {
+                    s.loaded_start + first + 1
+                },
+                if count == 0 {
+                    0
+                } else {
+                    s.loaded_start + (first + home::COLUMNS * 2).min(count)
+                },
+                self.total
+            )
+            .into(),
+        );
+        window.set_shelf_total_rows(count.div_ceil(home::COLUMNS) as i32);
+        window.set_home_top((first / home::COLUMNS) as i32);
+        window.set_home_count(count as i32);
+        window.set_home_rows(ModelRc::new(VecModel::from(rows)));
+        window.set_shelf_actions(ModelRc::new(VecModel::from(
+            self.labels[count..]
+                .iter()
+                .map(|s| s.as_str().into())
+                .collect::<Vec<SharedString>>(),
+        )));
+        self.artwork.request(self.store.clone(), requests);
+    }
+
     fn load_home(&mut self) {
+        self.shelf = None;
+        self.home_origin = None;
         self.settings_active = false;
         self.settings_page_changed = false;
         self.home_stale = false;
@@ -1675,6 +2084,10 @@ impl Connector {
         self.start(Task::Home(self.preferences.home_counts));
     }
     fn return_media(&mut self) {
+        if self.shelf.is_some() {
+            self.show_shelf();
+            return;
+        }
         if self.home.is_some() {
             if self.home_stale {
                 self.load_home();
@@ -1694,7 +2107,10 @@ impl Connector {
     }
     fn show_home(&mut self) {
         self.nav_active = 0;
-        let labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        if !self.items.is_empty() {
+            labels.extend((0..home::ROWS).map(|_| "Alle Anzeigen".into()));
+        }
         self.content(
             Page::Home,
             "Startseite",
@@ -1704,8 +2120,8 @@ impl Connector {
         self.selected = self
             .home
             .as_ref()
-            .map_or(0, |h| h.focus)
-            .min(self.items.len().saturating_sub(1));
+            .and_then(|h| h.selected_row(h.focus).map(|_| h.focus))
+            .unwrap_or(0);
         if self.items.is_empty() {
             self.nav_focus = Some(0);
         }
@@ -1716,15 +2132,26 @@ impl Connector {
             return;
         };
         let row = h.selected_row(self.selected);
+        let more = h.is_more(self.selected);
         match action {
             Action::Back => self.nav_focus = Some(0),
             Action::Left if row.is_some() => {
                 let r = row.unwrap();
-                self.selected = self.selected.saturating_sub(1).max(h.start(r));
+                self.selected = if more {
+                    h.start(r) + h.lengths[r] - 1
+                } else {
+                    self.selected.saturating_sub(1).max(h.start(r))
+                };
             }
             Action::Right if row.is_some() => {
                 let r = row.unwrap();
-                self.selected = (self.selected + 1).min(h.start(r) + h.lengths[r] - 1);
+                if !more {
+                    self.selected = if self.selected + 1 == h.start(r) + h.lengths[r] {
+                        h.more_index(r)
+                    } else {
+                        self.selected + 1
+                    };
+                }
             }
             Action::Up if row.is_some() => {
                 if let Some(next) = h.vertical(self.selected, false) {
@@ -1739,9 +2166,9 @@ impl Connector {
                 }
             }
             Action::Up => self.nav_focus = Some(0),
+            Action::Select if more => self.open_shelf(row.unwrap()),
             Action::Select if self.selected < count => {
-                let id = self.items[self.selected].id.clone();
-                self.start(Task::Detail(id));
+                self.start(Task::Detail(self.items[self.selected].id.clone()))
             }
             _ => {}
         }
@@ -1977,6 +2404,15 @@ impl Connector {
     }
     fn navigation_path(&self) -> String {
         match self.page {
+            Page::Shelf | Page::Busy | Page::Error if self.shelf.is_some() => format!(
+                "Startseite › {}",
+                home::TITLES[self.shelf.as_ref().unwrap().row]
+            ),
+            Page::Detail if self.shelf.is_some() => format!(
+                "Startseite › {} › {}",
+                home::TITLES[self.shelf.as_ref().unwrap().row],
+                self.title
+            ),
             Page::Home => "Startseite".into(),
             Page::HomeSettings => "Einstellungen › Startseite".into(),
             Page::Detail if self.home.is_some() => format!("Startseite › {}", self.title),
@@ -2087,6 +2523,10 @@ impl Connector {
             .collect()
     }
     fn draw_home(&mut self, window: &MenuWindow) {
+        if self.page == Page::Shelf {
+            self.draw_shelf(window);
+            return;
+        }
         if self.page != Page::Home {
             window.set_home_rows(ModelRc::new(VecModel::<HomeRow>::default()));
             return;
@@ -2095,43 +2535,37 @@ impl Connector {
             return;
         };
         let top = h.top;
-        let mut requests = vec![];
-        let mut rows = vec![];
+        let mut rows = Vec::new();
+        let mut requests = Vec::new();
         for r in top..(top + 2).min(home::ROWS) {
-            let first = h.first[r];
             let len = h.lengths[r];
+            let first = h.first[r].min(len.saturating_sub(1));
             let start = h.start(r);
-            let end = (first + home::COLUMNS).min(len);
-            let mut cards = vec![];
+            let end = (first + home::COLUMNS).min(len + usize::from(len > 0));
+            let mut cards = Vec::new();
             for col in first..end {
-                let item = &self.items[start + col];
-                let request = item.artwork(true, 352);
-                let image = request
-                    .as_ref()
-                    .map(|q| self.artwork.image(&q.key()))
-                    .unwrap_or_default();
-                requests.extend(request);
-                let duration = item.run_time_ticks.unwrap_or(0);
-                cards.push(MediaCard {
-                    index: (start + col) as i32,
-                    title: item.label().into(),
-                    metadata: item.metadata().into(),
-                    has_image: image.size().width > 0,
-                    image,
-                    progress: if duration > 0 {
-                        (item.user_data.playback_position_ticks as f64 / duration as f64)
-                            .clamp(0.0, 1.0) as f32
-                    } else {
-                        0.0
-                    },
-                });
+                if col == len {
+                    cards.push(MediaCard {
+                        index: h.more_index(r) as i32,
+                        title: "Alle Anzeigen".into(),
+                        metadata: "".into(),
+                        is_more: true,
+                        has_image: false,
+                        image: Default::default(),
+                        progress: 0.0,
+                    });
+                } else {
+                    let (card, request) = self.home_card(&self.items[start + col], start + col);
+                    cards.push(card);
+                    requests.extend(request);
+                }
             }
             rows.push(HomeRow {
                 title: home::TITLES[r].into(),
                 position: if len == 0 {
                     "Keine Filme in dieser Rubrik".into()
                 } else {
-                    format!("{}–{} von {}", first + 1, end, len).into()
+                    format!("{}–{} von {}", first + 1, end.min(len), len).into()
                 },
                 cards: ModelRc::new(VecModel::from(cards)),
             });
@@ -2168,6 +2602,7 @@ impl Connector {
                 .unwrap_or_default(),
         )));
         window.set_home_page(self.page == Page::Home);
+        window.set_shelf_page(self.page == Page::Shelf);
         self.draw_home(window);
         window.set_media_page(self.page == Page::Items);
         window.set_hero_title(
@@ -2235,6 +2670,7 @@ impl Connector {
                     .collect::<Vec<_>>()
                     .join(" · ");
                     MediaCard {
+                        is_more: false,
                         index: (first + index) as i32,
                         title: item.label().into(),
                         metadata: metadata.into(),
@@ -2331,18 +2767,19 @@ impl Connector {
         window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> = if matches!(self.page, Page::Items | Page::Home) {
-            vec![]
-        } else {
-            self.labels
-                .iter()
-                .map(|s| s.as_str().into())
-                .chain(
-                    (self.page != Page::Remove && self.editor.is_none())
-                        .then(|| "JellyBox ausschalten".into()),
-                )
-                .collect()
-        };
+        let labels: Vec<SharedString> =
+            if matches!(self.page, Page::Items | Page::Home | Page::Shelf) {
+                vec![]
+            } else {
+                self.labels
+                    .iter()
+                    .map(|s| s.as_str().into())
+                    .chain(
+                        (self.page != Page::Remove && self.editor.is_none())
+                            .then(|| "JellyBox ausschalten".into()),
+                    )
+                    .collect()
+            };
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
         window.set_jellyfin_selected(if let Some(editor) = &self.editor {
             editor.selected as i32
@@ -2481,7 +2918,7 @@ mod tests {
         assert_eq!(c.selected, 19);
         c.action(Action::Down);
         assert_eq!(c.selected, 19);
-        assert_eq!(c.labels.len(), c.items.len());
+        assert_eq!(c.labels.len(), c.items.len() + home::ROWS);
         c.action(Action::Back);
         for _ in 0..5 {
             c.action(Action::Right);
@@ -2501,6 +2938,89 @@ mod tests {
         empty.action(Action::Select);
         assert_eq!(empty.page, Page::SettingsRoot);
         assert!(!empty.take_shutdown_request());
+    }
+    #[test]
+    fn shelf_details_and_back_restore_terminal_home_card() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-all");
+        assert_eq!((c.page, c.items.len(), c.total), (Page::Shelf, 23, 23));
+        c.action(Action::Right);
+        c.action(Action::Right);
+        assert_eq!(c.selected, 2);
+        c.detail = c.items.get(c.selected).cloned();
+        c.show_detail(None);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::Shelf, 2));
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        assert!(c.home.as_ref().unwrap().is_more(c.selected));
+        assert_eq!(c.home.as_ref().unwrap().selected_row(c.selected), Some(0));
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn leaving_pending_shelf_discards_late_response_without_media_id_action() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-more");
+        let ids = c.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+        c.action(Action::Select);
+        assert_eq!(c.title, "Rubrik laden");
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        c.event(Event::Shelf(
+            0,
+            0,
+            Items {
+                items: Vec::new(),
+                total_record_count: 0,
+            },
+        ));
+        assert_eq!(c.page, Page::Home);
+        assert_eq!(
+            c.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>(),
+            ids
+        );
+        assert!(c.home.as_ref().unwrap().is_more(c.selected));
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn random_shelf_pages_keep_one_snapshot_without_new_request() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-all");
+        let template = c.items[0].clone();
+        let movies = (0..60)
+            .map(|i| {
+                let mut item = template.clone();
+                item.id = format!("cc{i:06x}");
+                item
+            })
+            .collect::<Vec<_>>();
+        let ids = movies.iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+        c.total = 60;
+        c.items = movies[..25].to_vec();
+        let shelf = c.shelf.as_mut().unwrap();
+        shelf.row = 3;
+        shelf.random = movies;
+        c.show_shelf();
+        c.selected = c.items.len();
+        c.action(Action::Select);
+        assert_eq!(c.shelf.as_ref().unwrap().loaded_start, 25);
+        assert_eq!(c.items[0].id, ids[25]);
+        assert!(c.job.is_none());
+        c.selected = c.items.len() + 1;
+        c.action(Action::Select);
+        assert_eq!(c.shelf.as_ref().unwrap().loaded_start, 0);
+        assert_eq!(c.items[0].id, ids[0]);
+        assert_eq!(
+            c.shelf
+                .as_ref()
+                .unwrap()
+                .random
+                .iter()
+                .map(|i| i.id.clone())
+                .collect::<Vec<_>>(),
+            ids
+        );
+        assert!(c.job.is_none());
     }
     #[test]
     fn random_row_count_is_independent_and_back_preserves_its_focus() {

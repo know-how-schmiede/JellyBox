@@ -40,6 +40,33 @@ Bildcache und dessen Speichergrenzen gelten weiter. Ein Rubrikenwechsel erzeugt
 keinen weiteren Medienlistenabruf. Aktualisieren und ein neuer Besuch der
 Startseite laden die Listen erneut.
 
+## Alle Anzeigen und vollständige Rubriken
+
+Jede belegte Rubrik erhält am Ende eine eigene Kachel **Alle Anzeigen**. Beim
+Erreichen des letzten Films wird die Kachel daneben sichtbar. Sie zählt nicht
+als Film und löst keine Detail-/Bildabfrage mit einer erfundenen Medien-ID aus.
+Leere Rubriken haben keine solche Kachel. Links/Rechts bewegt zwischen Film und
+Abschlusskachel; beim Wechsel zur nächsten Rubrik bleiben Filme und Aktionen
+eindeutig getrennt.
+
+Die vollständige Rubrikseite verwendet denselben Querformat-Kartenrenderer wie
+die Startseite, fünf Spalten und zwei sichtbare Reihen. Weitere Einträge werden
+seitenweise mit der eingestellten Seitengröße geladen. Filter und Sortierung der
+ersten drei Rubriken bleiben identisch; ein Abruf ist auf höchstens 200 Einträge
+begrenzt, ohne dadurch die vollständige Pagination dieser Rubriken einzuschränken.
+
+Für **Zufällig entdecken** wird eine erweiterte Auswahl von bis zu 200 Filmen
+einmal geladen und während des Besuchs gehalten. Bereits auf der Startseite
+gezeigte Filme bleiben am Anfang erhalten; doppelte IDs werden entfernt.
+Die Seite benennt diese Grenze ausdrücklich. Weitere Seiten dieser Auswahl
+benötigen keine neue Zufallsabfrage. Erst ein neuer Startseitenabruf verwirft sie.
+
+Details und Wiedergabe nutzen die vorhandenen Abläufe. Zurück aus Details erhält
+die Auswahl der Rubrikseite. Zurück zur Startseite stellt Rubrik, Ausschnitt und
+Abschlusskachel wieder her. Ein Abbruch oder eine verspätete Antwort darf diese
+Rückkehr nicht überschreiben. Bei Fehlern bleibt ein Rückweg zu bereits geladenen
+Titeln oder zur Startseite erhalten.
+
 API-Verträge: [Jellyfin Resume-Abfrage](https://kotlin-sdk.jellyfin.org/dokka/jellyfin-api/org.jellyfin.sdk.api.operations/-library-api/get-resume-items.html)
 und [Jellyfin Filter-/Sortierparameter einschließlich Random](https://typescript-sdk.jellyfin.org/interfaces/generated-client.LibraryApiGetItemsRequest.html).
 Geräteabnahme und Prüfergebnisse stehen im [Prüfplan](TEST_PLAN.md#53-startseite-mit-filmrubriken).
