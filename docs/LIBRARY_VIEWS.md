@@ -70,3 +70,19 @@ freigegebener Entwurf: [Bildlaufleisten](SCROLLBARS.md).
 
 Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
 [Einstellungen](SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.
+
+## Geteilte Serienübersicht
+
+Eine ausgewählte Serie öffnet ihre eigene Übersicht: links Staffeln bis zur
+Bildschirmmitte, rechts Serienbild, verfügbare Metadaten und Beschreibung.
+OK auf einer Staffel öffnet Episoden; es beginnt keine Wiedergabe. Zurück aus
+den Episoden stellt die Staffel und den Ausschnitt wieder her. Zurück aus der
+Serienübersicht stellt die vorherige Serienliste und Auswahl wieder her.
+
+Sechs Staffeln sind gleichzeitig sichtbar; längere Listen scrollen mit einer
+passiven Anzeige und laden bei Bedarf weitere 25 Staffeln je Seite. Bei langen
+Beschreibungen wechselt Rechts zur Aktion „Beschreibung weiter“, Links zur
+Staffelliste. Fehlende Bilder/Angaben erhalten lesbare Ersatzflächen, eine
+leere Staffelübersicht behält ihren Rückweg. Fehler können erneut versucht oder
+verlassen werden; nach dem Verlassen werden verspätete Serienantworten ignoriert.
+Diese feste Zweiteilung bleibt unabhängig vom allgemeinen Bibliotheksraster.

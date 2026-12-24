@@ -21,7 +21,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] BUG12: Auf der Startseite sollte noch eine 4te Art von Filmen angeboten werden: Zufällige Auswahl. Unter Favoriten sollte die Zufällige Auswahl (überlege dir eine passende Bezeichnung) angezeigt werden.
 - [x] BUG13: Wenn bei der Auswahl der Kacheln (z.B. unter Angefangene Filme) die letzte erreicht wird, soll rechtsdaneben noch eine zusätzliche Kachel angezeigt werden (mit der Beschriftung "Alle Anzeigen"). Wird dann diese Kachel ausgewählt wird eine neue Seite mit allen angefangenen Filmen (oder allen neuen Filmen oder allen Favoriten) angezeigt. Die Darstellung der Kacheln soll mit der von der Startseite übereinstimmen.
 - [x] BUG14: die Anzeige der in der Rubrik enhaltenen Filme auf der Startseite (z.B. Angefangene Filme    ...  1-5 von 15 auf der rechten Seite wird sehr dicht neben dem Bildlaufbalken angezeigt. Diese Angaben sollten rechtbündig mit den letzten Kacheln auf der Startseite angeiegt werden - also im aktuellen Fall ca. 20 Pixel nach links verschieben)
-- [ ] BUG15: Wenn die Übersichtsseite einer Serie ausgewählt wird, sollen auf der linken Seite die Staffeln angezeigt werden (bis zur Mitte des Bildschirms) AUf der rechten Seite des Bildschirms sollen die Beschreibung mit Infos zur der Serie angezeigt werden. Erstelle für diese Seite ein Konzeptbild und zeige dieses vor der Umsetzung
+- [x] BUG15: Wenn die Übersichtsseite einer Serie ausgewählt wird, sollen auf der linken Seite die Staffeln angezeigt werden (bis zur Mitte des Bildschirms) AUf der rechten Seite des Bildschirms sollen die Beschreibung mit Infos zur der Serie angezeigt werden. Erstelle für diese Seite ein Konzeptbild und zeige dieses vor der Umsetzung
 
 
 ## System
@@ -86,3 +86,5 @@ optional weitere Gestaltungsfragen sind danach nicht erforderlich.
 - BUG13 · 0.1.43: Alle Anzeigen und vollständige Rubrikseiten ergänzen. Implementiert und nativ geprüft, 90 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 
 - BUG14 · 0.1.44: Rubrikenzähler an der Kartenkante ausrichten. Implementiert und nativ geprüft, 92 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
+
+- BUG15 · 0.1.45: Serienübersicht in Staffeln und Informationen teilen. Implementiert und nativ geprüft, 98 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).

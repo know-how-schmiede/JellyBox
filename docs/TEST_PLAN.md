@@ -1652,7 +1652,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | BUG12 | Zufällig entdecken mit eigener Titelzahl ergänzen | 0.1.42: nativ bestanden; 47 Basis-/ 127 GUI-Tests, 86 Layoutbilder; TV offen |
 | BUG13 | Alle Anzeigen und vollständige Rubrikseiten ergänzen | 0.1.43: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 90 Layoutbilder; TV offen |
 | BUG14 | Rubrikenzähler an der Kartenkante ausrichten | 0.1.44: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 92 Layoutbilder; TV offen |
-| BUG15 | Serienübersicht in Staffeln und Informationen teilen | Ausstehend |
+| BUG15 | Serienübersicht in Staffeln und Informationen teilen | 0.1.45: nativ bestanden; 47 Basis-/ 135 GUI-Tests, 98 Layoutbilder; TV offen |
 | BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | Ausstehend |
 | BUG17 | Abstand vor Menüaktionen ergänzen | Ausstehend |
 | BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | Ausstehend |
@@ -1681,3 +1681,11 @@ Quellkennung `fd47fd855d61b3b0d732bbceb89b5acca9ec92d3dae27ebf769558eb4bc0e68f`,
 Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 92 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code d38d4a2faf0a, Quellarchiv 048ee749519a. Keine TV-Abnahme.
 
 Quellkennung `048ee749519a2d05205a910e1fe06fe656c3a10c583e272befe8cd33e7c0977d`, Codekennung `d38d4a2faf0a44069879b65287011558f42c244fc767f9df97685b44b0db28b6`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.44 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG15 · Version 0.1.45
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 135 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 42acb8dc5bdf, Quellarchiv 7d3256dbec48. Keine TV-Abnahme.
+
+Quellkennung `7d3256dbec489c4b2694eb023892aa7d09563bc1de3f21b44e8198e0d7951be3`, Codekennung `42acb8dc5bdf681ca82a6dc8cd5cccc89be49d91c39641b92f733d8ee778d26f`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.45 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+Vorprüfung `f5273c93cb24`: GUI-Build 101: Slint interpretierte Minuszeichen ohne Leerzeichen als Bestandteil eines Bezeichners. Betroffene Layoutausdrücke korrigiert; vollständige Prüfung anschließend erneut gestartet. Keine Aktivierung des fehlgeschlagenen Stands.

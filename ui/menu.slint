@@ -103,6 +103,17 @@ export component MenuWindow inherits Window {
     in property <string> jellyfin-position;
     in property <bool> media-page: false;
     in property <bool> home-page: false;
+    in property <bool> series-page: false;
+    in property <[string]> series-names;
+    in property <[string]> series-actions;
+    in property <int> series-first;
+    in property <int> series-count;
+    in property <int> series-footer;
+    in property <string> series-position;
+    in property <string> series-metadata;
+    in property <string> series-description;
+    in property <string> series-description-action;
+    in property <image> series-image;
     in property <bool> shelf-page: false;
     in property <[string]> shelf-actions;
     in property <string> shelf-position;
@@ -214,7 +225,7 @@ export component MenuWindow inherits Window {
         Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
     }
     Rectangle {
-        visible: root.jellyfin-visible && !root.media-page && !root.home-page && !root.shelf-page && !root.jellyfin-detail;
+        visible: root.jellyfin-visible && !root.media-page && !root.home-page && !root.shelf-page && !root.series-page && !root.jellyfin-detail;
         width: parent.width;
         height: parent.height;
         background: #040C1B;
@@ -324,6 +335,60 @@ export component MenuWindow inherits Window {
             Text {text:root.status-line;height:32px*root.unit-scale;color:#CBD3DD;font-size:22px*root.unit-scale;overflow:elide;}
         }
     }
+    Rectangle {
+        visible:root.jellyfin-visible && root.series-page;
+        width:parent.width;height:parent.height;background:#040C1B;
+        VerticalLayout {
+            padding:48px*root.unit-scale;spacing:16px*root.unit-scale;
+            BrandHeader {ui-scale:root.unit-scale;navigation:true;active:root.nav-active;selected:root.nav-selected;time:root.current-time;}
+            Text {text:root.jellyfin-path;color:#CBD3DD;font-size:24px*root.unit-scale;height:32px*root.unit-scale;overflow:elide;}
+            Text {text:root.jellyfin-heading;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:800;height:60px*root.unit-scale;overflow:elide;}
+            HorizontalLayout {
+                spacing:48px*root.unit-scale;
+                VerticalLayout {
+                    width:864px*root.unit-scale;spacing:16px*root.unit-scale;
+                    Text {text:root.series-position;color:#CBD3DD;font-size:26px*root.unit-scale;height:36px*root.unit-scale;}
+                    Rectangle {
+                        height:540px*root.unit-scale;background:transparent;clip:true;
+                        for label[index] in root.series-names: Rectangle {
+                            visible:index>=root.series-first && index<root.series-first+6;
+                            y:(index - root.series-first)*90px*root.unit-scale;width:parent.width - 32px*root.unit-scale;height:74px*root.unit-scale;
+                            background:index==root.jellyfin-selected?#00F5B5:#152131;border-radius:14px*root.unit-scale;
+                            border-width:index==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index==root.jellyfin-selected?#FFFFFF:#354152;
+                            Text {text:label;x:24px*root.unit-scale;width:parent.width - 48px*root.unit-scale;height:parent.height;color:index==root.jellyfin-selected?#031321:#F8FAFC;font-size:30px*root.unit-scale;vertical-alignment:center;overflow:elide;}
+                        }
+                        ScrollIndicator {ui-scale:root.unit-scale;total:root.series-count;shown:6;first:root.series-first;x:parent.width - self.width;height:parent.height;}
+                        Text {visible:root.series-count==0;text:root.jellyfin-body;width:parent.width;height:parent.height;color:#CBD3DD;font-size:28px*root.unit-scale;wrap:word-wrap;horizontal-alignment:center;vertical-alignment:center;}
+                    }
+                    HorizontalLayout {height:72px*root.unit-scale;spacing:12px*root.unit-scale;
+                        for label[index] in root.series-actions: Rectangle {
+                            background:index+root.series-footer==root.jellyfin-selected?#00F5B5:#152131;border-radius:12px*root.unit-scale;border-width:index+root.series-footer==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index+root.series-footer==root.jellyfin-selected?#FFFFFF:#354152;
+                            Text {text:label;width:parent.width;height:parent.height;color:index+root.series-footer==root.jellyfin-selected?#031321:#F8FAFC;font-size:24px*root.unit-scale;wrap:word-wrap;horizontal-alignment:center;vertical-alignment:center;overflow:elide;}
+                        }
+                    }
+                    Rectangle {vertical-stretch:1;background:transparent;}
+                }
+                VerticalLayout {
+                    spacing:16px*root.unit-scale;
+                    Rectangle {height:240px*root.unit-scale;background:#152131;border-radius:20px*root.unit-scale;
+                        Image {source:root.series-image;width:parent.width;height:parent.height;image-fit:contain;}
+                        Text {visible:root.series-image.width==0;text:"Kein Serienbild";width:parent.width;height:parent.height;color:#CBD3DD;font-size:28px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                        RoundedCorners {radius:20px*root.unit-scale;}
+                    }
+                    Text {text:root.series-metadata;color:#CBD3DD;font-size:26px*root.unit-scale;wrap:word-wrap;max-height:76px*root.unit-scale;overflow:elide;}
+                    Text {text:root.series-description;color:#F8FAFC;font-size:28px*root.unit-scale;wrap:word-wrap;height:260px*root.unit-scale;overflow:elide;}
+                    if root.series-description-action!="": Rectangle {
+                        height:64px*root.unit-scale;background:root.jellyfin-selected==root.series-count?#00F5B5:#152131;border-radius:12px*root.unit-scale;
+                        border-width:root.jellyfin-selected==root.series-count?4px*root.unit-scale:1px*root.unit-scale;border-color:root.jellyfin-selected==root.series-count?#FFFFFF:#354152;
+                        Text {text:root.series-description-action;width:parent.width;height:parent.height;color:root.jellyfin-selected==root.series-count?#031321:#F8FAFC;font-size:26px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                    }
+                    Rectangle {vertical-stretch:1;background:transparent;}
+                }
+            }
+            Text {text:root.status-line;color:#CBD3DD;font-size:22px*root.unit-scale;height:32px*root.unit-scale;overflow:elide;}
+        }
+    }
+
     Rectangle {
         visible:root.jellyfin-visible && root.jellyfin-detail;
         width:parent.width;height:parent.height;background:#040C1B;

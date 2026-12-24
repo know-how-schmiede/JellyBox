@@ -33,6 +33,7 @@ enum Task {
     Browse(String, usize, usize),
     Home([usize; home::ROWS]),
     Shelf(usize, usize, usize),
+    Series(String, usize),
     Detail(String),
     Play(String, u64),
     Prepare(Box<Item>, u64, bool),
@@ -47,6 +48,7 @@ impl Task {
             Self::Browse(..) => "Bibliothek laden",
             Self::Home(_) => "Startseite laden",
             Self::Shelf(..) => "Rubrik laden",
+            Self::Series(..) => "Serie laden",
             Self::Detail(_) => "Titeldetails laden",
             Self::Prepare(..) | Self::Play(..) => "Wiedergabe vorbereiten",
         }
@@ -62,6 +64,7 @@ enum Event {
     Items(Items),
     Home([Vec<Item>; home::ROWS]),
     Shelf(usize, usize, Items),
+    Series(String, usize, Box<Item>, Items),
     Detail(Box<Item>),
     Prepared(Box<Playback>),
     Playing(Box<Item>, Box<Playback>),
@@ -84,6 +87,7 @@ enum Page {
     HomeSettings,
     Home,
     Shelf,
+    Series,
     Help,
     SystemInfo,
     Busy,
@@ -108,6 +112,16 @@ struct Shelf {
     loaded: bool,
     random: Vec<Item>,
 }
+struct Series {
+    item: Item,
+    origin_items: Vec<Item>,
+    origin_total: usize,
+    seasons: Vec<Item>,
+    total: usize,
+    start: usize,
+    focus: usize,
+    description: usize,
+}
 pub struct Connector {
     pub visible: bool,
     page: Page,
@@ -129,6 +143,7 @@ pub struct Connector {
     home: Option<Home>,
     home_origin: Option<HomeOrigin>,
     shelf: Option<Shelf>,
+    series: Option<Series>,
     folders: Vec<(String, String, usize, usize)>,
     detail: Option<Item>,
     description_page: usize,
@@ -391,6 +406,9 @@ impl Connector {
             self.shelf = None;
             self.home_origin = None;
         }
+        if index != 5 {
+            self.series = None;
+        }
         self.nav_focus = None;
         self.nav_active = index;
         if index != 5 {
@@ -566,6 +584,7 @@ fn work(
         task,
         Task::Home(_)
             | Task::Shelf(..)
+            | Task::Series(..)
             | Task::Browse(..)
             | Task::Detail(..)
             | Task::Prepare(..)
@@ -594,6 +613,17 @@ fn work(
                 } else {
                     client.items(&session, &parent, start, limit)?
                 })
+            }
+            Task::Series(id, start) => {
+                let item = client.item(&session, &id)?;
+                if item.id != id || item.kind != "Series" {
+                    return Err(Error::Response);
+                }
+                let seasons = client.items(&session, &id, start, 25)?;
+                if seasons.items.iter().any(|i| i.kind != "Season") {
+                    return Err(Error::Response);
+                }
+                Event::Series(id, start, Box::new(item), seasons)
             }
             Task::Detail(item) => Event::Detail(Box::new(client.item(&session, &item)?)),
             Task::Play(id, start) => {
@@ -771,6 +801,27 @@ impl Connector {
         }
         if mode == "error" {
             value.event(Event::Failed(Error::Network));
+            return value;
+        }
+        if mode.starts_with("series") {
+            value.folders = vec![("@Series".into(), "Serien".into(), 0, 0)];
+            let item:Item=serde_json::from_value(serde_json::json!({"Id":"abc","Name":"Nordlicht – Eine Reise durch den Norden","Type":"Series","IsFolder":true,"ProductionYear":2026,"Genres":["Abenteuer"],"OfficialRating":"FSK 12","Overview":if mode=="series-empty"{String::new()}else{"Eine Serie über Freundschaft, mutige Entscheidungen und die unberührte Landschaft im Norden. ".repeat(12)},"ImageTags":{"Primary":"fixture","Thumb":"fixture"}})).unwrap();
+            value.open_series(item.clone());
+            value.cancel_requests();
+            let items=(0..if mode=="series-empty"{0}else{18}).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("bb{i:04x}"),"Name":format!("Staffel {}",i+1),"Type":"Season","IsFolder":true})).unwrap()).collect();
+            value.event(Event::Series(
+                "abc".into(),
+                0,
+                Box::new(item),
+                Items {
+                    items,
+                    total_record_count: if mode == "series-empty" { 0 } else { 18 },
+                },
+            ));
+            if mode == "series-last" {
+                value.selected = 17;
+                value.series.as_mut().unwrap().focus = 17;
+            }
             return value;
         }
         if mode.starts_with("home") {
@@ -988,6 +1039,7 @@ impl Connector {
         self.settings_active = false;
         match self.settings_origin {
             Page::Home
+            | Page::Series
             | Page::Shelf
             | Page::Items
             | Page::Detail
@@ -1018,6 +1070,10 @@ impl Connector {
                     self.show_home();
                     self.selected = self.settings_focus.min(self.labels.len());
                 }
+            }
+            Page::Series => {
+                self.show_series();
+                self.selected = self.settings_focus.min(self.labels.len().saturating_sub(1));
             }
             Page::Detail => self.show_detail(None),
             Page::Items => {
@@ -1335,6 +1391,7 @@ impl Connector {
             home: None,
             home_origin: None,
             shelf: None,
+            series: None,
             folders: vec![],
             detail: None,
             description_page: 0,
@@ -1568,6 +1625,23 @@ impl Connector {
                 self.items = rows.into_iter().flatten().collect();
                 self.show_home();
             }
+            Event::Series(id, start, item, result) => {
+                if !self.at_series()
+                    || self
+                        .series
+                        .as_ref()
+                        .is_none_or(|s| s.item.id != id || s.start != start)
+                {
+                    return;
+                }
+                let s = self.series.as_mut().unwrap();
+                s.item = *item;
+                s.seasons = result.items.clone();
+                s.total = result.total_record_count;
+                self.items = result.items;
+                self.total = result.total_record_count;
+                self.show_series();
+            }
             Event::Items(result) => {
                 self.items = result.items;
                 self.total = result.total_record_count;
@@ -1590,6 +1664,7 @@ impl Connector {
                 self.dirty = true;
             }
             Event::SignedOut => {
+                self.series = None;
                 self.shelf = None;
                 self.home_origin = None;
                 self.connection_text = None;
@@ -1694,6 +1769,21 @@ impl Connector {
             self.settings_action(action);
             self.dirty = true;
             return;
+        }
+        if self.page == Page::Series {
+            self.series_action(action);
+            return;
+        }
+        if matches!(self.page, Page::Busy | Page::Error) && self.at_series() {
+            if action == Action::Back {
+                self.leave_series();
+                return;
+            }
+            if action == Action::Select && self.page == Page::Error && self.selected == 0 {
+                let s = self.series.as_ref().unwrap();
+                self.start(Task::Series(s.item.id.clone(), s.start));
+                return;
+            }
         }
         if self.page == Page::Shelf {
             self.shelf_action(action);
@@ -2079,6 +2169,232 @@ impl Connector {
         self.artwork.request(self.store.clone(), requests);
     }
 
+    fn open_series(&mut self, item: Item) {
+        let id = item.id.clone();
+        let name = item.name.clone();
+        let origin_items = std::mem::take(&mut self.items);
+        let origin_total = self.total;
+        self.series = Some(Series {
+            item,
+            origin_items,
+            origin_total,
+            seasons: Vec::new(),
+            total: 0,
+            start: 0,
+            focus: 0,
+            description: 0,
+        });
+        self.folders.push((id.clone(), name, 0, 0));
+        self.start(Task::Series(id, 0));
+    }
+    fn at_series(&self) -> bool {
+        self.series
+            .as_ref()
+            .is_some_and(|s| self.folders.last().is_some_and(|f| f.0 == s.item.id))
+    }
+    fn show_series(&mut self) {
+        let Some(s) = self.series.as_ref() else {
+            return;
+        };
+        let title = s.item.name.clone();
+        let focus = s.focus;
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        if description_pages(s.item.overview.as_deref().unwrap_or_default()).len() > 1 {
+            labels.push("Beschreibung weiter".into());
+        }
+        if s.start + self.items.len() < s.total {
+            labels.push("Weitere Staffeln →".into());
+        }
+        if s.start > 0 {
+            labels.push("← Vorherige Staffeln".into());
+        }
+        labels.push("Zurück zu den Serien".into());
+        self.content(
+            Page::Series,
+            &title,
+            if self.items.is_empty() {
+                "Keine Staffeln vorhanden."
+            } else {
+                "Staffel wählen und mit OK öffnen."
+            }
+            .into(),
+            labels,
+        );
+        self.selected = focus.min(self.items.len().saturating_sub(1));
+    }
+    fn leave_series(&mut self) {
+        self.cancel_requests();
+        if let Some(s) = self.series.take() {
+            while self.folders.last().is_some_and(|f| f.0 != s.item.id) {
+                self.folders.pop();
+            }
+            self.folders.pop();
+            self.items = s.origin_items;
+            self.total = s.origin_total;
+            if self.folders.is_empty() {
+                self.show_libraries();
+            } else {
+                self.show_items();
+            }
+        }
+    }
+    fn series_action(&mut self, action: Action) {
+        let count = self.items.len();
+        let more = self.series.as_ref().is_some_and(|s| {
+            description_pages(s.item.overview.as_deref().unwrap_or_default()).len() > 1
+        });
+        let footer = count + usize::from(more);
+        let last = self.labels.len().saturating_sub(1);
+        match action {
+            Action::Back => {
+                self.leave_series();
+                return;
+            }
+            Action::Up => {
+                self.selected = if self.selected >= footer {
+                    count.saturating_sub(1)
+                } else {
+                    self.selected.saturating_sub(1)
+                };
+            }
+            Action::Down => {
+                self.selected = if self.selected < count {
+                    if self.selected + 1 < count {
+                        self.selected + 1
+                    } else {
+                        footer
+                    }
+                } else {
+                    (self.selected + 1).min(last)
+                };
+            }
+            Action::Right if self.selected < count && more => self.selected = count,
+            Action::Left if self.selected == count && more => {
+                self.selected = self
+                    .series
+                    .as_ref()
+                    .unwrap()
+                    .focus
+                    .min(count.saturating_sub(1))
+            }
+            Action::Right if self.selected >= footer => {
+                self.selected = (self.selected + 1).min(last)
+            }
+            Action::Left if self.selected >= footer => {
+                self.selected = if self.selected == footer {
+                    count.saturating_sub(1)
+                } else {
+                    self.selected - 1
+                }
+            }
+            Action::Select if self.selected < count => {
+                let item = self.items[self.selected].clone();
+                if let Some(s) = self.series.as_mut() {
+                    s.focus = self.selected;
+                }
+                self.folders.last_mut().unwrap().3 = self.selected;
+                self.folders.push((item.id, item.name, 0, 0));
+                self.load_folder();
+                return;
+            }
+            Action::Select if self.selected == count && more => {
+                let s = self.series.as_mut().unwrap();
+                let pages = description_pages(s.item.overview.as_deref().unwrap_or_default());
+                s.description = (s.description + 1) % pages.len();
+            }
+            Action::Select => {
+                let label = self.labels.get(self.selected).cloned().unwrap_or_default();
+                let s = self.series.as_mut().unwrap();
+                if label.starts_with("Weitere Staffeln") {
+                    s.start += 25;
+                    s.focus = 0;
+                } else if label.starts_with("← Vorherige Staffeln") {
+                    s.start = s.start.saturating_sub(25);
+                    s.focus = 0;
+                } else {
+                    self.leave_series();
+                    return;
+                }
+                let id = s.item.id.clone();
+                let start = s.start;
+                self.folders.last_mut().unwrap().2 = start;
+                self.start(Task::Series(id, start));
+                return;
+            }
+            _ => {}
+        }
+        if self.selected < count {
+            self.series.as_mut().unwrap().focus = self.selected;
+        }
+        self.dirty = true;
+    }
+    fn draw_series(&mut self, window: &MenuWindow) {
+        window.set_series_page(self.page == Page::Series);
+        if self.page != Page::Series {
+            return;
+        }
+        let s = self.series.as_ref().unwrap();
+        let count = self.items.len();
+        let pages = description_pages(s.item.overview.as_deref().unwrap_or_default());
+        let more = pages.len() > 1;
+        let focus = if self.selected < count {
+            self.selected
+        } else {
+            s.focus
+        };
+        let first = focus.saturating_sub(5);
+        window.set_series_first(first as i32);
+        window.set_series_count(count as i32);
+        window.set_series_names(ModelRc::new(VecModel::from(
+            self.items
+                .iter()
+                .map(|i| SharedString::from(i.label()))
+                .collect::<Vec<_>>(),
+        )));
+        window.set_series_actions(ModelRc::new(VecModel::from(
+            self.labels
+                .iter()
+                .skip(count + usize::from(more))
+                .map(|l| SharedString::from(l.as_str()))
+                .collect::<Vec<_>>(),
+        )));
+        window.set_series_footer((count + usize::from(more)) as i32);
+        window.set_series_description_action(
+            if more {
+                format!(
+                    "Beschreibung weiter ({}/{})",
+                    s.description + 1,
+                    pages.len()
+                )
+            } else {
+                String::new()
+            }
+            .into(),
+        );
+        window.set_series_description(pages[s.description.min(pages.len() - 1)].clone().into());
+        window.set_series_metadata(s.item.metadata().into());
+        window.set_series_position(
+            format!(
+                "{}–{} von {} Staffeln",
+                if count == 0 { 0 } else { s.start + 1 },
+                s.start + count,
+                s.total
+            )
+            .into(),
+        );
+        let art = s
+            .item
+            .artwork(true, 768)
+            .or_else(|| s.item.artwork(false, 384));
+        self.artwork
+            .request(self.store.clone(), art.clone().into_iter().collect());
+        window.set_series_image(
+            art.as_ref()
+                .map(|r| self.artwork.image(&r.key()))
+                .unwrap_or_default(),
+        );
+    }
+
     fn load_home(&mut self) {
         self.shelf = None;
         self.home_origin = None;
@@ -2216,6 +2532,13 @@ impl Connector {
         );
     }
     fn load_folder(&mut self) {
+        if self.at_series() {
+            let s = self.series.as_ref().unwrap();
+            self.items = s.seasons.clone();
+            self.total = s.total;
+            self.show_series();
+            return;
+        }
         self.settings_page_changed = false;
         self.home = None;
         if let Some((id, _, start, _)) = self.folders.last() {
@@ -2267,7 +2590,9 @@ impl Connector {
             folder.3 = self.selected;
         }
         if let Some(item) = self.items.get(self.selected).cloned() {
-            if item.is_folder {
+            if item.kind == "Series" {
+                self.open_series(item);
+            } else if item.is_folder {
                 self.folders.push((item.id, item.name, 0, 0));
                 self.load_folder();
             } else if item.playable() {
@@ -2419,6 +2744,12 @@ impl Connector {
                 home::TITLES[self.shelf.as_ref().unwrap().row],
                 self.title
             ),
+            Page::Series => self
+                .folders
+                .iter()
+                .map(|f| f.1.as_str())
+                .collect::<Vec<_>>()
+                .join(" › "),
             Page::Home => "Startseite".into(),
             Page::HomeSettings => "Einstellungen › Startseite".into(),
             Page::Detail if self.home.is_some() => format!("Startseite › {}", self.title),
@@ -2610,6 +2941,7 @@ impl Connector {
         window.set_home_page(self.page == Page::Home);
         window.set_shelf_page(self.page == Page::Shelf);
         self.draw_home(window);
+        self.draw_series(window);
         window.set_media_page(self.page == Page::Items);
         window.set_hero_title(
             self.items
@@ -2773,19 +3105,21 @@ impl Connector {
         window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> =
-            if matches!(self.page, Page::Items | Page::Home | Page::Shelf) {
-                vec![]
-            } else {
-                self.labels
-                    .iter()
-                    .map(|s| s.as_str().into())
-                    .chain(
-                        (self.page != Page::Remove && self.editor.is_none())
-                            .then(|| "JellyBox ausschalten".into()),
-                    )
-                    .collect()
-            };
+        let labels: Vec<SharedString> = if matches!(
+            self.page,
+            Page::Items | Page::Home | Page::Shelf | Page::Series
+        ) {
+            vec![]
+        } else {
+            self.labels
+                .iter()
+                .map(|s| s.as_str().into())
+                .chain(
+                    (self.page != Page::Remove && self.editor.is_none())
+                        .then(|| "JellyBox ausschalten".into()),
+                )
+                .collect()
+        };
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
         window.set_jellyfin_selected(if let Some(editor) = &self.editor {
             editor.selected as i32
@@ -2823,6 +3157,69 @@ mod tests {
         assert_eq!(c.page, Page::Management);
         assert!(!c.settings_active);
         assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn series_keeps_season_focus_across_episodes_and_leaving_restores_catalog() {
+        let mut c = Connector::layout_fixture("series");
+        c.selected = 7;
+        c.series_action(Action::Select);
+        assert_eq!(c.folders.len(), 3);
+        assert!(matches!(c.pending, Some(Task::Browse(_, 0, 25))));
+        c.cancel_requests();
+        c.event(Event::Items(Items {
+            items: Vec::new(),
+            total_record_count: 0,
+        }));
+        assert_eq!(c.page, Page::Items);
+        c.back();
+        assert_eq!((c.page, c.selected, c.items.len()), (Page::Series, 7, 18));
+        c.series_action(Action::Back);
+        assert_eq!(c.page, Page::Items);
+        assert_eq!(c.folders.len(), 1);
+        assert!(c.series.is_none());
+        assert!(!c.shutdown_requested);
+    }
+    #[test]
+    fn series_description_empty_state_and_late_results_have_safe_routes() {
+        let mut c = Connector::layout_fixture("series");
+        c.series_action(Action::Right);
+        assert_eq!(c.selected, 18);
+        c.series_action(Action::Select);
+        assert_eq!(c.series.as_ref().unwrap().description, 1);
+        c.series_action(Action::Left);
+        assert_eq!(c.selected, 0);
+        let item = c.series.as_ref().unwrap().item.clone();
+        c.series_action(Action::Back);
+        c.event(Event::Series(
+            "abc".into(),
+            0,
+            Box::new(item),
+            Items {
+                items: Vec::new(),
+                total_record_count: 0,
+            },
+        ));
+        assert_eq!(c.page, Page::Items);
+        assert!(c.series.is_none());
+        let mut empty = Connector::layout_fixture("series-empty");
+        assert_eq!(empty.labels.len(), 1);
+        empty.series_action(Action::Select);
+        assert_eq!(empty.page, Page::Items);
+    }
+    #[test]
+    fn series_pages_and_error_back_preserve_catalog_context() {
+        let mut c = Connector::layout_fixture("series");
+        c.series.as_mut().unwrap().total = 70;
+        c.show_series();
+        c.selected = c.items.len() + 1;
+        c.series_action(Action::Select);
+        assert!(matches!(c.pending, Some(Task::Series(_, 25))));
+        c.cancel_requests();
+        c.event(Event::Failed(Error::Network));
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Items);
+        assert_eq!(c.folders.len(), 1);
+        assert!(c.series.is_none());
     }
     #[test]
     fn detail_return_refreshes_changed_page_size_and_home_counts() {
