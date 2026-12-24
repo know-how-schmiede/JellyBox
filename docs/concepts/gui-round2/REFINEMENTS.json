@@ -1,0 +1,22 @@
+[
+  {
+    "id": "A",
+    "prompt": "Make ONE precise correction to the supplied JellyBox design concept: in the TOP HEADER REMOVE the extra icons immediately before the text labels Filme, Sammlungen and Serien. Keep those three text navigation labels with comfortable spacing. Keep ONLY these four requested outline icons in the entire header: house before Startseite, magnifier before Suche, gear before Einstellungen, power before Ausschalten. Keep the logo, wordmark, clock, active underline, every image/card, all body texts, counters, rows, focused control, dimensions, layout and the KONZEPT – NOCH NICHT UMGESETZT caption exactly unchanged. Use the same icon line weight in the remaining four icons. Do not add any other changes.",
+    "reference": "docs/concepts/gui-round2/a-startseite.png"
+  },
+  {
+    "id": "B",
+    "prompt": "Make ONE precise correction to the supplied JellyBox design concept: in the TOP HEADER REMOVE the extra icons immediately before the text labels Filme, Sammlungen and Serien. Keep those three text navigation labels with comfortable spacing. Keep ONLY these four requested outline icons in the entire header: house before Startseite, magnifier before Suche, gear before Einstellungen, power before Ausschalten. Keep the logo, wordmark, clock, active underline, every image/card, all body texts, counters, rows, focused control, dimensions, layout and the KONZEPT – NOCH NICHT UMGESETZT caption exactly unchanged. Use the same icon line weight in the remaining four icons. Do not add any other changes.",
+    "reference": "docs/concepts/gui-round2/b-alle-anzeigen.png"
+  },
+  {
+    "id": "C",
+    "prompt": "Make ONE precise correction to the supplied JellyBox design concept: in the TOP HEADER REMOVE the extra icons immediately before the text labels Filme, Sammlungen and Serien. Keep those three text navigation labels with comfortable spacing. Keep ONLY these four requested outline icons in the entire header: house before Startseite, magnifier before Suche, gear before Einstellungen, power before Ausschalten. Keep the logo, wordmark, clock, active underline, every image/card, all body texts, counters, rows, focused control, dimensions, layout and the KONZEPT – NOCH NICHT UMGESETZT caption exactly unchanged. Use the same icon line weight in the remaining four icons. Do not add any other changes.",
+    "reference": "docs/concepts/gui-round2/c-serienuebersicht.png"
+  },
+  {
+    "id": "D",
+    "prompt": "Edit this existing JellyBox settings concept. Preserve all UI layout, text, controls, header icons, colours, selected focus and the 32px empty gap before Speichern exactly. In the RIGHT INFO PANEL only, REMOVE the three decorative landscape thumbnail illustrations. Replace their occupied area with clean aligned text profile summaries, each on two lines: 'Filme' then 'Posterkarten · 5 pro Zeile'; 'Sammlungen' then 'Poster · 4 pro Zeile'; 'Serien' then 'Liste · 50 pro Seite'. Use the same sans serif type, white headings and grey secondary text, separate the three profiles with generous vertical spacing. Keep the existing explanatory text below and preserve the heading Eigene Ansicht je Bereich. No new pictograms or film thumbnails in this panel. Header must still have ONLY the four requested icons: house before Startseite, magnifier before Suche, gear before Einstellungen, power before Ausschalten. Filme, Sammlungen and Serien are text labels without icons. Keep German spelling and the KONZEPT – NOCH NICHT UMGESETZT caption.",
+    "reference": "docs/concepts/gui-round2/d-einstellungen.png"
+  }
+]

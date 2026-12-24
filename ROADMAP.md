@@ -9,9 +9,9 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 ## Status und Reihenfolge
 
 Der Nutzer bestätigt am 24.12.2026 die erfolgreiche Installation des veröffentlichten
-Images 0.1.38. README und Installation werden für Einsteiger überarbeitet;
+Images 0.1.38. README und Installation sind für Einsteiger überarbeitet;
 technische Informationen stehen in der [Projektübersicht](docs/PROJECT_STATUS.md).
-Neun neue GUI-Punkte aus BUGFIXIG.md erhalten vor ihrer Umsetzung Designkonzepte.
+Neun neue GUI-Punkte aus BUGFIXIG.md sind als [vier Designkonzepte](docs/concepts/gui-round2/README.md) mit Bedienplan vorbereitet. Umsetzung wartet auf die ausdrücklich gewünschte Nutzerfreigabe.
 Nach Freigabe jeden Punkt mit eigener Version und eigenem Commit auf dev umsetzen
 und zu GitHub pushen. [Dokumentationsnachweis](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
 

@@ -1612,3 +1612,28 @@ Dokumentationsadresse sind gekennzeichnet; [Herkunft](screenshots/ui/README.md).
 Die historische SD-Schreibprobe bleibt mit Originalbildern erhalten und weist
 auf die aktuelle Installationsanleitung hin. Kein neues Release, Image oder
 Pi-Update; öffentliche Image-Dateien bleiben unverändert.
+
+## 58. Designkonzepte für neun neue GUI-Punkte
+
+24.12.2026 · Konzeptpaket 0.1.40, auf Basis des Dokumentationscommits 917ffc6.
+Vier KI-Designentwürfe mit eingebautem Imagegen auf Grundlage tatsächlicher
+nativer UI-Aufnahmen erstellt, in einem gezielten zweiten Durchgang vereinheitlicht
+und visuell geprüft. [Bilder und verbindlicher Bedienplan](concepts/gui-round2/README.md).
+Keine Umsetzung der neuen neun App-Punkte, keine Pi-Installation oder neue
+Image-/Release-Erstellung. Die vorherige Installationsbestätigung zu 0.1.38
+und Dokumentationsprüfung 0.1.39 bleiben getrennte Nachweise.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| CONCEPT01 | Vier vollständige Bilder, lesbare Beschriftung, Karten-/Fokus-/Symbolkonzept, Abstände und Zweiteilung | Visuell geprüft; vier gewünschte Header-Icons vereinheitlicht; endgültige PNGs im Projekt gespeichert |
+| CONCEPT02 | Alle neun Nutzerpunkte vollständig erhalten und eindeutig zugeordnet; Bedienung und Migration vor Umsetzung beschrieben | Bestanden: BUG11–BUG19 zu A–D zugeordnet; ursprüngliche Nutzerformulierungen vollständig abgeglichen; alle Checkboxen weiter offen |
+| CONCEPT03 | PNG-Metadaten/Prüfsummen, Prompt-JSONs, Version/Cargo, lokale Markdown-Verweise und Diff | Bestanden: 4 PNGs samt SHA256/Abmessungen, 2 Prompt-JSONs, 36 Markdown-Dateien mit 603 lokalen Links/Ankern und Codeblock-Paaren; Version/Cargo und git diff --check |
+| CONCEPT04 | Ausdrückliche Freigabe der Konzepte A–D durch den Nutzer | Offen; die gewünschte Freigabe wird im Chat erfragt |
+| CONCEPT05 | Native Rust-/GUI-/Hardwareprüfungen der neun Änderungen | Nicht ausgeführt; App-Anpassungen erst nach Konzeptfreigabe |
+
+Nach der Freigabe jede Einzelumsetzung mit eigener neuer Projektversion,
+eigenem Commit auf dev und Push zu GitHub führen. Pro Paket native Formatierung,
+Clippy und Tests ohne/mit GUI sowie den betroffenen Ablauf nachweisen; Layouts
+bei 1080p/720p getrennt prüfen. Vorgesehene Einzelkriterien stehen in der
+Zuordnungstabelle des Bedienplans. TV-Abnahme und tatsächliche Aktivierung bleiben
+eigene Nachweise; Konzeptfreigabe erfüllt sie nicht.

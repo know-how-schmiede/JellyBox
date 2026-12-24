@@ -35,15 +35,15 @@ Neuer Nutzerauftrag vom 24.12.2026: Installation von 0.1.38 grundsätzlich
 erfolgreich bestätigt. Zuerst README und Installationsanleitung für Einsteiger
 überarbeiten, technische Inhalte in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 erhalten und echte Oberflächenaufnahmen einbinden. Danach die neun neu ergänzten
-GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Ihre Implementierung erst
+GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Die [vier Konzepte A–D](docs/concepts/gui-round2/README.md) und ihr Bedienplan sind vorbereitet; Freigabe steht aus. Ihre Implementierung erst
 nach der vom Nutzer gewünschten Konzeptfreigabe beginnen; anschließend jeden
 Punkt eigenständig mit eigener Projektversion und eigenem Commit auf dev umsetzen,
 prüfen und zu GitHub pushen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
 daraus ableiten; genaue TV-/CEC-/A/V-Abnahmen bleiben getrennt.
 
 
-Aktueller Folgeauftrag: die drei neuen Punkte in [BUGFIXIG.md](BUGFIXIG.md)
-jeweils mit eigener Version und eigenem lokalem Commit umgesetzt und nativ geprüft. Die Konzepte
+Vorheriger Folgeauftrag: Die drei Punkte in [BUGFIXIG.md](BUGFIXIG.md) sind
+jeweils mit eigener Version und eigenem lokalen Commit umgesetzt und nativ geprüft. Die Konzepte
 für Bildlaufleisten und gegliederte Einstellungen wurden im Chat gezeigt und am
 23.12.2026 ausdrücklich freigegeben. Die Startseite und ihre eigene
 Titelzahlkonfiguration sind unter [Startseite](docs/HOME_SCREEN.md) beschrieben.

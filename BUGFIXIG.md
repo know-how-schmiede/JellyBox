@@ -17,6 +17,12 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] Wenn es möglich ist, beim Anzeigen der Film-Kacheln die Bilder der nächsten Zeile schon vorab vom Server zu laden, damit der Scrollvorgang flüssiger angezeigt wird.
 - [x] Auf der Startseite sollen zuerst angefangene Filme angeboten werden, dann die neusten auf dem Server und in einer dritten Rubrik sollen die Favoriten gezeigt werden. Wieviele Kacheln von jeder Rubrik dargestellt werden sollen, soll über eine entsprechede Einstellung in den Einstellungen konfigurierbar sein.
 - [x] Wenn eine Liste länger ist als die Bildschirmhöhe sollte das über eine Bildlaufleiste am rechten Rand visuell angezeigt werden. Hier sollte vor der Umsetzung ein pasendes Konzeptbild erstellt werden und dem User gezeigt werden. Nach Abnahme kann es umgesetzt werden.
+- [ ] BUG11: Auf der Startseite können die 4 Buttons Bibliotheken, Aktualisieren, Einstellungen und Ausschalten entfernt werden.
+- [ ] BUG12: Auf der Startseite sollte noch eine 4te Art von Filmen angeboten werden: Zufällige Auswahl. Unter Favoriten sollte die Zufällige Auswahl (überlege dir eine passende Bezeichnung) angezeigt werden.
+- [ ] BUG13: Wenn bei der Auswahl der Kacheln (z.B. unter Angefangene Filme) die letzte erreicht wird, soll rechtsdaneben noch eine zusätzliche Kachel angezeigt werden (mit der Beschriftung "Alle Anzeigen"). Wird dann diese Kachel ausgewählt wird eine neue Seite mit allen angefangenen Filmen (oder allen neuen Filmen oder allen Favoriten) angezeigt. Die Darstellung der Kacheln soll mit der von der Startseite übereinstimmen.
+- [ ] BUG14: die Anzeige der in der Rubrik enhaltenen Filme auf der Startseite (z.B. Angefangene Filme    ...  1-5 von 15 auf der rechten Seite wird sehr dicht neben dem Bildlaufbalken angezeigt. Diese Angaben sollten rechtbündig mit den letzten Kacheln auf der Startseite angeiegt werden - also im aktuellen Fall ca. 20 Pixel nach links verschieben)
+- [ ] BUG15: Wenn die Übersichtsseite einer Serie ausgewählt wird, sollen auf der linken Seite die Staffeln angezeigt werden (bis zur Mitte des Bildschirms) AUf der rechten Seite des Bildschirms sollen die Beschreibung mit Infos zur der Serie angezeigt werden. Erstelle für diese Seite ein Konzeptbild und zeige dieses vor der Umsetzung
+
 
 ## System
 
@@ -24,7 +30,34 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.
 - [x] Das Menü Einstellungen sollte über eine ersichtliche Untermenüstruktur verfügen um die einzelnen Einstellungen besser und übersichtrlicher erreichen zu können. Zudem sollten die einzelnen Menüpunkte eindeutige Benennungen haben. Gibt es Untermenüpunkte sollte das im Menü visuell sichtbar gemachte werden. Hier sollte vor der Umsetzung ein Konzeptbild erstellt werden. Umsetzung nach der Freigabe des Users.
+- [ ] BUG16: Ergänze unter den Einstellugnen noch die Möglichkeit die Ansicht für Filme, Sammlungen, Serien getrennt einzustellen
+- [ ] BUG17: baue in den Menülisten zwischen den Buttons wo etwas eingestellt wird und den Buttons die eine Akttion auslösen (z.B. Speichern oder Verwerfen oder Zurück usw.) einen kleinen vertikalen Abstand ein
+- [ ] BUG18: Icons verwenden. Verwende für die Buttons "Startseite", Einstellugnen, Ausschalten, Suche ein passendes Icon. Die Icon sollen innerhalb von JeyyBox überall gleich gestaltet sein.
+- [ ] BUG19: In den EInstellungen ist stellenweise der Button enthalten "JellyBox ausschalten" dieser kann dort überall entfernt werden, da er ja schon in der obenen Menüleiste enthalten ist.
 
+
+## Neue GUI-Runde · Konzepte zur Freigabe
+
+Am 24.12.2026 bestätigt der Nutzer die erfolgreiche Installation von 0.1.38.
+README und Installationsanleitung sind als eigenes Dokumentationspaket 0.1.39
+überarbeitet und auf dev gepusht. Die neun oben neu erfassten Nutzerpunkte bleiben
+inhaltlich erhalten und erhalten zur eindeutigen Zuordnung die IDs BUG11–BUG19.
+
+**Konzeptfreigabe steht aus; BUG11–BUG19 sind noch nicht implementiert.**
+[Vier Bilder und verbindlicher Bedienplan](docs/concepts/gui-round2/README.md).
+
+| Konzept | Enthaltene Punkte |
+| --- | --- |
+| A · Startseite | BUG11, BUG12, BUG13, BUG14 sowie BUG18 |
+| B · Alle Anzeigen | BUG13, BUG14 sowie BUG18 |
+| C · Serienübersicht | BUG15 sowie BUG18 |
+| D · Einstellungen | BUG16, BUG17, BUG18 und BUG19 |
+
+Nach ausdrücklicher Nutzerfreigabe jeden Punkt eigenständig mit eigener neuer
+Version, nativen Prüfungen, eigenem Commit auf dev und Push zu GitHub bearbeiten.
+Umsetzung, Aktivierung und spätere TV-Abnahme getrennt dokumentieren. Eine
+Freigabe aller Konzepte A–D umfasst die im Bedienplan festgehaltenen Entscheidungen;
+optional weitere Gestaltungsfragen sind danach nicht erforderlich.
 
 ## Bearbeitungsnachweise
 

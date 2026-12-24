@@ -20,6 +20,9 @@ PowerManager-/Variantenideen beschreiben nicht pauschal den ausgelieferten
 Funktionsumfang. Maßgeblich sind [Roadmap](../ROADMAP.md), [Prüfplan](TEST_PLAN.md)
 und die jeweiligen Fachdokumente. InfoBox bleibt außerhalb dieses Projekts.
 
+Die nächste GUI-Runde ist als [Konzeptpaket A–D](concepts/gui-round2/README.md)
+für neun einzelne Umsetzungen vorbereitet; Nutzerfreigabe steht aus.
+
 ## Übernommene technische Übersicht
 
 Aktuelle Projektversion: [version.md](../version.md) · [Arbeitsanweisung für Codex](../AGENTS.md) · [Roadmap](../ROADMAP.md) · [Timeline](../Timeline.md)

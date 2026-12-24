@@ -1,12 +1,13 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.39`
+Projektversion: `0.1.40`
 
-Aktuelles Änderungspaket: README und Installation für Einsteiger, technische
-Projektübersicht in eigenem Entwicklerdokument und unveränderte UI-Aufnahmen mit
-Beispieldaten. Nutzer bestätigt die erfolgreiche Installation des veröffentlichten
-Images 0.1.38. [Dokumentations-Prüfstand](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
-Neue GUI-Anforderungen werden vor ihrer Umsetzung als Konzepte zur Freigabe gezeigt.
+Aktuelles Änderungspaket: vier Designkonzepte für die neun neuen GUI-Punkte
+BUG11–BUG19. [Bilder und Bedienplan](docs/concepts/gui-round2/README.md).
+Die Nutzerfreigabe steht aus; keine App-Anpassung oder neue Installation daraus
+ableiten. README, Einsteigerinstallation und technische Projektübersicht sind
+bereits als eigenes Dokumentationspaket abgeschlossen. Danach je freigegebenem
+Punkt eine eigene neue Version, native Prüfung, eigener Commit und Push auf dev.
 
 
 Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)

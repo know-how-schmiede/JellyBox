@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui-round2-concepts version=0.1.40 -->
+## 2026-12-24T21:15:42+01:00 · Version 0.1.40 · Vier Designkonzepte für neun neue GUI-Punkte zur Nutzerfreigabe vorbereiten
+
+- **Änderung:** Vier Designkonzepte für neun neue GUI-Punkte zur Nutzerfreigabe vorbereiten
+- **Quellstand:** dev auf 917ffc6; neun neue Nutzerpunkte in BUGFIXIG.md vollständig erhalten und als BUG11 bis BUG19 zugeordnet
+- **Prüfungen:** Vier endgültige PNG-Konzepte mit eingebautem Imagegen erzeugt, gezielt vereinheitlicht und visuell geprüft. PNG-SHA256/Abmessungen und zwei Prompt-JSONs, 36 Markdown-Dateien mit 603 lokalen Links/Ankern und Codeblock-Paaren, Version/Cargo und git diff --check bestanden. Nutzerformulierungen abgeglichen, Checkboxen offen. App-/Build-Code unverändert; keine native App-Laufzeitprüfung in diesem Konzeptpaket.
+- **Übertragung/Installation:** Keine App-Implementierung, kein Pi-Update, kein neues Image oder Release; reines Konzept-/Dokumentationspaket ohne CI-Imagebau
+- **Offene Nachtests:** Ausdrückliche Nutzerfreigabe der Konzepte A bis D steht aus. Danach BUG11 bis BUG19 in Reihenfolge autonom mit je eigener neuer Version, nativen Prüfungen, eigenem Commit und Push auf dev umsetzen; tatsächliche Aktivierung und TV-Abnahme getrennt führen
+
+<!-- /jellybox-change:gui-round2-concepts -->
+
 <!-- jellybox-change:beginner-documentation version=0.1.39 -->
 ## 2026-12-24T21:10:12+01:00 · Version 0.1.39 · README und Installation für Einsteiger neu aufbauen und technische Übersicht auslagern
 
