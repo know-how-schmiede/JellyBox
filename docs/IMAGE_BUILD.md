@@ -6,11 +6,13 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
-Nach der grundsätzlichen Navigationsbestätigung ist ein neuer Main-Build des
-geprüften App-Stands beauftragt. [Prüfstand und Laufnachweise](TEST_PLAN.md#49-main-image-nach-navigationsprobe).
+Nach der grundsätzlichen Navigationsbestätigung wurde der geprüfte App-Stand
+regulär nach Main übernommen und erfolgreich als neues Client-Image gebaut.
+[Release v0.1.25 mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25); Tag und Image gehören zum
+Main-Commit 0530c0d197e3. Alle Downloads sind zusätzlich lokal SHA256-geprüft. [Prüfstand und Laufnachweise](TEST_PLAN.md#49-main-image-nach-navigationsprobe).
 Dieses Image nutzt weiterhin den bisherigen Imager-Benutzerablauf. Die
 [beauftragte Vereinfachung mit festem Nutzer und Testpasswort](IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev)
-folgt als nächstes Entwicklungspaket auf `dev`.
+ist Bestandteil des aktuellen Dev-Testimages; [aktueller Ablauf](#neues-dev-testimage-mit-festem-nutzer).
 
 Der neue [SD-Image-Workflow](../.github/workflows/release-image.yml) baut erstmals
 ein vollständiges Client-Image mit App und Autostart. Benutzeranleitung:
@@ -28,10 +30,11 @@ Der vorhandene Pi-OS-Dienst zur Schlüsselerzeugung bleibt aktiviert. Ein expliz
 Preset erhält den JellyBox-Erststart-Timer bei den systemd-Erststart-Presets.
 
 Vor der Komprimierung startet ein Test eine wegwerfbare Overlay-Kopie im
-systemd-Container zweimal. Er prüft die SSH-Erzeugung, den erreichbaren SSH-Dienst,
+systemd-Container je zweimal ohne Anpassung und mit Wartungskonto. Er prüft die SSH-Erzeugung, den erreichbaren SSH-Dienst,
 stabile Schlüssel beim zweiten Start sowie das echte Benutzer-Setup und den Launcher
-mit UID 1000. Imager-Benutzer und Spielerprozess werden dafür simuliert, Cloud-Init
-und Hardwarezugriff nicht getestet. Die produktive Image-Datei bleibt ohne Schlüssel
+mit UID 1000. Die tatsächliche Cloud-init-Nutzerbehandlung wird geprüft; der
+Spielerprozess wird simuliert. Vollständiger Cloud-init-Boot und Hardwarezugriff
+bleiben Geräteprüfungen. Die produktive Image-Datei bleibt ohne Schlüssel
 und mit unverändertem App-Binärhash. Gerätetests bleiben erforderlich.
 
 - Pull Requests nach `main` prüfen relevante Änderungen durch ARM64-Anwendungsbau
@@ -45,18 +48,21 @@ und mit unverändertem App-Binärhash. Gerätetests bleiben erforderlich.
 - [ci_client_bundle.sh](../tools/ci_client_bundle.sh) baut und prüft auf einem
   nativen ARM64-Runner in einem per Datum und Digest fixierten Debian-Trixie-Container. Core und GUI
   durchlaufen Formatprüfung, Clippy und Tests; der Releasebuild wird zuletzt gebaut.
-  Drei kurze Testbild-/Testton-Clips werden synthetisch erzeugt. Private Medien fehlen.
+  Drei kurze stumme Testbild-Clips werden erzeugt. Private Medien fehlen.
 - [build_client_image.py](../tools/build_client_image.py) verifiziert die feste
   OS-Basis und den passenden Client. Es erweitert ausschließlich eine temporäre
   Image-Datei auf 6 GiB, prüft Partitionen und Loop-Zuordnung, installiert Laufzeitpakete
-  im ARM64-Chroot und bindet am ersten Start den Imager-Benutzer mit UID 1000 ein.
-  Hostschlüssel, Rechnerkennung, Benutzer, WLAN und Jellyfin-Sitzungen werden nicht übernommen.
-  Der gesperrte offizielle `pi`-Platzhalter mit Shell-Skelett bleibt für Imager erhalten;
-  personalisierte OS-Basen werden abgewiesen. Ein Boot-Timer wartet für das Setup auf
+  im ARM64-Chroot und bindet am ersten Start das feste Konto jellybox/UID 1000 ein.
+  Hostschlüssel, Rechnerkennung, persönliche Konten, WLAN und Jellyfin-Sitzungen werden nicht übernommen.
+  Nur der geprüfte gesperrte `pi`-Platzhalter mit Shell-Skelett wird in das App-Konto
+  überführt; personalisierte OS-Basen werden abgewiesen. Ein Boot-Timer wartet für das Setup auf
   Cloud-Init, ohne das normale Bootziel durch eine zyklische Abhängigkeit zu blockieren.
 - JellyBox läuft als Benutzerdienst mit Linger, Gerätgruppen, privaten Zustandsdateien
   und unverändertem getesteten Anwendungscode. Keine Root-GUI. Ausschaltberechtigung
-  bleibt eine ausdrückliche Einrichtung pro Gerät; siehe Installationsanleitung.
+  wird für neue Images gezielt für den festen App-Nutzer und seine Dienst-Cgroup
+  eingerichtet. Die Imageprüfung fragt echte Polkit-Entscheidungen und CanPowerOff
+  ab; fremde Aufrufer, Neustart und Inhibitor-Umgehung erhalten keine Freigabe durch
+  diese Regel. Kein tatsächlicher Shutdown im Container; siehe Installationsanleitung.
 - Dateisystemprüfung, ARM64-/Versions-/Binärhashprüfung, auflösbare Bibliotheken und
   GStreamer-Plugins werden vor dem Komprimieren geprüft. Das ist keine Boot-/TV-Abnahme.
 - Downloads: `.img.xz`, `build-info.json`, `source-manifest.json`, exaktes `source.tar.gz`,
@@ -196,3 +202,26 @@ Der [Branch-Testworkflow](../.github/workflows/test-image.yml) unterstützt Push
 Der Grundsystem-Workflow bleibt vom neuen vollständigen Client-Image getrennt. Er
 hat keinen Release-Schritt. Historische Nachweise im
 [Prüfplan](TEST_PLAN.md#11-erster-grundsystem-image-build) ersetzen keinen Client-Image-Test.
+
+## Neues Dev-Testimage mit festem Nutzer
+
+Nach der Nutzerbestätigung aller sechs Oberflächenkorrekturen wird das neue
+Testimage mit [festem Image-Nutzer](IMAGE_USER.md) erstellt. Der manuelle Workflow
+unterstützt jetzt `dev` zusätzlich zu `main`: Auf `dev` ausschließlich ARM64-Tests,
+Client und vollständiges Image als zeitlich begrenzte Actions-Artefakte, ohne
+Release oder Tag. Auf `main` bleibt der bisherige veröffentlichende Ablauf
+erhalten. Der ausgewählte Commit muss zum aktuellen Remote-Branch passen.
+
+Der neue Erststart bindet das bereits vorhandene Konto jellybox/UID 1000 ein.
+Die tatsächliche Cloud-init-Nutzerbehandlung wird ohne Zusatzkonto sowie mit
+optionaler Imager-Wartungsanmeldung geprüft. Je zwei Systemd-Boots verwenden den
+echten Launcher und einen simulierten Player. Keine Pi-Hardwareabnahme daraus
+ableiten. Die früheren Nachweise mit simuliertem Imager-Nutzer bleiben historisch.
+
+Öffentliche Builds enthalten kein gemeinsames Passwort. Für den lokalen Auftrag
+wird anschließend eine neue Imagekopie mit der ausgeschlossenen Testvorgabe
+erzeugt, inklusive eigener Prüfsummen und lokalem Testmarker. Der Releaseprüfer
+verweigert deren Veröffentlichung. Die lokale Aufbewahrung schützt auch dieses
+fertige Image; vier erfolgreiche Images bleiben erhalten. Quelle und öffentlicher
+Buildnachweis bleiben nachvollziehbar. Tatsächlicher Lauf und frische
+SD-Kartenprüfung: [Prüfplan](TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).

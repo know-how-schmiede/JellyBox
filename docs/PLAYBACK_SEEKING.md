@@ -14,7 +14,8 @@ TV-Steuerung, Vor-/Zurückspulen und Kapitel vor/zurück. Der anschließende Auf
 verbessert die Pfeilbedienung und ergänzt Kapitelmarkierungen. Die neue Bedienung
 ist unter 0.1.24 grundsätzlich vom Nutzer bestätigt. Gemeldet wurden eine
 unerwünschte Kapitelrichtung und ein sichtbarer Hintergrund bei Sprüngen.
-Die folgende Überarbeitung benötigt eine eigene Abnahme; CEC-Powerfunktionen
+Die Navigation der folgenden Überarbeitung ist inzwischen grundsätzlich bestätigt;
+weitere Verbesserungen folgen später. Detaillierte Bild-/A/V- und CEC-Powerprüfungen
 bleiben getrennt.
 
 ## Bedienung

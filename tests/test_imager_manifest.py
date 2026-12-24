@@ -44,6 +44,11 @@ class ImagerManifestTests(unittest.TestCase):
             self.assertIn(entry["devices"][0], board["tags"])
             self.assertEqual(board["name"], "Raspberry Pi 4")
             self.assertNotIn("embedded_default_destination", manifest["imager"])
+            info["image_user"] = {"name": "jellybox"}
+            record.write_text(json.dumps(info))
+            result = subprocess.run(args, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("App-Nutzer jellybox ist fest eingerichtet", result.stdout)
             before = target.read_bytes()
             image.write_bytes(b"changed")
             result = subprocess.run(args, capture_output=True, text=True)

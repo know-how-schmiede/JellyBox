@@ -1,11 +1,10 @@
 #!/usr/bin/python3
-"""Bind the generic image to the user created by Raspberry Pi Imager."""
+"""Configure the image's fixed application account without an interactive login."""
 
 import json
 import os
 from pathlib import Path
 import pwd
-import re
 import subprocess
 import sys
 
@@ -14,17 +13,17 @@ from jellybox_session import server_url
 
 
 class UserSetupRequired(ValueError):
-    """The image needs an ordinary Imager-created user before it can start."""
+    """The fixed image account is missing or inconsistent."""
 
 
 def validate_account(account):
-    if (account.pw_uid != 1000 or not re.fullmatch(r"[a-z_][a-z0-9_-]{0,31}", account.pw_name)
-            or Path(account.pw_dir) != Path("/home") / account.pw_name
+    if (account.pw_uid != 1000 or account.pw_name != "jellybox"
+            or Path(account.pw_dir) != Path("/home/jellybox")
             or account.pw_shell not in ("/bin/bash", "/bin/sh", "/usr/bin/bash", "/usr/bin/sh")):
         raise UserSetupRequired(
-            "JellyBox: Benutzer-Einrichtung fehlt. Bitte in Raspberry Pi Imager "
-            "einen normalen Benutzer (z.B. pi), kein root-Konto, einrichten. "
-            "JellyBox laeuft mit UID 1000 ohne Rootrechte.")
+            "JellyBox: Festes Image-Konto fehlt oder ist inkonsistent. "
+            "Bitte Image-Build und Erststartprotokoll pruefen; erwartet wird "
+            "jellybox mit UID 1000, /home/jellybox und einer normalen Shell.")
 
 
 def run(*args):
@@ -63,12 +62,12 @@ def setup():
     if marker.exists():
         return
     try:
-        account = pwd.getpwuid(1000)
+        account = pwd.getpwnam("jellybox")
     except KeyError as error:
-        raise UserSetupRequired("JellyBox: Normalen Benutzer in Raspberry Pi Imager einrichten; UID 1000 fehlt.") from error
+        raise UserSetupRequired("JellyBox: Festes Image-Konto jellybox fehlt.") from error
     validate_account(account)
     if not Path(account.pw_dir).is_dir():
-        raise UserSetupRequired("JellyBox: Das Home-Verzeichnis des Imager-Benutzers fehlt.")
+        raise UserSetupRequired("JellyBox: /home/jellybox fehlt.")
     run("usermod", "-a", "-G", "video,render,input,audio", account.pw_name)
     run("runuser", "-u", account.pw_name, "--", "/usr/bin/env", "-i",
         f"HOME={account.pw_dir}", f"USER={account.pw_name}",

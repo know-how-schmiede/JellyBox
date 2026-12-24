@@ -66,4 +66,9 @@ $target = Join-Path $directory 'jellybox-local.rpi-imager-manifest'
 Write-Output "Imager-Manifest erstellt: $target"
 Write-Output 'Noch keine Speicherkarte beschrieben. Manifest mit Raspberry Pi Imager 2.x oeffnen.'
 Write-Output 'Den JellyBox-Eintrag verwenden; nicht erneut ueber Eigenes Image die .img.xz waehlen.'
-Write-Output 'Einen normalen Benutzer (z.B. pi) einrichten. root ist kein JellyBox-Anmeldebenutzer.'
+if (($info.PSObject.Properties.Name -contains 'image_user') -and $info.image_user.name -eq 'jellybox') {
+    Write-Output 'App-Nutzer jellybox ist fest eingerichtet. Ohne Anpassung sind keine Benutzerdaten noetig.'
+    Write-Output 'Optionale Imager-Benutzerdaten gelten fuer einen getrennten Wartungsnutzer. Nicht jellybox oder root waehlen.'
+} else {
+    Write-Output 'Einen normalen Benutzer (z.B. pi) einrichten. root ist kein JellyBox-Anmeldebenutzer.'
+}

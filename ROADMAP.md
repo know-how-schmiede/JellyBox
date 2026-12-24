@@ -2,20 +2,28 @@
 
 Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
 
-Stand: 22.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
+Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
 
 **Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
 
 ## Status und Reihenfolge
 
-**Aktueller Auftrag nach der TV-Probe:** Der Nutzer bestätigt die Navigation unter
-0.1.25 grundsätzlich; weitere Bedienverbesserungen folgen später. Den geprüften
-Stand jetzt regulär nach `main` übernehmen und ein vollständiges Client-Image
-erstellen. [Neuer Image-Prüfstand](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe).
-Danach ist der nächste Umsetzungsschritt auf `dev` die vereinfachte Image-Einrichtung
-mit festem Nutzer `jellybox` und der gewünschten Testpasswort-Vorgabe, einschließlich
-Erststart-/Imager-Anpassung und frischer Kartenprüfung. [Beauftragte Folgearbeit](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
-Diese Kontoänderung gehört noch nicht in das jetzt angeforderte Main-Image.
+Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:
+[Startseite](docs/HOME_SCREEN.md), [Bildlaufleisten](docs/SCROLLBARS.md) und
+[Einstellungsstruktur](docs/SETTINGS_MENU.md). Beide Konzepte wurden ausdrücklich
+freigegeben. Gemeinsame TV-/Serverabnahme bleibt gesondert offen. Der Nutzer hat
+nun unabhängig davon ein neues Image und die reguläre Main-Übernahme samt Release
+beauftragt; [Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+Der bisherige Gesamtstand ist auf dem bestätigten Entwicklungs-Pi aktiviert;
+[Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
+
+**Aktueller Prüfstand:** Der Nutzer bestätigt für das neue Testimage 0.1.33,
+dass Abschalten direkt nach dem Hochfahren funktioniert. Die Imagekorrektur ohne
+SSH-Nacharbeit ist im grundlegenden Geräteablauf bestätigt. Anschließender
+manueller Wiederanlauf und Autostart nach diesem Halt bleiben unbestätigt;
+[Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+Der neue Image-/Release-Auftrag ist keine zusätzliche Geräteabnahme. Automatischer
+Full Shutdown bleibt gesperrt; weitere GUI-Wünsche bleiben eigene Folgeaufträge.
 
 **Neue verbindliche Qualitätsanforderung:** [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md)
 für CEC sowie Update-/Prüfabläufe. Zeitüberschreitungen als wiederherstellbare
@@ -34,7 +42,7 @@ grundsätzliche Funktion der 0.1.24, meldet aber den störenden Hintergrund bei
 Sprüngen. Aktuelle Überarbeitung nativ geprüft und aktiviert: Loslassen steuert den Sprung,
 Hoch wählt das nächste Kapitel und der Bildwechsel bleibt im Player; [Prüfstand](docs/TEST_PLAN.md#47-loslassen-und-stabiles-bild-beim-sprung).
 Die [Bewertung eines festen Image-Nutzers](docs/IMAGE_USER.md) ist dokumentiert;
-die beauftragte Folgeumsetzung auf `dev` steht aus. Stromausfall und die
+die beauftragte Folgeumsetzung auf `dev` ist Bestandteil des aktuellen Image-Auftrags. Stromausfall und die
 vollständige automatische Wiederherstellung an beliebigen TVs bleiben offen.
 [Prüfstand](docs/TEST_PLAN.md#45-fortsetzbare-updates-und-cec-wiederherstellung).
 

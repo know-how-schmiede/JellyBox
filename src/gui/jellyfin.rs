@@ -2,8 +2,9 @@
 use super::{
     artwork::Artwork,
     editor::{self, Editor},
+    home::{self, Home},
     preferences::{self, Preferences, View},
-    server_settings, MediaCard, MenuWindow,
+    server_settings, system_info, HomeRow, MediaCard, MenuWindow,
 };
 use crate::{
     input::Action,
@@ -30,7 +31,9 @@ enum Task {
     Login(String),
     Logout(String),
     Browse(String, usize, usize),
+    Home([usize; 3]),
     Detail(String),
+    Play(String, u64),
     Prepare(Box<Item>, u64, bool),
 }
 impl Task {
@@ -41,8 +44,9 @@ impl Task {
             Self::Login(_) => "Anmeldung vorbereiten",
             Self::Logout(_) => "Abmelden",
             Self::Browse(..) => "Bibliothek laden",
+            Self::Home(_) => "Startseite laden",
             Self::Detail(_) => "Titeldetails laden",
-            Self::Prepare(..) => "Wiedergabe vorbereiten",
+            Self::Prepare(..) | Self::Play(..) => "Wiedergabe vorbereiten",
         }
     }
 }
@@ -54,8 +58,10 @@ enum Event {
     Connected(Box<Connection>),
     SignedOut,
     Items(Items),
-    Detail(Item),
+    Home([Vec<Item>; 3]),
+    Detail(Box<Item>),
     Prepared(Box<Playback>),
+    Playing(Box<Item>, Box<Playback>),
     Failed(Error),
 }
 struct Job {
@@ -70,7 +76,12 @@ enum Page {
     Remove,
     Local,
     Settings,
+    SettingsRoot,
+    Remote,
+    HomeSettings,
+    Home,
     Help,
+    SystemInfo,
     Busy,
     Servers,
     Ready,
@@ -99,8 +110,10 @@ pub struct Connector {
     libraries: Vec<Library>,
     items: Vec<Item>,
     total: usize,
+    home: Option<Home>,
     folders: Vec<(String, String, usize, usize)>,
     detail: Option<Item>,
+    description_page: usize,
     playback: Option<Playback>,
     reports: Vec<crate::jellyfin::Reporter>,
     shutdown_requested: bool,
@@ -113,6 +126,9 @@ pub struct Connector {
     preference_path: PathBuf,
     preference_notice: Option<&'static str>,
     settings_origin: Page,
+    settings_active: bool,
+    settings_page_changed: bool,
+    home_stale: bool,
     settings_focus: usize,
     media_focus: usize,
     media_first: usize,
@@ -121,7 +137,42 @@ pub struct Connector {
     server_notice: Option<String>,
     editor: Option<Editor>,
     nav_focus: Option<usize>,
+    hero_focus: Option<usize>,
+    system_info: system_info::Monitor,
     nav_active: usize,
+}
+fn description_pages(value: &str) -> Vec<String> {
+    let normalized = value.split_whitespace().collect::<Vec<_>>().join(" ");
+    if normalized.is_empty() {
+        return vec!["Keine Beschreibung vorhanden.".into()];
+    }
+    let chars: Vec<_> = normalized.chars().collect();
+    let mut pages = Vec::new();
+    let mut start = 0;
+    while start < chars.len() {
+        let mut end = (start + 320).min(chars.len());
+        if end < chars.len() {
+            if let Some(space) = chars[start..end]
+                .iter()
+                .rposition(|c| c.is_whitespace())
+                .filter(|v| *v > 160)
+            {
+                end = start + space;
+            }
+        }
+        pages.push(
+            chars[start..end]
+                .iter()
+                .collect::<String>()
+                .trim()
+                .to_owned(),
+        );
+        start = end;
+        while start < chars.len() && chars[start].is_whitespace() {
+            start += 1;
+        }
+    }
+    pages
 }
 fn cancelled(cancel: &AtomicBool) -> bool {
     cancel.load(Ordering::Relaxed)
@@ -177,7 +228,7 @@ impl Connector {
         );
         self.content(
             Page::Management,
-            "Serververwaltung",
+            "Server und Anmeldung",
             body,
             vec![
                 "Server verbinden / erneut prüfen".into(),
@@ -273,7 +324,7 @@ impl Connector {
         match action {
             Action::Up => self.selected=self.selected.saturating_sub(1),
             Action::Down => self.selected=(self.selected+1).min(self.labels.len()),
-            Action::Back => if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
+            Action::Back => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
             Action::Select if self.selected==0 || self.selected==3 => {
                 if self.url.is_empty() {self.edit(false);}
                 else if self.selected==3 {self.start(Task::Login(self.url.clone()));}
@@ -284,7 +335,7 @@ impl Connector {
             Action::Select if self.selected==4 && !self.url.is_empty() => self.start(Task::Logout(self.url.clone())),
             Action::Select if self.selected==5 => self.content(Page::Remove,"Server entfernen?",
                 "Gespeicherte Adresse und Anmeldung auf diesem Gerät entfernen. Der Jellyfin-Server und seine Medien bleiben erhalten.".into(),vec!["Abbrechen".into(),"Server entfernen".into()]),
-            Action::Select if self.selected==6 => if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
+            Action::Select if self.selected==6 => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
             Action::Select if self.selected==self.labels.len() => self.shutdown_requested=true,
             _ => {}
         }
@@ -320,6 +371,9 @@ impl Connector {
         self.cancel_requests();
         self.nav_focus = None;
         self.nav_active = index;
+        if index != 5 {
+            self.settings_active = false;
+        }
         match index {
             5 => self.open_settings(),
             6 => self.shutdown_requested = true,
@@ -332,7 +386,7 @@ impl Connector {
             }
             0 => {
                 self.folders.clear();
-                self.show_libraries();
+                self.load_home();
             }
             1..=3 => {
                 let (kind, title) = match index {
@@ -347,6 +401,25 @@ impl Connector {
             _ => {}
         }
     }
+    fn hero_item(&self) -> Option<&Item> {
+        if self.page != Page::Items {
+            return None;
+        }
+        self.items
+            .get(self.media_focus)
+            .filter(|item| item.playable())
+    }
+    fn hero_labels(&self) -> Vec<String> {
+        let Some(item) = self.hero_item() else {
+            return vec![];
+        };
+        let mut labels = vec!["Abspielen".into()];
+        if item.user_data.playback_position_ticks > 0 {
+            labels.push("Fortsetzen".into());
+        }
+        labels.push("Details".into());
+        labels
+    }
     fn top_action(&mut self, action: Action) -> bool {
         if self.editor.is_some() || self.page == Page::Remove {
             return false;
@@ -355,8 +428,51 @@ impl Connector {
             match action {
                 Action::Left => self.nav_focus = Some(index.saturating_sub(1)),
                 Action::Right => self.nav_focus = Some((index + 1).min(6)),
-                Action::Down | Action::Back => self.nav_focus = None,
+                Action::Down => {
+                    self.nav_focus = None;
+                    if self.hero_item().is_some() {
+                        self.hero_focus = Some(0);
+                    }
+                }
+                Action::Back => self.nav_focus = None,
                 Action::Select => self.navigate(index),
+                _ => {}
+            }
+            self.dirty = true;
+            return true;
+        }
+        if let Some(index) = self.hero_focus {
+            let labels = self.hero_labels();
+            match action {
+                Action::Left => self.hero_focus = Some(index.saturating_sub(1)),
+                Action::Right => {
+                    self.hero_focus = Some((index + 1).min(labels.len().saturating_sub(1)))
+                }
+                Action::Up => {
+                    self.hero_focus = None;
+                    self.nav_focus = Some(self.nav_active);
+                }
+                Action::Down | Action::Back => {
+                    self.hero_focus = None;
+                    self.selected = self.media_focus;
+                }
+                Action::Select => {
+                    if let Some(item) = self.hero_item().cloned() {
+                        if let Some(folder) = self.folders.last_mut() {
+                            folder.3 = self.media_focus;
+                        }
+                        if index + 1 == labels.len() {
+                            self.start(Task::Detail(item.id));
+                        } else {
+                            let start = if index == 1 {
+                                item.user_data.playback_position_ticks / 10_000_000
+                            } else {
+                                0
+                            };
+                            self.start(Task::Play(item.id, start));
+                        }
+                    }
+                }
                 _ => {}
             }
             self.dirty = true;
@@ -369,7 +485,14 @@ impl Connector {
             self.selected == 0
         };
         if action == Action::Up && first {
-            self.nav_focus = Some(self.nav_active);
+            if self.selected < self.items.len() && self.page == Page::Items {
+                self.media_focus = self.selected;
+            }
+            if self.hero_item().is_some() {
+                self.hero_focus = Some(usize::from(self.hero_labels().len() == 3));
+            } else {
+                self.nav_focus = Some(self.nav_active);
+            }
             self.dirty = true;
             return true;
         }
@@ -415,11 +538,21 @@ fn work(
     }
     if matches!(
         task,
-        Task::Browse(..) | Task::Detail(..) | Task::Prepare(..)
+        Task::Home(_) | Task::Browse(..) | Task::Detail(..) | Task::Prepare(..) | Task::Play(..)
     ) {
         let session = store.load()?.ok_or(Error::Unauthorized)?;
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
+            Task::Home(counts) => {
+                let mut rows: [Vec<Item>; 3] = Default::default();
+                for (row, items) in rows.iter_mut().enumerate() {
+                    if cancelled(cancel) {
+                        return Ok(());
+                    }
+                    *items = client.home_items(&session, row, counts[row])?;
+                }
+                Event::Home(rows)
+            }
             Task::Browse(parent, start, limit) => {
                 Event::Items(if let Some(scope) = parent.strip_prefix('@') {
                     let (kind, search) = scope.split_once(':').unwrap_or((scope, ""));
@@ -428,7 +561,12 @@ fn work(
                     client.items(&session, &parent, start, limit)?
                 })
             }
-            Task::Detail(item) => Event::Detail(client.item(&session, &item)?),
+            Task::Detail(item) => Event::Detail(Box::new(client.item(&session, &item)?)),
+            Task::Play(id, start) => {
+                let item = client.item(&session, &id)?;
+                let playback = client.playback(&session, &item, start)?;
+                Event::Playing(Box::new(item), Box::new(playback))
+            }
             Task::Prepare(item, start, paused) => {
                 let mut playback = client.playback(&session, &item, start)?;
                 playback.paused = paused;
@@ -570,14 +708,30 @@ impl Connector {
             }
             return value;
         }
-        if matches!(mode, "settings" | "settings-cec" | "help") {
+        if matches!(
+            mode,
+            "settings"
+                | "settings-root"
+                | "settings-cec"
+                | "help"
+                | "system-info"
+                | "settings-system"
+        ) {
             value.open_settings();
-            if mode == "settings-cec" {
-                value.selected = 6;
-            }
-            if mode == "help" {
-                value.selected = 5;
-                value.settings_action(Action::Select);
+            match mode {
+                "settings" => value.show_settings(),
+                "settings-cec" => {
+                    value.selected = 3;
+                    value.settings_action(Action::Select);
+                }
+                "settings-system" => value.selected = 4,
+                "help" => value.show_help(),
+                "system-info" => {
+                    value.selected = 4;
+                    value.settings_action(Action::Select);
+                    value.body="Modell: Raspberry Pi 4 Model B Rev 1.5\nSystem: Debian GNU/Linux 13 (trixie)\nTemperatur: 48.5 °C\nRAM: 1.8 GiB gesamt · 1.2 GiB verfügbar\nSystemlaufwerk: 29.0 GiB gesamt · 12.0 GiB frei\nBetriebszeit: 1 Tage · 2 Std. 15 Min.\n\nAktualisierung alle 5 Sekunden.".into();
+                }
+                _ => {}
             }
             return value;
         }
@@ -585,10 +739,26 @@ impl Connector {
             value.event(Event::Failed(Error::Network));
             return value;
         }
+        if mode.starts_with("home") {
+            let rows = std::array::from_fn(|r| {
+                (0..if mode=="home-empty" {0} else {8-r*2}).map(|i|
+                serde_json::from_value(serde_json::json!({"Id":format!("{:08x}",r*20+i),"Name":format!("Film {} – {}",r+1,i+1),"Type":"Movie","RunTimeTicks":60000000000_u64,"UserData":{"PlaybackPositionTicks":if r==0 {20000000000_u64} else {0}}})).unwrap()).collect()
+            });
+            value.event(Event::Home(rows));
+            if mode == "home-favorites" {
+                value.selected = value.home.as_ref().unwrap().start(2);
+                value.home.as_mut().unwrap().reveal(value.selected);
+            }
+            if mode == "home-settings" {
+                value.open_settings();
+                value.show_home_settings();
+            }
+            return value;
+        }
         if mode == "libraries" || mode == "local" || mode == "confirmation" {
             return value;
         }
-        value.preferences.view = if mode == "list" {
+        value.preferences.view = if mode.starts_with("list") {
             View::List
         } else if mode.starts_with("poster") {
             View::Poster
@@ -604,21 +774,60 @@ impl Connector {
         };
         value.preferences.page_size = 200;
         value.folders = vec![("aa".into(), "Filme".into(), 0, 0)];
-        let count: usize = if mode == "empty" { 0 } else { 200 };
-        let items=(0..count).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("{i:08x}"),"Name":if i==3 {"Ein besonders langer Filmtitel für die Prüfung der Textbegrenzung".to_owned()} else {format!("Film {}",i+1)},"Type":"Movie","RunTimeTicks":60000000000_u64,"ProductionYear":2026,"UserData":{"PlaybackPositionTicks":i as u64*1000000000},"ImageTags":if mode=="posters-missing" {serde_json::json!({})} else {serde_json::json!({"Primary":"fixture","Thumb":"fixture"})}})).unwrap()).collect();
+        let count: usize = if mode == "empty" {
+            0
+        } else if mode == "short" {
+            2
+        } else {
+            200
+        };
+        let items=(0..count).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("{i:08x}"),"Name":if i==3 {"Ein besonders langer Filmtitel für die Prüfung der Textbegrenzung".to_owned()} else {format!("Film {}",i+1)},"Type":"Movie","RunTimeTicks":60000000000_u64,"ProductionYear":2026,"Genres":["Science-Fiction"],"OfficialRating":"FSK 12","UserData":{"PlaybackPositionTicks":i as u64*1000000000},"ImageTags":if mode=="posters-missing" {serde_json::json!({})} else {serde_json::json!({"Primary":"fixture","Thumb":"fixture"})}})).unwrap()).collect();
         value.event(Event::Items(Items {
             items,
             total_record_count: 413,
         }));
-        value.media_focus = if mode == "cards-last" {
+        value.media_focus = if mode == "cards-last" || mode == "list-last" {
             199
         } else {
             3.min(count.saturating_sub(1))
         };
         value.selected = value.media_focus;
-        if mode == "detail" {
+        if mode == "hero" {
+            value.hero_focus = Some(1);
+        }
+        if mode == "hero-new" {
+            value.items[3].user_data.playback_position_ticks = 0;
+            value.hero_focus = Some(0);
+        }
+        if mode == "detail" || mode == "detail-missing" {
             value.detail = value.items.get(3).cloned();
+            value.detail.as_mut().unwrap().overview = Some("Ein Film über eine Reise durch die Nacht. Jahr, Genre, Laufzeit und Fortschritt kommen von Jellyfin. ".repeat(18));
             value.show_detail(None);
+            if let Some(request) = value
+                .detail
+                .as_ref()
+                .and_then(|item| item.artwork(false, 384))
+            {
+                let mut pixels = slint::SharedPixelBuffer::<slint::Rgba8Pixel>::new(160, 240);
+                for pixel in pixels.make_mut_slice() {
+                    *pixel = slint::Rgba8Pixel {
+                        r: 40,
+                        g: 90,
+                        b: 130,
+                        a: 255,
+                    };
+                }
+                value
+                    .artwork
+                    .seed(&request, slint::Image::from_rgba8(pixels));
+            }
+            if mode == "detail-missing" {
+                value.artwork.clear();
+                let item = value.detail.as_mut().unwrap();
+                item.image_tags.clear();
+                item.overview = None;
+                value.show_detail(None);
+            }
             return value;
         }
         let (cols, rows) = value.preferences.grid();
@@ -670,15 +879,21 @@ impl Connector {
     }
     pub fn open_settings(&mut self) {
         self.nav_active = 5;
+        if self.settings_active {
+            self.show_settings_root(0);
+            return;
+        }
         self.settings_origin = if self.visible { self.page } else { Page::Local };
         self.settings_focus = if self.page == Page::Items {
             self.media_focus
         } else {
             self.selected
         };
+        self.settings_active = true;
+        self.settings_page_changed = false;
         self.draft = self.preferences;
         self.visible = true;
-        self.show_settings();
+        self.show_settings_root(0);
     }
     fn show_settings(&mut self) {
         let selected = if self.page == Page::Settings {
@@ -686,29 +901,27 @@ impl Connector {
         } else {
             0
         };
-        self.content(
-            Page::Settings,
-            "Anzeige",
-            self.preference_notice
-                .unwrap_or(
-                    "Ansicht und Seitengröße wählen. Änderungen werden mit Speichern übernommen.",
-                )
-                .into(),
-            vec![
-                format!("Ansicht: {}", self.draft.view.label()),
-                format!("Elemente pro Zeile: {}", self.draft.columns),
-                format!("Filme pro Seite: {}", self.draft.page_size),
-                "Speichern".into(),
-                "Verwerfen".into(),
-                "Hilfe und Bedienung".into(),
-                "TV-Fernbedienung verbinden".into(),
-                "Serververwaltung".into(),
-            ],
-        );
+        self.content(Page::Settings,"Darstellung und Bibliothek",self.preference_notice.unwrap_or("←/→ ändert den Wert. Speichern übernimmt; Verwerfen und Zurück verwerfen den Entwurf.").into(),vec![
+            format!("Ansicht: {}",self.draft.view.label()),format!("Kacheln pro Zeile: {}",self.draft.columns),format!("Titel pro Seite: {}",self.draft.page_size),"Speichern".into(),"Verwerfen".into()]);
         self.selected = selected;
     }
     fn return_from_settings(&mut self, changed_page: bool) {
+        self.settings_active = false;
         match self.settings_origin {
+            Page::Home | Page::Items | Page::Detail | Page::Libraries | Page::Connected
+                if self.connection_text.is_none() =>
+            {
+                self.management()
+            }
+            Page::Home => {
+                if self.home_stale || self.home.is_none() {
+                    self.load_home();
+                } else {
+                    self.show_home();
+                    self.selected = self.settings_focus.min(self.labels.len());
+                }
+            }
+            Page::Detail => self.show_detail(None),
             Page::Items => {
                 if let Some(folder) = self.folders.last_mut() {
                     let absolute = folder.2 + self.settings_focus;
@@ -741,46 +954,140 @@ impl Connector {
             }
         }
     }
+    fn show_home_settings(&mut self) {
+        let selected = if self.page == Page::HomeSettings {
+            self.selected
+        } else {
+            0
+        };
+        let mut labels: Vec<String> = home::TITLES
+            .iter()
+            .enumerate()
+            .map(|(i, title)| format!("{title}: {} Titel", self.draft.home_counts[i]))
+            .collect();
+        labels.extend(["Speichern".into(), "Verwerfen".into()]);
+        self.content(Page::HomeSettings,"Startseite", "Titelzahl je Rubrik: 1–20. ←/→ ändert den Wert; OK erhöht ihn. Weniger verfügbare Titel werden vollständig angezeigt.".into(),labels);
+        self.selected = selected;
+    }
+    fn show_settings_root(&mut self, selected: usize) {
+        self.content(
+            Page::SettingsRoot,
+            "Einstellungen",
+            "Bereich auswählen. › öffnet eine eigene Seite.".into(),
+            vec![
+                "Darstellung und Bibliothek ›".into(),
+                "Startseite ›".into(),
+                "Server und Anmeldung ›".into(),
+                "Fernbedienung ›".into(),
+                "Pi und System ›".into(),
+                "Hilfe und Bedienung ›".into(),
+                "Zurück".into(),
+            ],
+        );
+        self.selected = selected;
+    }
+    fn settings_preview(&self) -> &'static str {
+        match self.selected {
+            0=>"Darstellung und Bibliothek\n\nAnsicht\nKacheln pro Zeile\nTitel pro Seite\n\nSpeichern / Verwerfen",
+            1=>"Startseite\n\nAngefangene Filme\nNeu auf dem Server\nFavoriten\n\nTitelzahl je Rubrik festlegen",
+            2=>"Server und Anmeldung\n\nServer suchen oder Adresse eingeben\nVerbindung prüfen\nQuick Connect und Abmelden",
+            3=>"Fernbedienung\n\nTV-Fernbedienung über HDMI-CEC erneut verbinden\n\nUSB-Tastatur bleibt verfügbar",
+            4=>"Pi und System\n\nModell, Temperatur und Betriebszeit\nArbeitsspeicher\nFreier Laufwerksplatz",
+            5=>"Hilfe und Bedienung\n\nPfeiltasten und OK\nWiedergabe und Kapitel\nSpeichern und Ausschalten",
+            6=>"Zurück\n\nZum vorherigen Inhalt zurückkehren",
+            _=>"Ausschalten\n\nFährt den Pi nach einer weiteren Bestätigung herunter"
+        }
+    }
     fn settings_action(&mut self, action: Action) {
-        if self.page == Page::Help {
+        if self.page == Page::SettingsRoot {
             match action {
-                Action::Back | Action::Select if self.selected == 0 || action == Action::Back => {
-                    self.show_settings();
-                    self.selected = 5;
+                Action::Up=>self.selected=self.selected.saturating_sub(1),
+                Action::Down=>self.selected=(self.selected+1).min(self.labels.len()),
+                Action::Back=>self.return_from_settings(self.settings_page_changed),
+                Action::Select=>match self.selected {
+                    0=>self.show_settings(),1=>self.show_home_settings(),2=>self.management(),
+                    3=>self.content(Page::Remote,"Fernbedienung","HDMI-CEC verbindet die TV-Fernbedienung. USB-Tastatur bleibt verfügbar. Aktueller Status unter Hilfe und Bedienung.".into(),vec!["TV-Fernbedienung jetzt verbinden".into(),"Zurück".into()]),
+                    4=>{self.system_info.refresh();self.content(Page::SystemInfo,"Pi und System","Systemdaten werden gelesen …".into(),vec!["Aktualisieren".into(),"Zurück".into()]);},
+                    5=>self.show_help(),6=>self.return_from_settings(self.settings_page_changed),
+                    _=>self.shutdown_requested=true
+                },_=>{}
+            }
+            return;
+        }
+        if self.page == Page::Remote || self.page == Page::SystemInfo || self.page == Page::Help {
+            let root_index = match self.page {
+                Page::Remote => 3,
+                Page::SystemInfo => 4,
+                _ => 5,
+            };
+            let back = if self.page == Page::Help { 0 } else { 1 };
+            match action {
+                Action::Back => self.show_settings_root(root_index),
+                Action::Up => self.selected = self.selected.saturating_sub(1),
+                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Select if self.selected == back => self.show_settings_root(root_index),
+                Action::Select if self.selected == 0 && self.page == Page::Remote => {
+                    self.cec_requested = true;
+                    self.body =
+                        "CEC-Anmeldung angefordert. Der Status steht unter Hilfe und Bedienung."
+                            .into();
                 }
-                Action::Up => self.selected = 0,
-                Action::Down => self.selected = 1,
+                Action::Select if self.selected == 0 && self.page == Page::SystemInfo => {
+                    self.system_info.refresh();
+                    self.body = "Systemdaten werden gelesen …".into();
+                }
                 Action::Select => self.shutdown_requested = true,
                 _ => {}
             }
             return;
         }
+        let is_home = self.page == Page::HomeSettings;
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
             Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
-            Action::Left | Action::Right if self.selected < 3 => {
-                self.draft
-                    .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
-                self.show_settings();
+            Action::Left | Action::Right | Action::Select if self.selected < 3 => {
+                if is_home {
+                    let delta = if action == Action::Left { -1 } else { 1 };
+                    self.draft.home_counts[self.selected] =
+                        (self.draft.home_counts[self.selected] as i32 + delta).clamp(1, 20)
+                            as usize;
+                } else if action == Action::Select {
+                    self.draft.cycle(self.selected);
+                } else {
+                    self.draft
+                        .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
+                }
+                if is_home {
+                    self.show_home_settings();
+                } else {
+                    self.show_settings();
+                }
             }
-            Action::Back => self.return_from_settings(false),
-            Action::Select if self.selected < 3 => {
-                self.draft.cycle(self.selected);
-                self.show_settings();
+            Action::Back | Action::Select if action == Action::Back || self.selected == 4 => {
+                self.draft = self.preferences;
+                self.show_settings_root(usize::from(is_home));
             }
             Action::Select if self.selected == 3 => {
-                match preferences::save(&self.preference_path, self.draft) {
+                let candidate = if is_home {
+                    Preferences {
+                        home_counts: self.draft.home_counts,
+                        ..self.preferences
+                    }
+                } else {
+                    Preferences {
+                        home_counts: self.preferences.home_counts,
+                        ..self.draft
+                    }
+                };
+                match preferences::save(&self.preference_path, candidate) {
                     Ok(()) => {
-                        let changed = self.draft.page_size != self.preferences.page_size;
-                        self.preferences = self.draft;
+                        self.settings_page_changed |=
+                            candidate.page_size != self.preferences.page_size;
+                        self.home_stale |= candidate.home_counts != self.preferences.home_counts;
+                        self.preferences = candidate;
+                        self.draft = candidate;
                         self.preference_notice = None;
-                        self.return_from_settings(changed);
-                        eprintln!(
-                            "JELLYBOX_PREFERENCES saved=true view={} columns={} page_size={}",
-                            self.preferences.view.index(),
-                            self.preferences.columns,
-                            self.preferences.page_size
-                        );
+                        self.show_settings_root(usize::from(is_home));
                     }
                     Err(message) => {
                         self.body = message.into();
@@ -788,37 +1095,34 @@ impl Connector {
                     }
                 }
             }
-            Action::Select if self.selected == 4 => self.return_from_settings(false),
-            Action::Select if self.selected == 5 => self.content(
-                Page::Help,
-                "Hilfe und Bedienung",
-                concat!(
-                    "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
-                    "Menüzeile: oben ↑; ←/→ Aktion wählen; ↓ zurück zum Inhalt\n",
-                    "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
-                    "OK am Film öffnet Details; dort OK auf Abspielen/Fortsetzen startet\n\n",
-                    "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
-                    "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
-                    "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
-                    "↑ nächstes / ↓ voriges Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
-                    "Spulaktion halten: Zielbalken bewegen; erst Loslassen springt\n",
-                    "Auch Kapitel springen beim Loslassen; Zurück verwirft das Ziel\n",
-                    "Spultasten: Halten beschleunigt; Bild ↑/↓ wählt Kapitel\n",
-                    "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
-                    "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
-                    "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
-                )
-                .into(),
-                vec!["Zurück".into()],
-            ),
-            Action::Select if self.selected == 6 => {
-                self.cec_requested = true;
-                self.body="CEC-Anmeldung angefordert. Der Verbindungsstatus steht unter Hilfe und Bedienung.".into();
-            }
-            Action::Select if self.selected == 7 => self.management(),
             Action::Select => self.shutdown_requested = true,
             _ => {}
         }
+    }
+
+    fn show_help(&mut self) {
+        self.content(
+            Page::Help,
+            "Hilfe und Bedienung",
+            concat!(
+                "Menüs: ↑/↓ auswählen · OK/Enter bestätigen · Zurück/Esc zurück\n",
+                "Menüzeile: oben ↑; ←/→ Aktion wählen; ↓ zurück zum Inhalt\n",
+                "Unterer Aktionsbereich: ←/→ auswählen · ↑ zurück zum Film\n",
+                "Über den Filmen: Abspielen, Fortsetzen und Details; ↑ zur Aktionszeile\n\n",
+                "Wiedergabe: Leertaste oder Play/Pause pausiert und setzt fort\n",
+                "Erster Pfeildruck zeigt die Leiste und markiert die Aktion, ohne Sprung\n",
+                "In der Leiste: ←/→ Aktion wählen, OK führt sie aus\n",
+                "↑ nächstes / ↓ voriges Kapitel; weiße Striche zeigen die Kapitelpositionen\n",
+                "Spulaktion halten: Zielbalken bewegen; erst Loslassen springt\n",
+                "Auch Kapitel springen beim Loslassen; Zurück verwirft das Ziel\n",
+                "Spultasten: Halten beschleunigt; Bild ↑/↓ wählt Kapitel\n",
+                "Zurück/Esc schließt erst die Leiste, danach stoppt es das Video\n\n",
+                "Einstellungen: ←/→ Wert ändern; Speichern übernimmt, Verwerfen verwirft\n",
+                "Ausschalten erfordert eine Bestätigung; Abbrechen ist vorausgewählt"
+            )
+            .into(),
+            vec!["Zurück".into()],
+        );
     }
     fn media_direction(&mut self, action: Action) {
         let count = self.items.len();
@@ -882,7 +1186,7 @@ impl Connector {
             Ok(Some(settings)) => settings.address,
             Ok(None) => fallback,
             Err(_) => {
-                connector.server_notice = Some("Gespeicherte Serveradresse ist ungültig. Bitte in der Serververwaltung prüfen.".into());
+                connector.server_notice = Some("Gespeicherte Serveradresse ist ungültig. Bitte in der Server und Anmeldung prüfen.".into());
                 None
             }
         };
@@ -927,8 +1231,10 @@ impl Connector {
             libraries: vec![],
             items: vec![],
             total: 0,
+            home: None,
             folders: vec![],
             detail: None,
+            description_page: 0,
             playback: None,
             reports: vec![],
             shutdown_requested: false,
@@ -941,6 +1247,9 @@ impl Connector {
             preference_path,
             preference_notice: loaded.err(),
             settings_origin: Page::Local,
+            settings_active: false,
+            settings_page_changed: false,
+            home_stale: false,
             settings_focus: 0,
             media_focus: 0,
             media_first: 0,
@@ -949,6 +1258,8 @@ impl Connector {
             server_notice: None,
             editor: None,
             nav_focus: None,
+            hero_focus: None,
+            system_info: system_info::Monitor::new(),
             nav_active: 0,
         }
     }
@@ -959,6 +1270,7 @@ impl Connector {
         eprintln!("JELLYBOX_PAGE page={page:?} actions={}", labels.len());
         self.page = page;
         self.nav_focus = None;
+        self.hero_focus = None;
         self.error = false;
         self.title = title.into();
         self.body = body;
@@ -1059,7 +1371,7 @@ impl Connector {
                 labels.extend([
                     "Erneut suchen".into(),
                     "Adresse manuell eingeben".into(),
-                    "Serververwaltung".into(),
+                    "Server und Anmeldung".into(),
                 ]);
                 let body = if servers.is_empty() {
                     "Kein Server gefunden. Eine bekannte Serveradresse kann manuell eingegeben werden."
@@ -1096,7 +1408,7 @@ impl Connector {
                 );
                 self.content(
                     Page::Ready,
-                    "Serververwaltung · Anmeldung",
+                    "Server und Anmeldung · Anmeldung",
                     text,
                     vec![
                         if enabled {
@@ -1105,7 +1417,7 @@ impl Connector {
                             "Erneut prüfen"
                         }
                         .into(),
-                        "Serververwaltung".into(),
+                        "Server und Anmeldung".into(),
                         "Lokale Testvideos".into(),
                     ],
                 );
@@ -1138,11 +1450,19 @@ impl Connector {
                 self.connection_text = Some(text);
                 self.folders.clear();
                 self.items.clear();
-                self.show_libraries();
+                self.load_home();
                 eprintln!(
                     "JELLYBOX_SERVER connected=true libraries={}",
                     connection.libraries.len()
                 );
+            }
+            Event::Home(rows) => {
+                self.home = Some(Home {
+                    lengths: rows.each_ref().map(Vec::len),
+                    ..Default::default()
+                });
+                self.items = rows.into_iter().flatten().collect();
+                self.show_home();
             }
             Event::Items(result) => {
                 self.items = result.items;
@@ -1150,8 +1470,14 @@ impl Connector {
                 self.show_items();
             }
             Event::Detail(item) => {
-                self.detail = Some(item);
+                self.description_page = 0;
+                self.detail = Some(*item);
                 self.show_detail(None);
+            }
+            Event::Playing(item, playback) => {
+                self.description_page = 0;
+                self.detail = Some(*item);
+                self.event(Event::Prepared(playback));
             }
             Event::Prepared(playback) => {
                 self.artwork.clear();
@@ -1175,7 +1501,7 @@ impl Connector {
                     error.to_string(),
                     vec![
                         "Erneut versuchen".into(),
-                        "Serververwaltung".into(),
+                        "Server und Anmeldung".into(),
                         "Lokale Testvideos".into(),
                     ],
                 );
@@ -1184,6 +1510,12 @@ impl Connector {
         }
     }
     pub fn poll(&mut self) {
+        if self.page == Page::SystemInfo {
+            if let Some(snapshot) = self.system_info.poll() {
+                self.body = snapshot;
+                self.dirty = true;
+            }
+        }
         if self.artwork.poll() {
             self.dirty = true;
         }
@@ -1244,9 +1576,21 @@ impl Connector {
             self.management_action(action);
             return;
         }
-        if matches!(self.page, Page::Settings | Page::Help) {
+        if matches!(
+            self.page,
+            Page::SettingsRoot
+                | Page::Settings
+                | Page::HomeSettings
+                | Page::Remote
+                | Page::Help
+                | Page::SystemInfo
+        ) {
             self.settings_action(action);
             self.dirty = true;
+            return;
+        }
+        if self.page == Page::Home {
+            self.home_action(action);
             return;
         }
         if action == Action::Select && self.selected == self.labels.len() {
@@ -1311,6 +1655,105 @@ impl Connector {
         }
         self.dirty = true;
     }
+    fn load_home(&mut self) {
+        self.settings_active = false;
+        self.settings_page_changed = false;
+        self.home_stale = false;
+        self.home = None;
+        self.folders.clear();
+        self.start(Task::Home(self.preferences.home_counts));
+    }
+    fn return_media(&mut self) {
+        if self.home.is_some() {
+            if self.home_stale {
+                self.load_home();
+            } else {
+                self.show_home();
+            }
+        } else if self.settings_page_changed {
+            if let Some(folder) = self.folders.last_mut() {
+                let absolute = folder.2 + folder.3;
+                folder.2 = absolute / self.preferences.page_size * self.preferences.page_size;
+                folder.3 = absolute - folder.2;
+            }
+            self.load_folder();
+        } else {
+            self.show_items();
+        }
+    }
+    fn show_home(&mut self) {
+        self.nav_active = 0;
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        labels.extend([
+            "Bibliotheken".into(),
+            "Aktualisieren".into(),
+            "Einstellungen".into(),
+        ]);
+        self.content(
+            Page::Home,
+            "Startseite",
+            "←/→ Titel wählen · ↓ nächste Rubrik · OK Details / Fortsetzen".into(),
+            labels,
+        );
+        self.selected = self
+            .home
+            .as_ref()
+            .map_or(0, |h| h.focus)
+            .min(self.items.len().saturating_sub(1));
+    }
+    fn home_action(&mut self, action: Action) {
+        let count = self.items.len();
+        let Some(h) = self.home.as_mut() else {
+            return;
+        };
+        let row = h.selected_row(self.selected);
+        match action {
+            Action::Back => self.nav_focus = Some(0),
+            Action::Left if row.is_some() => {
+                let r = row.unwrap();
+                self.selected = self.selected.saturating_sub(1).max(h.start(r));
+            }
+            Action::Right if row.is_some() => {
+                let r = row.unwrap();
+                self.selected = (self.selected + 1).min(h.start(r) + h.lengths[r] - 1);
+            }
+            Action::Up if row.is_some() => {
+                if let Some(next) = h.vertical(self.selected, false) {
+                    self.selected = next;
+                } else {
+                    self.nav_focus = Some(0);
+                }
+            }
+            Action::Down if row.is_some() => {
+                self.selected = h.vertical(self.selected, true).unwrap_or(count);
+                if self.selected == count {
+                    h.top = 1;
+                }
+            }
+            Action::Down => h.top = 1,
+            Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
+            Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Up if count > 0 => self.selected = h.focus.min(count - 1),
+            Action::Up => self.nav_focus = Some(0),
+            Action::Select if self.selected < count => {
+                let id = self.items[self.selected].id.clone();
+                self.start(Task::Detail(id));
+            }
+            Action::Select => match self.selected - count {
+                0 => self.show_libraries(),
+                1 => self.load_home(),
+                2 => self.open_settings(),
+                _ => self.shutdown_requested = true,
+            },
+            _ => {}
+        }
+        if self.page == Page::Home {
+            if let Some(h) = self.home.as_mut() {
+                h.reveal(self.selected);
+            }
+        }
+        self.dirty = true;
+    }
     fn show_libraries(&mut self) {
         self.nav_active = 0;
         let mut labels: Vec<_> = self.libraries.iter().map(|l| l.name.clone()).collect();
@@ -1342,6 +1785,8 @@ impl Connector {
         );
     }
     fn load_folder(&mut self) {
+        self.settings_page_changed = false;
+        self.home = None;
         if let Some((id, _, start, _)) = self.folders.last() {
             self.start(Task::Browse(id.clone(), *start, self.preferences.page_size));
         }
@@ -1415,6 +1860,11 @@ impl Connector {
         }
     }
     fn show_detail(&mut self, message: Option<&str>) {
+        if let Some(detail) = &self.detail {
+            for item in self.items.iter_mut().filter(|item| item.id == detail.id) {
+                item.user_data = detail.user_data.clone();
+            }
+        }
         let Some(item) = &self.detail else {
             self.show_libraries();
             return;
@@ -1429,10 +1879,16 @@ impl Connector {
                 crate::player_controls::time_label(position)
             ));
         }
-        labels.extend([
-            "Von Anfang an abspielen".into(),
-            "Zurück zur Titelliste".into(),
-        ]);
+        labels.push("Von Anfang an abspielen".into());
+        let pages = description_pages(item.overview.as_deref().unwrap_or_default());
+        if pages.len() > 1 {
+            labels.push(format!(
+                "Beschreibung weiter ({}/{})",
+                self.description_page + 1,
+                pages.len()
+            ));
+        }
+        labels.push("Zurück zur Titelliste".into());
         self.content(Page::Detail, &title, body, labels);
         self.error = message.is_some();
     }
@@ -1448,14 +1904,24 @@ impl Connector {
                 0
             };
             self.start(Task::Prepare(Box::new(item), start, false));
+        } else if self
+            .labels
+            .get(self.selected)
+            .is_some_and(|s| s.starts_with("Beschreibung weiter"))
+        {
+            let pages = description_pages(item.overview.as_deref().unwrap_or_default());
+            self.description_page = (self.description_page + 1) % pages.len();
+            let focus = self.selected;
+            self.show_detail(None);
+            self.selected = focus;
         } else {
-            self.load_folder();
+            self.return_media();
         }
     }
     fn back(&mut self) {
         match self.page {
             Page::Busy | Page::Servers | Page::Ready | Page::Code => self.management(),
-            Page::Detail => self.load_folder(),
+            Page::Detail => self.return_media(),
             Page::Items => {
                 self.folders.pop();
                 if self.folders.is_empty() {
@@ -1513,15 +1979,21 @@ impl Connector {
     }
     fn navigation_path(&self) -> String {
         match self.page {
-            Page::Settings => "Einstellungen › Anzeige".into(),
+            Page::Home => "Startseite".into(),
+            Page::HomeSettings => "Einstellungen › Startseite".into(),
+            Page::Detail if self.home.is_some() => format!("Startseite › {}", self.title),
+            Page::SettingsRoot => "Einstellungen".into(),
+            Page::Remote => "Einstellungen › Fernbedienung".into(),
+            Page::Settings => "Einstellungen › Darstellung und Bibliothek".into(),
             Page::Help => "Einstellungen › Hilfe und Bedienung".into(),
+            Page::SystemInfo => "Einstellungen › Pi und System".into(),
             Page::Libraries => "Startseite › Bibliotheken".into(),
-            Page::Management | Page::Remove => "Einstellungen › Serververwaltung".into(),
-            Page::Ready | Page::Code => "Einstellungen › Serververwaltung › Anmeldung".into(),
+            Page::Management | Page::Remove => "Einstellungen › Server und Anmeldung".into(),
+            Page::Ready | Page::Code => "Einstellungen › Server und Anmeldung › Anmeldung".into(),
             Page::Edit => if self.editor.as_ref().is_some_and(|e| e.search) {
                 "Suche"
             } else {
-                "Einstellungen › Serververwaltung › Adresse"
+                "Einstellungen › Server und Anmeldung › Adresse"
             }
             .into(),
             Page::Connected => "Einstellungen › Verbindung und Konto".into(),
@@ -1599,6 +2071,78 @@ impl Connector {
             _ => String::new(),
         }
     }
+    fn artwork_requests(
+        &self,
+        first: usize,
+        end: usize,
+        width: u32,
+    ) -> Vec<crate::jellyfin::Artwork> {
+        if self.preferences.view == View::List {
+            return vec![];
+        }
+        let last = end
+            .saturating_add(self.preferences.grid().0)
+            .min(self.items.len());
+        self.items[first.min(last)..last]
+            .iter()
+            .filter_map(|item| item.artwork(self.preferences.view == View::Cards, width))
+            .collect()
+    }
+    fn draw_home(&mut self, window: &MenuWindow) {
+        if self.page != Page::Home {
+            window.set_home_rows(ModelRc::new(VecModel::<HomeRow>::default()));
+            return;
+        }
+        let Some(h) = self.home.as_ref() else {
+            return;
+        };
+        let top = h.top;
+        let mut requests = vec![];
+        let mut rows = vec![];
+        for r in top..(top + 2).min(3) {
+            let first = h.first[r];
+            let len = h.lengths[r];
+            let start = h.start(r);
+            let end = (first + home::COLUMNS).min(len);
+            let mut cards = vec![];
+            for col in first..end {
+                let item = &self.items[start + col];
+                let request = item.artwork(true, 352);
+                let image = request
+                    .as_ref()
+                    .map(|q| self.artwork.image(&q.key()))
+                    .unwrap_or_default();
+                requests.extend(request);
+                let duration = item.run_time_ticks.unwrap_or(0);
+                cards.push(MediaCard {
+                    index: (start + col) as i32,
+                    title: item.label().into(),
+                    metadata: item.metadata().into(),
+                    has_image: image.size().width > 0,
+                    image,
+                    progress: if duration > 0 {
+                        (item.user_data.playback_position_ticks as f64 / duration as f64)
+                            .clamp(0.0, 1.0) as f32
+                    } else {
+                        0.0
+                    },
+                });
+            }
+            rows.push(HomeRow {
+                title: home::TITLES[r].into(),
+                position: if len == 0 {
+                    "Keine Filme in dieser Rubrik".into()
+                } else {
+                    format!("{}–{} von {}", first + 1, end, len).into()
+                },
+                cards: ModelRc::new(VecModel::from(cards)),
+            });
+        }
+        self.artwork.request(self.store.clone(), requests);
+        window.set_home_rows(ModelRc::new(VecModel::from(rows)));
+        window.set_home_top(top as i32);
+        window.set_home_count(self.items.len() as i32);
+    }
     pub fn draw(&mut self, window: &MenuWindow) {
         if !self.dirty {
             return;
@@ -1625,9 +2169,40 @@ impl Connector {
                 })
                 .unwrap_or_default(),
         )));
+        window.set_home_page(self.page == Page::Home);
+        self.draw_home(window);
         window.set_media_page(self.page == Page::Items);
+        window.set_hero_title(
+            self.items
+                .get(self.media_focus)
+                .filter(|_| self.page == Page::Items)
+                .map(Item::label)
+                .unwrap_or_else(|| self.title.clone())
+                .into(),
+        );
+        window.set_hero_metadata(
+            self.items
+                .get(self.media_focus)
+                .filter(|_| self.page == Page::Items)
+                .map(Item::metadata)
+                .unwrap_or_default()
+                .into(),
+        );
+        window.set_hero_actions(ModelRc::new(VecModel::from(
+            self.hero_labels()
+                .into_iter()
+                .map(SharedString::from)
+                .collect::<Vec<_>>(),
+        )));
+        window.set_hero_selected(self.hero_focus.map_or(-1, |v| v as i32));
         window.set_help_page(self.page == Page::Help);
-        window.set_settings_page(self.page == Page::Settings);
+        window.set_system_info_page(self.page == Page::SystemInfo);
+        window.set_settings_root(self.page == Page::SettingsRoot);
+        window.set_settings_preview(self.settings_preview().into());
+        window.set_settings_page(matches!(
+            self.page,
+            Page::SettingsRoot | Page::Settings | Page::HomeSettings
+        ));
         if self.page == Page::Items {
             let (columns, rows) = self.preferences.grid();
             let focus = self.media_focus.min(self.items.len().saturating_sub(1));
@@ -1641,14 +2216,8 @@ impl Connector {
             let end = (first + columns * rows).min(self.items.len());
             let width = ((1824 - 16 * (columns.saturating_sub(1))) / columns.max(1)) as u32;
             let landscape = self.preferences.view == View::Cards;
-            let requests = if self.preferences.view == View::List {
-                vec![]
-            } else {
-                self.items[first..(end + 1).min(self.items.len())]
-                    .iter()
-                    .filter_map(|item| item.artwork(landscape, width))
-                    .collect()
-            };
+            // Visible images come first; only the next row of this server page is prefetched.
+            let requests = self.artwork_requests(first, end, width);
             self.artwork.request(self.store.clone(), requests);
             let cards: Vec<MediaCard> = self.items[first..end]
                 .iter()
@@ -1700,6 +2269,8 @@ impl Connector {
             window.set_media_view(self.preferences.view.index());
             window.set_media_columns(columns as i32);
             window.set_media_rows(rows as i32);
+            window.set_media_first_row((self.media_first / columns) as i32);
+            window.set_media_total_rows(self.items.len().div_ceil(columns) as i32);
             let summary = self
                 .items
                 .get(focus)
@@ -1728,6 +2299,31 @@ impl Connector {
         window.set_jellyfin_position(self.selection_position().into());
         let (duration, position, progress) = self.detail_metadata();
         window.set_jellyfin_detail(self.page == Page::Detail);
+        let detail = self.detail.as_ref().filter(|_| self.page == Page::Detail);
+        let poster = detail.and_then(|item| item.artwork(false, 384));
+        if self.page == Page::Detail {
+            self.artwork
+                .request(self.store.clone(), poster.clone().into_iter().collect());
+        }
+        window.set_detail_poster(
+            poster
+                .as_ref()
+                .map(|request| self.artwork.image(&request.key()))
+                .unwrap_or_default(),
+        );
+        window.set_detail_info(detail.map(Item::metadata).unwrap_or_default().into());
+        let pages = description_pages(
+            detail
+                .and_then(|item| item.overview.as_deref())
+                .unwrap_or_default(),
+        );
+        window.set_detail_description(
+            pages
+                .get(self.description_page.min(pages.len() - 1))
+                .cloned()
+                .unwrap_or_default()
+                .into(),
+        );
         window.set_detail_duration(duration.into());
         window.set_detail_position(position.into());
         window.set_detail_progress_known(progress.is_some());
@@ -1737,7 +2333,7 @@ impl Connector {
         window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> = if self.page == Page::Items {
+        let labels: Vec<SharedString> = if matches!(self.page, Page::Items | Page::Home) {
             vec![]
         } else {
             self.labels
@@ -1752,7 +2348,7 @@ impl Connector {
         window.set_jellyfin_actions(ModelRc::new(VecModel::from(labels)));
         window.set_jellyfin_selected(if let Some(editor) = &self.editor {
             editor.selected as i32
-        } else if self.nav_focus.is_some() {
+        } else if self.nav_focus.is_some() || self.hero_focus.is_some() {
             -1
         } else {
             self.selected as i32
@@ -1774,6 +2370,141 @@ impl Drop for Connector {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn settings_return_after_sign_out_uses_management_instead_of_stale_media() {
+        use super::*;
+        let mut c = Connector::layout_fixture("cards");
+        c.open_settings();
+        c.connection_text = None;
+        c.folders.clear();
+        c.items.clear();
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Management);
+        assert!(!c.settings_active);
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn detail_return_refreshes_changed_page_size_and_home_counts() {
+        use super::*;
+        let mut c = Connector::layout_fixture("cards-last");
+        c.detail = c.items.get(199).cloned();
+        c.folders[0].3 = 199;
+        c.show_detail(None);
+        c.open_settings();
+        c.preferences.page_size = 50;
+        c.settings_page_changed = true;
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Detail);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Busy);
+        assert_eq!((c.folders[0].2, c.folders[0].3), (150, 49));
+        assert!(!c.settings_page_changed);
+        let mut h = Connector::layout_fixture("home");
+        h.detail = h.items.first().cloned();
+        h.show_detail(None);
+        h.open_settings();
+        h.home_stale = true;
+        h.action(Action::Back);
+        assert_eq!(h.page, Page::Detail);
+        h.action(Action::Back);
+        assert_eq!(h.page, Page::Busy);
+        assert_eq!(h.title, "Startseite laden");
+    }
+    #[test]
+    fn saved_home_counts_return_to_category_then_refresh_home() {
+        use super::*;
+        let dir =
+            std::env::temp_dir().join(format!("jellybox-home-settings-{}", std::process::id()));
+        let path = dir.join("ui-settings.json");
+        let mut c = Connector::layout_fixture("home-settings");
+        c.preference_path = path.clone();
+        c.draft.view = View::List;
+        c.action(Action::Right);
+        c.selected = 3;
+        c.action(Action::Select);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
+        assert_eq!(preferences::load(&path).unwrap().home_counts, [9, 8, 8]);
+        assert_eq!(c.preferences.view, View::Cards);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Busy);
+        assert_eq!(c.title, "Startseite laden");
+        drop(c);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+    #[test]
+    fn failed_submenu_save_preserves_preferences_and_allows_discard() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-settings");
+        c.preference_path = PathBuf::from("/proc/jellybox-impossible/ui.json");
+        c.action(Action::Right);
+        c.selected = 3;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::HomeSettings);
+        assert!(c.error);
+        assert_eq!(c.preferences.home_counts, [8; 3]);
+        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
+        assert_eq!(c.draft.home_counts, [8; 3]);
+    }
+    #[test]
+    fn category_indicators_and_detail_return_keep_one_navigation_level() {
+        use super::*;
+        let mut c = Connector::layout_fixture("detail");
+        c.open_settings();
+        assert!(c.labels[..6].iter().all(|l| l.ends_with('›')));
+        assert!(!c.labels[6].ends_with('›'));
+        c.selected = 1;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::HomeSettings);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Detail);
+        assert!(!c.take_shutdown_request());
+    }
+
+    #[test]
+    fn home_rows_restore_focus_after_details_and_empty_home_keeps_controls() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home");
+        assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4]);
+        c.action(Action::Right);
+        c.action(Action::Down);
+        c.action(Action::Down);
+        assert_eq!(c.selected, 15);
+        c.detail = c.items.get(c.selected).cloned();
+        c.show_detail(None);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        assert_eq!(c.selected, 15);
+        c.action(Action::Down);
+        assert_eq!(c.selected, c.items.len());
+        c.action(Action::Right);
+        c.action(Action::Right);
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::SettingsRoot);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        let mut empty = Connector::layout_fixture("home-empty");
+        empty.action(Action::Down);
+        assert_eq!(empty.home.as_ref().unwrap().top, 1);
+        empty.action(Action::Select);
+        assert_eq!(empty.page, Page::Libraries);
+    }
+    #[test]
+    fn home_count_draft_is_discarded_on_back() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-settings");
+        c.action(Action::Right);
+        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        c.action(Action::Back);
+        assert_eq!(c.draft.home_counts, c.preferences.home_counts);
+        assert_eq!(c.preferences.home_counts, [8; 3]);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+    }
     use super::*;
     use crate::jellyfin::User;
     fn connected(libraries: Vec<Library>) -> Connector {
@@ -1797,10 +2528,17 @@ mod tests {
             session,
             libraries,
         })));
+        assert_eq!(connector.page, Page::Busy);
+        assert_eq!(connector.title, "Startseite laden");
+        connector.cancel_requests();
+        if let Some(job) = connector.job.take() {
+            job.handle.join().unwrap();
+        }
+        connector.show_libraries();
         connector
     }
     #[test]
-    fn successful_connection_opens_libraries_and_back_keeps_account_controls_reachable() {
+    fn successful_connection_loads_home_and_keeps_libraries_and_account_controls_reachable() {
         let mut connector = connected(vec![Library {
             id: "aa".into(),
             name: "Filme".into(),
@@ -1811,13 +2549,15 @@ mod tests {
         connector.action(Action::Back);
         assert_eq!(connector.nav_focus, Some(0));
         connector.navigate(5);
-        connector.selected = 7;
+        connector.selected = 2;
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::Management);
         assert!(connector.labels.iter().any(|label| label == "Abmelden"));
         assert!(connector.job.is_none());
         connector.selected = 6;
         connector.action(Action::Select);
+        assert_eq!(connector.page, Page::SettingsRoot);
+        connector.action(Action::Back);
         assert_eq!(connector.page, Page::Libraries);
     }
     #[test]
@@ -1892,7 +2632,7 @@ mod tests {
         let item: Item =
             serde_json::from_value(serde_json::json!({"Id":"aa","Name":"Film","Type":"Movie"}))
                 .unwrap();
-        connector.event(Event::Detail(item));
+        connector.event(Event::Detail(Box::new(item)));
         assert_eq!(
             connector.detail_metadata(),
             ("Unbekannt".into(), "Noch nicht begonnen".into(), None)
@@ -1915,6 +2655,36 @@ mod tests {
             connector.detail_metadata(),
             (String::new(), String::new(), None)
         );
+    }
+    #[test]
+    fn descriptions_are_paged_without_losing_unicode_and_return_keeps_selection() {
+        let text = "Äöü Ω ".repeat(300);
+        let pages = description_pages(&text);
+        assert!(pages.len() > 1);
+        assert!(pages.iter().all(|page| page.chars().count() <= 320));
+        assert_eq!(pages.join(" "), text.trim());
+        assert_eq!(description_pages(""), ["Keine Beschreibung vorhanden."]);
+        let mut connector = Connector::layout_fixture("cards");
+        connector.folders.last_mut().unwrap().3 = 3;
+        connector.detail = connector.items.get(3).cloned();
+        connector.detail.as_mut().unwrap().overview = Some(text);
+        connector.show_detail(None);
+        connector.selected = connector
+            .labels
+            .iter()
+            .position(|v| v.starts_with("Beschreibung weiter"))
+            .unwrap();
+        connector.action(Action::Select);
+        assert_eq!(connector.description_page, 1);
+        assert!(connector.job.is_none());
+        connector.playback_done(42, None);
+        assert_eq!(
+            connector.items[3].user_data.playback_position_ticks,
+            42 * 10_000_000
+        );
+        connector.action(Action::Back);
+        assert_eq!(connector.page, Page::Items);
+        assert_eq!(connector.selected, 3);
     }
     #[test]
     fn failures_are_distinct_and_navigation_clears_the_alert() {
@@ -1949,12 +2719,14 @@ mod tests {
         connector.action(Action::Up);
         assert_eq!(connector.selected, 2);
         connector.action(Action::Up);
+        assert!(connector.hero_focus.is_some());
+        connector.action(Action::Up);
         assert_eq!(connector.nav_focus, Some(0));
         for _ in 0..5 {
             connector.action(Action::Right);
         }
         connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Settings);
+        assert_eq!(connector.page, Page::SettingsRoot);
         connector.action(Action::Back);
         assert_eq!(connector.page, Page::Items);
         assert_eq!(connector.selected, 2);
@@ -1969,49 +2741,120 @@ mod tests {
         assert_eq!(connector.selected, 0);
         assert!(connector.nav_focus.is_none());
         connector.action(Action::Up);
+        assert!(connector.hero_focus.is_some());
+        connector.action(Action::Up);
         assert!(connector.nav_focus.is_some());
+        connector.action(Action::Down);
+        assert!(connector.hero_focus.is_some());
         connector.action(Action::Down);
         assert!(connector.nav_focus.is_none());
         assert_eq!(connector.selected, 0);
     }
     #[test]
-    fn help_retains_draft_and_discard_does_not_change_saved_preferences() {
-        let mut connector = Connector::layout_fixture("libraries");
-        let original = connector.preferences;
-        connector.open_settings();
-        connector.action(Action::Left);
-        assert_ne!(connector.draft.view, original.view);
-        connector.selected = 5;
-        connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Help);
+    fn hero_actions_distinguish_restart_resume_and_details_without_losing_media() {
+        let mut connector = Connector::layout_fixture("cards");
+        assert_eq!(
+            connector.hero_labels(),
+            ["Abspielen", "Fortsetzen", "Details"]
+        );
+        connector.action(Action::Up);
+        assert_eq!(connector.hero_focus, Some(1));
+        connector.action(Action::Right);
+        assert_eq!(connector.hero_focus, Some(2));
         connector.action(Action::Back);
-        assert_eq!(connector.page, Page::Settings);
-        assert_eq!(connector.selected, 5);
-        assert_ne!(connector.draft.view, original.view);
-        connector.action(Action::Back);
-        assert_eq!(connector.page, Page::Libraries);
-        assert_eq!(connector.preferences, original);
-        assert!(connector.job.is_none());
+        assert_eq!(connector.selected, 3);
+        assert!(connector.hero_focus.is_none());
+        connector.items[3].user_data.playback_position_ticks = 0;
+        assert_eq!(connector.hero_labels(), ["Abspielen", "Details"]);
+        connector.action(Action::Up);
+        assert_eq!(connector.hero_focus, Some(0));
+        connector.items[3].is_folder = true;
+        assert!(connector.hero_labels().is_empty());
     }
     #[test]
-    fn cec_connection_action_is_separate_from_save_and_shutdown() {
-        let mut connector = Connector::layout_fixture("libraries");
-        let original = connector.preferences;
-        connector.open_settings();
-        connector.selected = 6;
-        connector.action(Action::Select);
-        assert!(connector.take_cec_request());
-        assert!(!connector.take_cec_request());
-        assert!(!connector.take_shutdown_request());
-        assert_eq!(connector.preferences, original);
-        assert_eq!(connector.page, Page::Settings);
-        connector.action(Action::Down);
-        connector.action(Action::Select);
-        assert_eq!(connector.page, Page::Management);
-        assert!(!connector.take_shutdown_request());
-        connector.selected = connector.labels.len();
-        connector.action(Action::Select);
-        assert!(connector.take_shutdown_request());
+    fn artwork_prefetches_one_row_after_visible_images_and_stops_at_page_end() {
+        let mut connector = Connector::layout_fixture("cards");
+        let (columns, rows) = connector.preferences.grid();
+        let visible = columns * rows;
+        let requests = connector.artwork_requests(0, visible, 400);
+        assert_eq!(requests.len(), visible + columns);
+        assert_eq!(requests[0].item, connector.items[0].id);
+        assert_eq!(requests[visible].item, connector.items[visible].id);
+        let first = connector.items.len() - columns;
+        assert_eq!(
+            connector
+                .artwork_requests(first, connector.items.len(), 400)
+                .len(),
+            columns
+        );
+        connector.preferences.view = View::List;
+        assert!(connector.artwork_requests(0, 6, 400).is_empty());
+        connector.items.clear();
+        connector.preferences.view = View::Cards;
+        assert!(connector.artwork_requests(0, 0, 400).is_empty());
+    }
+    #[test]
+    fn help_retains_draft_and_root_back_does_not_save_preferences() {
+        let mut c = Connector::layout_fixture("libraries");
+        let original = c.preferences;
+        c.open_settings();
+        c.action(Action::Select);
+        c.action(Action::Left);
+        assert_ne!(c.draft.view, original.view);
+        c.navigate(5);
+        c.selected = 5;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Help);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 5));
+        assert_ne!(c.draft.view, original.view);
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Libraries);
+        assert_eq!(c.preferences, original);
+        assert!(c.job.is_none());
+    }
+    #[test]
+    fn system_information_returns_to_its_category_without_saving_or_losing_draft() {
+        let mut c = Connector::layout_fixture("settings");
+        let original = c.preferences;
+        c.action(Action::Left);
+        let draft = c.draft;
+        c.navigate(5);
+        c.selected = 4;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::SystemInfo);
+        c.action(Action::Select);
+        assert!(!c.take_shutdown_request());
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 4));
+        assert_eq!(c.draft, draft);
+        assert_eq!(c.preferences, original);
+        assert!(c.job.is_none());
+    }
+    #[test]
+    fn cec_connection_submenu_is_separate_from_save_and_shutdown() {
+        let mut c = Connector::layout_fixture("libraries");
+        let original = c.preferences;
+        c.open_settings();
+        c.selected = 3;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Remote);
+        assert!(!c.take_cec_request());
+        c.action(Action::Select);
+        assert!(c.take_cec_request());
+        assert!(!c.take_cec_request());
+        assert!(!c.take_shutdown_request());
+        assert_eq!(c.preferences, original);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 3));
+        c.selected = 2;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Management);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::SettingsRoot, 2));
+        c.selected = c.labels.len();
+        c.action(Action::Select);
+        assert!(c.take_shutdown_request());
     }
     #[test]
     fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {
@@ -2021,9 +2864,12 @@ mod tests {
         connector.preference_path = path.clone();
         connector.folders[0].2 = 200;
         connector.open_settings();
+        connector.action(Action::Select);
         connector.draft.page_size = 50;
         connector.selected = 3;
         connector.action(Action::Select);
+        assert_eq!(connector.page, Page::SettingsRoot);
+        connector.action(Action::Back);
         assert_eq!((connector.folders[0].2, connector.folders[0].3), (350, 49));
         assert_eq!(connector.page, Page::Busy);
         drop(connector);

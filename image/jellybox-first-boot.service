@@ -1,5 +1,5 @@
 [Unit]
-Description=Configure JellyBox for the Raspberry Pi Imager user
+Description=Configure the fixed JellyBox application account
 After=cloud-final.service systemd-user-sessions.service
 Wants=cloud-final.service
 ConditionPathExists=!/var/lib/jellybox/ready

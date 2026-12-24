@@ -5,6 +5,7 @@ mod cec;
 mod cec_observer;
 mod display;
 mod editor;
+mod home;
 mod host;
 mod jellyfin;
 mod keyboard;
@@ -12,6 +13,7 @@ mod player;
 mod preferences;
 mod server_settings;
 mod still_frame;
+mod system_info;
 
 use crate::{
     gui_model::{MenuCommand, MenuState},
@@ -1055,11 +1057,13 @@ mod tests {
         window.set_current_time("20:15".into());
         window.set_shutdown_message("JellyBox und den Raspberry Pi jetzt ausschalten? Zum Einschalten ist anschließend die Stromversorgung oder ein vorhandener Einschalter nötig.".into());
         window.show().unwrap();
+        let local_titles = window.get_titles();
         for (width, height) in [(1920, 1080), (1280, 720)] {
             software.set_size(slint::PhysicalSize::new(width, height));
             let mut pixels = vec![PremultipliedRgbaColor::default(); (width * height) as usize];
             for mode in [
                 "local",
+                "local-long",
                 "navigation",
                 "management",
                 "address",
@@ -1067,20 +1071,32 @@ mod tests {
                 "remove",
                 "waiting",
                 "libraries",
+                "home",
+                "home-favorites",
+                "home-empty",
+                "home-settings",
                 "list",
+                "list-last",
+                "short",
                 "poster",
                 "poster-dense",
                 "poster-large",
                 "cards",
+                "hero",
+                "hero-new",
                 "cards-dense",
                 "cards-large",
                 "cards-last",
                 "posters-missing",
                 "empty",
                 "settings",
+                "settings-root",
                 "settings-cec",
+                "system-info",
+                "settings-system",
                 "help",
                 "detail",
+                "detail-missing",
                 "error",
                 "confirmation",
                 "player-seek",
@@ -1089,6 +1105,19 @@ mod tests {
                 "player-markers-dense",
                 "player-markers-unknown",
             ] {
+                if mode == "local-long" {
+                    window.set_titles(ModelRc::new(VecModel::from(
+                        (0..12)
+                            .map(|i| SharedString::from(format!("Lokaler Titel {}", i + 1)))
+                            .collect::<Vec<_>>(),
+                    )));
+                    window.set_selected_index(11);
+                    window.set_local_system_start(12);
+                } else {
+                    window.set_titles(local_titles.clone());
+                    window.set_selected_index(4);
+                    window.set_local_system_start(3);
+                }
                 let mut connector = jellyfin::Connector::layout_fixture(mode);
                 connector.draw(&window);
                 if window.get_media_page() {
@@ -1141,7 +1170,9 @@ mod tests {
                 );
                 window.set_progress(0.6);
                 window.set_jellyfin_visible(
-                    mode != "local" && mode != "confirmation" && !mode.starts_with("player-"),
+                    !mode.starts_with("local")
+                        && mode != "confirmation"
+                        && !mode.starts_with("player-"),
                 );
                 window.set_shutdown_visible(mode == "confirmation");
                 window.window().request_redraw();

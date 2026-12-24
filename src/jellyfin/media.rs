@@ -36,6 +36,10 @@ pub struct Item {
     pub parent_index_number: Option<u32>,
     pub production_year: Option<u32>,
     #[serde(default, deserialize_with = "empty_if_null")]
+    pub genres: Vec<String>,
+    pub official_rating: Option<String>,
+    pub overview: Option<String>,
+    #[serde(default, deserialize_with = "empty_if_null")]
     pub image_tags: std::collections::HashMap<String, String>,
     #[serde(default, deserialize_with = "empty_if_null")]
     pub backdrop_image_tags: Vec<String>,
@@ -48,6 +52,37 @@ pub struct Chapter {
     pub start_position_ticks: Option<i64>,
 }
 impl Item {
+    pub fn metadata(&self) -> String {
+        let seconds = self.run_time_ticks.unwrap_or(0) / TICKS;
+        let mut parts = Vec::new();
+        if let Some(year) = self.production_year {
+            parts.push(year.to_string());
+        }
+        parts.extend(
+            self.genres
+                .iter()
+                .filter(|v| !v.trim().is_empty())
+                .take(3)
+                .cloned(),
+        );
+        if let Some(rating) = self
+            .official_rating
+            .as_ref()
+            .filter(|v| !v.trim().is_empty())
+        {
+            parts.push(rating.clone());
+        }
+        if seconds > 0 {
+            let minutes = seconds.div_ceil(60);
+            parts.push(if minutes >= 60 {
+                format!("{} Std. {:02} Min.", minutes / 60, minutes % 60)
+            } else {
+                format!("{minutes} Min.")
+            });
+        }
+        parts.join(" · ")
+    }
+
     pub fn chapter_positions(&self) -> Vec<u64> {
         let duration = self.run_time_ticks.unwrap_or(0) / TICKS;
         let mut positions: Vec<_> = self
@@ -196,6 +231,59 @@ fn stream_url(base: &Url, supplied: &str) -> Result<Url, Error> {
     Ok(url)
 }
 impl Client {
+    /// User-scoped, bounded movie rows for the home page (resume, latest, favorites).
+    pub fn home_items(
+        &self,
+        session: &Session,
+        row: usize,
+        limit: usize,
+    ) -> Result<Vec<Item>, Error> {
+        if row > 2 || !(1..=20).contains(&limit) {
+            return Err(Error::Response);
+        }
+        let suffix = if row == 0 { "/Resume" } else { "" };
+        let mut query = vec![
+            ("Limit", limit.to_string()),
+            ("Recursive", "true".into()),
+            ("IncludeItemTypes", "Movie".into()),
+            ("EnableUserData", "true".into()),
+            ("EnableImages", "true".into()),
+            ("EnableImageTypes", "Primary,Thumb,Backdrop".into()),
+            ("ImageTypeLimit", "1".into()),
+            ("Fields", "RunTimeTicks,Genres".into()),
+        ];
+        if row == 1 {
+            query.extend([
+                ("SortBy", "DateCreated".into()),
+                ("SortOrder", "Descending".into()),
+            ]);
+        }
+        if row == 2 {
+            query.extend([
+                ("Filters", "IsFavorite".into()),
+                ("SortBy", "SortName".into()),
+                ("SortOrder", "Ascending".into()),
+            ]);
+        }
+        let result: Items = Self::json(
+            self.request(
+                Method::GET,
+                &format!("Users/{}/Items{suffix}", id(&session.user_id)?),
+                Some(&session.token),
+            )?
+            .query(&query),
+        )?;
+        if result.items.len() > limit {
+            return Err(Error::Response);
+        }
+        for item in &result.items {
+            id(&item.id)?;
+            if !item.playable() || item.kind != "Movie" {
+                return Err(Error::Response);
+            }
+        }
+        Ok(result.items)
+    }
     pub fn artwork(&self, session: &Session, image: &Artwork) -> Result<Vec<u8>, Error> {
         if !matches!(image.kind.as_str(), "Primary" | "Thumb" | "Backdrop")
             || image.tag.is_empty()
@@ -278,7 +366,7 @@ impl Client {
                     ("ImageTypeLimit", "1".into()),
                     ("SortBy", "SortName".into()),
                     ("SortOrder", "Ascending".into()),
-                    ("Fields", "RunTimeTicks".into()),
+                    ("Fields", "RunTimeTicks,Genres".into()),
                     ("EnableUserData", "true".into()),
                     (
                         "IncludeItemTypes",
@@ -331,7 +419,7 @@ impl Client {
                 ("EnableImages", "true".into()),
                 ("EnableImageTypes", "Primary,Thumb,Backdrop".into()),
                 ("ImageTypeLimit", "1".into()),
-                ("Fields", "RunTimeTicks".into()),
+                ("Fields", "RunTimeTicks,Genres".into()),
                 ("EnableUserData", "true".into()),
             ]),
         )?;
@@ -604,5 +692,21 @@ mod tests {
         )
         .unwrap();
         assert!(!folder.playable());
+    }
+}
+
+#[cfg(test)]
+mod metadata_tests {
+    use super::*;
+    #[test]
+    fn metadata_handles_missing_null_and_full_film_fields() {
+        let empty: Item =
+            serde_json::from_value(json!({"Id":"aa","Name":"Film","Genres":null})).unwrap();
+        assert_eq!(empty.metadata(), "");
+        let movie: Item = serde_json::from_value(json!({"Id":"aa","Name":"Film","ProductionYear":2026,"Genres":["Science-Fiction"],"OfficialRating":"FSK 12","RunTimeTicks":64800000000_u64})).unwrap();
+        assert_eq!(
+            movie.metadata(),
+            "2026 · Science-Fiction · FSK 12 · 1 Std. 48 Min."
+        );
     }
 }

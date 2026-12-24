@@ -2,6 +2,176 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:main-image-promotion version=0.1.38 -->
+## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
+
+- **Änderung:** Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
+- **Quellstand:** dev auf 000692f; regulärer PR-Merge nach main und anschließender vollständiger Image-Build beauftragt
+- **Prüfungen:** Version/Cargo und 8 Markdown-Dateien mit 307 lokalen Links/Ankern, Codeblock-Paaren sowie git diff --check bestanden. Ein zunächst unter Windows gestarteter Werkzeugtestlauf ist wegen fehlender Linux-APIs/OpenSSL und abweichender Dateirechte nicht bestanden (77 Fälle, 34 übersprungen, 2 Fehler, 1 Fehlschlag); kein neuer Windows-Laufzeittestauftrag. Native Pi-Nachweise zu 0.1.37 vorhanden; maßgebliche neue ARM64-/Image-Prüfungen im PR und Main-Lauf noch ausstehend.
+- **Übertragung/Installation:** Keine Änderung am Entwicklungs-Pi und keine SD-Karte beschrieben; Veröffentlichung nach erfolgreichen Prüfungen
+- **Offene Nachtests:** HOME05, SCROLL04, SETTINGS05 sowie neuer SD-Erststart, Wiederanlauf und vollständige TV-/CEC-/A/V-Abnahmen bleiben offen
+
+<!-- /jellybox-change:main-image-promotion -->
+
+<!-- jellybox-change:grouped-settings version=0.1.37 -->
+## 2026-12-23T23:24:53+01:00 · Version 0.1.37 · Freigegebene Kategorien und eigene Einstellungsseiten
+
+- **Änderung:** Freigegebene Kategorien und eigene Einstellungsseiten
+- **Quellstand:** dev auf 0a3e6b8, eigener Menue-Schritt
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden: 47 Basis-, 124 GUI-, 4/5 CLI-Tests; separater Layoutlauf mit 84 Bildern bei 1080p/720p bestanden. Kategorieübersicht und Unterseiten visuell kontrolliert. Migration mit tatsächlichen 0.1.31-/0.1.37-Einstellungsmodulen an synthetischer Datei bestanden. Drei überholte isolierte Prüfläufe zugunsten ergänzter Rückwegfälle und Layoutverankerung beendet; aktive App blieb erhalten. Quellmanifest 2ea0fdb86601, formatierter Code 6f8c76d2631b. TV-Abnahme offen.
+- **Übertragung/Installation:** Geschützter Wechsel am 2026-12-23T23:52:22+01:00 auf dem bestätigten Entwicklungs-Pi: regulärer ARM64-Release-Build opt-level=1; Version 0.1.37, Code 6f8c76d2631b, Binärdatei f98f01346530. Tatsächlicher Prozess/Hash und Grafik-Bereitschaft, enabled/active, NRestarts=0 und abgeschlossenes Journal geprüft. Sitzung, Anzeige- und Servereinstellungen hashgleich; Vorgänger 0.1.31 erhalten. Neue Startseite nach Anmeldung am echten Server erreicht; keine TV-/CEC-/A/V-Abnahme daraus abgeleitet.
+- **Offene Nachtests:** Alle Kategorien, Rueckwege und Speichern am TV pruefen
+
+<!-- /jellybox-change:grouped-settings -->
+
+<!-- jellybox-change:passive-scrollbars version=0.1.36 -->
+## 2026-12-23T23:13:43+01:00 · Version 0.1.36 · Freigegebene Bildlaufleisten fuer lange Listen und Raster
+
+- **Änderung:** Freigegebene Bildlaufleisten fuer lange Listen und Raster
+- **Quellstand:** dev auf 812b28e, eigener Indikator-Schritt
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden: 47 Basis-, 119 GUI-, 4/5 CLI-Tests; separater Layoutlauf mit 82 Bildern bei 1080p/720p bestanden. Leisten und Abstände visuell kontrolliert. Version/Demo und aktive Vorgänger-App geprüft. Erster Slint-Syntaxfehler korrigiert, vollständiger Wiederholungslauf bestanden. Quellmanifest 5cdd21520eed, formatierter Code 436f3a6a597b. TV-Abnahme offen.
+- **Übertragung/Installation:** Getrennte Vorbereitung; aktive Version bleibt erhalten
+- **Offene Nachtests:** Bildlaufleisten und Navigation am TV pruefen
+
+<!-- /jellybox-change:passive-scrollbars -->
+
+<!-- jellybox-change:home-movie-rows version=0.1.35 -->
+## 2026-12-23T22:56:43+01:00 · Version 0.1.35 · Startseite mit drei Filmrubriken und eigenen Titelzahlen
+
+- **Änderung:** Startseite mit drei Filmrubriken und eigenen Titelzahlen
+- **Quellstand:** dev auf 56ce730, neues Arbeitspaket
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden: 47 Basis-, 119 GUI- und 4/5 CLI-Tests; zwei gesonderte Hardware-/Layouttests regulär ignoriert, Layouttest separat bestanden (76 Bilder bei 1080p/720p). Startseite, Favoriten, Leerzustand und Titelzahleinstellungen visuell kontrolliert. Version und Demo geprüft. Quellmanifest 7fa8dee9d76e, formatierter Code 8c43383dc00a. TV-Abnahme offen.
+- **Übertragung/Installation:** Getrennte Vorbereitung; aktive Version bleibt erhalten
+- **Offene Nachtests:** TV-Bedienung und echte Jellyfin-Rubriken pruefen
+
+<!-- /jellybox-change:home-movie-rows -->
+
+<!-- jellybox-change:image-poweroff-user-confirmation version=0.1.34 -->
+## 2026-12-23T22:43:33+01:00 · Version 0.1.34 · Nutzer bestätigt Ausschalten direkt nach dem Image-Start
+
+- **Änderung:** Nutzer bestätigt Ausschalten direkt nach dem Image-Start
+- **Quellstand:** dev auf Basis 9b230cd; Gerätebeobachtung zum bereitgestellten Testimage 0.1.33, Build 17b5aca
+- **Prüfungen:** Nutzer bestätigt manuelles Abschalten unmittelbar nach Hochfahren des neuen Images. Sieben Markdown-Dateien mit 210 lokalen Links/Ankern und Codeblock-Paaren, Versions-/Cargo-Konsistenz und git diff --check bestanden. Keine App-Code-Änderung und keine neue App-/Image-Abnahme für den reinen Dokumentationsstand.
+- **Übertragung/Installation:** Nur Abnahmedokumentation; geprüftes Image bleibt 0.1.33, keine neue Installation oder neues Image
+- **Offene Nachtests:** Manueller Wiederanlauf und Autostart nach diesem Ausschalten noch nicht bestätigt; vollständige P2-/CEC-/A/V-Prüfungen getrennt
+
+<!-- /jellybox-change:image-poweroff-user-confirmation -->
+
+<!-- jellybox-change:image-manual-poweroff version=0.1.33 -->
+## 2026-12-23T20:33:53+01:00 · Version 0.1.33 · Manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit einrichten
+
+- **Änderung:** Manuelles Ausschalten im frischen Image ohne SSH-Nacharbeit einrichten
+- **Quellstand:** dev auf Basis 9f7b6ee; Nutzer bestätigt Image 0.1.32 grundsätzlich und meldet fehlende Ausschaltfreigabe
+- **Prüfungen:** Nativ auf dem bestätigten Entwicklungs-Pi: 90 Python-Werkzeugtests (4 umgebungsbedingte Ausnahmen), Formatprüfung, Clippy, 47 Basistests und 4 CLI-Tests sowie Versionsabfrage und Textdemo 0.1.33 bestanden. Quellmanifest 0c57d9771814. Die tatsächlichen Polkit-/logind-Prüfungen folgen im ARM64-Image; keine Regeländerung oder Abschaltung auf dem Pi.
+- **Übertragung/Installation:** Keine Änderung am bestehenden Pi; neues Image in Vorbereitung
+- **Offene Nachtests:** Jetzt ausschalten nach frischem Kartenstart, Pi-Halt und manueller Wiederanlauf
+
+- **Erster Image-Prüflauf:** Lauf 51421078108 für 3c18b02: ARM64-Client erfolgreich; Image im Berechtigungs-Gegentest gestoppt. pkcheck meldet eine erforderliche Authentifizierung ohne Interaktion als Status 2, nicht als technischen Fehler. Prüfauswertung auf die dokumentierten Ablehnungs-/Challenge-Status 1–3 korrigiert; Status 126/127 bleiben harte Fehler. Gezielt durch Regressionstests abgesichert. Die Image-Regel wird dabei nicht erweitert. Referenz: [Debian-Trixie-Handbuch](https://manpages.debian.org/trixie/polkitd/pkcheck.1.en.html). Noch kein neues Image ausgeliefert.
+
+- **Abschluss desselben Pakets:** Vollständiger ARM64-Lauf [51422679633](https://github.com/know-how-schmiede/JellyBox/actions/runs/51422679633) für 17b5aca214931f72f5c4ec899590d04a8d8d013a erfolgreich: Core-/GUI-Prüfungen, vier Bootprüfungen mit tatsächlicher Polkit-/logind-Antwort, positive Ausschaltaktionen nur in der App-Cgroup sowie negative Prüfungen für fremde Aufrufer, Neustart und Inhibitor-Umgehung. Kein Shutdown ausgelöst. Artefakt und exakter Git-Quellbaum lokal geprüft, Testpasswort ausschließlich in lokaler Kopie ergänzt. Unabhängige Image-/Regelrechte-/App-/Passwort-/Prüfsummenprüfung bestanden. Quelle 949ca391818b, Binärdatei 15a09aa89a6e, lokales Testimage 2b4180f9ddfd. Imager-Manifest erzeugt und mit tatsächlichem Image abgeglichen. Eigene Version committiert; kein Release/Tag oder SD-Schreiben und keine Berechtigungsänderung am bestehenden Pi. Echte neue Kartenprobe, vollständiger Halt und manueller Wiederanlauf bleiben [IMGPWR05](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+
+<!-- /jellybox-change:image-manual-poweroff -->
+
+<!-- jellybox-change:fixed-image-user version=0.1.32 -->
+## 2026-12-23T16:09:34+01:00 · Version 0.1.32 · Festen Image-Nutzer und getrennten optionalen Wartungszugang vorbereiten
+
+- **Änderung:** Festen Image-Nutzer und getrennten optionalen Wartungszugang vorbereiten
+- **Quellstand:** dev auf Basis e4cb0c9; Nutzer bestätigt BUG01 bis BUG06 auf Pi
+- **Prüfungen:** Auf dem bestätigten Pi: 89 Python-Werkzeugtests (4 umgebungsbedingte Ausnahmen), Rust-Formatprüfung, Clippy, 47 Basistests und 4 CLI-Tests bestanden; Versionsabfrage und Textdemo 0.1.32 geprüft. Quellmanifest c88487efa16b. PowerShell-Imager-Test sowie lokale Shadow-Dateirechte/-Abbruchtests bestanden. ARM64-Gesamtbuild und Imageprüfung folgen.
+- **Übertragung/Installation:** Entwicklungs-Pi unverändert auf bestätigter 0.1.31; neues Testimage in Vorbereitung
+- **Offene Nachtests:** Frische SD-Karte, Erststart und Neustart am TV mit Nutzer
+
+- **Nachprüfung desselben Pakets:** Ein belegter temporärer Shadow-Dateiname führt zum Abbruch, ohne die fremde Datei oder das bisherige Passwortfeld zu ändern. Mit Einweg-Testdaten geprüft. Die Erststart-Dienstbeschreibung benennt jetzt das feste App-Konto. Erster ARM64-Clientlauf für 6b59170 erfolgreich; vollständiger Image-/Erststartnachweis folgt am abschließenden Quellstand.
+
+- **Erster vollständiger Imagebau:** Lauf 51367512785 für 6b59170 erfolgreich, einschließlich beider Konto-Overlays und je zweier Systemd-Boots. Noch kein ausgeliefertes Image. Abschließende Nachschärfung: offizielle Pi-Benutzerfertigstellung entfernt auch den vorübergehenden SSH-Umbenennungsbefehl und aktiviert die normale Konsole; Cloud-init behält seine Pi-OS-Kennung. Letzteres und die Ablehnung reservierter Konten sind mit der tatsächlichen Cloud-init-Installation auf dem Pi ohne Kontoänderung geprüft. Abschließender Imagebau prüft außerdem SSH standardmäßig inaktiv und bei optionaler Aktivierung mit gesperrtem App-SSH-Login.
+
+- **SSH-Voreinstellung berichtigt:** Kandidat b59c610, Lauf 51369688545: Clientprüfungen erfolgreich, Imageausgabe durch die neue SSH-Standardprüfung verhindert. Systemds Erststart-Presets aktivierten bisher nicht ausdrücklich ausgeschlossene SSH-Dienste/Sockets. Das Image-Preset schließt nun ssh.service und ssh.socket aus; spätere ausdrückliche Imager-/sshswitch-Aktivierung bleibt möglich. Beide Bootvarianten prüfen Socketzustand und ohne Anpassung zusätzlich den geschlossenen TCP-Port 22. Kein Kandidat dieses fehlgeschlagenen Laufs ausgeliefert.
+
+- **Abschluss desselben Pakets:** Vollständiger ARM64-Lauf [51371373741](https://github.com/know-how-schmiede/JellyBox/actions/runs/51371373741) für ef9d40fc195f3ebfc3022538a5a43821262d80b4 erfolgreich; 90 Python-Tests (1 Ausnahme), Formatprüfung, Clippy, 47 Basis-/113 GUI- und 4/5 CLI-Tests; 2 weitere GUI-Prüfungen regulär ignoriert. Vier Systemd-Testboots prüfen beide Konto-Varianten und die getrennten SSH-Vorgaben. Öffentliches Artefakt samt exaktem Git-Quellarchiv lokal verifiziert. Lokale Testkopie mit beauftragter Passwortvorgabe erstellt; unabhängige Rücklese-, Standard-libcrypt- und Kompressions-/Prüfsummenprüfung bestanden. Quelle e454c0fb0838, Binärdatei 7a37d6cdf27c, Testimage d41fe8f961fd. Imager-Manifest am tatsächlichen Speicherort erstellt. Entwicklungs-Pi unverändert auf 0.1.31, keine SD-Karte beschrieben, kein Release/Tag. Neue Karte, reale Anmeldung und TV-/Netzwerk-/Neustarttests einschließlich separater Ausschaltfreigabe offen. Ausführliche Nachweise: [IMGUSER01–06](docs/TEST_PLAN.md#51-fester-image-nutzer-und-neues-testimage).
+
+<!-- /jellybox-change:fixed-image-user -->
+
+<!-- jellybox-change:bugfix-system-info version=0.1.31 -->
+## 2026-12-23T14:33:07+01:00 · Version 0.1.31 · Lesende Pi- und Systeminfos in Einstellungen ergänzen
+
+- **Änderung:** Lesende Pi- und Systeminfos in Einstellungen ergänzen
+- **Quellstand:** dev auf Basis 82b0025; BUG06
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 113 GUI-Tests, CLI-Tests); Layoutlauf bestanden (68 Bilder in 1080p/720p), Version geprüft. Quellmanifest a249f00479a8, formatierter Code ba64e7b66af4. TV-Abnahme offen.
+- **Übertragung/Installation:** Gesamtstand 0.1.31 auf dem bestätigten Entwicklungs-Pi über den journalisierten Installer aktiviert; Vorgänger 0.1.25 erhalten. Code ba64e7b66af4, optimierte Binärdatei 385a9bc0d0a7. Journal committed/verified_target, tatsächliche Prozessdatei und Hash, --version, GUI-Startmeldung sowie aktiver/aktivierter Benutzerdienst ohne automatische Neustarts bestätigt. Jellyfin-Sitzung, Anzeige- und Servereinstellungen bytegleich erhalten.
+- **Offene Nachtests:** BUG06 und gemeinsamer TV-Durchgang; danach neues Image und SD-Kartentest
+
+- **Abschlussabgleich 2026-12-23T14:57:39+01:00:** Optimierter ARM64-Build und Laufzeitbibliotheken geprüft; Systeminfoseite und Menüeintrag in 1080p/720p visuell geprüft. Der erste Nachtest verwendete ein hier leeres Benutzerjournal; mit Systemjournal, Benutzerdienst und Prozess-ID ist die Startzeile nachgewiesen. Der bereits erfolgreich abgeschlossene Wechsel wurde lesend abgeglichen. Gemeinsame TV-Abnahme sowie neuer Image-/SD-Kartentest bleiben offen.
+
+<!-- /jellybox-change:bugfix-system-info -->
+
+<!-- jellybox-change:bugfix-prefetch-row version=0.1.30 -->
+## 2026-12-23T14:25:06+01:00 · Version 0.1.30 · Nächste Bilderzeile nach den sichtbaren Bibliotheksbildern vorladen
+
+- **Änderung:** Nächste Bilderzeile nach den sichtbaren Bibliotheksbildern vorladen
+- **Quellstand:** dev auf Basis 0176e86; BUG05
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 109 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest df2f1087d0c7, formatierter Code 0b0a540c35b3. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG05: Scrollen mit echten Serverbildern und Speicherverbrauch am TV
+
+<!-- /jellybox-change:bugfix-prefetch-row -->
+
+<!-- jellybox-change:bugfix-poster-details version=0.1.29 -->
+## 2026-12-23T14:06:34+01:00 · Version 0.1.29 · Eigene Titeldetailseite mit Poster und vollständiger Beschreibung
+
+- **Änderung:** Eigene Titeldetailseite mit Poster und vollständiger Beschreibung
+- **Quellstand:** dev auf Basis 4abe165; BUG04
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 108 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7a55d7abf408, formatierter Code 06257690ad16. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG04: Poster, Beschreibungsseiten, Fortsetzen und Rückkehr am TV
+
+- **Korrekturen im selben Paket:** Clippy-Befund zur Größe des erweiterten Detailevents durch Box-Übergabe behoben. Layout für lange Titel angepasst. Die erste Sichtprüfung zeigte eine zentrierte Balkenfüllung; links verankert und alle nativen Prüfungen wiederholt. Abschließender Pixeltest in 1080p/720p bestätigt die links beginnende 5-Prozent-Füllung.
+
+<!-- /jellybox-change:bugfix-poster-details -->
+
+<!-- jellybox-change:bugfix-media-hero version=0.1.28 -->
+## 2026-12-23T13:58:45+01:00 · Version 0.1.28 · Ausgewählter Titel mit Metadaten und direkten Wiedergabeaktionen
+
+- **Änderung:** Ausgewählter Titel mit Metadaten und direkten Wiedergabeaktionen
+- **Quellstand:** dev auf Basis 4bb2ed8; BUG03
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 107 GUI-Tests, CLI-Tests); Layoutlauf bestanden (62 Bilder in 1080p/720p), Version geprüft. Quellmanifest 28b0678456ce, formatierter Code 0c810f458f7f. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG03: Titelwechsel, Abspielen, Fortsetzen und Fokusführung am TV
+
+<!-- /jellybox-change:bugfix-media-hero -->
+
+<!-- jellybox-change:bugfix-rounded-artwork version=0.1.27 -->
+## 2026-12-23T13:37:15+01:00 · Version 0.1.27 · Abgerundete Vorschaubilder im Software-Renderer
+
+- **Änderung:** Abgerundete Vorschaubilder im Software-Renderer
+- **Quellstand:** dev auf Basis 0294266; BUG02
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 9c5eeaf8fd87. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG02: Poster und Karten in 1080p/720p am TV prüfen
+
+- **Korrekturen im selben Paket:** Erster Build wegen Slint-Subtraktionssyntax abgebrochen; korrigiert. Die erste Sichtprüfung zeigte automatisch zentrierte Eckmasken; Positionen explizit gesetzt und alle nativen Prüfungen wiederholt. Abschließender Pixelvergleich: Bildinneres in 1080p/720p unverändert, alle 16 geprüften Außenecken ausgespart.
+
+<!-- /jellybox-change:bugfix-rounded-artwork -->
+
+<!-- jellybox-change:bugfix-focus version=0.1.26 -->
+## 2026-12-23T13:34:29+01:00 · Version 0.1.26 · Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen
+
+- **Änderung:** Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen
+- **Quellstand:** dev auf Basis 6fa2ce0; BUG01
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7b44a8e3d294. TV-Abnahme offen.
+- **Übertragung/Installation:** Keine Aktivierung; bisherige Pi-Installation erhalten
+- **Offene Nachtests:** BUG01: TV-Fokus in Menüs, Dialog, Player und Bibliothek prüfen
+
+<!-- /jellybox-change:bugfix-focus -->
+
+## 2026-12-22T22:15:47+01:00 · Version 0.1.25 · Main-Übernahme und neues Client-Image abgeschlossen
+
+- **Auftrag und Quellstand:** Grundsätzliche Navigation vom Nutzer bestätigt, weitere Verbesserungen später. PR 5 nach erfolgreichen Prüfungen regulär gemergt; Main-Commit 0530c0d197e3c0c2a2abab404e2e7557f6a66ad6, Eltern d6400d4 und 1692425 erhalten. Anschließend lokale Main-/Dev-Zeiger per Fast-forward angeglichen und Dev gepusht. Kein Reset, Force-Push oder Branch-Ersatz.
+- **GitHub-Prüfungen:** PR-Läufe 51166885570 und 51166885950 erfolgreich. Manueller Main-Lauf 51168893967 erfolgreich: native ARM64-Format-/Clippy-/Core-/GUI-Prüfungen, 51 Core- und 110 reguläre GUI-Tests; 87 Pythonfälle, 86 bestanden und ein plattformbedingt übersprungen. Zwei explizite GUI-Prüfungen regulär ignoriert; frühere echte Pi-/MP4-/TS-/KMS-Nachweise bleiben getrennt.
+- **Image und Veröffentlichung:** Vollständiges 6-GiB-Image mit App und Laufzeitpaketen, ext4-/Bibliotheks-/Plugin-/Versions-/Hashprüfung und zwei Containerstarts mit SSH-Banner, UID-1000-Launcher und stabilen Hostschlüsseln bestanden. Imager-Nutzer und Player simuliert, keine neue physische Pi-Abnahme. Main-Commit, Tag v0.1.25 und Buildnachweis stimmen überein. [Release mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25), [Main-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51168893967).
+- **Downloadprüfung:** 8 Release-Dateien lokal heruntergeladen und SHA256-/Upload-Digests geprüft; 128 Quelldateien gegen Git-Commit abgeglichen. Image 1080624304 Byte komprimiert, SHA256 f1e3f5fc29f778b28af5f8709d0b472d7dc306a7eaebcc8001373a8e38aff433. Anwendungscode weiter c67666aaf1a0; CI-Binärhash ac965a7cf813 ist vom installierten Pi-Build zu unterscheiden. Vier erfolgreiche lokale Images behalten, 1 ältere geprüfte Image-Datei(en) gemäß Regel entfernt; Quellarchive/Nachweise erhalten.
+- **Dev-Folgearbeit und Grenzen:** Fester Nutzer jellybox und gewünschte Testpasswort-Vorgabe verbindlich für nächsten Dev-Schritt dokumentiert. Aktuelles Image enthält noch den bisherigen Imager-Benutzerablauf. Vorhandener Pi, Konten, Sitzung, SSH und SD-Karte unverändert; frische Karten-/Boot-/TV-/A/V-/P2-Prüfungen bleiben offen. Separate lokale BUGFIXIG.md unberührt und uncommittet erhalten. Dieses abschließende Prüfprotokoll folgt auf dev, der veröffentlichte Main-Commit bleibt fest.
+- **Abschlussdokumentation:** Elf Markdown-Dateien mit 316 lokalen Links/Ankern und Codeblock-Paaren sowie Versions-/Cargo-Konsistenz und git diff --check bestanden. Finaler Nicht-Markdown-Code weiterhin identisch mit dem nativ geprüften Quellmanifest c67666aaf1a0; keine zusätzliche App- oder Installationsänderung für dieses Protokoll.
+
 ## 2026-12-22 · Version 0.1.25 · Navigationsprobe und Auftrag für Main-Image
 
 - **Nutzerbefund und Umfang:** Navigation funktioniert grundsätzlich; weitere Verbesserungen werden verschoben. Geprüften aktuellen Stand nach main übernehmen und neues vollständiges Image bauen. Fester Image-Nutzer jellybox und gewünschte Testpasswort-Vorgabe sind als nächster Umsetzungsschritt auf dev beauftragt und vorgemerkt; nicht in das jetzt beauftragte Main-Image aufnehmen.

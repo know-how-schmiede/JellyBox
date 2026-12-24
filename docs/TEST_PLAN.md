@@ -1151,7 +1151,7 @@ Vorbereitung und des Decoderwechsels erhalten, kein Wechsel zum Menühintergrund
 | SEEK25-08 | Pause/Fokus und Reihenfolge der Meldesitzungen | Pausierte und laufende Sprünge bestanden. Fokus übernommen, echte Testservermeldungen bestätigen Stop der alten Sitzung vor Start der nächsten. Neue Vorschau läuft unabhängig von wartender Übergabe |
 | SEEK25-09 | Native Prüfungen, echtes HTTP, Version und Quellgleichheit | Format aller Rust-Quellen, Core-/GUI-Clippy, 51 Core- und 110 reguläre GUI-Tests bestanden. Zwei explizite GUI-Prüfungen regulär ignoriert; Render und HTTP-Decodertest separat ausgeführt. 58 Ansichten, gezielte Sichtprüfung bei 1080p/720p; regulärer Artefaktbuild opt-level=1 |
 | SEEK25-10 | Geschützte Aktivierung und Rückkehr | Nach Vorschau aktiviert: tatsächliche Binärdatei/hash/-version, enabled/active, NRestarts=0, unveränderte Sitzung/Anzeige-/Servereinstellungen und Vorgänger 0.1.24 geprüft. Unveränderte Wiederholung ohne Prozesswechsel, --recover bestätigt committed |
-| SEEK25-11 | Physische Fernbedienung, Zielanimation und Bildwechsel am TV | Offen; injizierte Kernelereignisse und grundsätzliche 0.1.24-Bestätigung ersetzen diese Nutzerabnahme nicht |
+| SEEK25-11 | Physische Fernbedienung, Zielanimation und Bildwechsel am TV | Nutzer bestätigt nachfolgend die Navigation unter 0.1.25 grundsätzlich; weitere Verbesserungen werden verschoben. Detaillierte Bild-/A/V-Nachtests bleiben offen, aus der allgemeinen Bestätigung keine vollständige Abnahme ableiten |
 
 Code-SHA-256 `c67666aaf1a0136df29e79fdc02d171d6ea2c753ca1b22463d9a7d67e76ca9b5`,
 Binär-SHA-256 `609885d8c65005a18d4a2675d938a34a9c44f13d2d6815c3b703950089e186a4`.
@@ -1225,8 +1225,328 @@ noch kein Bestandteil dieses Images.
 | ID | Prüfung | Stand |
 | --- | --- | --- |
 | REL25-01 | Nutzerprobe und künftigen Dev-Auftrag dokumentieren | Navigation grundsätzlich bestätigt; feste Benutzer-/Passwortvorgabe für nächsten Dev-Schritt festgehalten |
-| REL25-02 | Main-Historie erhalten, reguläre Übernahme mit eindeutigem Quellstand | Vorbereitet; bisheriger Main d6400d4 und Dev 73da00e nach Remote-Abgleich |
-| REL25-03 | Nativer ARM64-Clientbau, Format/Clippy/Core-/GUI-/Werkzeugtests | GitHub-Lauf ausstehend; vorhandene Pi-Nachweise in Abschnitt 47 |
-| REL25-04 | Image-Bau, Dateisystem, Bibliotheken, Erststart-/Neustart-Containerprüfung | Ausstehend; kein Ersatz für frische SD-/TV-Prüfung |
-| REL25-05 | Version/Commit/Assets und Prüfsummen zum veröffentlichten Download | Ausstehend; manuelle Main-Action veröffentlicht erst nach erfolgreichen Prüfungen |
-| REL25-06 | Rückkehr auf dev und Main-Abgleich, Folgearbeit vorgemerkt | Geplant; keine Konten-/Passwort-/SSH-Änderung auf bestehendem Pi |
+| REL25-02 | Main-Historie erhalten, reguläre Übernahme mit eindeutigem Quellstand | PR 5 erfolgreich geprüft und regulär gemergt: 0530c0d197e3. Beide Eltern d6400d4 und 1692425 erhalten, kein Reset/Force-Push |
+| REL25-03 | Nativer ARM64-Clientbau, Format/Clippy/Core-/GUI-/Werkzeugtests | PR und Main erfolgreich: Format, Clippy Core/GUI, 51 Core- und 110 reguläre GUI-Tests. 87 Pythonfälle ausgeführt: 86 bestanden, ein PowerShell-Fall unter Linux übersprungen; zwei explizite GUI-Prüfungen regulär ignoriert |
+| REL25-04 | Image-Bau, Dateisystem, Bibliotheken, Erststart-/Neustart-Containerprüfung | PR und Main erfolgreich. 6-GiB-Client-Image, feste OS-Basis, Laufzeitbibliotheken/Plugins, ext4 und Prüfsummen geprüft; zwei Containerstarts mit SSH-Banner, UID-1000-Launcher und stabilen Hostschlüsseln. Imager-Nutzer/Player simuliert, keine neue Pi-Abnahme |
+| REL25-05 | Version/Commit/Assets und Prüfsummen zum veröffentlichten Download | v0.1.25 als Vorabrelease veröffentlicht. Main, Tag und Buildnachweis stimmen überein; alle 8 Downloads lokal geprüft, Quellmanifest mit 128 Git-Dateien abgeglichen. Image-SHA-256 nach Download bestätigt |
+| REL25-06 | Rückkehr auf dev und Main-Abgleich, Folgearbeit vorgemerkt | Main und Dev nach Merge per Fast-forward angeglichen und Dev gepusht; abschließendes Prüfprotokoll auf Dev ergänzt. Fester Nutzer/Testpasswort als nächster Umsetzungsschritt dokumentiert. Keine Konten-/Passwort-/SSH-Änderung auf bestehendem Pi |
+
+Der auf Linux übersprungene PowerShell-Manifesttest wurde zusätzlich unter Windows
+mit dem echten Hilfsskript an temporären Testdateien erfolgreich ausgeführt.
+
+Nachweise: [PR 5](https://github.com/know-how-schmiede/JellyBox/pull/5),
+[PR-Client-/Image-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51166885570),
+[PR-Grundsystemlauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51166885950),
+[Main-Build 51168893967](https://github.com/know-how-schmiede/JellyBox/actions/runs/51168893967)
+und [Release mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25).
+
+Release-Commit und Tag: `0530c0d197e3c0c2a2abab404e2e7557f6a66ad6`. Downloadname:
+`jellybox-0.1.25-ee464b68f441-arm64-client.img.xz`, komprimiert 1080624304 Byte,
+entpackt 6442450944 Byte. Image-SHA-256:
+`f1e3f5fc29f778b28af5f8709d0b472d7dc306a7eaebcc8001373a8e38aff433`.
+Der neu gebaute Client hat Binär-SHA-256 `ac965a7cf813de897afe0a313a0c2a9dee7bef912552a1a85931590384543c0f`;
+das ist ein gesonderter CI-Build, kein neuer Installationsnachweis auf dem Pi.
+Der Codevergleich der Nicht-Markdown-Dateien ohne Dokumentationsscreenshots
+entspricht weiterhin c67666aaf1a0 aus Abschnitt 47.
+
+Alle Release-Dateien einschließlich SHA256SUMS lokal heruntergeladen und gegen
+die Prüfsummen sowie die von GitHub aufgezeichneten Upload-Digests geprüft.
+Quellmanifest zusätzlich Datei für Datei mit dem festgehaltenen Git-Commit
+abgeglichen. Gemäß Aufbewahrungsregel danach vier erfolgreiche lokale Images
+behalten; 1 ältere gültige Image-Datei(en) entfernt,
+Quellarchive und kleine Nachweise erhalten. Keine SD-Karte beschrieben, kein
+Pi neu gestartet oder aktualisiert. Die zwischenzeitlich lokal erschienene
+BUGFIXIG.md bleibt als separate Nutzeränderung unberührt und uncommittet.
+
+## 50. Oberflächenkorrekturen und Systeminfos
+
+Auftrag: [BUGFIXIG.md](../BUGFIXIG.md). Je Punkt eigene Version und eigener Commit auf dev.
+Die folgenden Umsetzungen sind bis zur nativen Prüfung Kandidaten. Bestehende Geräteabnahmen
+werden nicht übertragen. TV-Sichtprüfung, neues Image und frische SD-Karte folgen getrennt.
+
+| ID | Version | Änderung | Prüfung und offener Nachweis |
+| --- | --- | --- | --- |
+| BUG01 | 0.1.26 | Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7b44a8e3d294. TV-Abnahme offen. |
+| BUG02 | 0.1.27 | Abgerundete Vorschaubilder mit 20-Pixel-Kartenradius | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 105 GUI-Tests, CLI-Tests); Layoutlauf bestanden (58 Bilder in 1080p/720p), Version geprüft. Quellmanifest 9c5eeaf8fd87. TV-Abnahme offen. |
+| BUG03 | 0.1.28 | Ausgewählter Titel mit Metadaten, Abspielen, Fortsetzen und Details | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 107 GUI-Tests, CLI-Tests); Layoutlauf bestanden (62 Bilder in 1080p/720p), Version geprüft. Quellmanifest 28b0678456ce, formatierter Code 0c810f458f7f. TV-Abnahme offen. |
+| BUG04 | 0.1.29 | Titeldetails mit Poster, Metadaten und seitenweiser Beschreibung | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 108 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest 7a55d7abf408, formatierter Code 06257690ad16. TV-Abnahme offen. |
+| BUG05 | 0.1.30 | Sichtbare Bilder zuerst, anschließend eine vollständige nächste Rasterzeile vorladen | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 109 GUI-Tests, CLI-Tests); Layoutlauf bestanden (64 Bilder in 1080p/720p), Version geprüft. Quellmanifest df2f1087d0c7, formatierter Code 0b0a540c35b3. TV-Abnahme offen. |
+| BUG06 | 0.1.31 | Pi-Modell, System, Temperatur, RAM, SD-/Laufwerksplatz und Betriebszeit | Native ARM64-Formatprüfung, Clippy und Tests ohne/mit gui bestanden (47 Basis- und 113 GUI-Tests, CLI-Tests); Layoutlauf bestanden (68 Bilder in 1080p/720p), Version geprüft. Quellmanifest a249f00479a8, formatierter Code ba64e7b66af4. TV-Abnahme offen. |
+
+### Geplanter TV-Prüfumfang und Detailfälle
+
+| Fall | Nutzerbeobachtung am tatsächlich aktivierten Stand |
+| --- | --- |
+| BUG01 | Menüs, Einstellungen, Bestätigung und Player: Mint, dunkle Schrift und genau ein weißer Fokusrahmen |
+| BUG02 | Poster und Karten: vier runde Bildecken, kein Bildausschnitt oder Fokusrahmen abgeschnitten; auch fehlende Bilder prüfen |
+| BUG03 | Ausgewählter Titel und Metadaten wechseln mit; langer Titel lässt den Seitenzähler frei. Abspielen beginnt vorn, Fortsetzen nutzt die gespeicherte Position. Hoch/Runter zwischen Karte, Titelaktionen und Kopfzeile prüfen |
+| BUG04 | Poster links, Metadaten/Beschreibung rechts; Beschreibung vollständig durchblättern. Zurück erhält Karte und Seite, nach Wiedergabe stimmt der Fortschritt. Fehlendes Poster/Beschreibung prüfen |
+| BUG05 | Über mehrere Zeilen mit echten Bildern scrollen, anschließend Seitenwechsel und Listenansicht prüfen. Flüssigkeit, Netzwerkfehler und Speicherverbrauch beobachten |
+| BUG06 | Einstellungen → Pi und System: aktuelle Werte plausibel, Änderungen innerhalb etwa fünf Sekunden sichtbar, Aktualisieren und Zurück funktionieren; ungespeicherte Anzeigeauswahl bleibt erhalten |
+
+Bisherige offene Bild-/A/V-, Player- und CEC-Serien bleiben unabhängig bestehen;
+insbesondere [Loslassen und Bildwechsel](#47-loslassen-und-stabiles-bild-beim-sprung)
+und [CEC-Wiederherstellung](#45-fortsetzbare-updates-und-cec-wiederherstellung).
+Ein Dienststart oder Softwarebild ersetzt keine Nutzerbeobachtung am Fernseher.
+Danach folgt der ausdrücklich gesonderte neue Image-/SD-Kartentest einschließlich
+des [festen Image-Nutzers](IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+
+### Aktivierung des Gesamtstands
+
+Abschlussabgleich 2026-12-23T14:57:39+01:00: Version **0.1.31**, Code **ba64e7b66af4**,
+optimierte ARM64-Binärdatei **385a9bc0d0a7**. Alle sechs Punkte sind
+in diesem Gesamtstand auf dem bestätigten Entwicklungs-Pi aktiviert. Der Installer
+hat geordnet von 0.1.25 umgeschaltet und Grafikbereitschaft geprüft; der Vorgänger
+ist erhalten. Das Journal ist mit committed/verified_target abgeschlossen und der
+laufende Zielprozess erneut verifiziert. Benutzerdienst aktiv/aktiviert, keine
+automatischen Neustarts; tatsächliche Prozessdatei, Binärhash, Versionsabfrage und
+GUI-Startprotokoll stimmen überein. Private Sitzung sowie Anzeige- und
+Servereinstellungen sind unverändert.
+
+Die erste nachgelagerte Startlog-Prüfung las ein leeres Benutzerjournal. Der
+lesende Abgleich mit dem Systemjournal und _SYSTEMD_USER_UNIT/Prozess-ID bestätigte
+die Startmeldung; die Installation war bereits erfolgreich abgeschlossen.
+Native Tests: 47 Basis- und 113 GUI-Tests sowie 4/5 CLI-Tests bestanden. Der
+explizite Software-Layoutlauf erzeugte 68 Bilder in 1080p/720p; neue Systeminfos
+und ihr Menüeintrag wurden visuell geprüft. Lokale Dokumentationsprüfung:
+Links/Anker und Codeblock-Paare geprüft, Git-Diff ohne Formatfehler.
+Die physische Menü-/Bild-/Ton-/CEC- und Nutzersichtprüfung bleibt beim gemeinsamen
+TV-Durchgang offen. Neues Image, frische Karte und fester Image-Nutzer folgen danach.
+
+### Nutzerbestätigung des Gesamtstands
+
+23.12.2026: Der Nutzer bestätigt, dass die einzelnen sechs umgesetzten Punkte auf
+dem Pi laufen, und gibt die Fortsetzung mit dem Image frei. Bezug ist der oben
+nachgewiesene aktive Gesamtstand **0.1.31**, Code **ba64e7b66af4**. Die neu im
+Bugfixdokument ergänzten offenen Wünsche gehören nicht zu dieser Bestätigung.
+Die Rückmeldung schließt den grundlegenden Funktionsdurchgang von BUG01–BUG06 ab;
+sie belegt keine einzeln protokollierten Fehlbild-, Speicher-, A/V- oder CEC-Serientests.
+
+## 51. Fester Image-Nutzer und neues Testimage
+
+Auftrag: [Image-Nutzer](IMAGE_USER.md). Neue Version **0.1.32** auf `dev`;
+Entwicklungs-Pi unverändert mit bestätigter 0.1.31. Der öffentliche ARM64-Build
+enthält das feste, zunächst passwortgesperrte App-Konto. Die beauftragte
+Testpasswort-Vorgabe wird ausschließlich in einer lokalen Imagekopie ergänzt.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| IMGUSER01 | Fester Nutzer jellybox/UID 1000, eigenes Home, Grafik-/Ton-/Eingabegruppen, kein sudo und kein SSH-Login | Bestanden im ARM64-Imagebau und unabhängig in der lokalen Imagekopie geprüft; reale Gerätebedienung offen |
+| IMGUSER02 | Ohne Imager-Konto sowie mit optionalem Wartungskonto: reale Cloud-init-Nutzerbehandlung, kein Umbenennen/Überschreiben von jellybox, Wartungs-sudo nur mit eigenem Passwort | Bestanden mit tatsächlichem Cloud-init-Nutzermodul in getrennten Overlays; reservierter App-Name abgewiesen, keine NOPASSWD-Regel |
+| IMGUSER03 | Je zwei Systemd-Testboots, Autostart ohne Login, eigene und rebootstabile SSH-Hostschlüssel, produktives Image ungestartet | Vier Boots bestanden: ohne Anpassung SSH inaktiv, mit aktivierter Wartung SSH aktiv und App-Login ausgeschlossen; Hostschlüssel je Variante rebootstabil. Keine Hardwareabnahme |
+| IMGUSER04 | Lokale Passwortvorgabe: nur gesperrtes App-Konto verändern, Rechte/andere Konten erhalten, App unverändert, neue vollständige Prüfsummen | Bestanden: Standard-libcrypt bestätigt lokal die hinterlegte Vorgabe, Rechte/andere Konten geschützt, App unverändert, komprimierte und entpackte Prüfsummen unabhängig geprüft. Reale Anmeldung bleibt IMGUSER05 |
+| IMGUSER05 | Frische Karte ohne Imager-Benutzereingabe: LAN, Autostart, App-Nutzer, lokale Anmeldung, TV-Menü/Bild/Ton/CEC und Neustart | Offen; tatsächlicher Pi-/Nutzertest erforderlich |
+| IMGUSER06 | Frische Karte mit optionalem Wartungsnutzer und WLAN/SSH: getrennte Konten, eigene Anmeldung, App bleibt jellybox, Neustart | Offen; tatsächlicher Imager-/Pi-/Nutzertest erforderlich |
+
+Die vollständige Cloud-init-Bootreihenfolge und Raspberry-Pi-Hardware werden vom
+Container nicht abgenommen. Die begrenzte Ausschaltregel bleibt ein gesonderter
+lokaler Einrichtungsschritt. Kein Neuschreiben einer Karte und keine Änderung
+am vorhandenen Pi-Konto aus dem Image-Build ableiten.
+
+### Erzeugtes und lokal geprüftes Testimage
+
+23.12.2026: Version **0.1.32**, Buildcommit **ef9d40fc195f3ebfc3022538a5a43821262d80b4**.
+[Abschließender ARM64-Lauf 51371373741](https://github.com/know-how-schmiede/JellyBox/actions/runs/51371373741) erfolgreich:
+90 Python-Tests (eine fehlende PowerShell-Umgebung ausgenommen), Rust-Formatprüfung,
+Clippy ohne/mit GUI, 47 Basis- und 113 GUI-Tests sowie 4/5 CLI-Tests bestanden;
+zwei weitere GUI-Prüfungen sind regulär ignoriert. Die unveränderte Oberfläche
+war im vorherigen Pi-Durchgang einschließlich des expliziten Layoutlaufs geprüft.
+Der PowerShell-Imager-Test ist zusätzlich auf Windows bestanden. Native Pi-Prüfung
+am vorbereiteten Stand: 89 Werkzeugtests mit vier umgebungsbedingten Ausnahmen,
+Formatprüfung, Clippy, 47 Basistests, vier CLI-Tests, Versionsabfrage und Textdemo.
+Die Pi-OS-Kennung des neuen Cloud-init-Adapters und die Ablehnung reservierter
+Konten sind zusätzlich mit der tatsächlichen Pi-Installation lesend geprüft.
+
+Quellmanifest **e454c0fb08388388fce8663532ebe4544dd9d7e59a9b3272406cae99391b18aa**; ARM64-Binärdatei
+**7a37d6cdf27ce34198c9ef66565d9ff8a97f586049e67e04c9f5bb8a0b7b1c67**. Das heruntergeladene öffentliche Artefakt
+ist vollständig geprüft, einschließlich des exakten Git-Baums und Quellarchivs.
+Es enthält das feste Konto mit gesperrtem Passwort. Keine Veröffentlichung und
+kein Tag erzeugt; das Main-Release bleibt unverändert.
+
+Lokale Testkopie: `.build/test-0.1.32-ef9d40fc195f/`.
+Datei: `jellybox-0.1.32-e454c0fb0838-arm64-client.img.xz`, komprimiert **1056386588 Byte**,
+entpackt **6442450944 Byte**. Image-SHA256:
+`d41fe8f961fd6623a4469dd02772f2f9fba172214d422881285b0c3ce1657eb4`. Das passende lokale Imager-Manifest sowie Anleitung,
+Prüfsummen und Quellnachweise liegen im selben Ordner. Das lokale Passwort wird
+nicht dokumentiert; nur sein Übereinstimmungsergebnis ist lokal festgehalten.
+Die Testkopie ist ausdrücklich nicht zur öffentlichen Verteilung vorgesehen.
+
+Unabhängige lokale Rückleseprüfung: XZ-Daten und sämtliche Artefaktprüfsummen,
+vollständiger entpackter Hash, Bootmarker, festes Konto, Standard-libcrypt-
+Passwortprüfung, unveränderte App sowie noch uninitialisierte Geräteidentität
+ohne Hostschlüssel bestanden. Nur Image-Dateien wurden geöffnet; keine Karte
+beschrieben. Entwicklungs-Pi weiterhin mit bestätigter 0.1.31, keine Konto-,
+SSH- oder Dienständerung. Vier erfolgreiche lokale Images werden beibehalten;
+erkannte ältere Images nur nach erfolgreichem Abschluss bereinigt.
+
+Offen bleiben IMGUSER05/06: neue Karte tatsächlich schreiben, vollständiger
+Imager-/Cloud-init-Boot, lokale Anmeldung, Netzwerk, TV-/CEC-/A/V-Prüfung und
+Neustart. Die begrenzte Ausschaltfreigabe auf der neuen Karte separat einrichten.
+
+## 52. Ausschalten direkt im frischen Image
+
+Nutzerrückmeldung zum neuen Image: grundsätzlich funktionsfähig, aber Jetzt
+ausschalten funktioniert weiterhin erst nach SSH-Nacharbeit. Die Rückmeldung
+ersetzt keine detaillierten IMGUSER-/A/V-/CEC- oder Halt-/Wiederanlaufnachweise.
+
+Korrektur **0.1.33**: Die bestehende Regel für den festen App-Nutzer wird beim
+Image-Bau installiert. Keine Regeländerung oder Shutdown auf dem Entwicklungs-Pi.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| IMGPWR01 | Root-eigene Regel nur für jellybox und dessen Benutzerdienst im Image; keine sudo-Änderung | Bestanden: Regel root-eigen, 0644 und bytegleich zur begrenzten Vorlage im fertigen Testimage; App ohne sudo |
+| IMGPWR02 | Echte Polkit-Abfrage aus dem Dienst: power-off und power-off-multiple-sessions erlaubt, reboot und power-off-ignore-inhibit nicht zusätzlich erlaubt | Bestanden: tatsächliche Polkit-Antworten auf allen vier Containerstarts, ohne PowerOff-Aufruf |
+| IMGPWR03 | Gleicher Nutzer außerhalb des Diensts und anderer Nutzer ohne Freigabe durch die Image-Regel | Bestanden: gleiche UID außerhalb der Dienst-Cgroup und nobody verweigert; tatsächliche Polkit-Abfragen |
+| IMGPWR04 | CanPowerOff aus dem Benutzerdienst bestätigt yes auf beiden Boots ohne Anpassung und mit Wartungskonto | Bestanden: tatsächliche logind-Antwort yes auf beiden Boots je Konto-Variante; echter Pi-Halt nicht geprüft |
+| IMGPWR05 | Neue Karte ohne SSH-Nacharbeit: Abbrechen vorausgewählt, Jetzt ausschalten beendet die App geordnet und Pi hält; danach manueller Wiederanlauf und Autostart | Teilbestanden: Nutzer bestätigt Abschalten direkt nach Hochfahren des neuen Images 0.1.33; anschließender manueller Wiederanlauf und Autostart noch nicht bestätigt |
+
+Der normale automatische Full-Shutdown-Modus bleibt gesperrt. Die Imagekorrektur
+betrifft ausschließlich den ausdrücklich bestätigten manuellen Menüauftrag.
+
+### Fertiges Testimage und offene Geräteprobe
+
+23.12.2026: **0.1.33**, Buildcommit **17b5aca214931f72f5c4ec899590d04a8d8d013a**;
+[erfolgreicher ARM64-Lauf 51422679633](https://github.com/know-how-schmiede/JellyBox/actions/runs/51422679633).
+92 Python-Tests (eine fehlende PowerShell-Umgebung ausgenommen), Formatprüfung,
+Clippy ohne/mit GUI, 47 Basis- und 113 GUI-Tests sowie 4/5 CLI-Tests bestanden;
+zwei weitere GUI-Prüfungen regulär ignoriert. Der unveränderte GUI-Funktionscode
+war zuvor auf dem Pi einschließlich explizitem Layoutlauf geprüft. Nativ auf dem
+Pi für diese Version: 92 Werkzeugtests (vier Umgebungs-Ausnahmen), Formatprüfung,
+Clippy, 47 Basistests, vier CLI-Tests, Versionsabfrage und Textdemo bestanden.
+
+Vier Containerstarts mit echten Polkit-/logind-Diensten bestätigen die
+Menüberechtigung ohne nachträgliche Einrichtung. Die beiden Ausschaltaktionen
+sind innerhalb von jellybox.service erlaubt; Neustart und Inhibitor-Umgehung
+sowie Aufrufer außerhalb der Dienst-Cgroup und nobody nicht durch die neue Regel
+freigegeben. Der Test ruft keinen tatsächlichen Shutdown auf. Das Image bleibt
+vor Erststart ohne Gerätekennung und Hostschlüssel.
+
+Lokale Testkopie mit der bereits vereinbarten Passwortvorgabe:
+`.build/test-0.1.33-17b5aca21493/`, Datei `jellybox-0.1.33-949ca391818b-arm64-client.img.xz`.
+Komprimiert **1079774752 Byte**, entpackt **6442450944 Byte**;
+SHA256 `2b4180f9ddfd41e0917b6c4c794a4c94e223e8ac93db16da857c34e7e69b6f5e`. Passendes Imager-Manifest liegt daneben.
+Quelle **949ca391818b70233135f0584935e64161dccc99c1d7f3e6d2afc6db27828835**, Binärdatei **15a09aa89a6e24e146b5167c424db7831dbf7d08882b24e17860bb8c238ad10d**.
+Öffentliches Actions-Artefakt, vollständiges Quellarchiv und Git-Baum geprüft;
+die lokale Passwortkopie bleibt außerhalb öffentlicher Downloads.
+
+Unabhängige Rückleseprüfung der fertigen Testkopie: alle Artefaktprüfsummen,
+komprimierte/entpackte Daten, App, Regelinhalt und Rechte, Bootmarker, unveränderte
+Geräteidentität sowie Übereinstimmung der hinterlegten Passwortvorgabe bestanden.
+Keine SD-Karte beschrieben, keine neue Regel auf dem bestehenden Pi installiert,
+kein Release oder Tag. Entwicklungs-Pi weiterhin mit bestätigter 0.1.31;
+Nutzerrückmeldung zum zuvor vorbereiteten Image 0.1.32 grundsätzlich positiv,
+Ausschalten darin vor dieser Korrektur nur mit Nacharbeit.
+
+**Offen bleibt IMGPWR05:** Karte mit dem korrigierten Image neu schreiben,
+Version kontrollieren, ohne SSH-Nacharbeit Jetzt ausschalten am TV bestätigen,
+vollen Pi-Halt beobachten und den manuellen Wiederanlauf prüfen. Die bestehende
+Karte erhält durch den Dateibuild keine Änderung. Kein automatischer Full-Shutdown
+oder vollständiger P2-/CEC-/A/V-Nachweis aus dieser Korrektur.
+
+### Nutzerbestätigung nach dem neuen Kartenstart
+
+23.12.2026: Nutzer bestätigt: „Abschalten funktioniert jetzt direkt nach dem
+Hochfahren mit den neuen Image.“ Zuordnung zum zuletzt bereitgestellten Testimage
+**0.1.33**, Buildcommit **17b5aca214931f72f5c4ec899590d04a8d8d013a**,
+Quelle **949ca391818b**. Der grundlegende manuelle Ausschaltablauf nach dem
+Image-Start ist damit am Gerät bestätigt; die frühere SSH-Nacharbeit ist für
+diesen geprüften Ablauf entfallen.
+
+Die Rückmeldung enthält keine Bestätigung des anschließenden manuellen
+Wiederanlaufs und Autostarts nach diesem Halt. Weitere Wiederholungen,
+Abbruch-/Fehlerfälle und vollständige P2-/CEC-/A/V-Abnahmen bleiben getrennt.
+Der automatische Full-Shutdown-Modus bleibt gesperrt.
+
+Dokumentationsstand **0.1.34**; getestetes Image unverändert **0.1.33**.
+Keine neue Image-Datei, Installation, Veröffentlichung oder Geräteaktion.
+
+## 53. Startseite mit Filmrubriken
+
+BUG08 · Implementierung 0.1.35. Reihenfolge: Angefangene Filme, Neu auf dem Server,
+Favoriten. Standard jeweils 8, getrennt speicherbar von 1 bis 20. Zwei Rubriken
+und bis zu fünf Karten je Zeile sichtbar; weitere Titel horizontal erreichbar.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| HOME01 | Nutzerbezogene Resume-/Neu-/Favoritenabfragen, Sortierung, Grenzen | Bestanden, native Tests |
+| HOME02 | Alte Einstellungsdatei erhält Standardzahlen; neue Werte gültig und dauerhaft | Bestanden, native Tests |
+| HOME03 | Rubrikenwechsel, leere Rubriken, Details zurück mit gleicher Auswahl, Einstellungen | Bestanden, native Tests |
+| HOME04 | Native Format-, Clippy-, Standard- und GUI-Tests; Softwarebilder bei 1080p/720p | Bestanden: Format/Clippy, 47 Basis-/119 GUI-Tests, 4/5 CLI-Tests, 76 Bilder |
+| HOME05 | Echter Server am TV: Zuordnung, Titelzahlen, CEC-/USB-Bedienung, Wiedergabe und Rückkehr | Offen, Nutzerabnahme erforderlich |
+
+Keine neue Image-/P2-/A/V-Abnahme. Aktive Installation während der getrennten
+Buildprüfung unverändert. Quelle: Quellmanifest 7fa8dee9d76e, formatierter Code 8c43383dc00a. Dienst weiterhin aktiv mit 0.1.31. Softwarebilder mit fehlenden Bildern geprüft; der linksbündige Fortschrittsanker wird im folgenden Indikator-Schritt korrigiert.
+
+## 54. Bildlaufleisten
+
+BUG09 · Umsetzung 0.1.36 nach ausdrücklicher Nutzerfreigabe des gezeigten
+[Konzepts](concepts/scrollbar-concept.md). Passive Anzeige rechts am Inhalt,
+mintfarbener Schieber auf dunkler Spur; weißer Fokus bleibt beim Eintrag.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| SCROLL01 | Native Format-, Clippy-, Standard- und GUI-Tests | Bestanden: 47 Basis-/119 GUI-Tests, 4/5 CLI-Tests; Format/Clippy |
+| SCROLL02 | Lange Karten-/Poster-/Textlisten am Anfang und Ende; kurze und leere Liste ohne Leiste | Bestanden: 82 Bilder bei 1080p/720p |
+| SCROLL03 | Lokale lange Liste mit nachfolgender Auswahl, Startseite mit Rubrikenwechsel, Einstellungen | Bestanden: 82 Bilder bei 1080p/720p |
+| SCROLL04 | TV: Leiste sichtbar, Abstand zum Inhalt, Fokus und Navigation unverändert, Seitenwechsel | Offen |
+
+Die Leiste im Raster zeigt ausschließlich den Ausschnitt der geladenen Seite.
+Der links beginnende Startseiten-Fortschritt wird in diesem Indikator-Schritt
+mitkorrigiert. Geräteabnahme bleibt getrennt; keine Image-Erstellung.
+
+Quelle BUG09: Manifest 5cdd21520eed, formatierter Code 436f3a6a597b. Sichtkontrolle umfasst Listenende, kurze und leere Listen, lokale lange Liste sowie Startseiten-Fortschritt mit linkem Anker. App weiterhin 0.1.31, keine Aktivierung dieses Zwischenstands.
+
+## 55. Gegliederte Einstellungen
+
+BUG10 · 0.1.37. [Konzept](concepts/settings-concept.md) am 23.12.2026 gezeigt
+und ausdrücklich freigegeben. Sechs Kategorien mit › öffnen eigene Seiten;
+die rechte Box bleibt eine Vorschau ohne zweiten Fokus.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| SETTINGS01 | Kategorien, klare Namen, Zurück auf richtige Kategorie und ursprünglichen Inhalt | Bestanden, native Regressionstests |
+| SETTINGS02 | Speichern nur der Kategorie, Verwerfen, Schreibfehler, dauerhaft geladene Werte und neuer Startseitenabruf | Bestanden, native Regressionstests |
+| SETTINGS03 | CEC-Neuverbindung, Serververwaltung, Hilfe und Systeminfos bleiben getrennt erreichbar | Bestanden, native Regressionstests |
+| SETTINGS04 | Native Format-/Clippy-/Standard-/GUI-Tests und Softwarebilder bei 1080p/720p | Bestanden: 47 Basis-/124 GUI-Tests, 4/5 CLI-Tests; Format/Clippy und 84 Bilder |
+| SETTINGS05 | Echter TV-Durchgang durch alle Kategorien, Werte speichern/verwerfen, Bibliotheks-/Startseitenrückkehr | Offen |
+
+Keine neue Image-Erstellung. Geschützte Aktivierung und Quellkennung siehe unten. Ältere App-Versionen vor der Startseitenerweiterung
+kennen das neue Feld home_counts nicht; beim Zurückwechseln kann deren
+Standardansicht erscheinen. Eine unveränderte Einstellungsdatei bleibt erhalten.
+
+Quelle BUG10: Manifest 2ea0fdb86601, formatierter Code 6f8c76d2631b. Tatsächliche 0.1.31-/0.1.37-Einstellungsleser nativ mit synthetischer Datei geprüft: alte Anzeigeauswahl beim Upgrade erhalten; älterer Leser lehnt neues Feld ab, verändert die Datei nicht; erneute neue Version liest Titelzahlen unverändert. Kein Eingriff in die echte Einstellungsdatei durch diesen Migrationstest.
+
+### Aktivierter Gesamtstand nach BUG08–BUG10
+
+Geschützter Wechsel am 2026-12-23T23:52:22+01:00 auf dem bestätigten Entwicklungs-Pi: regulärer ARM64-Release-Build opt-level=1; Version 0.1.37, Code 6f8c76d2631b, Binärdatei f98f01346530. Tatsächlicher Prozess/Hash und Grafik-Bereitschaft, enabled/active, NRestarts=0 und abgeschlossenes Journal geprüft. Sitzung, Anzeige- und Servereinstellungen hashgleich; Vorgänger 0.1.31 erhalten. Neue Startseite nach Anmeldung am echten Server erreicht; keine TV-/CEC-/A/V-Abnahme daraus abgeleitet.
+
+Die Startseite wurde im Startprotokoll nach vier Bibliotheken und erfolgreichen
+Rubrikenabfragen erreicht (24 geladene Filme über drei Rubriken, einschließlich
+möglicher Mehrfachzuordnung). Das belegt den echten Serverabruf, keine visuelle
+Zuordnung der Filme oder Fernbedienungsabnahme. Regulärer GUI-Testlauf:
+124 bestanden, zwei Tests regulär ignoriert; Layout separat ausgeführt, der
+zusätzliche Hardware-Zyklustest bleibt offen. Der nächste Nutzerdurchgang am TV
+prüft gemeinsam HOME05, SCROLL04 und SETTINGS05. Danach folgt das gesonderte
+neue Image mit SD-Karten-/Erststarttest.
+
+## 56. Main-Release mit aktuellem dev-Stand
+
+24.12.2026: Nutzer beauftragt ausdrücklich ein neues vollständiges Image,
+regulären Merge von dev nach main und ein neues Release. Vorbereitung 0.1.38
+auf Basis 000692f; Pi-Funktionsstand 0.1.37 bleibt unverändert. Enthalten sind
+BUG01–BUG06, fester Image-Nutzer samt optionalem Wartungskonto, manuelles
+Ausschalten im Image und BUG08–BUG10. Öffentliche Downloads erhalten kein
+Testpasswort. Die drei mitgelieferten Testbild-Clips sind stumm; Tonprüfungen
+benötigen eigene freigegebene Medien.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| MAIN01 | Version/Cargo, Python-Werkzeugtests, Dokumentationslinks, Diff | Ausstehend |
+| MAIN02 | PR: ARM64-Format/Clippy/Core-/GUI-Tests und vollständiger Image-Bau einschließlich Boot-/Berechtigungsprüfungen | Ausstehend |
+| MAIN03 | Regulärer PR-Merge; Main-Lauf, Tag und Release an denselben Commit gebunden | Ausstehend |
+| MAIN04 | Öffentliche Assets lokal herunterladen, SHA256/Quellarchiv/Git-Baum und Imager-Manifest prüfen | Ausstehend |
+| MAIN05 | Neue Karte, Erststart und Wiederanlauf; HOME05, SCROLL04, SETTINGS05 und TV-/CEC-/A/V-Nachtests | Offen, keine neue Nutzerabnahme |
+
+Kein Kartenschreiben, keine Konten-/SSH-Änderung und keine Aktivierung auf dem
+Entwicklungs-Pi im Rahmen dieser Veröffentlichung. Automatischer Full Shutdown
+bleibt gesperrt. Frühere Gerätebeobachtungen behalten ihre konkrete Version.

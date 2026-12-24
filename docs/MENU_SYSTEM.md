@@ -4,6 +4,11 @@ Aktuelle Projektversion: [version.md](../version.md). Tatsächliche Prüfungen u
 
 Am bestätigten Testgerät hat der Nutzer die Systemberechtigung eingerichtet und Ausschaltfunktion sowie IP-Anzeige bestätigt. Ein anschließender neuer Boot mit aktiver geprüfter App ist nachgewiesen. Die einmalige Berechtigungseinrichtung ist dort abgeschlossen. Spezifische Nachtests und Grenzen stehen im [Prüfplan](TEST_PLAN.md#35-menü-ausschalten-und-netzwerkadressen).
 
+Für das neue Testimage 0.1.33 bestätigt der Nutzer zusätzlich das funktionierende
+Abschalten direkt nach dem Hochfahren ohne die frühere SSH-Nacharbeit. Ein
+anschließender manueller Wiederanlauf nach dieser Probe wurde noch nicht gemeldet.
+[Image-Abnahme](TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+
 ## Bedienung
 
 „JellyBox ausschalten“ ist sowohl in der lokalen Testmediathek als auch am Ende der Aktionsliste jeder Jellyfin-Menüseite erreichbar. Während eines Films zuerst die Wiedergabe über Zurück/Stopp beenden. Im Ausschaltfenster ist „Abbrechen“ vorausgewählt. Rechts/Runter wählt „Jetzt ausschalten“, OK bestätigt. Zurück bricht ab. Ein gehaltener Bestätigungsknopf oder Play/Pause darf keinen Shutdown auslösen.
@@ -20,9 +25,24 @@ In derselben Fußzeile wie die zentrale App-Version stehen LAN und WLAN. Die Anz
 
 Menü und Bestätigungsfenster skalieren mit der tatsächlichen Fenstergröße. Menüdatei und eingebettetes Logo sind explizite Cargo-Buildabhängigkeiten, damit Änderungen an der Oberfläche nicht als alter generierter Stand im Binärartefakt verbleiben.
 
-## Einmalige Ausschaltberechtigung
+## Ausschaltberechtigung im frischen Image
 
-Der Benutzerdienst hat auf dem bestätigten Pi zunächst keine passwortlose logind-Ausschaltberechtigung. [poweroff_policy.py](../tools/poweroff_policy.py) erzeugt eine prüfbare Regel für den ausdrücklich angegebenen lokalen Benutzer. Sie erlaubt ausschließlich `power-off` und `power-off-multiple-sessions` aus dessen `jellybox.service`-Cgroup. Neustart, Inhibitor-Umgehung und andere Aufrufer bleiben unverändert. Die App selbst bleibt unprivilegiert.
+Nach der Nutzerprobe des Images ist die fehlende Berechtigung als Imagefehler
+beauftragt: Die gleiche begrenzte Regel wird jetzt beim Image-Bau für den festen
+Nutzer jellybox unter `/etc/polkit-1/rules.d/49-jellybox-poweroff.rules` eingerichtet.
+Sie gilt ausschließlich für dessen jellybox.service-Cgroup und die beiden
+manuellen logind-Power-off-Aktionen. Die App bleibt unprivilegiert. Neue Karten
+benötigen dafür keine SSH-Einrichtung. Die Bestätigung im Menü bleibt unverändert.
+
+Der Image-Test fragt echte Polkit-Entscheidungen und loginds CanPowerOff aus der
+Benutzerdienst-Cgroup ab, ohne einen Shutdown auszulösen. Gleichnamige Aufrufer
+außerhalb des Diensts, andere Nutzer, Neustart und Inhibitor-Umgehung erhalten
+keine zusätzliche Freigabe. Echter Pi-Halt und manueller Wiederanlauf bleiben
+gesondert nachzuweisen. [Prüfplan](TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
+
+## Einmalige Ausschaltberechtigung für ältere Installationen
+
+Ältere Images bis einschließlich 0.1.32 enthalten die Regel noch nicht. Der Benutzerdienst hatte auch auf dem bestätigten Entwicklungs-Pi zunächst keine passwortlose logind-Ausschaltberechtigung; dort ist die Einrichtung inzwischen bestätigt. [poweroff_policy.py](../tools/poweroff_policy.py) erzeugt eine prüfbare Regel für den ausdrücklich angegebenen lokalen Benutzer. Sie erlaubt ausschließlich `power-off` und `power-off-multiple-sessions` aus dessen `jellybox.service`-Cgroup. Neustart, Inhibitor-Umgehung und andere Aufrufer bleiben unverändert. Die App selbst bleibt unprivilegiert.
 
 Vorschau aus dem geprüften Quellstand; Benutzerplatzhalter vor Ausführung durch den bestätigten lokalen Benutzer ersetzen:
 

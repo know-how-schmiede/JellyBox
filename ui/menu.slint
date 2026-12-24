@@ -1,4 +1,32 @@
 export struct MediaCard { index: int, title: string, metadata: string, image: image, has-image: bool, progress: float }
+export struct HomeRow { title: string, position: string, cards: [MediaCard] }
+
+// Geometric masks also work when the software renderer clips only rectangular bounds.
+component RoundedCorners inherits Rectangle {
+    in property <length> radius: 20px;
+    in property <color> mask-color: #040C1B;
+    background: transparent;
+    Image {source:@image-url("../assets/corner-tl.png");x:0px;y:0px;width:root.radius;height:root.radius;colorize:root.mask-color;}
+    Image {source:@image-url("../assets/corner-tr.png");y:0px;x:parent.width - self.width;width:root.radius;height:root.radius;colorize:root.mask-color;}
+    Image {source:@image-url("../assets/corner-bl.png");x:0px;y:parent.height - self.height;width:root.radius;height:root.radius;colorize:root.mask-color;}
+    Image {source:@image-url("../assets/corner-br.png");x:parent.width - self.width;y:parent.height - self.height;width:root.radius;height:root.radius;colorize:root.mask-color;}
+}
+
+// Passive viewport indicator: no input handler and no focus target.
+component ScrollIndicator inherits Rectangle {
+    in property <float> ui-scale: 1;
+    in property <int> total;
+    in property <int> shown;
+    in property <int> first;
+    visible:root.total>root.shown && root.shown>0;
+    width:8px*root.ui-scale;
+    background:#152131;border-radius:4px*root.ui-scale;
+    Rectangle {
+        width:parent.width;height:min(parent.height,max(24px*root.ui-scale,parent.height*root.shown/max(1,root.total)));
+        y:(parent.height - self.height)*min(1,max(0,root.first/max(1,root.total - root.shown)));
+        background:#00F5B5;border-radius:4px*root.ui-scale;
+    }
+}
 
 component BrandHeader inherits Rectangle {
     in property <float> ui-scale: 1;
@@ -29,8 +57,8 @@ component BrandHeader inherits Rectangle {
                     border-radius: 10px * root.ui-scale;
                     border-width: index == root.selected ? 4px * root.ui-scale : 0px;
                     border-color: #FFFFFF;
-                    background: index == root.selected ? #20394B : transparent;
-                    Text { text:label; width:parent.width; height:parent.height; color:#F8FAFC; font-size:26px*root.ui-scale; font-weight:600; vertical-alignment:center; horizontal-alignment:center; }
+                    background: index == root.selected ? #00F5B5 : transparent;
+                    Text { text:label; width:parent.width; height:parent.height; color:index == root.selected ? #031321 : #F8FAFC; font-size:26px*root.ui-scale; font-weight:600; vertical-alignment:center; horizontal-alignment:center; }
                     Rectangle { visible:index==root.active; x:12px*root.ui-scale; y:parent.height - 5px*root.ui-scale; width:parent.width - 24px*root.ui-scale; height:5px*root.ui-scale; border-radius:3px*root.ui-scale; background:#00F5B5; }
                 }
             }
@@ -74,18 +102,34 @@ export component MenuWindow inherits Window {
     in property <int> jellyfin-system-start;
     in property <string> jellyfin-position;
     in property <bool> media-page: false;
+    in property <bool> home-page: false;
+    in property <[HomeRow]> home-rows;
+    in property <int> home-count;
+    in property <int> home-top;
+    in property <string> hero-title;
+    in property <string> hero-metadata;
+    in property <[string]> hero-actions;
+    in property <int> hero-selected: -1;
     in property <bool> settings-page: false;
+    in property <bool> settings-root: false;
+    in property <string> settings-preview;
     in property <bool> help-page: false;
+    in property <bool> system-info-page: false;
     in property <[MediaCard]> media-cards;
     in property <[string]> media-actions;
     in property <int> media-count;
     in property <int> media-view: 2;
     in property <int> media-columns: 4;
     in property <int> media-rows: 2;
+    in property <int> media-first-row;
+    in property <int> media-total-rows;
     in property <string> media-summary;
     in property <string> media-position;
     in property <bool> jellyfin-detail: false;
     in property <string> detail-duration;
+    in property <image> detail-poster;
+    in property <string> detail-info;
+    in property <string> detail-description;
     in property <string> detail-position;
     in property <float> detail-progress;
     in property <bool> detail-progress-known: false;
@@ -121,26 +165,30 @@ export component MenuWindow inherits Window {
         Text { text: "Titel auswählen"; color: #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; }
         HorizontalLayout {
             spacing: 52px * root.unit-scale;
-            VerticalLayout {
-                spacing: 12px * root.unit-scale;
+            Rectangle {
+                background:transparent;clip:true;height:456px*root.unit-scale;
+                property <int> shown:6;
+                property <int> first:max(0,root.selected-index - self.shown+1);
                 for item[index] in root.titles : Rectangle {
+                    y:(index - parent.first)*76px*root.unit-scale;
+                    width:parent.width - (root.titles.length>parent.shown?28px:0px)*root.unit-scale;
                     height: 64px * root.unit-scale;
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.selected-index ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
-                    background: index == root.selected-index ? #20394B : index >= root.local-system-start ? #111C28 : #152131;
+                    background: index == root.selected-index ? #00F5B5 : index >= root.local-system-start ? #111C28 : #152131;
                     Rectangle { visible: index == root.local-system-start && index > 0; x: 12px * root.unit-scale; y: 5px * root.unit-scale; width: parent.width - 24px * root.unit-scale; height: 1px * root.unit-scale; background: #354152; }
                     Text {
                         x: 28px * root.unit-scale;
                         width: parent.width - 56px * root.unit-scale;
                         height: parent.height;
                         text: item;
-                        color: #F8FAFC;
+                        color: index == root.selected-index ? #031321 : #F8FAFC;
                         font-size: (index >= root.local-system-start ? 30px : 36px) * root.unit-scale;
                         vertical-alignment: center;
                     }
                 }
-                Rectangle { vertical-stretch: 1; background: transparent; }
+                ScrollIndicator {ui-scale:root.unit-scale;total:root.titles.length;shown:parent.shown;first:parent.first;x:parent.width - self.width;height:parent.height;}
             }
             Rectangle {
                 width: root.width * 0.39;
@@ -162,7 +210,7 @@ export component MenuWindow inherits Window {
         Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
     }
     Rectangle {
-        visible: root.jellyfin-visible && !root.media-page;
+        visible: root.jellyfin-visible && !root.media-page && !root.home-page && !root.jellyfin-detail;
         width: parent.width;
         height: parent.height;
         background: #040C1B;
@@ -172,7 +220,7 @@ export component MenuWindow inherits Window {
             BrandHeader { ui-scale: root.unit-scale; navigation:true; active:root.nav-active; selected:root.nav-selected; time:root.current-time; }
             Text { text: root.jellyfin-path; color: #CBD3DD; font-size: 24px * root.unit-scale; height: 32px * root.unit-scale; overflow: elide; }
             Text { text: root.jellyfin-heading; color: root.jellyfin-error ? #FF928B : #F8FAFC; font-size: 44px * root.unit-scale; font-weight: 700; wrap: word-wrap; max-height: 108px * root.unit-scale; overflow: elide; }
-            if root.jellyfin-body != "": Text { text: root.jellyfin-body; color: root.jellyfin-error ? #FF928B : #CBD3DD; font-size: (root.help-page || root.editor-page ? 26px : 28px) * root.unit-scale; wrap: word-wrap; max-height: (root.editor-page ? 80px : root.help-page ? 500px : root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
+            if root.jellyfin-body != "": Text { text: root.jellyfin-body; color: root.jellyfin-error ? #FF928B : #CBD3DD; font-size: (root.help-page || root.system-info-page || root.editor-page ? 26px : 28px) * root.unit-scale; wrap: word-wrap; max-height: (root.editor-page ? 80px : root.help-page || root.system-info-page ? 500px : root.jellyfin-list-page ? 72px : 240px) * root.unit-scale; overflow: elide; }
             if root.editor-page: Rectangle {
                 height:72px*root.unit-scale;background:#152131;border-radius:12px*root.unit-scale;
                 Text {x:20px*root.unit-scale;width:parent.width - 40px*root.unit-scale;height:parent.height;text:root.editor-value;color:#F8FAFC;font-size:32px*root.unit-scale;vertical-alignment:center;overflow:elide;horizontal-alignment:right;}
@@ -183,8 +231,8 @@ export component MenuWindow inherits Window {
                     x:mod(index,10)*(parent.width/10);y:floor(index/10)*68px*root.unit-scale;
                     width:parent.width/10-10px*root.unit-scale;height:58px*root.unit-scale;
                     border-radius:10px*root.unit-scale;border-width:index==root.jellyfin-selected?4px*root.unit-scale:0px;border-color:#FFFFFF;
-                    background:index==root.jellyfin-selected?#20394B:#152131;
-                    Text {text:key;width:parent.width;height:parent.height;color:#F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;}
+                    background:index==root.jellyfin-selected?#00F5B5:#152131;
+                    Text {text:key;width:parent.width;height:parent.height;color:index==root.jellyfin-selected?#031321:#F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;}
                 }
             }
             if root.jellyfin-position != "": Text { text: root.jellyfin-position; color: #00F5B5; font-size: 24px * root.unit-scale; }
@@ -194,66 +242,120 @@ export component MenuWindow inherits Window {
                 font-size: 96px * root.unit-scale;
                 font-weight: 800;
             }
-            if root.jellyfin-detail: Rectangle {
-                height: 156px * root.unit-scale;
-                background: #152131;
-                border-radius: 12px * root.unit-scale;
-                VerticalLayout {
-                    padding: 24px * root.unit-scale;
-                    spacing: 16px * root.unit-scale;
-                    HorizontalLayout {
-                        spacing: 40px * root.unit-scale;
-                        VerticalLayout {
-                            spacing: 8px * root.unit-scale;
-                            Text { text: "Dauer"; color: #CBD3DD; font-size: 24px * root.unit-scale; }
-                            Text { text: root.detail-duration; color: #F8FAFC; font-size: 34px * root.unit-scale; font-weight: 700; }
-                        }
-                        VerticalLayout {
-                            spacing: 8px * root.unit-scale;
-                            Text { text: "Gespeicherte Position"; color: #CBD3DD; font-size: 24px * root.unit-scale; }
-                            Text { text: root.detail-position; color: #F8FAFC; font-size: 34px * root.unit-scale; font-weight: 700; }
-                        }
-                    }
-                    if root.detail-progress-known: Rectangle {
-                        height: 8px * root.unit-scale;
-                        background: #354152;
-                        Rectangle { x: 0px; width: parent.width * root.detail-progress; height: parent.height; background: #00F5B5; }
-                    }
-                }
-            }
-            if root.jellyfin-detail: Rectangle {
-                height: 76px * root.unit-scale;
-                background: transparent;
-                HorizontalLayout {
-                    spacing: 18px * root.unit-scale;
-                    for item[index] in root.jellyfin-actions: Rectangle {
-                        border-radius: 12px * root.unit-scale;
-                        border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
-                        border-color: #F8FAFC;
-                        background: index == root.jellyfin-primary-index ? #00F5B5 : index == root.jellyfin-selected ? #20394B : #111C28;
-                        Text { x: 18px * root.unit-scale; width: parent.width - 36px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-primary-index ? #040C1B : #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow: elide; }
-                    }
-                }
-            }
-            if !root.jellyfin-detail && !root.editor-page: Rectangle {
+            if !root.editor-page: Rectangle {
                 height: max(0px, (min(root.jellyfin-rows, root.jellyfin-actions.length) * 76px - 12px + (root.jellyfin-gap ? 14px : 0px)) * root.unit-scale);
                 clip: true;
                 background: transparent;
                 for item[index] in root.jellyfin-actions: Rectangle {
+                    x:0px;
                     y: ((index - root.jellyfin-first) * 76px + (root.jellyfin-gap && index >= root.jellyfin-system-start ? 14px : 0px)) * root.unit-scale;
-                    width: parent.width;
+                    width: (root.settings-root ? parent.width*0.55 : parent.width) - (root.jellyfin-actions.length>root.jellyfin-rows?28px:0px)*root.unit-scale;
                     height: 64px * root.unit-scale;
                     border-radius: 12px * root.unit-scale;
                     border-width: index == root.jellyfin-selected ? 4px * root.unit-scale : 0px;
                     border-color: #F8FAFC;
-                    background: index == root.jellyfin-selected ? #20394B : index >= root.jellyfin-system-start ? #111C28 : #152131;
+                    background: index == root.jellyfin-selected ? #00F5B5 : index >= root.jellyfin-system-start ? #111C28 : #152131;
                     Rectangle { visible: root.jellyfin-gap && index == root.jellyfin-system-start; y: -8px * root.unit-scale; width: parent.width; height: 1px * root.unit-scale; background: #354152; }
-                    Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
+                    Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-selected ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
+                }
+                ScrollIndicator {ui-scale:root.unit-scale;total:root.jellyfin-actions.length;shown:root.jellyfin-rows;first:root.jellyfin-first;x:(root.settings-root ? parent.width*0.55 : parent.width) - self.width;height:parent.height;}
+                if root.settings-root: Rectangle {
+                    x:parent.width*0.60;width:parent.width*0.40;height:parent.height;
+                    background:#152131;border-radius:20px*root.unit-scale;
+                    Text {x:32px*root.unit-scale;y:28px*root.unit-scale;width:parent.width - 64px*root.unit-scale;height:parent.height - 56px*root.unit-scale;text:root.settings-preview;color:#CBD3DD;font-size:28px*root.unit-scale;wrap:word-wrap;overflow:elide;}
                 }
             }
             Rectangle { vertical-stretch: 1; background: transparent; }
             if root.help-page: Text {text:root.input-status; color:#CBD3DD;font-size:22px*root.unit-scale;wrap:word-wrap;}
             Text { text: root.status-line; color: #CBD3DD; font-size: 22px * root.unit-scale; overflow: elide; }
+        }
+    }
+    Rectangle {
+        visible:root.jellyfin-visible && root.home-page;
+        width:parent.width;height:parent.height;background:#040C1B;
+        VerticalLayout {
+            padding:48px*root.unit-scale;spacing:16px*root.unit-scale;
+            BrandHeader {ui-scale:root.unit-scale;navigation:true;active:root.nav-active;selected:root.nav-selected;time:root.current-time;}
+            Text {text:"Startseite";height:54px*root.unit-scale;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:700;}
+            Text {text:root.jellyfin-body;height:36px*root.unit-scale;color:#CBD3DD;font-size:26px*root.unit-scale;overflow:elide;}
+            Rectangle {
+                height:604px*root.unit-scale;background:transparent;
+                ScrollIndicator {ui-scale:root.unit-scale;total:3;shown:2;first:root.home-top;x:parent.width - self.width;height:parent.height;}
+                for row[r] in root.home-rows: Rectangle {
+                    y:r*302px*root.unit-scale;height:286px*root.unit-scale;width:parent.width - 28px*root.unit-scale;background:transparent;
+                    HorizontalLayout {
+                        y:0px;height:42px*root.unit-scale;
+                        Text {text:row.title;color:#F8FAFC;font-size:32px*root.unit-scale;font-weight:700;}
+                        Text {text:row.position;color:#CBD3DD;font-size:24px*root.unit-scale;horizontal-alignment:right;}
+                    }
+                    for card[c] in row.cards: Rectangle {
+                        x:c*(parent.width/5);y:54px*root.unit-scale;
+                        width:parent.width/5 - 16px*root.unit-scale;height:self.width*9/16;
+                        background:card.index==root.jellyfin-selected?#00F5B5:#152131;border-radius:20px*root.unit-scale;
+                        Rectangle {
+                            x:4px*root.unit-scale;y:4px*root.unit-scale;width:parent.width - 8px*root.unit-scale;height:parent.height - 8px*root.unit-scale;background:#111C28;
+                            Image {visible:card.has-image;source:card.image;width:parent.width;height:parent.height;image-fit:cover;}
+                            Text {visible:!card.has-image;text:"Kein Bild";width:parent.width;height:parent.height;color:#CBD3DD;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;}
+                            RoundedCorners {radius:16px*root.unit-scale;mask-color:card.index==root.jellyfin-selected?#00F5B5:#152131;}
+                        }
+                        Rectangle {y:parent.height - 90px*root.unit-scale;width:parent.width;height:90px*root.unit-scale;background:@linear-gradient(180deg,#040C1B00,#040C1BF0);}
+                        Text {x:14px*root.unit-scale;y:parent.height - 55px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:42px*root.unit-scale;text:card.title;color:#F8FAFC;font-size:28px*root.unit-scale;font-weight:700;overflow:elide;vertical-alignment:center;}
+                        if card.progress>0: Rectangle {x:14px*root.unit-scale;y:parent.height - 9px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:5px*root.unit-scale;background:#354152;Rectangle {x:0px;y:0px;width:parent.width*card.progress;height:parent.height;background:#00F5B5;}}
+                        RoundedCorners {radius:20px*root.unit-scale;}
+                        Rectangle {background:transparent;border-radius:20px*root.unit-scale;border-width:card.index==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:card.index==root.jellyfin-selected?#FFFFFF:#354152;}
+                    }
+                }
+            }
+            HorizontalLayout {
+                height:64px*root.unit-scale;spacing:16px*root.unit-scale;
+                for label[index] in ["Bibliotheken", "Aktualisieren", "Einstellungen", "Ausschalten"]: Rectangle {
+                    border-radius:12px*root.unit-scale;background:index+root.home-count==root.jellyfin-selected?#00F5B5:#152131;
+                    border-width:index+root.home-count==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index+root.home-count==root.jellyfin-selected?#FFFFFF:#354152;
+                    Text {text:label;width:parent.width;height:parent.height;color:index+root.home-count==root.jellyfin-selected?#031321:#F8FAFC;font-size:28px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                }
+            }
+            Text {text:root.status-line;height:32px*root.unit-scale;color:#CBD3DD;font-size:22px*root.unit-scale;overflow:elide;}
+        }
+    }
+    Rectangle {
+        visible:root.jellyfin-visible && root.jellyfin-detail;
+        width:parent.width;height:parent.height;background:#040C1B;
+        VerticalLayout {
+            padding:48px*root.unit-scale;spacing:18px*root.unit-scale;
+            BrandHeader {ui-scale:root.unit-scale;navigation:true;active:root.nav-active;selected:root.nav-selected;time:root.current-time;}
+            Text {text:root.jellyfin-path;color:#CBD3DD;font-size:24px*root.unit-scale;height:32px*root.unit-scale;overflow:elide;}
+            HorizontalLayout {
+                spacing:40px*root.unit-scale;
+                Rectangle {
+                    width:400px*root.unit-scale;height:600px*root.unit-scale;background:#152131;border-radius:20px*root.unit-scale;
+                    Image {source:root.detail-poster;width:parent.width;height:parent.height;image-fit:contain;}
+                    Text {visible:root.detail-poster.width==0;text:"Kein Poster";width:parent.width;height:parent.height;color:#CBD3DD;font-size:28px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                    RoundedCorners {radius:20px*root.unit-scale;}
+                }
+                VerticalLayout {
+                    spacing:16px*root.unit-scale;
+                    Text {text:root.jellyfin-heading;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:800;wrap:word-wrap;max-height:160px*root.unit-scale;overflow:elide;}
+                    Text {text:root.detail-info;color:#CBD3DD;font-size:28px*root.unit-scale;wrap:word-wrap;max-height:76px*root.unit-scale;overflow:elide;}
+                    Text {text:root.detail-description;color:#CBD3DD;font-size:28px*root.unit-scale;wrap:word-wrap;height:(root.jellyfin-body!="" ? 180px : 260px)*root.unit-scale;overflow:elide;}
+                    Text {text:"Dauer: " + root.detail-duration + " · Position: " + root.detail-position;color:#F8FAFC;font-size:28px*root.unit-scale;overflow:elide;height:38px*root.unit-scale;}
+                    Rectangle {visible:root.detail-progress-known;height:8px*root.unit-scale;background:#354152;Rectangle {x:0px;width:parent.width*root.detail-progress;height:parent.height;background:#00F5B5;}}
+                    if root.jellyfin-body!="": Text {text:root.jellyfin-body;color:#FF928B;font-size:26px*root.unit-scale;wrap:word-wrap;max-height:64px*root.unit-scale;overflow:elide;}
+                    Rectangle {vertical-stretch:1;background:transparent;}
+                }
+            }
+            Rectangle {
+                height:76px*root.unit-scale;background:transparent;
+                HorizontalLayout {
+                    spacing:16px*root.unit-scale;
+                    for label[index] in root.jellyfin-actions: Rectangle {
+                        border-radius:14px*root.unit-scale;border-width:index==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;
+                        border-color:index==root.jellyfin-selected?#FFFFFF:#354152;
+                        background:index==root.jellyfin-selected || index==0 ? #00F5B5 : #152131;
+                        Text {text:label;x:16px*root.unit-scale;width:parent.width - 32px*root.unit-scale;height:parent.height;color:index==root.jellyfin-selected || index==0 ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;wrap:word-wrap;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
+                    }
+                }
+            }
+            Text {text:root.status-line;color:#CBD3DD;font-size:22px*root.unit-scale;height:32px*root.unit-scale;overflow:elide;}
         }
     }
     Rectangle {
@@ -266,20 +368,34 @@ export component MenuWindow inherits Window {
             Text {text:root.jellyfin-path;color:#CBD3DD;font-size:24px*root.unit-scale;height:28px*root.unit-scale;overflow:elide;}
             HorizontalLayout {
                 height:54px*root.unit-scale;
-                Text {text:root.jellyfin-heading;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:800;vertical-alignment:center;overflow:elide;}
+                Text {text:root.hero-title;color:#F8FAFC;font-size:44px*root.unit-scale;font-weight:800;vertical-alignment:center;overflow:elide;}
                 Text {text:root.media-position;color:#00F5B5;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:right;horizontal-stretch:0;}
             }
+            Text {text:root.hero-metadata;color:#CBD3DD;font-size:28px*root.unit-scale;height:36px*root.unit-scale;overflow:elide;}
+            Rectangle {
+                height:64px*root.unit-scale;background:transparent;
+                HorizontalLayout {
+                    spacing:20px*root.unit-scale;alignment:start;
+                    for label[index] in root.hero-actions: Rectangle {
+                        width:260px*root.unit-scale;border-radius:20px*root.unit-scale;
+                        border-width:index==root.hero-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
+                        border-color:index==root.hero-selected ? #FFFFFF : #354152;
+                        background:index==root.hero-selected || index==0 ? #00F5B5 : #152131;
+                        Text {text:label;width:parent.width;height:parent.height;color:index==root.hero-selected || index==0 ? #031321 : #F8FAFC;font-size:30px*root.unit-scale;font-weight:700;vertical-alignment:center;horizontal-alignment:center;}
+                    }
+                }
+            }
             viewport := Rectangle {
-                height:616px*root.unit-scale; background:transparent;clip:true;
-                property <length> tile-width: (self.width - 16px*root.unit-scale*(root.media-columns - 1))/max(1,root.media-columns);
-                property <length> tile-height: root.media-view==0 ? 64px*root.unit-scale : root.media-view==1 ? min(self.tile-width*1.5,568px*root.unit-scale)+48px*root.unit-scale : self.tile-width*9/16;
+                height:536px*root.unit-scale; background:transparent;clip:true;
+                property <length> tile-width: (self.width - (root.media-total-rows>root.media-rows?28px:0px)*root.unit-scale - 16px*root.unit-scale*(root.media-columns - 1))/max(1,root.media-columns);
+                property <length> tile-height: root.media-view==0 ? 64px*root.unit-scale : root.media-view==1 ? min(self.tile-width*1.5,488px*root.unit-scale)+48px*root.unit-scale : self.tile-width*9/16;
                 for item[index] in root.media-cards: Rectangle {
                     x: mod(index,root.media-columns)*(viewport.tile-width+16px*root.unit-scale)+(viewport.tile-width - self.width)/2;
                     y: floor(index/root.media-columns)*(viewport.tile-height+(root.media-view==0 ? 12px : 16px)*root.unit-scale);
                     width:root.media-view==1 ? min(viewport.tile-width,(viewport.tile-height - 48px*root.unit-scale)*2/3) : viewport.tile-width;
                     height:viewport.tile-height;
-                    border-radius:14px*root.unit-scale;clip:true;
-                    background:item.index==root.jellyfin-selected ? #20394B : #152131;
+                    border-radius:20px*root.unit-scale;clip:true;
+                    background:item.index==root.jellyfin-selected ? #00F5B5 : #152131;
                     border-width:item.index==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
                     border-color:item.index==root.jellyfin-selected ? #FFFFFF : #354152;
                     if root.media-view!=0: Rectangle {
@@ -288,6 +404,7 @@ export component MenuWindow inherits Window {
                         background:#111C28;
                         Image {visible:item.has-image;source:item.image;width:parent.width;height:parent.height;image-fit:root.media-view==1 ? contain : cover;}
                         Text {visible:!item.has-image;text:"Kein Bild";width:parent.width;height:parent.height;color:#CBD3DD;font-size:24px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
+                        RoundedCorners {radius:16px*root.unit-scale;mask-color:item.index==root.jellyfin-selected ? #00F5B5 : #152131;}
                     }
                     if root.media-view==2: Rectangle {
                         y:max(0px,parent.height - 100px*root.unit-scale);width:parent.width;height:min(parent.height,100px*root.unit-scale);
@@ -298,18 +415,20 @@ export component MenuWindow inherits Window {
                         y:root.media-view==0 ? 0px : parent.height - 48px*root.unit-scale;
                         width:parent.width - (root.media-view==0 ? 330px : 28px)*root.unit-scale;
                         height:root.media-view==0 ? parent.height : 40px*root.unit-scale;
-                        text:item.title;color:#F8FAFC;font-size:(root.media-view==0 ? 30px : root.media-columns>=7 ? 23px : 28px)*root.unit-scale;
+                        text:item.title;color:item.index==root.jellyfin-selected && root.media-view!=2 ? #031321 : #F8FAFC;font-size:(root.media-view==0 ? 30px : root.media-columns>=7 ? 23px : 28px)*root.unit-scale;
                         font-weight:root.media-view==0 ? 400 : 700;vertical-alignment:center;overflow:elide;
                     }
-                    if root.media-view==0: Text {text:item.metadata;x:parent.width - 300px*root.unit-scale;width:276px*root.unit-scale;height:parent.height;color:#CBD3DD;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:right;overflow:elide;}
+                    if root.media-view==0: Text {text:item.metadata;x:parent.width - 300px*root.unit-scale;width:276px*root.unit-scale;height:parent.height;color:item.index==root.jellyfin-selected ? #031321 : #CBD3DD;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:right;overflow:elide;}
                     if root.media-view==2 && item.progress>0: Rectangle {
                         x:14px*root.unit-scale;y:parent.height - 9px*root.unit-scale;width:parent.width - 28px*root.unit-scale;height:5px*root.unit-scale;background:#354152;
                         Rectangle {x:0px;width:parent.width*item.progress;height:parent.height;background:#00F5B5;}
                     }
+                    RoundedCorners {radius:20px*root.unit-scale;}
+                    Rectangle {background:transparent;border-radius:20px*root.unit-scale;border-width:item.index==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;border-color:item.index==root.jellyfin-selected ? #FFFFFF : #354152;}
                 }
+                ScrollIndicator {ui-scale:root.unit-scale;total:root.media-total-rows;shown:root.media-rows;first:root.media-first-row;x:parent.width - self.width;height:parent.height;}
                 if root.media-count==0: Text {text:root.jellyfin-body;width:parent.width;height:parent.height;color:#CBD3DD;font-size:30px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;wrap:word-wrap;}
             }
-            Text {text:root.media-summary;color:#CBD3DD;font-size:26px*root.unit-scale;height:32px*root.unit-scale;overflow:elide;}
             media-actions-area := Rectangle {
                 height:64px*root.unit-scale;background:transparent;
                 HorizontalLayout {
@@ -317,10 +436,10 @@ export component MenuWindow inherits Window {
                     for label[index] in root.media-actions: Rectangle {
                         width:(media-actions-area.width - 12px*root.unit-scale*(root.media-actions.length - 1))/max(1,root.media-actions.length);
                         horizontal-stretch:0;
-                        border-radius:10px*root.unit-scale;background:#152131;
+                        border-radius:10px*root.unit-scale;background:index+root.media-count==root.jellyfin-selected ? #00F5B5 : #152131;
                         border-width:index+root.media-count==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
                         border-color:index+root.media-count==root.jellyfin-selected ? #FFFFFF : #354152;
-                        Text {text:label;x:12px*root.unit-scale;width:parent.width - 24px*root.unit-scale;height:parent.height;color:#F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
+                        Text {text:label;x:12px*root.unit-scale;width:parent.width - 24px*root.unit-scale;height:parent.height;color:index+root.media-count==root.jellyfin-selected ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
                     }
                 }
             }
@@ -365,8 +484,8 @@ export component MenuWindow inherits Window {
                     height: 60px * root.unit-scale;
                     border-width: index == root.player-focused ? 4px * root.unit-scale : 0px;
                     border-color: #FFFFFF; border-radius: 10px * root.unit-scale;
-                    background: #20394B;
-                    Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow:elide; }
+                    background: index == root.player-focused ? #00F5B5 : #20394B;
+                    Text { width: parent.width; height: parent.height; text: label; color: index == root.player-focused ? #031321 : #F8FAFC; font-size: 26px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; overflow:elide; }
                 }
             }
         }
@@ -397,8 +516,8 @@ export component MenuWindow inherits Window {
                         border-width: (index == 1) == root.shutdown-confirm ? 4px * root.unit-scale : 0px;
                         border-color: #F8FAFC;
                         border-radius: 10px * root.unit-scale;
-                        background: #20394B;
-                        Text { width: parent.width; height: parent.height; text: label; color: #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
+                        background: (index == 1) == root.shutdown-confirm ? #00F5B5 : #20394B;
+                        Text { width: parent.width; height: parent.height; text: label; color: (index == 1) == root.shutdown-confirm ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
                     }
                 }
             }

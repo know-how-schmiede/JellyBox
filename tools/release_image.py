@@ -26,9 +26,12 @@ def resolve(event, ref, release_tag="", check_remote=False):
     if event == "pull_request":
         publish = False
     elif event == "workflow_dispatch":
-        if ref != "refs/heads/main" or commit != git("rev-parse", "origin/main"):
-            raise ValueError("Manual releases must run on the current main checkout")
-        publish = True
+        if ref not in ("refs/heads/main", "refs/heads/dev"):
+            raise ValueError("Manual images require main or dev")
+        branch = ref.removeprefix("refs/heads/")
+        if commit != git("rev-parse", f"origin/{branch}"):
+            raise ValueError("Manual images must use the current selected branch checkout")
+        publish = branch == "main"
     elif event == "release":
         if release_tag != f"v{version}":
             raise ValueError("Release tag and central project version differ")
@@ -165,6 +168,8 @@ def verified_assets(folder):
         raise ValueError("Artifact has missing or unrecorded files")
     entries["SHA256SUMS"] = sha256(sums)
     info = json.loads((folder / "build-info.json").read_text())
+    if info.get("local_test_personalization"):
+        raise ValueError("Locally personalized test images must not be published")
     if (info.get("kind") != "jellybox-client" or info.get("git_dirty") is not False
             or info.get("contains_jellybox_app") is not True
             or info.get("image") not in entries
@@ -204,8 +209,12 @@ def publish(folder, prerelease=True):
                      "Image-Dateisystem, Bibliotheken und Prüfsummen geprüft. Der erste Start auf "
                      "einem zweiten Raspberry Pi und dessen Bild/Ton/CEC sind noch zu prüfen.\n\n"
                      "Anleitung: INSTALLATION.md. Image, build-info.json und New-ImagerManifest.ps1 "
-                     "in denselben Ordner herunterladen. Keine Zugangsdaten enthalten; Imager "
-                     "konfiguriert Benutzer und Netzwerk. SHA256SUMS enthält die Prüfsummen.\n")})
+                     "in denselben Ordner herunterladen. Das feste App-Konto jellybox/UID 1000 "
+                     "hat ein gesperrtes Passwort und keinen SSH-Zugang. SSH ist standardmäßig aus; "
+                     "Imager kann Netzwerk und einen getrennten optionalen Wartungsnutzer einrichten. "
+                     "Keine privaten Zugangsdaten enthalten. Manuelles Ausschalten ist im Image "
+                     "vorbereitet; automatischer Full Shutdown bleibt gesperrt. Die enthaltenen "
+                     "Testbild-Clips sind stumm. SHA256SUMS enthält die Prüfsummen.\n")})
     assets = api(f"/releases/{release['id']}/assets?per_page=100")
     known = {asset["name"]: asset for asset in assets}
     # Validate every existing asset before the first mutation. No clobber/delete API.

@@ -12,7 +12,7 @@ Dieser Leitfaden beschreibt die TV-Oberfläche von JellyBox auf dem Raspberry Pi
 
 Die aktuelle Menüergänzung bietet „JellyBox ausschalten“ mit einem Bestätigungsfenster und vorausgewähltem „Abbrechen“. Version, LAN- und WLAN-IPv4 stehen gemeinsam in der bisherigen Fußzeile und werden bei Netzwerkänderungen aktualisiert. Während eines Films bleibt diese Diagnosezeile ausgeblendet. Verhalten und Abnahme: [Menüfunktionen](docs/MENU_SYSTEM.md).
 
-Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgewählt? Welche Taste hat den Fokus? Wie weit wurde ein Film bereits angesehen? Darum bleibt das Filmmotiv rechts sichtbar und der Text steht links auf einer dunklen Fläche. Mint kennzeichnet Aktionen, Fortschritt und aktive Navigation. Nur der **weiße Außenring** signalisiert, welches Element beim Druck auf OK ausgelöst wird.
+Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgewählt? Welche Taste hat den Fokus? Wie weit wurde ein Film bereits angesehen? Darum bleibt das Filmmotiv rechts sichtbar und der Text steht links auf einer dunklen Fläche. Mint kennzeichnet Aktionen, Fortschritt und aktive Navigation. Der **weiße Außenring** signalisiert den Fokus. Ausgewählte Menüpunkte und Buttons erhalten zusätzlich Mint als Hintergrund und dunkelblaue Schrift. Bildkarten behalten ihr Motiv; ihr mintfarbener Randbereich und der weiße Rahmen markieren die Auswahl.
 
 - Das [Würfellogo](assets/jellybox-logo.png) proportional anzeigen. Daneben „Jelly“ in Weiß und „Box“ in Mint setzen. Den [GitHub-Banner](assets/jellybox-banner.png) ausschließlich für die Projektdarstellung verwenden.
 - Violett und Blau sparsam aus dem Filmmotiv oder dem Logo übernehmen. Keine dauerhaft animierten Lichtspuren.
@@ -23,9 +23,9 @@ Vom Sofa aus müssen drei Dinge sofort erkennbar sein. Welcher Titel ist ausgew�
 
 Die aktuelle Menüoberfläche verwendet dieselbe Kopfzeile mit proportionalem Projektlogo und weißer/mintfarbener Wortmarke für lokale und Jellyfin-Seiten. Unter der Jellyfin-Kopfzeile zeigt ein eigener Navigationspfad Bibliothek und geöffnete Ordner; auf der Kontoseite „Einstellungen › Verbindung und Konto“. Langer Pfadtext wird innerhalb der Zeile gekürzt, ohne Seitentitel oder Fokusrahmen zu verschieben. Fortschritt und Abnahme der aktuellen Umsetzung: [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md).
 
-Bibliothekslisten zeigen bis zu sechs Zeilen; Medienlisten acht. Für Medien stehen zusätzlich Hochformatposter und Querformatkarten mit Verlauf und mintfarbenem Wiedergabefortschritt zur Auswahl. Die Standardansicht mit vier Querformatkarten pro Zeile orientiert sich an der Vorlage. Einstellungen erlauben 2–10 Elemente pro Zeile und 25/50/100/200 Einträge pro Serverseite. Der sichtbare Ausschnitt scrollt zum Fokus; Seitenaktionen bleiben darunter. Fehlende Bilder erhalten eine neutrale Fläche mit Titel. Der weiße Rahmen bleibt das Fokusmerkmal. Details: [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
+Bibliothekslisten und Medienlisten zeigen bis zu sieben Zeilen. Der markierte Medientitel steht über dem Raster anstelle des Ordnernamens und wird vor dem Seitenzähler gekürzt. Darunter stehen Jahr, Genre/Altersfreigabe und Dauer sowie Abspielen, optional Fortsetzen und Details. Hoch aus der ersten Reihe führt zu diesen Aktionen, nochmals Hoch zur Kopfzeile; Runter kehrt zur erhaltenen Karte zurück. Ordner zeigen ihren Namen und keine Wiedergabeaktionen. Für Medien stehen zusätzlich Hochformatposter und Querformatkarten mit Verlauf und mintfarbenem Wiedergabefortschritt zur Auswahl. Die Standardansicht mit vier Querformatkarten pro Zeile orientiert sich an der Vorlage. Einstellungen erlauben 2–10 Elemente pro Zeile und 25/50/100/200 Einträge pro Serverseite. Der sichtbare Ausschnitt scrollt zum Fokus; Seitenaktionen bleiben darunter. Vorschaubilder und Karten haben abgerundete Ecken (20 logische Pixel außen, 16 innen). Geometrische Eckmasken sichern die Rundung auch im Software-Renderer. Fehlende Bilder erhalten eine neutrale Fläche mit Titel. Der weiße Rahmen bleibt das Fokusmerkmal. Details: [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
 
-Die aktuelle Titeldetailseite verwendet eine eigene Informationskarte für Dauer, gespeicherte Position und Fortschritt. Bei fehlender Dauer erscheint „Unbekannt“ ohne Fortschrittsbalken. Fortsetzen beziehungsweise Abspielen bleibt als primäre Aktion mintfarben, auch wenn eine andere Aktion ausgewählt ist. Der weiße Rahmen markiert die Auswahl in der horizontalen Aktionsreihe.
+Die Titeldetailseite zeigt links das Poster und rechts Titel, Metadaten und Beschreibung. Lange Beschreibungen sind seitenweise lesbar. Dauer, gespeicherte Position und Fortschritt stehen darunter. Bei fehlender Dauer erscheint Unbekannt ohne Fortschrittsbalken. Fortsetzen beziehungsweise Abspielen bleibt als primäre Aktion mintfarben, auch wenn eine andere Aktion ausgewählt ist. Der weiße Rahmen markiert die Auswahl in der horizontalen Aktionsreihe.
 
 Tastenlegenden entfallen im normalen Menü, Dialog und Player. Die eigene Seite Einstellungen → Hilfe und Bedienung erklärt Menü, Raster, untere Aktionen, Player und Speichern/Verwerfen. Eingabegerätewarnungen stehen ebenfalls dort. Ladeansichten nennen den laufenden Schritt und „Bitte warten“. Fehler erhalten eine verständliche Überschrift und Hinweistext in der Fehlerfarbe; die normale Folgeseite entfernt diese Kennzeichnung wieder. Farbe ersetzt den Fehlertext nicht.
 
@@ -81,8 +81,8 @@ Der aktuelle Nutzerauftrag ersetzt die frühere Auswahl der Kopfzeile durch
 Startseite, Filme, Sammlungen, Serien, Suche, Einstellungen und Ausschalten.
 Logo links und lokale Uhr rechts bilden dieselbe Zeile; „Mediathek“ entfällt dort.
 Der Navigationspfad steht mit Abstand darunter. Aktive Seite und weißer Fokus
-bleiben getrennt. Aus der ersten Inhaltsreihe führt Hoch zur Kopfzeile, Runter
-kehrt zum erhaltenen Inhaltsfokus zurück. Serververwaltung und Texteingabe sind
+bleiben getrennt. Aus der ersten Inhaltsreihe führt Hoch zu den Titelaktionen, nochmals Hoch
+zur Kopfzeile. Runter führt über die Titelaktionen zur erhaltenen Karte zurück. Serververwaltung und Texteingabe sind
 unter [Serververwaltung und Kopfzeile](docs/SERVER_NAVIGATION.md) beschrieben;
 physische TV-Abnahmen werden separat im Prüfplan geführt.
 
@@ -132,7 +132,7 @@ Jede Ansicht hat genau ein fokussiertes Bedienelement. Die aktive Seite ist unab
 1. **M0** bleibt eine Textdemo, die nativ auf dem Entwicklungs-Pi gebaut und über SSH getestet wird. Auswahl, Zurücknavigation und Wiedergabestatus als testbare Rust-Logik abbilden. Noch keine Grafikbibliothek hinzufügen. [Pi-Zugang, Testupdates und Versionspflege](docs/DEVELOPMENT.md) gehören zur Entwicklungsbasis; LXC-Tests sind verschoben.
 2. **M1** mit Slint als erstem Kandidaten ein minimales Menü, den Fokusrahmen und den Wechsel zwischen Oberfläche und Vollbildvideo am eigenen Arbeitsplatzmonitor erproben. Grafikausgabe, Start der HDMI-/DRM-Sitzung aus dem SSH-Entwicklungsablauf und Decoder auf dem Pi prüfen. Die Darstellung bleibt unabhängig von der Jellyfin-API. Ein Monitor ohne CEC ersetzt die spätere TV-/Fernbedienungsabnahme nicht.
 3. **Nach dem Grafiktest** Theme und Komponenten an einer lokalen Testansicht aufbauen. Erst danach die Oberflächendaten an die realen Bibliotheken anbinden. Direkte API-Aufrufe aus den UI-Komponenten vermeiden.
-4. Vorschaubilder ungefähr in Zielgröße laden. Sichtbare Karten zuerst verarbeiten und höchstens eine Nachbarkarte pro Seite vorladen. Einen begrenzten Bildcache verwenden, dessen Speicherverbrauch am Pi gemessen wird.
+4. Vorschaubilder ungefähr in Zielgröße laden. Sichtbare Karten zuerst verarbeiten und höchstens die nächste Rasterzeile derselben Serverseite vorladen. Einen begrenzten Bildcache verwenden, dessen Speicherverbrauch am Pi gemessen wird.
 5. Teure Vollbildunschärfe, dauernde Animationen und parallele Videovorschauen vermeiden. Beim Start eines Films große Hintergrundbilder freigeben. Fokuswechsel müssen auch bei ausstehendem Netzwerkzugriff funktionieren.
 
 ## 8. Visuelle Abnahme
@@ -211,3 +211,13 @@ Während „Wiedergabeposition wird gespeichert“ neue Filmstarts sperren. Bei 
 - [ ] Screenshots und Nutzerabnahme später mit Git-Stand, Auflösung und Geräten im Testprotokoll erfassen. Sämtliche PowerManager-Hardware- und UI-Abnahmen sind derzeit offen.
 
 Für eine mögliche zukünftige MakerLab-InfoBox wäre eine zentrale Verwaltungsoberfläche mit Raum-/Gerätegruppen, Zeitplanquelle, letztem Kontakt und Energieübersicht denkbar. Dies ist nur ein Variantenentwurf außerhalb des Projekts; weder diese Oberfläche noch ein InfoBox-Profil oder seine Integration wird in JellyBox umgesetzt oder abgenommen.
+
+## Bildlaufanzeige
+
+Lange Inhalte erhalten eine passive Bildlaufleiste rechts. Verhalten, Grenzen und
+freigegebener Entwurf: [Bildlaufleisten](docs/SCROLLBARS.md).
+
+## Einstellungsstruktur
+
+Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
+[Einstellungen](docs/SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.

@@ -77,6 +77,57 @@ impl Drop for Mock {
 fn info(id: &str) -> String {
     serde_json::json!({"Id":id,"ServerName":"Testserver","Version":"10.11.8","ProductName":"Jellyfin Server"}).to_string()
 }
+#[test]
+fn home_rows_are_user_scoped_sorted_filtered_and_bounded() {
+    let response = r#"{"Items":[],"TotalRecordCount":0}"#.to_owned();
+    let mock = Mock::new(vec![
+        (200, response.clone()),
+        (200, response.clone()),
+        (200, response),
+    ]);
+    let client = Client::new(&mock.base, "test-device").unwrap();
+    let session = session(&mock.base);
+    for row in 0..3 {
+        assert!(client.home_items(&session, row, 8).unwrap().is_empty());
+    }
+    assert!(client.home_items(&session, 0, 0).is_err());
+    assert!(client.home_items(&session, 0, 21).is_err());
+    assert!(client.home_items(&session, 3, 8).is_err());
+    let requests = mock.requests.lock().unwrap();
+    assert!(requests[0].contains("/Items/Resume?"));
+    assert!(
+        requests[1].contains("SortBy=DateCreated") && requests[1].contains("SortOrder=Descending")
+    );
+    assert!(requests[2].contains("Filters=IsFavorite"));
+    for request in requests.iter() {
+        assert!(
+            request.contains("IncludeItemTypes=Movie")
+                && request.contains("Limit=8")
+                && request.contains(&format!("Users/{}/Items", session.user_id))
+        );
+    }
+}
+#[test]
+fn home_rejects_excess_items_invalid_ids_and_non_movie_results() {
+    let responses = [
+        serde_json::json!({"Items":[{"Id":"aa","Name":"A","Type":"Movie"},{"Id":"bb","Name":"B","Type":"Movie"}],"TotalRecordCount":2}),
+        serde_json::json!({"Items":[{"Id":"../bad","Name":"A","Type":"Movie"}],"TotalRecordCount":1}),
+        serde_json::json!({"Items":[{"Id":"aa","Name":"A","Type":"Series","IsFolder":true}],"TotalRecordCount":1}),
+    ];
+    let mock = Mock::new(
+        responses
+            .into_iter()
+            .map(|value| (200, value.to_string()))
+            .collect(),
+    );
+    let client = Client::new(&mock.base, "test-device").unwrap();
+    for row in 0..3 {
+        assert!(matches!(
+            client.home_items(&session(&mock.base), row, 1),
+            Err(Error::Response)
+        ));
+    }
+}
 fn synthetic() -> String {
     format!(
         "runtime{}",
