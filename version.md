@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.46`
+Projektversion: `0.1.47`
 
-Aktuelles Änderungspaket: BUG16 – Eigene Ansichten für Filme, Sammlungen und Serien speichern.
+Aktuelles Änderungspaket: BUG17 – Abstand vor Menüaktionen ergänzen.
 Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
 getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.

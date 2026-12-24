@@ -781,10 +781,15 @@ impl Connector {
                 | "help"
                 | "system-info"
                 | "settings-system"
+                | "settings-actions"
         ) {
             value.open_settings();
             match mode {
                 "settings" => value.show_settings(),
+                "settings-actions" => {
+                    value.show_settings();
+                    value.selected = 5;
+                }
                 "settings-cec" => {
                     value.selected = 3;
                     value.settings_action(Action::Select);
@@ -2845,12 +2850,14 @@ impl Connector {
     }
     fn system_start(&self) -> usize {
         match self.page {
+            Page::Settings | Page::HomeSettings => 4,
+            Page::SettingsRoot => self.labels.len().saturating_sub(1),
             Page::Libraries => self.libraries.len(),
             Page::Items => self.items.len(),
             Page::Servers => self.servers.len(),
-            Page::Connected | Page::Ready | Page::Error => 1.min(self.labels.len()),
+            Page::Connected | Page::Ready | Page::Error => 0,
             Page::Detail => self.labels.len().saturating_sub(1),
-            _ => self.labels.len(),
+            _ => 0,
         }
     }
     fn selection_position(&self) -> String {

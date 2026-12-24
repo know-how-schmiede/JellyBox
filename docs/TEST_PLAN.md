@@ -1654,7 +1654,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | BUG14 | Rubrikenzähler an der Kartenkante ausrichten | 0.1.44: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 92 Layoutbilder; TV offen |
 | BUG15 | Serienübersicht in Staffeln und Informationen teilen | 0.1.45: nativ bestanden; 47 Basis-/ 135 GUI-Tests, 98 Layoutbilder; TV offen |
 | BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | 0.1.46: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 98 Layoutbilder; TV offen |
-| BUG17 | Abstand vor Menüaktionen ergänzen | Ausstehend |
+| BUG17 | Abstand vor Menüaktionen ergänzen | 0.1.47: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 100 Layoutbilder; TV offen |
 | BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | Ausstehend |
 | BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | Ausstehend |
 
@@ -1695,3 +1695,18 @@ Vorprüfung `f5273c93cb24`: GUI-Build 101: Slint interpretierte Minuszeichen ohn
 Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 844e8040dfff, Quellarchiv e32202a1fce8. Keine TV-Abnahme.
 
 Quellkennung `e32202a1fce8ceb094500f1326ab8c97eacf484172a01aab9bdbf31ed3b7598c`, Codekennung `844e8040dfff6642e121009e2340bfdc8542ed9ddab037b616a1d3b0426621d0`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.46 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG17 · Version 0.1.47
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 100 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 6b96c7a5162d, Quellarchiv 4813f80fb248. Keine TV-Abnahme.
+
+Quellkennung `4813f80fb2487f2934e34949803c445ff9bc107c5b96cfa7aaffcfa33ec09a9f`, Codekennung `6b96c7a5162d48af0d0ea65b5b74b23e335183277101430aeb7ac610b4d59383`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.47 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+
+Artefaktpflege während BUG17: Die unkomprimierten PPM-Rohaufnahmen der sechs
+abgeschlossenen Einzelprüfungen wurden nach vollständigem SHA256-Vergleich mit
+lokalen Kopien und behaltenen komprimierten Archiven vom Pi entfernt. Nur direkt
+unter dem bestätigten Projektpfad liegende, anhand des Laufnachweises erkannte
+Prüfbildordner wurden bearbeitet; Archive, Quellstände und Prüfprotokolle erhalten.
+Damit standen wieder rund 3,4 GiB für die verbleibenden Builds bereit. Keine
+SD-Images, Installation, Sitzung oder Nutzereinstellungen dadurch verändert.
