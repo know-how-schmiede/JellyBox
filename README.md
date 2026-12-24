@@ -41,8 +41,10 @@ Der Nutzer bestätigt die Navigation des aktuellen App-Stands grundsätzlich.
 Weitere Verbesserungen folgen später. Die Main-Übernahme und das neue
 [Client-Image](docs/TEST_PLAN.md#49-main-image-nach-navigationsprobe) sind abgeschlossen.
 [Image und Prüfsummen herunterladen](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25).
-Fester Image-Nutzer und Testpasswort folgen im nächsten Entwicklungsschritt auf
-`dev`; [Umsetzungsplan](docs/IMAGE_USER.md#beauftragter-nächster-schritt-auf-dev).
+Dieses ältere Release verwendet den bisherigen Benutzerablauf. Der feste
+Image-Nutzer und der getrennte Wartungszugang sind inzwischen auf `dev` umgesetzt
+und Teil des neuen Image-/Release-Auftrags. Die lokale Testpasswort-Kopie bleibt
+von öffentlichen Downloads getrennt; [Image-Nutzer](docs/IMAGE_USER.md).
 
 [Zuverlässigkeit und Wiederherstellung](docs/RELIABILITY.md) sind implementiert und
 auf dem Entwicklungs-Pi aktiviert: Eingaben bleiben während einer CEC-Anmeldung
