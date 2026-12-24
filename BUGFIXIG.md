@@ -33,7 +33,7 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 - [x] BUG16: Ergänze unter den Einstellugnen noch die Möglichkeit die Ansicht für Filme, Sammlungen, Serien getrennt einzustellen
 - [x] BUG17: baue in den Menülisten zwischen den Buttons wo etwas eingestellt wird und den Buttons die eine Akttion auslösen (z.B. Speichern oder Verwerfen oder Zurück usw.) einen kleinen vertikalen Abstand ein
 - [x] BUG18: Icons verwenden. Verwende für die Buttons "Startseite", Einstellugnen, Ausschalten, Suche ein passendes Icon. Die Icon sollen innerhalb von JeyyBox überall gleich gestaltet sein.
-- [ ] BUG19: In den EInstellungen ist stellenweise der Button enthalten "JellyBox ausschalten" dieser kann dort überall entfernt werden, da er ja schon in der obenen Menüleiste enthalten ist.
+- [x] BUG19: In den EInstellungen ist stellenweise der Button enthalten "JellyBox ausschalten" dieser kann dort überall entfernt werden, da er ja schon in der obenen Menüleiste enthalten ist.
 
 
 ## Neue GUI-Runde · Konzepte zur Freigabe
@@ -94,3 +94,5 @@ optional weitere Gestaltungsfragen sind danach nicht erforderlich.
 - BUG17 · 0.1.47: Abstand vor Menüaktionen ergänzen. Implementiert und nativ geprüft, 100 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 
 - BUG18 · 0.1.48: Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen. Implementiert und nativ geprüft, 102 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
+
+- BUG19 · 0.1.49: Zusätzliches Ausschalten aus Einstellungsseiten entfernen. Implementiert und nativ geprüft, 102 Softwarebilder; nicht durch dieses Paket aktiviert, TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).

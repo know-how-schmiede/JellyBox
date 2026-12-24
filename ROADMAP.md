@@ -2,7 +2,7 @@
 
 Aktuelle Projektversion und Versionsregeln: [version.md](version.md). Arbeitsweise: [AGENTS.md](AGENTS.md). Nachweise und Historie: [Prüfplan](docs/TEST_PLAN.md) und [Timeline.md](Timeline.md).
 
-Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
+Stand: 24.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mit Hardwareplayer, Playerleiste und dauerhafter KMS-Ausgabe ist nativ geprüft und vom Nutzer am Monitor bestätigt; kein Konsolenbild bei normalen Übergängen. Benutzerdienst und Autostart nach Neustart funktionieren, geordneter Stopp/Positionssicherung und Rückkehr nach Fehlstart sind geprüft. Hörbarer HDMI-Ton ist am TV bestätigt. Detaillierte A/V-Synchronität, CEC und vollständige TV-Oberfläche bleiben offen. App-Versionen, Grundsystem-Buildmarker 0.0.9 und zusätzliche Pakete werden getrennt geführt; vollständige Image-/GitHub-Abnahmen fehlen weiterhin.
 
 **Projektumfang:** MakerLab-InfoBox ist nur eine mögliche zukünftige Variante außerhalb dieses Projekts. Sie wird in JellyBox weder umgesetzt noch integriert und gehört zu keinem M- oder P-Meilenstein. Ihre möglichen Anforderungen dürfen bei sinnvollen Modulgrenzen mitbedacht werden; daraus entstehen keine zusätzlichen Implementierungen, Abhängigkeiten oder Abnahmekriterien.
 
@@ -11,9 +11,7 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 Der Nutzer bestätigt am 24.12.2026 die erfolgreiche Installation des veröffentlichten
 Images 0.1.38. README und Installation sind für Einsteiger überarbeitet;
 technische Informationen stehen in der [Projektübersicht](docs/PROJECT_STATUS.md).
-Neun neue GUI-Punkte aus BUGFIXIG.md sind als [vier Designkonzepte](docs/concepts/gui-round2/README.md) mit Bedienplan vorbereitet. Die Konzepte sind am 24.12.2026 ausdrücklich freigegeben, einschließlich Icons für alle sieben Hauptmenüpunkte. Die neun Einzelumsetzungen folgen mit getrennten Versions-/Prüfnachweisen.
-Nach Freigabe jeden Punkt mit eigener Version und eigenem Commit auf dev umsetzen
-und zu GitHub pushen. [Dokumentationsnachweis](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
+Neun neue GUI-Punkte aus BUGFIXIG.md sind als [vier Designkonzepte](docs/concepts/gui-round2/README.md) mit Bedienplan vorbereitet. Die Konzepte sind am 24.12.2026 ausdrücklich freigegeben, einschließlich Icons für alle sieben Hauptmenüpunkte. Die neun Einzelumsetzungen sind mit eigenen Versionen und Commits auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise und offene TV-Abnahme](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Gemeinsame Aktivierung und Geräteabnahme bleiben eigene Schritte. [Dokumentationsnachweis](docs/TEST_PLAN.md#57-einsteiger-dokumentation-und-installationsrückmeldung).
 
 
 Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:
@@ -145,6 +143,6 @@ Release aus. Der Image-Download und der erneute Erststart am zweiten Gerät sind
 3. Für den lokalen M1-Dienst sind Fehlerstart/Rückkehr, geordnetes Ende, Positionssicherung und tatsächlicher aktiver Stand geprüft. Spätere echte Versionsupdates einschließlich Jellyfin-Konfiguration/Sitzung bleiben erneut nachzuweisen. M0 bleibt getrennt erhalten.
 4. Hardwarebeobachtung und Image-/Main-Release-Verfahren getrennt weiterführen; kein Merge oder Release aus dem M0-Test ableiten.
 
-Suche, Favoriten, Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates bleiben spätere Erweiterungen. LXC-/Windows-Laufzeittests sind verschoben. Der nun vorgesehene frühe Image-Test DEV10 ersetzt M5 nicht. MakerLab-InfoBox ist keine spätere JellyBox-Erweiterung; eine mögliche Umsetzung müsste außerhalb dieses Projekts eigens geplant werden.
+Benutzerwechsel, automatische nächste Episode, Smartphone-Steuerung, eigene Fernbedienung, Gehäuse und Netzwerkupdates bleiben spätere Erweiterungen. LXC-/Windows-Laufzeittests sind verschoben. Der nun vorgesehene frühe Image-Test DEV10 ersetzt M5 nicht. MakerLab-InfoBox ist keine spätere JellyBox-Erweiterung; eine mögliche Umsetzung müsste außerhalb dieses Projekts eigens geplant werden.
 
 Nach jedem abgeschlossenen Arbeitspaket Status anhand tatsächlicher Ergebnisse aktualisieren und die zugehörige Version in der Timeline erfassen. Aktuelle Versionsnummern werden ausschließlich in `version.md` gepflegt.

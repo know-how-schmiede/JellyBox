@@ -23,7 +23,7 @@ und schon kannst du deine eigene Mediathek entdecken.
 - **Die eigene Mediathek durchstöbern:** Filme, Sammlungen und Serien öffnen,
   Titel suchen und Beschreibungen sowie Filminformationen ansehen.
 - **Deine Ansicht wählen:** Zwischen Liste, Postern und Posterkarten wechseln
-  und die Anzahl der Einträge anpassen.
+  und die Anzahl der Einträge für Filme, Sammlungen und Serien getrennt anpassen.
 - **Filme bequem steuern:** Abspielen, pausieren, fortsetzen, vor- und zurückspulen
   und zwischen vorhandenen Kapiteln springen.
 - **Mit dem Jellyfin-Konto verbinden:** Den Server suchen oder seine Adresse
@@ -39,14 +39,15 @@ die TV-Fernbedienung nutzen; die verfügbaren Tasten hängen vom Fernseher ab.
 
 ## Ein Blick auf die Oberfläche
 
-Die folgenden Aufnahmen zeigen die vorhandene JellyBox-Oberfläche mit
+Die folgenden Aufnahmen zeigen den geprüften Entwicklungsstand der JellyBox-Oberfläche mit
 Beispieldaten aus den Layouttests. Die Testmuster und Platzhalter werden bei
 deiner Mediathek durch die vom Jellyfin-Server gelieferten Bilder ersetzt.
 
 ### Deine Filme auf der Startseite
 
-Angefangene und neue Filme sind schnell erreichbar. Der helle Rahmen zeigt,
-welcher Titel gerade ausgewählt ist; Mint markiert den Wiedergabefortschritt.
+Angefangene und neue Filme sind schnell erreichbar. Der helle Rahmen zeigt
+deine Auswahl; mit „Alle Anzeigen“ am Ende einer Reihe öffnest du die ganze
+Rubrik. Mint markiert außerdem den Wiedergabefortschritt.
 
 ![JellyBox-Startseite mit angefangenen und neuen Filmen sowie gut erkennbarem Auswahlrahmen](docs/screenshots/ui/startseite.png)
 
@@ -56,6 +57,13 @@ Filminformationen und die Aktionen Abspielen, Fortsetzen und Details stehen
 über den Bildkarten. Für lange Listen gibt es eine Bildlaufanzeige.
 
 ![JellyBox-Filmübersicht mit abgerundeten Bildkarten, Titelinformationen und Wiedergabeaktionen](docs/screenshots/ui/filme.png)
+
+### Deine Serien entdecken
+
+Links wählst du eine Staffel, rechts findest du Bild und Informationen zur Serie.
+Mit OK geht es zu den Episoden; Zurück bringt dich zur gewählten Staffel.
+
+![JellyBox-Serienübersicht mit Staffeln links und Serieninformationen rechts](docs/screenshots/ui/serien.png)
 
 ### Einstellungen ohne Umwege
 

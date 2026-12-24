@@ -66,3 +66,13 @@ Rückweg. Die Lücke skaliert mit dem Bild, ist kein Fokusziel und verändert di
 Tastenfolge nicht. Reine Aktionslisten wie Neuverbinden/Zurück erhalten keine
 künstliche Wertegruppe. Der sichtbare Ausschnitt berücksichtigt den Abstand
 auch beim Scrollen zu den letzten Aktionen.
+
+## Ausschalten in der Hauptnavigation
+
+In Einstellungen und sämtlichen Unterseiten einschließlich Hilfe, Pi/System,
+Serververwaltung, Suche nach Servern und Anmeldung gibt es keinen zusätzlichen
+„JellyBox ausschalten“-Footer. Die Tastennavigation endet an der letzten sichtbaren
+Aktion; es bleibt kein unsichtbarer Abschaltplatz. Der Hauptmenüeintrag
+„Ausschalten“ ist weiter erreichbar und öffnet den vorhandenen Bestätigungsdialog
+mit vorausgewähltem Abbrechen. Berechtigungen und tatsächlicher Shutdownablauf
+werden dadurch nicht verändert.

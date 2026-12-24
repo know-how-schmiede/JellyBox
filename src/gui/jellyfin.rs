@@ -357,7 +357,7 @@ impl Connector {
     fn management_action(&mut self, action: Action) {
         match action {
             Action::Up => self.selected=self.selected.saturating_sub(1),
-            Action::Down => self.selected=(self.selected+1).min(self.labels.len()),
+            Action::Down => self.selected=(self.selected+1).min(self.last_action()),
             Action::Back => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
             Action::Select if self.selected==0 || self.selected==3 => {
                 if self.url.is_empty() {self.edit(false);}
@@ -370,7 +370,7 @@ impl Connector {
             Action::Select if self.selected==5 => self.content(Page::Remove,"Server entfernen?",
                 "Gespeicherte Adresse und Anmeldung auf diesem Gerät entfernen. Der Jellyfin-Server und seine Medien bleiben erhalten.".into(),vec!["Abbrechen".into(),"Server entfernen".into()]),
             Action::Select if self.selected==6 => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
-            Action::Select if self.selected==self.labels.len() => self.shutdown_requested=true,
+            Action::Select if self.selected==self.labels.len() && self.footer_shutdown() => self.shutdown_requested=true,
             _ => {}
         }
         self.dirty = true;
@@ -1017,6 +1017,14 @@ impl Connector {
         self.display_scope()
             .map_or(self.preferences.display(), |i| self.preferences.scoped(i))
     }
+    fn footer_shutdown(&self) -> bool {
+        matches!(self.page, Page::Libraries | Page::Items | Page::Detail) && !self.settings_active
+    }
+    fn last_action(&self) -> usize {
+        self.labels
+            .len()
+            .saturating_sub(usize::from(!self.footer_shutdown()))
+    }
     fn settings_index(&self) -> Option<usize> {
         match self.page {
             Page::Items => Some(self.labels.len().saturating_sub(1)),
@@ -1176,14 +1184,14 @@ impl Connector {
         if self.page == Page::SettingsRoot {
             match action {
                 Action::Up=>self.selected=self.selected.saturating_sub(1),
-                Action::Down=>self.selected=(self.selected+1).min(self.labels.len()),
+                Action::Down=>self.selected=(self.selected+1).min(self.last_action()),
                 Action::Back=>self.return_from_settings(self.settings_page_changed),
                 Action::Select=>match self.selected {
                     0=>self.show_settings(),1=>self.show_home_settings(),2=>self.management(),
                     3=>self.content(Page::Remote,"Fernbedienung","HDMI-CEC verbindet die TV-Fernbedienung. USB-Tastatur bleibt verfügbar. Aktueller Status unter Hilfe und Bedienung.".into(),vec!["TV-Fernbedienung jetzt verbinden".into(),"Zurück".into()]),
                     4=>{self.system_info.refresh();self.content(Page::SystemInfo,"Pi und System","Systemdaten werden gelesen …".into(),vec!["Aktualisieren".into(),"Zurück".into()]);},
                     5=>self.show_help(),6=>self.return_from_settings(self.settings_page_changed),
-                    _=>self.shutdown_requested=true
+                    _=>{}
                 },_=>{}
             }
             return;
@@ -1198,7 +1206,7 @@ impl Connector {
             match action {
                 Action::Back => self.show_settings_root(root_index),
                 Action::Up => self.selected = self.selected.saturating_sub(1),
-                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
                 Action::Select if self.selected == back => self.show_settings_root(root_index),
                 Action::Select if self.selected == 0 && self.page == Page::Remote => {
                     self.cec_requested = true;
@@ -1210,7 +1218,7 @@ impl Connector {
                     self.system_info.refresh();
                     self.body = "Systemdaten werden gelesen …".into();
                 }
-                Action::Select => self.shutdown_requested = true,
+                Action::Select if self.footer_shutdown() => self.shutdown_requested = true,
                 _ => {}
             }
             return;
@@ -1219,7 +1227,7 @@ impl Connector {
         let fields = if is_home { home::ROWS } else { 4 };
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
             Action::Left | Action::Right | Action::Select if self.selected < fields => {
                 if is_home {
                     let delta = if action == Action::Left { -1 } else { 1 };
@@ -1289,7 +1297,7 @@ impl Connector {
                     }
                 }
             }
-            Action::Select => self.shutdown_requested = true,
+            Action::Select if self.footer_shutdown() => self.shutdown_requested = true,
             _ => {}
         }
     }
@@ -1328,12 +1336,12 @@ impl Connector {
             match action {
                 Action::Up if self.selected == 0 => self.selected = self.labels.len() - 1,
                 Action::Up => self.selected = self.selected.saturating_sub(1),
-                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
                 Action::Left if self.selected >= count => {
                     self.selected = self.selected.saturating_sub(1).max(count)
                 }
                 Action::Right if self.selected >= count => {
-                    self.selected = (self.selected + 1).min(self.labels.len())
+                    self.selected = (self.selected + 1).min(self.last_action())
                 }
                 _ => {}
             }
@@ -1358,7 +1366,7 @@ impl Connector {
             match action {
                 Action::Up if count > 0 => self.selected = self.media_focus.min(count - 1),
                 Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
-                Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Right => self.selected = (self.selected + 1).min(self.last_action()),
                 _ => {}
             }
         }
@@ -1791,6 +1799,10 @@ impl Connector {
         if self.top_action(action) {
             return;
         }
+        if action == Action::Select && self.selected >= self.labels.len() && !self.footer_shutdown()
+        {
+            return;
+        }
         if self.page == Page::Management {
             self.management_action(action);
             return;
@@ -1850,7 +1862,8 @@ impl Connector {
             self.home_action(action);
             return;
         }
-        if action == Action::Select && self.selected == self.labels.len() {
+        if action == Action::Select && self.selected == self.labels.len() && self.footer_shutdown()
+        {
             self.shutdown_requested = true;
             return;
         }
@@ -1870,12 +1883,12 @@ impl Connector {
         }
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
             Action::Left if self.page == Page::Detail => {
                 self.selected = self.selected.saturating_sub(1)
             }
             Action::Right if self.page == Page::Detail => {
-                self.selected = (self.selected + 1).min(self.labels.len())
+                self.selected = (self.selected + 1).min(self.last_action())
             }
             Action::Back => self.back(),
             Action::Select => match self.page {
@@ -2863,7 +2876,11 @@ impl Connector {
     fn selection_position(&self) -> String {
         match self.page {
             Page::Management => {
-                format!("Aktion {} von {}", self.selected + 1, self.labels.len() + 1)
+                format!(
+                    "Aktion {} von {}",
+                    self.selected + 1,
+                    self.labels.len() + usize::from(self.footer_shutdown())
+                )
             }
             Page::Libraries if self.selected < self.libraries.len() => format!(
                 "Bibliothek {} von {}",
@@ -3070,7 +3087,7 @@ impl Connector {
                 .skip(self.items.len())
                 .map(|v| v.as_str().into())
                 .chain(
-                    (self.page != Page::Remove && self.editor.is_none())
+                    self.footer_shutdown()
                         .then(|| "JellyBox ausschalten".into()),
                 )
                 .collect();
@@ -3152,7 +3169,7 @@ impl Connector {
                 .iter()
                 .map(|s| s.as_str().into())
                 .chain(
-                    (self.page != Page::Remove && self.editor.is_none())
+                    self.footer_shutdown()
                         .then(|| "JellyBox ausschalten".into()),
                 )
                 .collect()
@@ -3842,6 +3859,8 @@ mod tests {
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 2));
         c.selected = c.labels.len();
         c.action(Action::Select);
+        assert!(!c.take_shutdown_request());
+        c.navigate(6);
         assert!(c.take_shutdown_request());
     }
     #[test]
@@ -3918,6 +3937,35 @@ mod tests {
         c.action(Action::Back);
         assert_eq!(c.preferences, original);
         assert_eq!(c.draft, original);
+    }
+    #[test]
+    fn settings_and_server_pages_have_no_hidden_shutdown_action() {
+        let management = Connector::layout_fixture("management");
+        assert_eq!(management.selection_position(), "Aktion 1 von 7");
+        for mode in [
+            "settings-root",
+            "settings",
+            "home-settings",
+            "settings-cec",
+            "help",
+            "system-info",
+            "management",
+            "waiting",
+        ] {
+            let mut c = Connector::layout_fixture(mode);
+            assert!(!c.footer_shutdown(), "{mode}");
+            for _ in 0..30 {
+                c.action(Action::Down);
+            }
+            assert!(c.selected < c.labels.len(), "{mode}");
+            c.selected = c.labels.len();
+            c.action(Action::Select);
+            assert!(!c.take_shutdown_request(), "{mode}");
+            c.navigate(6);
+            assert!(c.take_shutdown_request(), "{mode}");
+        }
+        let c = Connector::layout_fixture("cards");
+        assert!(c.footer_shutdown());
     }
     #[test]
     fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {

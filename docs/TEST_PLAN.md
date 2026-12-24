@@ -1608,7 +1608,7 @@ Wiederanlauf oder zu HOME05/SCROLL04/SETTINGS05 ableiten.
 Die README verwendet drei unveränderte Aufnahmen des nativen Slint-Layouttests
 von 0.1.37. Die entsprechende App-/UI-Funktion ist in 0.1.38 enthalten; keine
 neuen GUI-Entwürfe als Screenshots ausgegeben. Synthetische Inhalte und
-Dokumentationsadresse sind gekennzeichnet; [Herkunft](screenshots/ui/README.md).
+Dokumentationsadresse sind gekennzeichnet; [Herkunft im damaligen Dokumentationsstand](https://github.com/know-how-schmiede/JellyBox/blob/917ffc6f3c3c47f43796c854e0a65913b9ca8aff/docs/screenshots/ui/README.md).
 Die historische SD-Schreibprobe bleibt mit Originalbildern erhalten und weist
 auf die aktuelle Installationsanleitung hin. Kein neues Release, Image oder
 Pi-Update; öffentliche Image-Dateien bleiben unverändert.
@@ -1656,7 +1656,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | 0.1.46: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 98 Layoutbilder; TV offen |
 | BUG17 | Abstand vor Menüaktionen ergänzen | 0.1.47: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 100 Layoutbilder; TV offen |
 | BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | 0.1.48: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 102 Layoutbilder; TV offen |
-| BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | Ausstehend |
+| BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | 0.1.49: nativ bestanden; 47 Basis-/ 139 GUI-Tests, 102 Layoutbilder; TV offen |
 
 ### BUG11 · Version 0.1.41
 
@@ -1720,3 +1720,11 @@ Quellkennung `ae95d5271ec63af749d591aaf9d2bae6a69bfc291d2cfa5ce2e00b1faea612a7`,
 Vorprüfung `03ce4b5732fa`: GUI-Build 101: Slint verlangt im gesamten Fenster eindeutige Element-IDs, auch in getrennten Wiederholungsblöcken. Die sieben Symbol-Instanzen erhalten eindeutige IDs; gemeinsame SVG-Ressourcen bleiben identisch. Anschließend vollständige Prüfung erneut gestartet; keine Aktivierung des fehlgeschlagenen Stands.
 
 Vorprüfung `e67c3cd0d0c9`: Native Format-/Clippy-/Funktionstests bestanden, manuelle Softwarebildprüfung beanstandet vertikale Iconposition in der Kopfzeile: Symbole standen oben statt mittig zur Schrift. Zentrierte Symbolcontainer ergänzt und vollständige native Prüfung erneut gestartet. Keine Aktivierung dieses Zwischenstands.
+
+### BUG19 · Version 0.1.49
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 139 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 2cc1bbeb8e5f, Quellarchiv 55a958b290c6. Keine TV-Abnahme.
+
+Quellkennung `55a958b290c61b632b387fa6b3b23a9c23589f7dafc7ce228da2b4acf8bc6ff1`, Codekennung `2cc1bbeb8e5f98b27fa2e43e21c4863e6694e482ab27ee876da20d7a1755dd0d`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.49 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+Vorprüfung `b9e10112eb9c`: Native Funktionstests bestanden; Softwarebildprüfung zeigt einen veralteten Aktionszähler in der Serververwaltung (acht statt sieben nach Footerentfernung). Zähler an sichtbare Aktionen gebunden und Regression ergänzt; vollständige Prüfung anschließend erneut gestartet. Keine Aktivierung des Zwischenstands.

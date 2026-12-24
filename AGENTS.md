@@ -35,9 +35,7 @@ Neuer Nutzerauftrag vom 24.12.2026: Installation von 0.1.38 grundsätzlich
 erfolgreich bestätigt. Zuerst README und Installationsanleitung für Einsteiger
 überarbeiten, technische Inhalte in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
 erhalten und echte Oberflächenaufnahmen einbinden. Danach die neun neu ergänzten
-GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Die [vier Konzepte A–D](docs/concepts/gui-round2/README.md) und ihr Bedienplan sind am 24.12.2026 ausdrücklich freigegeben. Zusätzlich sind Icons für alle sieben Einträge der oberen Navigationsleiste beauftragt. Die Implementierung ist damit freigegeben; anschließend jeden
-Punkt eigenständig mit eigener Projektversion und eigenem Commit auf dev umsetzen,
-prüfen und zu GitHub pushen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
+GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Die [vier Konzepte A–D](docs/concepts/gui-round2/README.md) und ihr Bedienplan sind am 24.12.2026 ausdrücklich freigegeben. Zusätzlich sind Icons für alle sieben Einträge der oberen Navigationsleiste beauftragt. Die neun Einzelpunkte sind anschließend mit jeweils eigener Projektversion und eigenem Commit auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Eine neue Aktivierung wurde durch diese Pakete nicht vorgenommen; gemeinsame TV-Abnahme bleibt offen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
 daraus ableiten; genaue TV-/CEC-/A/V-Abnahmen bleiben getrennt.
 
 
