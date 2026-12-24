@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:cec-first-selection-after-boot version=0.1.50 -->
+## 2026-12-24T23:46:02+01:00 · Version 0.1.50 · CEC: erste tatsächliche TV-Auswahl nach Startmeldung als eigenen Auftrag behandeln
+
+- **Änderung:** CEC: erste tatsächliche TV-Auswahl nach Startmeldung als eigenen Auftrag behandeln
+- **Quellstand:** dev auf 0699232; Ausfall nach Pi-Neustart unter 0.1.37; Quell- und Codekennung in Prüfplan 60
+- **Prüfungen:** Altstand mit neuer Regression nativ nachweislich fehlgeschlagen; korrigierter Stand: Format, Clippy, 49 Basis-, 141 GUI- und 4/5 CLI-Tests bestanden. Separater Softwarelayoutlauf mit 102 Bildern bei 1080p/720p bestanden. Hardware-/Layouttest im regulären GUI-Lauf ignoriert, Layout separat ausgeführt. Code 85afc2d11d26, Quellarchiv 23e8bae83bd0.
+- **Übertragung/Installation:** 0.1.50 geschützt auf bestätigtem Entwicklungs-Pi aktiviert; Produktionsprofil opt-level=1, Binärhash 19b8a8fbfda9. Tatsächlicher Prozess/Version, Grafikbereitschaft, active/enabled, NRestarts=0, unveränderte Sitzung/Einstellungen sowie erhaltener Vorgänger 0.1.37 geprüft. Physische Tastenprüfung und erneuter Pi-Start getrennt.
+- **Offene Nachtests:** Echter Pi-Neustart mit Korrektur sowie weitere Standby-/Quellenwechsel und vollständige CEC-/P2-Abnahmen gesondert nachweisen
+
+<!-- /jellybox-change:cec-first-selection-after-boot -->
+
 <!-- jellybox-change:gui2-bug19 version=0.1.49 -->
 ## 2026-12-24T23:09:44+01:00 · Version 0.1.49 · BUG19: Zusätzliches Ausschalten aus Einstellungsseiten entfernen
 

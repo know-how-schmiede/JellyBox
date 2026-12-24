@@ -31,6 +31,15 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 
 ## 3. Umsetzung und Versionierung
 
+Aktueller Fehlerauftrag: TV-Fernbedienung nach Pi-Neustart unter 0.1.37 ausgefallen.
+Unveränderter App-Neustart hat die Bedienung wiederhergestellt, vom Nutzer bestätigt.
+Die erste tatsächliche TV-Auswahl nach einer gesendeten Startmeldung wurde
+falsch dedupliziert. Korrektur und native Regression sind bestanden; der Gesamtstand ist auf dem bestätigten
+Entwicklungs-Pi geschützt aktiviert. Tatsächlicher Pi-Neustart und TV-Rückkehr bleiben
+getrennt nachzuweisen: [CEC-Neustartprüfung](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+Keine periodische Quellenübernahme oder allgemeine TV-Power-Steuerung ergänzen.
+
+
 Neuer Nutzerauftrag vom 24.12.2026: Installation von 0.1.38 grundsätzlich
 erfolgreich bestätigt. Zuerst README und Installationsanleitung für Einsteiger
 überarbeiten, technische Inhalte in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)

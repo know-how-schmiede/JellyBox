@@ -26,6 +26,8 @@ Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesam
 
 ## System
 
+- [x] BUG20: TV-Fernbedienung fällt nach Pi-Neustart unter 0.1.37 aus. Nutzer bestätigt die Wiederherstellung nach geordnetem Neustart derselben App. Die erste tatsächliche TV-Auswahl nach einer gesendeten Startmeldung muss einen eigenen begrenzten Anmeldeauftrag auslösen; wiederholte Routingpakete dürfen keine weiteren Meldungen erzeugen. Korrektur in der aktuellen [Projektversion](version.md) nativ geprüft; tatsächliche Aktivierung und echter Pi-Neustart mit neuem Stand bleiben getrennte Nachweise. [Prüfplan](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+
 - [x] BUG07: Jetzt ausschalten muss im frischen Image ohne nachträgliche SSH-/Polkit-Einrichtung funktionieren. In 0.1.33 umgesetzt und auf vier Containerstarts geprüft. Nutzer bestätigt Abschalten direkt nach Hochfahren des neuen Images; anschließender manueller Wiederanlauf und Autostart bleiben offen. [Prüfplan](docs/TEST_PLAN.md#52-ausschalten-direkt-im-frischen-image).
 
 - [x] unter Einstellungen soll eine Seite mit Infos zum Pi und zum System angezeigt werden. Hier sollen Infos wie. z.B. aktuelle Temperatur, Speicher, freier Speicher, Speicher auf der SD-Karte, Pi-Typ usw. angezeigt werden. Diese Infos sollen dem User bei der Beschreibung von Problemen unterstützen.

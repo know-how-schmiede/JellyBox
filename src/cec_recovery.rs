@@ -68,9 +68,9 @@ impl Recovery {
         if self.state != State::Ready {
             self.generation = self.generation.saturating_add(1);
             self.state = State::Ready;
-            self.selected = true;
             self.in_flight = false;
         }
+        self.selected = true;
     }
     pub fn next(&mut self, now: u64) -> Option<u64> {
         self.expire(now);
@@ -95,7 +95,9 @@ impl Recovery {
         match outcome {
             Outcome::Sent => {
                 self.state = State::Ready;
-                self.selected = true;
+                // Sending our announcement does not prove a TV source selection.
+                // Keep the observed routing state so the first real selection
+                // after startup can authorize its own single announcement.
             }
             Outcome::Unconfirmed => {
                 self.state = State::Unconfirmed;
@@ -113,6 +115,33 @@ impl Recovery {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn first_tv_selection_after_start_announcement_is_a_new_request() {
+        let mut r = Recovery::new(0);
+        let startup = r.next(0).unwrap();
+        r.finish(startup, Outcome::Sent, 1000);
+        assert_eq!(r.next(5000), None);
+        r.selected(10_000);
+        let selection = r.next(10_000).expect("first observed TV selection");
+        assert_ne!(selection, startup);
+        r.selected(10_001);
+        assert_eq!(r.next(10_001), None);
+        r.finish(selection, Outcome::Sent, 11_000);
+        r.selected(11_001);
+        assert_eq!(r.next(11_001), None);
+    }
+    #[test]
+    fn working_keys_after_an_announcement_confirm_selection_without_a_retry() {
+        let mut r = Recovery::new(0);
+        let startup = r.next(0).unwrap();
+        r.finish(startup, Outcome::Sent, 1000);
+        r.keys_work();
+        r.selected(5000);
+        assert_eq!(r.next(5000), None);
+        r.away();
+        r.selected(6000);
+        assert!(r.next(6000).is_some());
+    }
     #[test]
     fn late_selection_restarts_a_waiting_request_after_any_duration() {
         let mut r = Recovery::new(0);

@@ -1,14 +1,15 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.49`
+Projektversion: `0.1.50`
 
-Aktuelles Änderungspaket: BUG19 – Zusätzliches Ausschalten aus Einstellungsseiten entfernen.
-Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
-getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
-Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.
+Aktuelles Änderungspaket: CEC-Wiederherstellung nach Pi-Neustart.
+Die erste beobachtete TV-Auswahl nach der Startmeldung erhält einen eigenen
+begrenzten Auftrag; native Regressionen bestanden. Gesamtstand auf dem bestätigten Entwicklungs-Pi geschützt aktiviert.
+Echter Pi-Neustart und weitere TV-/CEC-Serien bleiben getrennt.
+[Prüfstand](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
 
 
-Der zuletzt aktivierte Funktionsstand enthält [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
+Historischer Funktionsstand: [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).
 Nutzerkorrektur: Die Fernsteuerung funktionierte erst nach Umbau und Einspielen
 von 0.1.20 von allein; zuvor funktionierte sie nicht. Nach TV-Standby und manueller

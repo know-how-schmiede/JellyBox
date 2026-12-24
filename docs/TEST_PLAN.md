@@ -1728,3 +1728,40 @@ Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-,
 Quellkennung `55a958b290c61b632b387fa6b3b23a9c23589f7dafc7ce228da2b4acf8bc6ff1`, Codekennung `2cc1bbeb8e5f98b27fa2e43e21c4863e6694e482ab27ee876da20d7a1755dd0d`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.49 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
 
 Vorprüfung `b9e10112eb9c`: Native Funktionstests bestanden; Softwarebildprüfung zeigt einen veralteten Aktionszähler in der Serververwaltung (acht statt sieben nach Footerentfernung). Zähler an sichtbare Aktionen gebunden und Regression ergänzt; vollständige Prüfung anschließend erneut gestartet. Keine Aktivierung des Zwischenstands.
+
+
+## 60. CEC-Ausfall nach Pi-Neustart
+
+24.12.2026: Nutzer meldet unter der tatsächlich laufenden 0.1.37 einen erneuten
+Ausfall nach Pi-Neustart. Dev-GUI-Versionen bis 0.1.49 waren auf diesem Gerät
+noch nicht aktiviert. Prüfungen und Geräteadressen ausschließlich lokal erfasst.
+
+| ID | Prüfung | Tatsächlicher Stand |
+| --- | --- | --- |
+| CEC50-01 | Fehlerzustand vor Wiederherstellung sichern | Dienst active, kein automatischer Neustart; passende CEC-/evdev-Deskriptoren geöffnet, RC-Protokoll aktiv, App-Schleife läuft. Startanmeldung gesendet, keine Tasteneingaben im Journal. Nutzer bestätigt fehlende Reaktion |
+| CEC50-02 | Passive Busbeobachtung und Abgrenzung | TV antwortet On; frische eigene TV-Auswahl sowie Gerätestatusabfragen beobachtet, beim erfolglosen Tastenversuch keine Tastenframes. Begrenzter Antwortversuch anschließend ohne neue Anfrage und ohne Sendung beendet; kein Beleg einer dadurch behobenen Ursache |
+| CEC50-03 | Unveränderten Stand wieder bedienbar machen | App geordnet neu gestartet, tatsächliche Version 0.1.37 und identische Binärhashes geprüft. Danach sieben Press-/Release-Paare beobachtet; Nutzer bestätigt wieder funktionierende Bedienung. Kein OS-Neustart und keine neue App aktiviert |
+| CEC50-04 | Erste echte TV-Auswahl nach gesendeter Startmeldung | Altstand mit neuer Regression nativ fehlgeschlagen; korrigierter Stand bestanden. Erster beobachteter TV-Auswahlauftrag wird angenommen, Wiederholungen zusammengefasst |
+| CEC50-05 | Keine Wiederholungen oder veralteten Freigaben | Native Regressionen für doppelte Auswahl, funktionierende Tasten, alte Antworten, fremde Quelle und unbestätigtes Senden bestanden. Keine periodische Quellenmeldung, keine TV-Wake-/Standby-Erweiterung |
+| CEC50-06 | Neuer Stand und echter Pi-Neustart | 0.1.50 geschützt aktiviert und maschinell verifiziert; Binary `19b8a8fbfda9`, Sitzung/Einstellungen und Vorgänger erhalten. Erneuter echter Pi-Start und physische Rückkehr noch offen |
+
+Die Diagnose grenzt einen konkreten Zustandsfehler ein: `Outcome::Sent` setzte
+die Auswahlbestätigung, obwohl noch keine TV-Auswahl oder Taste beobachtet war.
+Damit wurde die erste echte Auswahl wie ein wiederholtes Routingpaket behandelt.
+Der App-Neustart ist eine Wiederherstellung, kein Nachweis dauerhaft zuverlässiger
+Pi-Starts. CEC-/P2- und allgemeine A/V-Abnahmen bleiben offen.
+
+Nach Aktivierung von 0.1.50 sind geöffnete CEC-Eingabe, empfangene Tasten und
+Menüwechsel im tatsächlichen App-Journal nachgewiesen; bislang genau eine
+Quellenmeldung dieses App-Starts. Die physische Bestätigung der neuen Version
+und der erneute Pi-Neustart bleiben getrennte Nutzerprüfungen.
+
+### Native Korrekturprüfung 0.1.50
+
+Altstand mit neuer Regression nativ nachweislich fehlgeschlagen; korrigierter Stand: Format, Clippy, 49 Basis-, 141 GUI- und 4/5 CLI-Tests bestanden. Separater Softwarelayoutlauf mit 102 Bildern bei 1080p/720p bestanden. Hardware-/Layouttest im regulären GUI-Lauf ignoriert, Layout separat ausgeführt. Code 85afc2d11d26, Quellarchiv 23e8bae83bd0.
+
+Quellkennung `23e8bae83bd0c22af571f670d9dffcf5e123a50f1daa139e81887aeb361b29d8`, Codekennung `85afc2d11d26732ab71d44b505a057b2880211d6f593822c94b36dbd14faf045`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Kein Geräte-Bootnachweis aus Softwaretests ableiten.
+
+### Aktivierung der Korrektur
+
+0.1.50 geschützt auf bestätigtem Entwicklungs-Pi aktiviert; Produktionsprofil opt-level=1, Binärhash 19b8a8fbfda9. Tatsächlicher Prozess/Version, Grafikbereitschaft, active/enabled, NRestarts=0, unveränderte Sitzung/Einstellungen sowie erhaltener Vorgänger 0.1.37 geprüft. Physische Tastenprüfung und erneuter Pi-Start getrennt.
