@@ -31,9 +31,12 @@ Lange Inhalte zeigen eine [Bildlaufleiste](docs/SCROLLBARS.md). Die
 gegliedert. Die drei neuen Punkte sind einzeln versioniert und nativ geprüft;
 der gemeinsame TV-Durchgang bleibt offen.
 
-Der Nutzer hat ein neues vollständiges Image und die reguläre Main-Übernahme
-samt Release beauftragt. [Aktueller Build-/Release-Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
-Die offenen TV-Prüfungen werden dadurch nicht als bestanden gewertet.
+Der aktuelle Entwicklungsstand wurde regulär nach `main` übernommen und als
+[neues vollständiges SD-Image veröffentlicht](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38). Fester App-Nutzer,
+manuelles Ausschalten im frischen Image und alle neuen GUI-Punkte sind enthalten.
+ARM64-/Image-Prüfungen und unabhängige lokale Downloadprüfung sind bestanden;
+[Nachweise](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+Neuer Kartenstart und die offenen TV-Prüfungen bleiben eigene Abnahmen.
 
 ## Vorschau der TV-Oberfläche
 

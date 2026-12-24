@@ -38,8 +38,10 @@ für Bildlaufleisten und gegliederte Einstellungen wurden im Chat gezeigt und am
 Titelzahlkonfiguration sind unter [Startseite](docs/HOME_SCREEN.md) beschrieben.
 Native Prüfung, tatsächlich aktivierte Version und TV-Abnahme getrennt führen. Der Gesamtstand 0.1.37 ist geschützt auf dem bestätigten Entwicklungs-Pi aktiviert; tatsächliche Binärkennung, Grafik-Bereitschaft, unveränderte Sitzung/Einstellungen und erfolgreicher Startseitenabruf sind nachgewiesen. Gemeinsame TV-Abnahme der drei neuen Punkte bleibt offen. Der Nutzer hat am
 24.12.2026 unabhängig davon ein neues vollständiges Image, den regulären Merge
-von dev nach main und ein neues Release beauftragt. Den vorhandenen PR-/Main-
-Workflow verwenden; keine SD-Karte oder bestehende Pi-Installation dadurch ändern.
+von dev nach main und ein neues Release beauftragt. Über PR 6 regulär ausgeführt;
+Release v0.1.38 am Main-Commit 761823689233, ARM64-/Image-Prüfungen und lokale
+Downloadprüfung bestanden. Ergebnisdokumentation auf dev; keine SD-Karte oder
+bestehende Pi-Installation dadurch geändert.
 Prüfstand: [Main-Release](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
 
 Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit je eigenem lokalen Commit umgesetzt; Gesamtstand auf dem Pi aktiviert. Die späteren Bibliotheksansichten und Einstellungen sind einschließlich Neustart vom Nutzer bestätigt; der GitHub-SD-Image-Build und der zweite Erststart sind inzwischen geprüft, vollständige M5-Abnahmen bleiben offen. Der erneute CEC-Ausfall ist auf eine beim Start übersprungene Anmeldung eingegrenzt; nach der ausdrücklich freigegebenen einmaligen Anmeldung bestätigt der Nutzer wieder Tastenfunktion. Spulen und Jellyfin-Kapitel sowie eine begrenzte CEC-Startwartephase sind inzwischen nativ geprüft und auf dem Entwicklungs-Pi aktiviert; Nutzer bestätigt unter 0.1.23 TV-Steuerung nach Pi-Neustart, Spulen und beide Kapitelrichtungen sowie einen Standby-Zyklus; 0.1.24 grundsätzlich bestätigt, neue Loslassbedienung und Bildwechsel sowie weitere Standby-/Kabelprüfungen bleiben offen; siehe [Spulen und Kapitel](docs/PLAYBACK_SEEKING.md). Dieser frühere Auftrag enthielt keine Posterintegration. Der neue ausdrückliche Auftrag ergänzt wählbare Liste, Poster und Posterkarten, Spalten- und Seitengrößen sowie Einstellungen mit eigener Hilfeseite; siehe [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).

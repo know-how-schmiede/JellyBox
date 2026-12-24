@@ -11,9 +11,10 @@ Stand: 23.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 Die drei neuen GUI-Punkte sind einzeln umgesetzt und nativ geprüft:
 [Startseite](docs/HOME_SCREEN.md), [Bildlaufleisten](docs/SCROLLBARS.md) und
 [Einstellungsstruktur](docs/SETTINGS_MENU.md). Beide Konzepte wurden ausdrücklich
-freigegeben. Gemeinsame TV-/Serverabnahme bleibt gesondert offen. Der Nutzer hat
-nun unabhängig davon ein neues Image und die reguläre Main-Übernahme samt Release
-beauftragt; [Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+freigegeben. Gemeinsame TV-/Serverabnahme bleibt gesondert offen. Der zusätzlich
+beauftragte Main-Merge und das [neue Image-Release](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38) sind einschließlich
+ARM64-/Image- und lokaler Downloadprüfung abgeschlossen;
+[Prüfstand](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
 Der bisherige Gesamtstand ist auf dem bestätigten Entwicklungs-Pi aktiviert;
 [Prüfplan](docs/TEST_PLAN.md#55-gegliederte-einstellungen).
 

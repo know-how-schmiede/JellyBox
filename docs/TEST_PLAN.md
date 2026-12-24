@@ -1541,12 +1541,51 @@ benötigen eigene freigegebene Medien.
 
 | ID | Prüfung | Ergebnis |
 | --- | --- | --- |
-| MAIN01 | Version/Cargo, Python-Werkzeugtests, Dokumentationslinks, Diff | Ausstehend |
-| MAIN02 | PR: ARM64-Format/Clippy/Core-/GUI-Tests und vollständiger Image-Bau einschließlich Boot-/Berechtigungsprüfungen | Ausstehend |
-| MAIN03 | Regulärer PR-Merge; Main-Lauf, Tag und Release an denselben Commit gebunden | Ausstehend |
-| MAIN04 | Öffentliche Assets lokal herunterladen, SHA256/Quellarchiv/Git-Baum und Imager-Manifest prüfen | Ausstehend |
+| MAIN01 | Version/Cargo, Python-Werkzeugtests, Dokumentationslinks, Diff | Bestanden nativ in ARM64-CI; lokale Versions-/Link-/Diff-Prüfung bestanden. Erster Windows-Werkzeuglauf umgebungsbedingt nicht bestanden, siehe Timeline |
+| MAIN02 | PR: ARM64-Format/Clippy/Core-/GUI-Tests und vollständiger Image-Bau einschließlich Boot-/Berechtigungsprüfungen | Bestanden: [PR-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51594356179) |
+| MAIN03 | Regulärer PR-Merge; Main-Lauf, Tag und Release an denselben Commit gebunden | Bestanden: [PR 6](https://github.com/know-how-schmiede/JellyBox/pull/6), [Main-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51595859600), [Release](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38); Commit 761823689233 |
+| MAIN04 | Öffentliche Assets lokal herunterladen, SHA256/Quellarchiv/Git-Baum und Imager-Manifest prüfen | Bestanden: acht Assets, vollständige XZ-/Rohimageprüfung und Quellarchiv/Git-Baum; Manifest erzeugt und gegen Image geprüft |
 | MAIN05 | Neue Karte, Erststart und Wiederanlauf; HOME05, SCROLL04, SETTINGS05 und TV-/CEC-/A/V-Nachtests | Offen, keine neue Nutzerabnahme |
 
 Kein Kartenschreiben, keine Konten-/SSH-Änderung und keine Aktivierung auf dem
 Entwicklungs-Pi im Rahmen dieser Veröffentlichung. Automatischer Full Shutdown
 bleibt gesperrt. Frühere Gerätebeobachtungen behalten ihre konkrete Version.
+
+### Veröffentlichungs- und Downloadnachweis
+
+Release **0.1.38**, Main-/Tag-Commit **761823689233937ffdab7c93cbadfb602f7a3562**.
+Veröffentlicht am **2026-12-24T13:45:13Z** (UTC).
+Vollständiger Main-Lauf [51595859600](https://github.com/know-how-schmiede/JellyBox/actions/runs/51595859600); source, client, image und publish
+erfolgreich. PR-Lauf [51594356179](https://github.com/know-how-schmiede/JellyBox/actions/runs/51594356179)
+ebenfalls erfolgreich. Der zusätzliche Bootstrap-PR-Workflow ist erfolgreich;
+nach der letzten reinen README-Korrektur waren seine Buildschritte übersprungen.
+Native PR-Prüfung: 92 Python-Werkzeugtests (eine umgebungsbedingte Ausnahme),
+47 Basis- und 124 GUI-Tests bestanden, 4 CLI-Tests ohne GUI und 5 mit GUI bestanden; zwei gesonderte
+GUI-/Hardwaretests regulär ignoriert. Formatierung und Clippy ohne/mit GUI bestanden.
+Überholte Läufe für d5a4a36 wurden beendet; maßgeblich sind die genannten finalen
+PR-/Main-Läufe. Eine unterbrochene lokale Statusabfrage wurde lesend fortgesetzt,
+ohne Merge oder Workflow-Start unbestätigt zu wiederholen.
+
+Lokaler Downloadordner: `.build/release-0.1.38-761823689233/`.
+Image: `jellybox-0.1.38-dbcf20a88a34-arm64-client.img.xz`, komprimiert **1090552820 Byte**,
+entpackt **6442450944 Byte**. Image-SHA256:
+`d37d7a1be9b9552d8e56a6618111aa63562ce4f69fd3232f2e44029e8d426375`. Rohimage-SHA256:
+`93e710f991c9254b05ac815a9820c06c21fc7f6fdbcd8fa5501486904a030d39`. Quelle **dbcf20a88a3487e481920167221a29afedf7ee41cac05a3ca647cb40be633d41**,
+ARM64-Binärdatei **066a13f5aa868226b90353bbfd3b1a9206ce720114486e90f3501199e30e7f1b**.
+
+Alle acht öffentlichen Asset-Digests und Größen sowie SHA256SUMS unabhängig
+geprüft, 149 Quellarchivdateien bytegenau mit dem
+Main-Git-Baum verglichen. 43 App-/UI-/Grafikdateien
+stimmen mit dem nativ geprüften Pi-Funktionsstand 0.1.37 überein; eingebettete
+Projektversion des neuen Builds ist 0.1.38. Vier Systemd-Startnachweise prüfen
+Cloud-init-Nutzerbehandlung, stabile SSH-Hostschlüssel, getrennten Wartungszugang
+sowie tatsächliche Polkit-/logind-Antworten für berechtigte und fremde Aufrufer.
+Der Player ist darin simuliert; kein tatsächlicher Shutdown oder Pi-Hardwaretest.
+Öffentliches App-Passwort gesperrt, App-SSH gesperrt und SSH standardmäßig aus.
+Kein lokales Testpasswort veröffentlicht. Imager-Manifest am tatsächlichen
+Downloadort erzeugt. Lokale Aufbewahrung auf vier erfolgreiche Images angewendet;
+Quellarchive und Buildnachweise erhalten.
+
+Kein Kartenschreiben, kein Pi-Update und keine zusätzliche Geräteabnahme.
+Ergebnisdokumentation im selben Release-Arbeitspaket auf dev; das veröffentlichte
+Release und sein Quellcommit werden dadurch nicht ersetzt.

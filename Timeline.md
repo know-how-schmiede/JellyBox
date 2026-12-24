@@ -3,13 +3,13 @@
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
 <!-- jellybox-change:main-image-promotion version=0.1.38 -->
-## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
+## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release veröffentlichen
 
-- **Änderung:** Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
-- **Quellstand:** dev auf 000692f; regulärer PR-Merge nach main und anschließender vollständiger Image-Build beauftragt
-- **Prüfungen:** Version/Cargo und 8 Markdown-Dateien mit 307 lokalen Links/Ankern, Codeblock-Paaren sowie git diff --check bestanden. Ein zunächst unter Windows gestarteter Werkzeugtestlauf ist wegen fehlender Linux-APIs/OpenSSL und abweichender Dateirechte nicht bestanden (77 Fälle, 34 übersprungen, 2 Fehler, 1 Fehlschlag); kein neuer Windows-Laufzeittestauftrag. Native Pi-Nachweise zu 0.1.37 vorhanden; maßgebliche neue ARM64-/Image-Prüfungen im PR und Main-Lauf noch ausstehend.
-- **Übertragung/Installation:** Keine Änderung am Entwicklungs-Pi und keine SD-Karte beschrieben; Veröffentlichung nach erfolgreichen Prüfungen
-- **Offene Nachtests:** HOME05, SCROLL04, SETTINGS05 sowie neuer SD-Erststart, Wiederanlauf und vollständige TV-/CEC-/A/V-Abnahmen bleiben offen
+- **Änderung:** Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release veröffentlichen
+- **Quellstand:** dev 01bb9ef über PR 6 regulär nach main gemergt; Main-/Tag-Commit 761823689233937ffdab7c93cbadfb602f7a3562; v0.1.38
+- **Prüfungen:** PR-Lauf 51594356179 und Main-Lauf 51595859600 erfolgreich: native ARM64-Format/Clippy/Core-/GUI-/Werkzeugtests, vollständiges Image und vier Boot-/Berechtigungsprüfungen. Acht Assets, 149 Quellen gegen Git, vollständiges XZ/Rohimage und Imager-Manifest lokal geprüft. Erster Windows-Werkzeuglauf umgebungsbedingt fehlgeschlagen (77 Fälle, 34 übersprungen, 2 Fehler, 1 Fehlschlag); native Prüfung bestanden. Überholte Vorläufe beendet; unterbrochene Statusabfrage lesend fortgesetzt.
+- **Übertragung/Installation:** Release v0.1.38 veröffentlicht; lokal .build/release-0.1.38-761823689233, SHA256 d37d7a1be9b9552d8e56a6618111aa63562ce4f69fd3232f2e44029e8d426375; vier erfolgreiche Images aufbewahrt. Entwicklungs-Pi unverändert 0.1.37, keine Karte beschrieben und keine privaten Testpasswörter veröffentlicht.
+- **Offene Nachtests:** HOME05, SCROLL04, SETTINGS05 sowie neuer SD-Erststart, Wiederanlauf und vollständige TV-/CEC-/A/V-Abnahmen bleiben offen; automatischer Full Shutdown gesperrt.
 
 <!-- /jellybox-change:main-image-promotion -->
 

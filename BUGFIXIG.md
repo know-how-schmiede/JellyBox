@@ -6,7 +6,7 @@ Aktuelle Projektversion: [version.md](version.md).
 
 Bei den nächsten Bearbeitungsschritten die unten aufgeführten Punkte umsetzen bzw. verbessern. Umgesetzte Punkte in der Liste als bearbeitet kennzeichnen. Wenn der User im Chat Fehler aufführt oder Verbesserungen vorschlägt, die nicht sofort umgesetzt werden sollen, oder können, soll dies hier in diesem Dokument notiert werden.
 
-Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesamtstand 0.1.31 auf dem Entwicklungs-Pi aktiviert. Der Nutzer bestätigt am 23.12.2026, dass diese Punkte auf dem Pi laufen, und beauftragt die Fortsetzung mit dem Image. Die drei neuen Punkte sind anschließend einzeln in 0.1.35, 0.1.36 und 0.1.37 umgesetzt und nativ geprüft. Die beiden Konzepte wurden ausdrücklich freigegeben. Gemeinsame TV-Abnahme und ein daraus folgendes neues Image bleiben getrennte Schritte.
+Die sechs ursprünglichen Punkte sind implementiert, nativ geprüft und im Gesamtstand 0.1.31 auf dem Entwicklungs-Pi aktiviert. Der Nutzer bestätigt am 23.12.2026, dass diese Punkte auf dem Pi laufen, und beauftragt die Fortsetzung mit dem Image. Die drei neuen Punkte sind anschließend einzeln in 0.1.35, 0.1.36 und 0.1.37 umgesetzt und nativ geprüft. Die beiden Konzepte wurden ausdrücklich freigegeben. Gemeinsame TV-Abnahme und ein daraus folgendes neues Image bleiben getrennte Schritte. Das zusätzlich beauftragte [Main-Image-Release](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38) ist inzwischen gebaut, veröffentlicht und lokal geprüft; [Nachweise](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand). Gemeinsame TV-Abnahme und neuer Kartenstart bleiben offen.
 
 ## Design-Anpassungen
 
