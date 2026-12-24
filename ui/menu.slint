@@ -28,6 +28,15 @@ component ScrollIndicator inherits Rectangle {
     }
 }
 
+component ActionIcon inherits Image {
+    in property <string> action-label;
+    in property <float> ui-scale:1;
+    in property <color> ink:#F8FAFC;
+    property <int> kind:root.action-label=="Startseite" || root.action-label=="Zurück zur Startseite" ? 0 : root.action-label=="Filme" ? 1 : root.action-label=="Sammlungen" ? 2 : root.action-label=="Serien" ? 3 : root.action-label=="Suche" ? 4 : root.action-label=="Einstellungen" ? 5 : root.action-label=="Ausschalten" || root.action-label=="JellyBox ausschalten" || root.action-label=="Jetzt ausschalten" ? 6 : -1;
+    visible:root.kind>=0;width:26px*root.ui-scale;height:26px*root.ui-scale;
+    source:root.kind == 0 ? @image-url("../assets/icons/home.svg") : root.kind == 1 ? @image-url("../assets/icons/movies.svg") : root.kind == 2 ? @image-url("../assets/icons/collections.svg") : root.kind == 3 ? @image-url("../assets/icons/series.svg") : root.kind == 4 ? @image-url("../assets/icons/search.svg") : root.kind == 5 ? @image-url("../assets/icons/settings.svg") : @image-url("../assets/icons/power.svg");colorize:root.ink;image-fit:contain;
+}
+
 component BrandHeader inherits Rectangle {
     in property <float> ui-scale: 1;
     in property <string> section;
@@ -38,27 +47,32 @@ component BrandHeader inherits Rectangle {
     height: 88px * root.ui-scale;
     background: transparent;
     HorizontalLayout {
-        spacing: 20px * root.ui-scale;
-        Image { source: @image-url("../assets/jellybox-logo.png"); width: 88px * root.ui-scale; image-fit: contain; }
+        spacing: 10px * root.ui-scale;
+        Image { source: @image-url("../assets/jellybox-logo.png"); width: 64px * root.ui-scale; image-fit: contain; }
         HorizontalLayout {
             spacing: 0px;
             horizontal-stretch: 0;
-            Text { text: "Jelly"; color: #F8FAFC; font-size: 48px * root.ui-scale; font-weight: 800; vertical-alignment: center; horizontal-stretch: 0; }
-            Text { text: "Box"; color: #00F5B5; font-size: 48px * root.ui-scale; font-weight: 800; vertical-alignment: center; horizontal-stretch: 0; }
+            Text { text: "Jelly"; color: #F8FAFC; font-size: 40px * root.ui-scale; font-weight: 800; vertical-alignment: center; horizontal-stretch: 0; }
+            Text { text: "Box"; color: #00F5B5; font-size: 40px * root.ui-scale; font-weight: 800; vertical-alignment: center; horizontal-stretch: 0; }
         }
         if root.navigation: Rectangle {
-            width: 1180px * root.ui-scale;
+            width: 1440px * root.ui-scale;
             background: transparent;
             HorizontalLayout {
                 spacing: 8px * root.ui-scale;
                 for label[index] in ["Startseite", "Filme", "Sammlungen", "Serien", "Suche", "Einstellungen", "Ausschalten"]: Rectangle {
-                    width: (index == 5 ? 210px : index == 2 ? 190px : index == 6 ? 190px : index == 0 ? 160px : 112px) * root.ui-scale;
+                    width: (index == 5 ? 256px : index == 2 ? 248px : index == 6 ? 240px : index == 0 ? 204px : index == 3 ? 156px : index == 4 ? 148px : 140px) * root.ui-scale;
                     height: 68px * root.ui-scale;
                     border-radius: 10px * root.ui-scale;
                     border-width: index == root.selected ? 4px * root.ui-scale : 0px;
                     border-color: #FFFFFF;
                     background: index == root.selected ? #00F5B5 : transparent;
-                    Text { text:label; width:parent.width; height:parent.height; color:index == root.selected ? #031321 : #F8FAFC; font-size:26px*root.ui-scale; font-weight:600; vertical-alignment:center; horizontal-alignment:center; }
+                    HorizontalLayout {spacing:10px*root.ui-scale;padding-left:12px*root.ui-scale;padding-right:12px*root.ui-scale;alignment:center;
+                        Rectangle {width:26px*root.ui-scale;height:68px*root.ui-scale;background:transparent;
+                            ActionIcon {action-label:label;ui-scale:root.ui-scale;ink:index==root.selected?#031321:#F8FAFC;y:(parent.height - self.height)/2;}
+                        }
+                        Text {text:label;color:index==root.selected?#031321:#F8FAFC;font-size:26px*root.ui-scale;font-weight:600;vertical-alignment:center;horizontal-stretch:0;}
+                    }
                     Rectangle { visible:index==root.active; x:12px*root.ui-scale; y:parent.height - 5px*root.ui-scale; width:parent.width - 24px*root.ui-scale; height:5px*root.ui-scale; border-radius:3px*root.ui-scale; background:#00F5B5; }
                 }
             }
@@ -196,9 +210,10 @@ export component MenuWindow inherits Window {
                     border-color: #F8FAFC;
                     background: index == root.selected-index ? #00F5B5 : index >= root.local-system-start ? #111C28 : #152131;
                     Rectangle { visible: parent.list-gap && index == root.local-system-start; x: 12px * root.unit-scale; y: -16px * root.unit-scale; width: parent.width - 24px * root.unit-scale; height: 1px * root.unit-scale; background: #354152; }
+                    local-icon := ActionIcon {action-label:item;ui-scale:root.unit-scale;ink:index==root.selected-index?#031321:#F8FAFC;x:20px*root.unit-scale;y:(parent.height - self.height)/2;}
                     Text {
-                        x: 28px * root.unit-scale;
-                        width: parent.width - 56px * root.unit-scale;
+                        x:(local-icon.visible?64px:28px)*root.unit-scale;
+                        width:parent.width - (local-icon.visible?84px:56px)*root.unit-scale;
                         height: parent.height;
                         text: item;
                         color: index == root.selected-index ? #031321 : #F8FAFC;
@@ -274,7 +289,8 @@ export component MenuWindow inherits Window {
                     border-color: #F8FAFC;
                     background: index == root.jellyfin-selected ? #00F5B5 : index >= root.jellyfin-system-start ? #111C28 : #152131;
                     Rectangle { visible: root.jellyfin-gap && index == root.jellyfin-system-start; y: -(root.jellyfin-gap-height/2) * root.unit-scale; width: parent.width; height: 1px * root.unit-scale; background: #354152; }
-                    Text { x: 24px * root.unit-scale; width: parent.width - 48px * root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-selected ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
+                    general-symbol := ActionIcon {action-label:item;ui-scale:root.unit-scale;ink:index == root.jellyfin-selected ? #031321 : #F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
+                    Text { x:(general-symbol.visible?56px:24px)*root.unit-scale; width:parent.width - (general-symbol.visible?72px:48px)*root.unit-scale; height: parent.height; text: item; color: index == root.jellyfin-selected ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; overflow: elide; }
                 }
                 ScrollIndicator {ui-scale:root.unit-scale;total:root.jellyfin-actions.length;shown:root.jellyfin-rows;first:root.jellyfin-first;x:(root.settings-root ? parent.width*0.55 : parent.width) - self.width;height:parent.height;}
                 if root.settings-root: Rectangle {
@@ -332,6 +348,7 @@ export component MenuWindow inherits Window {
                 for label[index] in root.shelf-actions: Rectangle {
                     background:index+root.home-count==root.jellyfin-selected?#00F5B5:#152131;border-radius:12px*root.unit-scale;
                     border-width:index+root.home-count==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index+root.home-count==root.jellyfin-selected?#FFFFFF:#354152;
+                    shelf-symbol := ActionIcon {action-label:label;ui-scale:root.unit-scale;ink:index+root.home-count==root.jellyfin-selected?#031321:#F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
                     Text {text:label;width:parent.width;height:parent.height;color:index+root.home-count==root.jellyfin-selected?#031321:#F8FAFC;font-size:28px*root.unit-scale;horizontal-alignment:center;vertical-alignment:center;}
                 }
             }
@@ -358,7 +375,8 @@ export component MenuWindow inherits Window {
                             y:(index - root.series-first)*90px*root.unit-scale;width:parent.width - 32px*root.unit-scale;height:74px*root.unit-scale;
                             background:index==root.jellyfin-selected?#00F5B5:#152131;border-radius:14px*root.unit-scale;
                             border-width:index==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index==root.jellyfin-selected?#FFFFFF:#354152;
-                            Text {text:label;x:24px*root.unit-scale;width:parent.width - 48px*root.unit-scale;height:parent.height;color:index==root.jellyfin-selected?#031321:#F8FAFC;font-size:30px*root.unit-scale;vertical-alignment:center;overflow:elide;}
+                    season-symbol := ActionIcon {action-label:label;ui-scale:root.unit-scale;ink:index==root.jellyfin-selected?#031321:#F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
+                            Text {text:label;x:(season-symbol.visible?56px:24px)*root.unit-scale;width:parent.width - (season-symbol.visible?72px:48px)*root.unit-scale;height:parent.height;color:index==root.jellyfin-selected?#031321:#F8FAFC;font-size:30px*root.unit-scale;vertical-alignment:center;overflow:elide;}
                         }
                         ScrollIndicator {ui-scale:root.unit-scale;total:root.series-count;shown:6;first:root.series-first;x:parent.width - self.width;height:parent.height;}
                         Text {visible:root.series-count==0;text:root.jellyfin-body;width:parent.width;height:parent.height;color:#CBD3DD;font-size:28px*root.unit-scale;wrap:word-wrap;horizontal-alignment:center;vertical-alignment:center;}
@@ -366,6 +384,7 @@ export component MenuWindow inherits Window {
                     HorizontalLayout {height:72px*root.unit-scale;spacing:12px*root.unit-scale;
                         for label[index] in root.series-actions: Rectangle {
                             background:index+root.series-footer==root.jellyfin-selected?#00F5B5:#152131;border-radius:12px*root.unit-scale;border-width:index+root.series-footer==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;border-color:index+root.series-footer==root.jellyfin-selected?#FFFFFF:#354152;
+                    series-footer-symbol := ActionIcon {action-label:label;ui-scale:root.unit-scale;ink:index+root.series-footer==root.jellyfin-selected?#031321:#F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
                             Text {text:label;width:parent.width;height:parent.height;color:index+root.series-footer==root.jellyfin-selected?#031321:#F8FAFC;font-size:24px*root.unit-scale;wrap:word-wrap;horizontal-alignment:center;vertical-alignment:center;overflow:elide;}
                         }
                     }
@@ -426,7 +445,8 @@ export component MenuWindow inherits Window {
                         border-radius:14px*root.unit-scale;border-width:index==root.jellyfin-selected?4px*root.unit-scale:1px*root.unit-scale;
                         border-color:index==root.jellyfin-selected?#FFFFFF:#354152;
                         background:index==root.jellyfin-selected || index==0 ? #00F5B5 : #152131;
-                        Text {text:label;x:16px*root.unit-scale;width:parent.width - 32px*root.unit-scale;height:parent.height;color:index==root.jellyfin-selected || index==0 ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;wrap:word-wrap;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
+                    detail-symbol := ActionIcon {action-label:label;ui-scale:root.unit-scale;ink:index==root.jellyfin-selected || index==0 ? #031321 : #F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
+                        Text {text:label;x:(detail-symbol.visible?56px:24px)*root.unit-scale;width:parent.width - (detail-symbol.visible?72px:48px)*root.unit-scale;height:parent.height;color:index==root.jellyfin-selected || index==0 ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;wrap:word-wrap;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
                     }
                 }
             }
@@ -514,7 +534,8 @@ export component MenuWindow inherits Window {
                         border-radius:10px*root.unit-scale;background:index+root.media-count==root.jellyfin-selected ? #00F5B5 : #152131;
                         border-width:index+root.media-count==root.jellyfin-selected ? 4px*root.unit-scale : 1px*root.unit-scale;
                         border-color:index+root.media-count==root.jellyfin-selected ? #FFFFFF : #354152;
-                        Text {text:label;x:12px*root.unit-scale;width:parent.width - 24px*root.unit-scale;height:parent.height;color:index+root.media-count==root.jellyfin-selected ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
+                    media-footer-symbol := ActionIcon {action-label:label;ui-scale:root.unit-scale;ink:index+root.media-count==root.jellyfin-selected ? #031321 : #F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
+                        Text {text:label;x:(media-footer-symbol.visible?56px:24px)*root.unit-scale;width:parent.width - (media-footer-symbol.visible?72px:48px)*root.unit-scale;height:parent.height;color:index+root.media-count==root.jellyfin-selected ? #031321 : #F8FAFC;font-size:24px*root.unit-scale;vertical-alignment:center;horizontal-alignment:center;overflow:elide;}
                     }
                 }
             }
@@ -592,6 +613,7 @@ export component MenuWindow inherits Window {
                         border-color: #F8FAFC;
                         border-radius: 10px * root.unit-scale;
                         background: (index == 1) == root.shutdown-confirm ? #00F5B5 : #20394B;
+                    shutdown-symbol := ActionIcon {action-label:label;ui-scale:root.unit-scale;ink:(index == 1) == root.shutdown-confirm ? #031321 : #F8FAFC;x:16px*root.unit-scale;y:(parent.height - self.height)/2;}
                         Text { width: parent.width; height: parent.height; text: label; color: (index == 1) == root.shutdown-confirm ? #031321 : #F8FAFC; font-size: 30px * root.unit-scale; vertical-alignment: center; horizontal-alignment: center; }
                     }
                 }

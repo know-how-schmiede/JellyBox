@@ -1,8 +1,8 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.47`
+Projektversion: `0.1.48`
 
-Aktuelles Änderungspaket: BUG17 – Abstand vor Menüaktionen ergänzen.
+Aktuelles Änderungspaket: BUG18 – Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen.
 Implementiert und nativ geprüft; tatsächliche Aktivierung und TV-Abnahme bleiben
 getrennt. [Prüfstand](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen).
 Die Konzepte A–D samt Icons für alle sieben Hauptmenüpunkte sind freigegeben.

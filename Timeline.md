@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:gui2-bug18 version=0.1.48 -->
+## 2026-12-24T22:48:57+01:00 · Version 0.1.48 · BUG18: Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen
+
+- **Änderung:** BUG18: Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen
+- **Quellstand:** dev auf f7585a9; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 107d43bcb670, Quellarchiv ae95d5271ec6. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug18 -->
+
 <!-- jellybox-change:gui2-bug17 version=0.1.47 -->
 ## 2026-12-24T22:39:28+01:00 · Version 0.1.47 · BUG17: Abstand vor Menüaktionen ergänzen
 

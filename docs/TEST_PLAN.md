@@ -1655,7 +1655,7 @@ Image und kein Main-Merge im Rahmen dieser Umsetzung.
 | BUG15 | Serienübersicht in Staffeln und Informationen teilen | 0.1.45: nativ bestanden; 47 Basis-/ 135 GUI-Tests, 98 Layoutbilder; TV offen |
 | BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | 0.1.46: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 98 Layoutbilder; TV offen |
 | BUG17 | Abstand vor Menüaktionen ergänzen | 0.1.47: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 100 Layoutbilder; TV offen |
-| BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | Ausstehend |
+| BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | 0.1.48: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 102 Layoutbilder; TV offen |
 | BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | Ausstehend |
 
 ### BUG11 · Version 0.1.41
@@ -1710,3 +1710,13 @@ unter dem bestätigten Projektpfad liegende, anhand des Laufnachweises erkannte
 Prüfbildordner wurden bearbeitet; Archive, Quellstände und Prüfprotokolle erhalten.
 Damit standen wieder rund 3,4 GiB für die verbleibenden Builds bereit. Keine
 SD-Images, Installation, Sitzung oder Nutzereinstellungen dadurch verändert.
+
+### BUG18 · Version 0.1.48
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 107d43bcb670, Quellarchiv ae95d5271ec6. Keine TV-Abnahme.
+
+Quellkennung `ae95d5271ec63af749d591aaf9d2bae6a69bfc291d2cfa5ce2e00b1faea612a7`, Codekennung `107d43bcb670b1419d71298934bd366fdf1e3b9f84a74d169d15a257df78ab94`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.48 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+Vorprüfung `03ce4b5732fa`: GUI-Build 101: Slint verlangt im gesamten Fenster eindeutige Element-IDs, auch in getrennten Wiederholungsblöcken. Die sieben Symbol-Instanzen erhalten eindeutige IDs; gemeinsame SVG-Ressourcen bleiben identisch. Anschließend vollständige Prüfung erneut gestartet; keine Aktivierung des fehlgeschlagenen Stands.
+
+Vorprüfung `e67c3cd0d0c9`: Native Format-/Clippy-/Funktionstests bestanden, manuelle Softwarebildprüfung beanstandet vertikale Iconposition in der Kopfzeile: Symbole standen oben statt mittig zur Schrift. Zentrierte Symbolcontainer ergänzt und vollständige native Prüfung erneut gestartet. Keine Aktivierung dieses Zwischenstands.

@@ -1065,6 +1065,7 @@ mod tests {
                 "local",
                 "local-long",
                 "navigation",
+                "navigation-power",
                 "management",
                 "address",
                 "search",

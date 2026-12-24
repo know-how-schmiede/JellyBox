@@ -740,8 +740,8 @@ impl Connector {
         ];
         value.connection_text = Some("Testserver · Testkonto".into());
         value.show_libraries();
-        if mode == "navigation" {
-            value.nav_focus = Some(5);
+        if mode.starts_with("navigation") {
+            value.nav_focus = Some(if mode == "navigation-power" { 6 } else { 5 });
             return value;
         }
         if matches!(
