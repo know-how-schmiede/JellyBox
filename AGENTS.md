@@ -73,7 +73,8 @@ Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit j
 
 25.12.2026: Nutzer bestätigt die Anpassungen bis 0.1.51 und beauftragt ausdrücklich
 den regulären Merge von dev nach main samt neuem Release und vollständigem
-SD-Image. Release-Vorbereitung 0.1.52; [Nachweise](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+SD-Image. Über PR 7 regulär ausgeführt; Release v0.1.52 am Main-Commit d0fc2255b83c,
+ARM64-/Image- und lokale Downloadprüfung bestanden; [Nachweise](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
 Die tatsächliche Pi-App bleibt 0.1.50. Diese Freigabe umfasst Veröffentlichung
 und lokale Downloadprüfung; neuer Kartenstart und detaillierte Geräteabnahmen
 bleiben getrennt. Keine SD-Karte oder bestehende Pi-Installation ändern.

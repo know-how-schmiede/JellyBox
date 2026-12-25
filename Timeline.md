@@ -6,10 +6,10 @@ Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächl
 ## 2026-12-25T10:54:03+01:00 · Version 0.1.52 · Bestätigten dev-Stand mit GUI-Verbesserungen und CEC-Korrektur als Main-Image veröffentlichen
 
 - **Änderung:** Bestätigten dev-Stand mit GUI-Verbesserungen und CEC-Korrektur als Main-Image veröffentlichen
-- **Quellstand:** dev auf 01eb78adc77cc59e9a34eb1ba71fb4ef850a1703; regulärer PR-Merge nach main beauftragt
-- **Prüfungen:** Nutzer bestätigt am 25.12.2026 funktionierende Anpassungen bis 0.1.51. Native Pi-Prüfungen des Funktionsstands 0.1.50 vorhanden; neue PR-/Main-ARM64- und Image-Prüfungen sowie lokale Downloadprüfung ausstehend.
-- **Übertragung/Installation:** Release-Vorbereitung 0.1.52. Bestehende Pi-Installation unverändert 0.1.50; noch kein neues Release oder Image veröffentlicht und keine SD-Karte beschrieben.
-- **Offene Nachtests:** Neuer SD-Erststart und Wiederanlauf sowie detaillierte GUI-/TV-/CEC-/A/V-Abnahmen bleiben getrennt; automatischer Full Shutdown gesperrt.
+- **Quellstand:** dev 43d59dc über PR 7 regulär nach main gemergt; Main-/Tag-Commit d0fc2255b83cc3010742ae0c131cbe8235ce55d7; v0.1.52
+- **Prüfungen:** PR- und Main-ARM64-Prüfungen bestanden: Formatierung, Clippy, Core-/GUI-/Werkzeugtests, vollständiges Image und vier Erststart-/Berechtigungsprüfungen. Main-Lauf 51767507857. Acht Downloads, 170 Quellen gegen Git, vollständiges 6-GiB-XZ/Rohimage und Imager-Manifest lokal geprüft. Versions-/Link-/Diff-Prüfung bestanden.
+- **Übertragung/Installation:** Release v0.1.52 veröffentlicht; lokal .build/release-0.1.52-d0fc2255b83c, SHA256 565dc44936d0ce286bd919fd303c8343d24b386036db95c4f61e9da1d7652f15; vier erfolgreiche Images aufbewahrt. Bestehende Pi-App unverändert 0.1.50; keine SD-Karte beschrieben und keine privaten Zugangsdaten veröffentlicht.
+- **Offene Nachtests:** MAIN52-05: neuer SD-Erststart und Wiederanlauf sowie detaillierte GUI-/TV-/CEC-/A/V-Abnahmen bleiben getrennt; unabhängiger Bootnachweis aus Abschnitt 60 offen, automatischer Full Shutdown gesperrt.
 
 <!-- /jellybox-change:main-image-gui-cec-promotion -->
 

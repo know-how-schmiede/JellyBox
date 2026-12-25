@@ -2,11 +2,11 @@
 
 Projektversion: `0.1.52`
 
-Aktuelles Änderungspaket: beauftragte reguläre Übernahme des bestätigten
-Dev-Stands nach Main und neues vollständiges SD-Image als Release. Der Nutzer
+Aktuelles Änderungspaket: reguläre Übernahme des bestätigten Dev-Stands nach
+Main und vollständiges SD-Image als [Release v0.1.52](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.52) abgeschlossen. Der Nutzer
 bestätigt am 25.12.2026 die Anpassungen bis 0.1.51; der tatsächlich aktivierte
 App-Stand bleibt 0.1.50. GUI-Runde BUG11–BUG19, alle sieben Menü-Icons und
-CEC-Korrektur sind enthalten. Release-Vorbereitung nach den unten stehenden
+CEC-Korrektur sind enthalten. Release-Version nach den unten stehenden
 Versionsregeln; [Prüfstand](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
 Neuer Kartenstart und detaillierte Geräteprüfungen bleiben eigene Abnahmen.
 

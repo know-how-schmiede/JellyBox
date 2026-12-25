@@ -6,6 +6,17 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
+Der am 25.12.2026 bis 0.1.51 bestätigte Entwicklungsstand ist regulär über
+[PR 7](https://github.com/know-how-schmiede/JellyBox/pull/7) nach Main übernommen und als [Release v0.1.52](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.52)
+veröffentlicht. Enthalten sind GUI-Runde BUG11–BUG19, alle sieben Menü-Icons,
+CEC-Korrektur BUG20 und die überarbeitete Anfängeranleitung. Tag, App und
+vollständiges Image gehören zu `d0fc2255b83cc3010742ae0c131cbe8235ce55d7`.
+ARM64-/Image-Prüfungen, alle acht öffentlichen Downloads, exakte Git-Quellen
+und vollständige XZ-/Rohimageprüfung sind bestanden; lokales Imager-Manifest
+erstellt. [Nachweise](TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Neuer SD-Erststart, Wiederanlauf und detaillierte Geräteabnahmen bleiben offen.
+Die folgenden Veröffentlichungsnachweise bleiben historisch erhalten.
+
 Der am 24.12.2026 beauftragte aktuelle Entwicklungsstand ist über [PR 6](https://github.com/know-how-schmiede/JellyBox/pull/6)
 regulär nach Main übernommen und als [Release v0.1.38](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38) veröffentlicht.
 Tag, App und vollständiges Image gehören zu `761823689233937ffdab7c93cbadfb602f7a3562`. Neue Startseite,

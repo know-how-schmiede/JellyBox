@@ -1804,12 +1804,51 @@ keine privaten Zugangsdaten und keinen App-SSH-Zugang. Testbild-Clips sind stumm
 
 | ID | Prüfung | Ergebnis |
 | --- | --- | --- |
-| MAIN52-01 | Versionskonsistenz, Dokumentationslinks/Anker und Diff | Ausstehend |
-| MAIN52-02 | PR: native ARM64-Formatprüfung, Clippy, Core-/GUI-Tests und vollständiger Image-Bau einschließlich Erststart-/Berechtigungsprüfungen | Ausstehend |
-| MAIN52-03 | Regulärer PR-Merge, Main-Workflow und Release/Tag am selben Commit | Ausstehend |
-| MAIN52-04 | Acht öffentliche Downloads, SHA256, exakte Git-Quellen, vollständiges XZ/Rohimage und Imager-Manifest lokal prüfen | Ausstehend |
+| MAIN52-01 | Versionskonsistenz, Dokumentationslinks/Anker und Diff | Bestanden; vollständige lokale Dokumentationsprüfung und Versionsabgleich |
+| MAIN52-02 | PR: native ARM64-Formatprüfung, Clippy, Core-/GUI-Tests und vollständiger Image-Bau einschließlich Erststart-/Berechtigungsprüfungen | Bestanden: [PR-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51766323540); separater Bootstrap-Prüflauf ebenfalls erfolgreich |
+| MAIN52-03 | Regulärer PR-Merge, Main-Workflow und Release/Tag am selben Commit | Bestanden: [PR 7](https://github.com/know-how-schmiede/JellyBox/pull/7), [Main-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51767507857), [Release](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.52); Commit d0fc2255b83c |
+| MAIN52-04 | Acht öffentliche Downloads, SHA256, exakte Git-Quellen, vollständiges XZ/Rohimage und Imager-Manifest lokal prüfen | Bestanden; Downloadgrößen und GitHub-/SHA256SUMS-Digests, Quellen gegen Git, vollständiges Rohimage und lokales Imager-Manifest geprüft |
 | MAIN52-05 | Neue SD-Karte: Erststart, Wiederanlauf, GUI, TV/CEC und A/V | Offen; keine Karte beschrieben und keine neue Geräteabnahme |
 
 Bestehenden Entwicklungs-Pi, Konten und SSH-Konfiguration unverändert lassen.
 Unabhängiger Bootnachweis aus Abschnitt 60 und weitere CEC-Serien bleiben offen.
 Automatischer Full Shutdown bleibt gesperrt.
+
+### Veröffentlichungs- und Downloadnachweis
+
+Release **0.1.52**, Main-/Tag-Commit **d0fc2255b83cc3010742ae0c131cbe8235ce55d7**.
+Veröffentlicht am **2026-12-25T10:14:56Z** (UTC).
+[PR-Prüfung](https://github.com/know-how-schmiede/JellyBox/actions/runs/51766323540) und [Main-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51767507857) erfolgreich;
+source, client, image und publish im Main-Lauf bestanden. Formatierung,
+Clippy und Core-/GUI-/Werkzeugtests nativ in Debian Trixie auf ARM64 geprüft.
+Python-Werkzeugtests: 91 bestanden, einer übersprungen (PowerShell fehlt im
+ARM64-Container). 49 Basis-, 141 GUI- und 4/5 CLI-Tests bestanden. Zwei
+gesonderte Layout-/Hardwaretests sind im regulären GUI-Lauf ausgenommen;
+die bisherigen separaten Pi-/Softwarelayoutnachweise stehen in Abschnitt 59/60.
+Der ausgelieferte PowerShell-Manifesthelfer ist lokal am tatsächlichen Download
+ausgeführt und sein Ergebnis gegen das Image geprüft.
+
+Lokaler Downloadordner: `.build/release-0.1.52-d0fc2255b83c/`.
+Image: `jellybox-0.1.52-efda5a9a38bc-arm64-client.img.xz`, komprimiert **1053275148 Byte**,
+entpackt **6442450944 Byte**. Image-SHA256:
+`565dc44936d0ce286bd919fd303c8343d24b386036db95c4f61e9da1d7652f15`. Rohimage-SHA256:
+`3327b2fedc8cdce8a0fe054d0b7a0a26f4e881508be93bf15b9bfe742c926f78`. Quelle **efda5a9a38bc3eb29a4d3936a8472d29ec0dfe3e09ee1e2da4c18568bfddbd9c**,
+ARM64-Binärdatei **b3f7b5b9ca6490f38f72822212d9620d184c98320d580b7d60a7e301571e2b1e**.
+
+Alle acht öffentlichen Asset-Digests und Größen sowie SHA256SUMS geprüft;
+170 Quellarchivdateien bytegenau mit dem Main-Git-Baum
+verglichen. 50 App-/UI-/Grafikdateien stimmen mit
+dem nativ geprüften und aktivierten Pi-Funktionsstand 0.1.50 überein; eingebettete
+Projektversion des neuen Builds ist 0.1.52. Vollständige XZ-Dekomprimierung,
+Rohimage-Größe, Partitionende und Rohimage-SHA256 bestanden.
+Vier Systemd-Startnachweise prüfen Nutzerbehandlung, stabile SSH-Hostschlüssel
+sowie tatsächliche Polkit-/logind-Antworten für berechtigte und fremde Aufrufer.
+Der Player ist darin simuliert; kein tatsächlicher Shutdown oder Pi-Hardwaretest.
+Öffentliches App-Passwort gesperrt, App-SSH gesperrt und SSH standardmäßig aus;
+kein lokales Testpasswort veröffentlicht. Imager-Manifest am tatsächlichen
+Downloadort erzeugt und gegen das Image geprüft. Lokale Aufbewahrung auf vier
+erfolgreiche Images angewendet; Quellenarchive und kleine Nachweise erhalten.
+
+Kein Kartenschreiben, kein Pi-Update und keine zusätzliche Geräteabnahme.
+Ergebnisdokumentation im selben Release-Arbeitspaket auf dev; der veröffentlichte
+Release-Quellcommit und seine Assets bleiben unverändert.

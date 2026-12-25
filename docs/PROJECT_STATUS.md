@@ -8,6 +8,15 @@ Hardwaretests und ursprüngliche Planungen erhalten bleiben. Die
 
 ## Aktuelle Einordnung
 
+25.12.2026: Nutzer bestätigt die Anpassungen bis 0.1.51. Der Entwicklungsstand
+ist über [PR 7](https://github.com/know-how-schmiede/JellyBox/pull/7) regulär nach Main übernommen und als
+[Release v0.1.52 mit vollständigem SD-Image](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.52) veröffentlicht.
+GUI-Runde BUG11–BUG19, sieben Menü-Icons und CEC-Korrektur BUG20 sind enthalten.
+Native ARM64-/Image-Prüfungen und unabhängige lokale Download-/Quellen-/Rohimageprüfung
+sind bestanden; [Nachweise](TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Bestehende Pi-App bleibt 0.1.50; neuer SD-Erststart und detaillierte Geräteabnahmen
+bleiben getrennt. Die folgenden älteren Prüfstände behalten ihren damaligen Umfang.
+
 Am 24.12.2026 bestätigt der Nutzer die erfolgreiche Installation des veröffentlichten
 Images 0.1.38. Dies belegt die grundsätzliche Image-Installation. Neue detaillierte
 TV-/CEC-/A/V- und Wiederanlaufabnahmen sind damit nicht zusätzlich bestätigt.

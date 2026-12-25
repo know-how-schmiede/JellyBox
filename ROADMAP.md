@@ -8,12 +8,14 @@ Stand: 24.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-Aktuelle Priorität: Den vom Nutzer am 25.12.2026 bis 0.1.51 bestätigten
-Entwicklungsstand regulär per PR nach Main übernehmen und ein neues vollständiges
-SD-Image als Release bereitstellen. GUI-Runde und CEC-Korrektur sind enthalten;
-der aktive Pi bleibt unverändert 0.1.50. [Release-Prüfstand](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
-Die neue SD-/TV-Abnahme, unabhängiger technischer Bootnachweis und weitere
-CEC-/A/V-/P2-Prüfungen bleiben getrennt.
+Aktuelle Priorität: neuer SD-Kartenstart und Geräteabnahme mit dem
+[Release v0.1.52](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.52). Der am 25.12.2026 bis 0.1.51 bestätigte
+Entwicklungsstand ist über [PR 7](https://github.com/know-how-schmiede/JellyBox/pull/7) regulär nach Main übernommen;
+ARM64-/Image- und lokale Download-/Quellen-/Rohimageprüfung sind bestanden.
+GUI-Runde und CEC-Korrektur sind enthalten; der bestehende Pi bleibt unverändert
+0.1.50. [Release-Prüfstand](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Neuer SD-Erststart, Wiederanlauf, detaillierte GUI-/TV-/CEC-/A/V-/P2-Abnahmen und
+unabhängiger technischer Bootnachweis bleiben getrennt.
 
 Der Nutzer bestätigt am 24.12.2026 die erfolgreiche Installation des veröffentlichten
 Images 0.1.38. README und Installation sind für Einsteiger überarbeitet;
