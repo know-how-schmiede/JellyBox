@@ -168,3 +168,31 @@ Tasten bleiben beim Kernel-RC-/evdev-Pfad. Schnittstellen:
 [CEC-Modi und Kernel-RC](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-g-mode.html)
 sowie [CEC-Senden und Empfangsstatus](https://docs.kernel.org/userspace-api/media/cec/cec-ioc-receive.html).
 CEC-Quellenmeldung und beobachtete Fernbedienungsfunktion bleiben getrennte Nachweise.
+
+## 9. Erste TV-Auswahl nach dem Pi-Start
+
+24.12.2026: Nutzer meldet einen erneuten Tastenausfall nach Pi-Neustart unter
+0.1.37. CEC-Gerät und Kernel-Eingabe waren geöffnet, eine Startmeldung war
+gesendet; beim Test kamen keine Tastennachrichten an. Eine spätere echte
+TV-Auswahl wurde beobachtet, aber nicht mit einem neuen Auftrag beantwortet.
+Der unveränderte App-Neustart stellte die Bedienung wieder her; vom Nutzer und
+durch anschließende Tastennachrichten bestätigt.
+
+Die Startmeldung ist keine beobachtete TV-Auswahl. Der Wiederherstellungszustand
+merkt künftig nur eine tatsächliche TV-Auswahl oder funktionierende Tasten als
+Auswahlbestätigung. Nach einer reinen Startmeldung darf die erste frische
+TV-Auswahl daher genau einen eigenen Auftrag anfordern. Dessen Wiederholungen
+werden weiterhin zusammengefasst. Frische TV-On-Abfrage, Gerätezuordnung,
+30-Sekunden-Fenster und die Sperre gegen unbestätigte Wiederholungen bleiben
+erhalten. Keine periodische Quellenübernahme und keine TV-Wake-/Standby-Befehle.
+
+Die ebenfalls beobachteten Gerätestatusabfragen sind keine belegte Ursache:
+Ein begrenzter Antwortversuch erhielt keine neue Anfrage und sendete nichts.
+Daraus wird weder eine erfolgreiche Protokollkorrektur noch ein neuer
+PowerManager-Auftrag abgeleitet. [Prüfung und offene Geräteabnahme](TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+
+25.12.2026: Nutzer bestätigt sichtbare 0.1.50 und funktionierende TV-Bedienung,
+auch nach seinem Pi-Neustart. Technisch sind Binärkennung und CEC-Tastenereignisse
+bestätigt; die SSH-Abfrage zeigt jedoch dieselbe App-Instanz wie bei Aktivierung.
+Ein neuer OS-Boot ist deshalb nicht unabhängig belegt. Weitere Standby-,
+Quellenwechsel- und Kabelserien sowie vollständige P2-Abnahmen bleiben offen.

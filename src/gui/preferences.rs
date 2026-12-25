@@ -38,16 +38,73 @@ impl View {
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct Display {
+    pub view: View,
+    pub columns: usize,
+    pub page_size: usize,
+}
+impl Display {
+    pub fn valid(self) -> bool {
+        (2..=10).contains(&self.columns) && PAGE_SIZES.contains(&self.page_size)
+    }
+    pub fn adjust(&mut self, field: usize, delta: i32) {
+        let mut p = Preferences {
+            view: self.view,
+            columns: self.columns,
+            page_size: self.page_size,
+            ..Default::default()
+        };
+        p.adjust(field, delta);
+        *self = p.display();
+    }
+    pub fn cycle(&mut self, field: usize) {
+        let mut p = Preferences {
+            view: self.view,
+            columns: self.columns,
+            page_size: self.page_size,
+            ..Default::default()
+        };
+        p.cycle(field);
+        *self = p.display();
+    }
+    pub fn grid(self) -> (usize, usize) {
+        Preferences {
+            view: self.view,
+            columns: self.columns,
+            page_size: self.page_size,
+            ..Default::default()
+        }
+        .grid()
+    }
+}
+pub const SCOPES: [&str; 3] = ["Filme", "Sammlungen", "Serien"];
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Preferences {
     pub schema: u8,
     pub view: View,
     pub columns: usize,
     pub page_size: usize,
-    #[serde(default = "home_defaults")]
-    pub home_counts: [usize; 3],
+    #[serde(default = "home_defaults", deserialize_with = "read_home_counts")]
+    pub home_counts: [usize; 4],
+    #[serde(default)]
+    pub scopes: Option<[Display; 3]>,
 }
-fn home_defaults() -> [usize; 3] {
-    [8; 3]
+fn home_defaults() -> [usize; 4] {
+    [8; 4]
+}
+fn read_home_counts<'de, D>(de: D) -> Result<[usize; 4], D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let values = Vec::<usize>::deserialize(de)?;
+    match values.as_slice() {
+        [a, b, c] => Ok([*a, *b, *c, 8]),
+        [a, b, c, d] => Ok([*a, *b, *c, *d]),
+        _ => Err(serde::de::Error::custom(
+            "Expected three legacy or four home counts",
+        )),
+    }
 }
 impl Default for Preferences {
     fn default() -> Self {
@@ -57,12 +114,30 @@ impl Default for Preferences {
             columns: 4,
             page_size: 25,
             home_counts: home_defaults(),
+            scopes: None,
         }
     }
 }
 impl Preferences {
+    pub fn display(self) -> Display {
+        Display {
+            view: self.view,
+            columns: self.columns,
+            page_size: self.page_size,
+        }
+    }
+    pub fn scoped(self, index: usize) -> Display {
+        self.scopes.map_or(self.display(), |s| s[index.min(2)])
+    }
+    pub fn migrate_scopes(&mut self) {
+        if self.scopes.is_none() {
+            self.scopes = Some([self.display(); 3]);
+        }
+    }
+
     pub fn valid(self) -> bool {
-        self.schema == 1
+        self.scopes.is_none_or(|s| s.iter().all(|d| d.valid()))
+            && self.schema == 1
             && (2..=10).contains(&self.columns)
             && PAGE_SIZES.contains(&self.page_size)
             && self.home_counts.iter().all(|n| (1..=20).contains(n))
@@ -131,13 +206,14 @@ pub fn load(path: &Path) -> Result<Preferences, &'static str> {
     if !meta.is_file() || meta.file_type().is_symlink() || meta.len() > 4096 {
         return Err("Ungültige Anzeigeeinstellungen. Standardansicht wird verwendet.");
     }
-    let value: Preferences = serde_json::from_slice(
+    let mut value: Preferences = serde_json::from_slice(
         &fs::read(path).map_err(|_| "Anzeigeeinstellungen konnten nicht gelesen werden.")?,
     )
     .map_err(|_| "Ungültige Anzeigeeinstellungen. Standardansicht wird verwendet.")?;
     if !value.valid() {
         return Err("Ungültige Anzeigeeinstellungen. Standardansicht wird verwendet.");
     }
+    value.migrate_scopes();
     Ok(value)
 }
 pub fn save(path: &Path, value: Preferences) -> Result<(), &'static str> {
@@ -188,20 +264,20 @@ mod tests {
         let legacy: Preferences =
             serde_json::from_str(r#"{"schema":1,"view":"poster","columns":6,"page_size":100}"#)
                 .unwrap();
-        assert_eq!(legacy.home_counts, [8; 3]);
+        assert_eq!(legacy.home_counts, [8; 4]);
         assert_eq!(
             (legacy.view, legacy.columns, legacy.page_size),
             (View::Poster, 6, 100)
         );
         for invalid in [0, 21, usize::MAX] {
             assert!(!Preferences {
-                home_counts: [8, invalid, 8],
+                home_counts: [8, invalid, 8, 8],
                 ..legacy
             }
             .valid());
         }
         let changed = Preferences {
-            home_counts: [1, 20, 7],
+            home_counts: [1, 20, 7, 8],
             ..legacy
         };
         assert_eq!(
@@ -210,17 +286,32 @@ mod tests {
         );
     }
     #[test]
+    fn three_row_settings_migrate_without_changing_existing_counts() {
+        let value: Preferences = serde_json::from_str(
+            r#"{"schema":1,"view":"cards","columns":5,"page_size":50,"home_counts":[2,9,17]}"#,
+        )
+        .unwrap();
+        assert_eq!(value.home_counts, [2, 9, 17, 8]);
+        assert_eq!((value.columns, value.page_size), (5, 50));
+        assert!(value.valid());
+        assert!(serde_json::from_str::<Preferences>(
+            r#"{"schema":1,"view":"cards","columns":5,"page_size":50,"home_counts":[2,9]}"#
+        )
+        .is_err());
+    }
+    #[test]
     fn persistence_validation_and_failed_save_preserve_last_good_choice() {
         let dir = std::env::temp_dir().join(format!("jellybox-prefs-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let path = dir.join("ui.json");
-        let choice = Preferences {
+        let mut choice = Preferences {
             view: View::Poster,
             columns: 8,
             page_size: 200,
-            home_counts: [1, 20, 7],
+            home_counts: [1, 20, 7, 8],
             ..Default::default()
         };
+        choice.migrate_scopes();
         save(&path, choice).unwrap();
         assert_eq!(load(&path).unwrap(), choice);
         assert!(save(
@@ -236,6 +327,23 @@ mod tests {
         assert!(load(&path).is_err());
         fs::remove_file(path).unwrap();
         fs::remove_dir(dir).unwrap();
+    }
+    #[test]
+    fn legacy_scope_migration_and_nested_validation_keep_existing_choices() {
+        let mut p: Preferences = serde_json::from_str(
+            r#"{"schema":1,"view":"poster","columns":7,"page_size":100,"home_counts":[2,9,17]}"#,
+        )
+        .unwrap();
+        p.migrate_scopes();
+        let expected = Display {
+            view: View::Poster,
+            columns: 7,
+            page_size: 100,
+        };
+        assert_eq!(p.scopes, Some([expected; 3]));
+        assert_eq!(p.home_counts, [2, 9, 17, 8]);
+        p.scopes.as_mut().unwrap()[1].columns = 0;
+        assert!(!p.valid());
     }
     #[test]
     fn all_grid_settings_are_bounded_and_direction_changes_clamp() {

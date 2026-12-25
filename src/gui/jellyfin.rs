@@ -31,7 +31,9 @@ enum Task {
     Login(String),
     Logout(String),
     Browse(String, usize, usize),
-    Home([usize; 3]),
+    Home([usize; home::ROWS]),
+    Shelf(usize, usize, usize),
+    Series(String, usize),
     Detail(String),
     Play(String, u64),
     Prepare(Box<Item>, u64, bool),
@@ -45,6 +47,8 @@ impl Task {
             Self::Logout(_) => "Abmelden",
             Self::Browse(..) => "Bibliothek laden",
             Self::Home(_) => "Startseite laden",
+            Self::Shelf(..) => "Rubrik laden",
+            Self::Series(..) => "Serie laden",
             Self::Detail(_) => "Titeldetails laden",
             Self::Prepare(..) | Self::Play(..) => "Wiedergabe vorbereiten",
         }
@@ -58,7 +62,9 @@ enum Event {
     Connected(Box<Connection>),
     SignedOut,
     Items(Items),
-    Home([Vec<Item>; 3]),
+    Home([Vec<Item>; home::ROWS]),
+    Shelf(usize, usize, Items),
+    Series(String, usize, Box<Item>, Items),
     Detail(Box<Item>),
     Prepared(Box<Playback>),
     Playing(Box<Item>, Box<Playback>),
@@ -80,6 +86,8 @@ enum Page {
     Remote,
     HomeSettings,
     Home,
+    Shelf,
+    Series,
     Help,
     SystemInfo,
     Busy,
@@ -91,6 +99,28 @@ enum Page {
     Items,
     Detail,
     Error,
+}
+struct HomeOrigin {
+    home: Home,
+    items: Vec<Item>,
+}
+struct Shelf {
+    row: usize,
+    start: usize,
+    loaded_start: usize,
+    focus: usize,
+    loaded: bool,
+    random: Vec<Item>,
+}
+struct Series {
+    item: Item,
+    origin_items: Vec<Item>,
+    origin_total: usize,
+    seasons: Vec<Item>,
+    total: usize,
+    start: usize,
+    focus: usize,
+    description: usize,
 }
 pub struct Connector {
     pub visible: bool,
@@ -111,6 +141,9 @@ pub struct Connector {
     items: Vec<Item>,
     total: usize,
     home: Option<Home>,
+    home_origin: Option<HomeOrigin>,
+    shelf: Option<Shelf>,
+    series: Option<Series>,
     folders: Vec<(String, String, usize, usize)>,
     detail: Option<Item>,
     description_page: usize,
@@ -123,6 +156,7 @@ pub struct Connector {
     enabled: bool,
     preferences: Preferences,
     draft: Preferences,
+    draft_scope: usize,
     preference_path: PathBuf,
     preference_notice: Option<&'static str>,
     settings_origin: Page,
@@ -323,7 +357,7 @@ impl Connector {
     fn management_action(&mut self, action: Action) {
         match action {
             Action::Up => self.selected=self.selected.saturating_sub(1),
-            Action::Down => self.selected=(self.selected+1).min(self.labels.len()),
+            Action::Down => self.selected=(self.selected+1).min(self.last_action()),
             Action::Back => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
             Action::Select if self.selected==0 || self.selected==3 => {
                 if self.url.is_empty() {self.edit(false);}
@@ -336,7 +370,7 @@ impl Connector {
             Action::Select if self.selected==5 => self.content(Page::Remove,"Server entfernen?",
                 "Gespeicherte Adresse und Anmeldung auf diesem Gerät entfernen. Der Jellyfin-Server und seine Medien bleiben erhalten.".into(),vec!["Abbrechen".into(),"Server entfernen".into()]),
             Action::Select if self.selected==6 => if self.settings_active {self.show_settings_root(2);} else if self.connection_text.is_some() {self.show_libraries();} else {self.hide();},
-            Action::Select if self.selected==self.labels.len() => self.shutdown_requested=true,
+            Action::Select if self.selected==self.labels.len() && self.footer_shutdown() => self.shutdown_requested=true,
             _ => {}
         }
         self.dirty = true;
@@ -369,6 +403,13 @@ impl Connector {
             return;
         }
         self.cancel_requests();
+        if index != 5 {
+            self.shelf = None;
+            self.home_origin = None;
+        }
+        if index != 5 {
+            self.series = None;
+        }
         self.nav_focus = None;
         self.nav_active = index;
         if index != 5 {
@@ -429,11 +470,15 @@ impl Connector {
                 Action::Left => self.nav_focus = Some(index.saturating_sub(1)),
                 Action::Right => self.nav_focus = Some((index + 1).min(6)),
                 Action::Down => {
+                    if self.page == Page::Home && self.items.is_empty() {
+                        return true;
+                    }
                     self.nav_focus = None;
                     if self.hero_item().is_some() {
                         self.hero_focus = Some(0);
                     }
                 }
+                Action::Back if self.page == Page::Home && self.items.is_empty() => {}
                 Action::Back => self.nav_focus = None,
                 Action::Select => self.navigate(index),
                 _ => {}
@@ -479,7 +524,7 @@ impl Connector {
             return true;
         }
         let first = if self.page == Page::Items {
-            (self.selected < self.items.len() && self.selected < self.preferences.grid().0)
+            (self.selected < self.items.len() && self.selected < self.display().grid().0)
                 || (self.items.is_empty() && self.selected == 0)
         } else {
             self.selected == 0
@@ -538,13 +583,22 @@ fn work(
     }
     if matches!(
         task,
-        Task::Home(_) | Task::Browse(..) | Task::Detail(..) | Task::Prepare(..) | Task::Play(..)
+        Task::Home(_)
+            | Task::Shelf(..)
+            | Task::Series(..)
+            | Task::Browse(..)
+            | Task::Detail(..)
+            | Task::Prepare(..)
+            | Task::Play(..)
     ) {
         let session = store.load()?.ok_or(Error::Unauthorized)?;
         let client = Client::new(&session.server, &session.device_id)?;
         let event = match task {
+            Task::Shelf(row, start, limit) => {
+                Event::Shelf(row, start, client.home_page(&session, row, start, limit)?)
+            }
             Task::Home(counts) => {
-                let mut rows: [Vec<Item>; 3] = Default::default();
+                let mut rows: [Vec<Item>; home::ROWS] = Default::default();
                 for (row, items) in rows.iter_mut().enumerate() {
                     if cancelled(cancel) {
                         return Ok(());
@@ -560,6 +614,17 @@ fn work(
                 } else {
                     client.items(&session, &parent, start, limit)?
                 })
+            }
+            Task::Series(id, start) => {
+                let item = client.item(&session, &id)?;
+                if item.id != id || item.kind != "Series" {
+                    return Err(Error::Response);
+                }
+                let seasons = client.items(&session, &id, start, 25)?;
+                if seasons.items.iter().any(|i| i.kind != "Season") {
+                    return Err(Error::Response);
+                }
+                Event::Series(id, start, Box::new(item), seasons)
             }
             Task::Detail(item) => Event::Detail(Box::new(client.item(&session, &item)?)),
             Task::Play(id, start) => {
@@ -675,8 +740,8 @@ impl Connector {
         ];
         value.connection_text = Some("Testserver · Testkonto".into());
         value.show_libraries();
-        if mode == "navigation" {
-            value.nav_focus = Some(5);
+        if mode.starts_with("navigation") {
+            value.nav_focus = Some(if mode == "navigation-power" { 6 } else { 5 });
             return value;
         }
         if matches!(
@@ -716,10 +781,15 @@ impl Connector {
                 | "help"
                 | "system-info"
                 | "settings-system"
+                | "settings-actions"
         ) {
             value.open_settings();
             match mode {
                 "settings" => value.show_settings(),
+                "settings-actions" => {
+                    value.show_settings();
+                    value.selected = 5;
+                }
                 "settings-cec" => {
                     value.selected = 3;
                     value.settings_action(Action::Select);
@@ -739,19 +809,85 @@ impl Connector {
             value.event(Event::Failed(Error::Network));
             return value;
         }
+        if mode.starts_with("series") {
+            value.folders = vec![("@Series".into(), "Serien".into(), 0, 0)];
+            let item:Item=serde_json::from_value(serde_json::json!({"Id":"abc","Name":"Nordlicht – Eine Reise durch den Norden","Type":"Series","IsFolder":true,"ProductionYear":2026,"Genres":["Abenteuer"],"OfficialRating":"FSK 12","Overview":if mode=="series-empty"{String::new()}else{"Eine Serie über Freundschaft, mutige Entscheidungen und die unberührte Landschaft im Norden. ".repeat(12)},"ImageTags":{"Primary":"fixture","Thumb":"fixture"}})).unwrap();
+            value.open_series(item.clone());
+            value.cancel_requests();
+            let items=(0..if mode=="series-empty"{0}else{18}).map(|i|serde_json::from_value(serde_json::json!({"Id":format!("bb{i:04x}"),"Name":format!("Staffel {}",i+1),"Type":"Season","IsFolder":true})).unwrap()).collect();
+            value.event(Event::Series(
+                "abc".into(),
+                0,
+                Box::new(item),
+                Items {
+                    items,
+                    total_record_count: if mode == "series-empty" { 0 } else { 18 },
+                },
+            ));
+            if mode == "series-last" {
+                value.selected = 17;
+                value.series.as_mut().unwrap().focus = 17;
+            }
+            return value;
+        }
         if mode.starts_with("home") {
             let rows = std::array::from_fn(|r| {
                 (0..if mode=="home-empty" {0} else {8-r*2}).map(|i|
                 serde_json::from_value(serde_json::json!({"Id":format!("{:08x}",r*20+i),"Name":format!("Film {} – {}",r+1,i+1),"Type":"Movie","RunTimeTicks":60000000000_u64,"UserData":{"PlaybackPositionTicks":if r==0 {20000000000_u64} else {0}}})).unwrap()).collect()
             });
             value.event(Event::Home(rows));
-            if mode == "home-favorites" {
-                value.selected = value.home.as_ref().unwrap().start(2);
+            if mode == "home-favorites" || mode == "home-random" {
+                value.selected = value
+                    .home
+                    .as_ref()
+                    .unwrap()
+                    .start(if mode == "home-random" { 3 } else { 2 });
                 value.home.as_mut().unwrap().reveal(value.selected);
+            }
+            if mode == "home-more" || mode.starts_with("home-all") {
+                let more = value.home.as_ref().unwrap().more_index(0);
+                value.selected = more;
+                value.home.as_mut().unwrap().reveal(more);
+                if mode.starts_with("home-all") {
+                    let home = value.home.take().unwrap();
+                    let items = std::mem::take(&mut value.items);
+                    let template = items[0].clone();
+                    value.home_origin = Some(HomeOrigin { home, items });
+                    value.shelf = Some(Shelf {
+                        row: 0,
+                        start: 0,
+                        loaded_start: 0,
+                        focus: 0,
+                        loaded: false,
+                        random: Vec::new(),
+                    });
+                    let items = (0..23)
+                        .map(|i| {
+                            let mut item = template.clone();
+                            item.id = format!("aa{i:06x}");
+                            item.name = format!("Film {}", i + 1);
+                            item
+                        })
+                        .collect();
+                    value.receive_shelf(
+                        0,
+                        0,
+                        Items {
+                            items,
+                            total_record_count: 23,
+                        },
+                    );
+                }
             }
             if mode == "home-settings" {
                 value.open_settings();
                 value.show_home_settings();
+            }
+            if mode == "home-all-large" {
+                value.shelf.as_mut().unwrap().loaded_start = 100000;
+                value.shelf.as_mut().unwrap().start = 100000;
+                value.total = 999999;
+                value.show_shelf();
             }
             return value;
         }
@@ -869,6 +1005,26 @@ impl Connector {
     pub fn release_artwork(&mut self) {
         self.artwork.clear();
     }
+    fn display_scope(&self) -> Option<usize> {
+        match self.folders.first().map(|f| f.0.as_str()) {
+            Some("@Movie") => Some(0),
+            Some("@BoxSet") => Some(1),
+            Some("@Series") => Some(2),
+            _ => Some(0),
+        }
+    }
+    fn display(&self) -> preferences::Display {
+        self.display_scope()
+            .map_or(self.preferences.display(), |i| self.preferences.scoped(i))
+    }
+    fn footer_shutdown(&self) -> bool {
+        matches!(self.page, Page::Libraries | Page::Items | Page::Detail) && !self.settings_active
+    }
+    fn last_action(&self) -> usize {
+        self.labels
+            .len()
+            .saturating_sub(usize::from(!self.footer_shutdown()))
+    }
     fn settings_index(&self) -> Option<usize> {
         match self.page {
             Page::Items => Some(self.labels.len().saturating_sub(1)),
@@ -892,6 +1048,8 @@ impl Connector {
         self.settings_active = true;
         self.settings_page_changed = false;
         self.draft = self.preferences;
+        self.draft.migrate_scopes();
+        self.draft_scope = self.display_scope().unwrap_or(0);
         self.visible = true;
         self.show_settings_root(0);
     }
@@ -901,17 +1059,38 @@ impl Connector {
         } else {
             0
         };
-        self.content(Page::Settings,"Darstellung und Bibliothek",self.preference_notice.unwrap_or("←/→ ändert den Wert. Speichern übernimmt; Verwerfen und Zurück verwerfen den Entwurf.").into(),vec![
-            format!("Ansicht: {}",self.draft.view.label()),format!("Kacheln pro Zeile: {}",self.draft.columns),format!("Titel pro Seite: {}",self.draft.page_size),"Speichern".into(),"Verwerfen".into()]);
+        let display = self.draft.scoped(self.draft_scope);
+        self.content(Page::Settings,"Darstellung und Bibliothek",self.preference_notice.unwrap_or("←/→ ändert den Wert. Bereich wechseln erhält Entwürfe. Speichern übernimmt alle drei Bereiche; Verwerfen und Zurück verwerfen sie.").into(),vec![
+            format!("Bereich: {}",preferences::SCOPES[self.draft_scope]),format!("Ansicht: {}",display.view.label()),format!("Kacheln pro Zeile: {}",display.columns),format!("Titel pro Seite: {}",display.page_size),"Speichern".into(),"Verwerfen".into(),"Zurück".into()]);
         self.selected = selected;
     }
     fn return_from_settings(&mut self, changed_page: bool) {
+        let page_size = self.display().page_size;
         self.settings_active = false;
         match self.settings_origin {
-            Page::Home | Page::Items | Page::Detail | Page::Libraries | Page::Connected
+            Page::Home
+            | Page::Series
+            | Page::Shelf
+            | Page::Items
+            | Page::Detail
+            | Page::Libraries
+            | Page::Connected
                 if self.connection_text.is_none() =>
             {
                 self.management()
+            }
+            Page::Shelf => {
+                if changed_page {
+                    if let Some(s) = self.shelf.as_mut() {
+                        let absolute = s.loaded_start + self.settings_focus;
+                        s.start = absolute / page_size * page_size;
+                        s.focus = absolute % page_size;
+                    }
+                    self.load_shelf();
+                } else {
+                    self.show_shelf();
+                    self.selected = self.settings_focus.min(self.labels.len().saturating_sub(1));
+                }
             }
             Page::Home => {
                 if self.home_stale || self.home.is_none() {
@@ -921,13 +1100,16 @@ impl Connector {
                     self.selected = self.settings_focus.min(self.labels.len());
                 }
             }
+            Page::Series => {
+                self.show_series();
+                self.selected = self.settings_focus.min(self.labels.len().saturating_sub(1));
+            }
             Page::Detail => self.show_detail(None),
             Page::Items => {
                 if let Some(folder) = self.folders.last_mut() {
                     let absolute = folder.2 + self.settings_focus;
                     if changed_page {
-                        folder.2 =
-                            absolute / self.preferences.page_size * self.preferences.page_size;
+                        folder.2 = absolute / page_size * page_size;
                     }
                     folder.3 = absolute.saturating_sub(folder.2);
                 }
@@ -989,7 +1171,7 @@ impl Connector {
     fn settings_preview(&self) -> &'static str {
         match self.selected {
             0=>"Darstellung und Bibliothek\n\nAnsicht\nKacheln pro Zeile\nTitel pro Seite\n\nSpeichern / Verwerfen",
-            1=>"Startseite\n\nAngefangene Filme\nNeu auf dem Server\nFavoriten\n\nTitelzahl je Rubrik festlegen",
+            1=>"Startseite\n\nAngefangene Filme\nNeu auf dem Server\nFavoriten\nZufällig entdecken\n\nTitelzahl je Rubrik festlegen",
             2=>"Server und Anmeldung\n\nServer suchen oder Adresse eingeben\nVerbindung prüfen\nQuick Connect und Abmelden",
             3=>"Fernbedienung\n\nTV-Fernbedienung über HDMI-CEC erneut verbinden\n\nUSB-Tastatur bleibt verfügbar",
             4=>"Pi und System\n\nModell, Temperatur und Betriebszeit\nArbeitsspeicher\nFreier Laufwerksplatz",
@@ -1002,14 +1184,14 @@ impl Connector {
         if self.page == Page::SettingsRoot {
             match action {
                 Action::Up=>self.selected=self.selected.saturating_sub(1),
-                Action::Down=>self.selected=(self.selected+1).min(self.labels.len()),
+                Action::Down=>self.selected=(self.selected+1).min(self.last_action()),
                 Action::Back=>self.return_from_settings(self.settings_page_changed),
                 Action::Select=>match self.selected {
                     0=>self.show_settings(),1=>self.show_home_settings(),2=>self.management(),
                     3=>self.content(Page::Remote,"Fernbedienung","HDMI-CEC verbindet die TV-Fernbedienung. USB-Tastatur bleibt verfügbar. Aktueller Status unter Hilfe und Bedienung.".into(),vec!["TV-Fernbedienung jetzt verbinden".into(),"Zurück".into()]),
                     4=>{self.system_info.refresh();self.content(Page::SystemInfo,"Pi und System","Systemdaten werden gelesen …".into(),vec!["Aktualisieren".into(),"Zurück".into()]);},
                     5=>self.show_help(),6=>self.return_from_settings(self.settings_page_changed),
-                    _=>self.shutdown_requested=true
+                    _=>{}
                 },_=>{}
             }
             return;
@@ -1024,7 +1206,7 @@ impl Connector {
             match action {
                 Action::Back => self.show_settings_root(root_index),
                 Action::Up => self.selected = self.selected.saturating_sub(1),
-                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
                 Action::Select if self.selected == back => self.show_settings_root(root_index),
                 Action::Select if self.selected == 0 && self.page == Page::Remote => {
                     self.cec_requested = true;
@@ -1036,26 +1218,40 @@ impl Connector {
                     self.system_info.refresh();
                     self.body = "Systemdaten werden gelesen …".into();
                 }
-                Action::Select => self.shutdown_requested = true,
+                Action::Select if self.footer_shutdown() => self.shutdown_requested = true,
                 _ => {}
             }
             return;
         }
         let is_home = self.page == Page::HomeSettings;
+        let fields = if is_home { home::ROWS } else { 4 };
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
-            Action::Left | Action::Right | Action::Select if self.selected < 3 => {
+            Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
+            Action::Left | Action::Right | Action::Select if self.selected < fields => {
                 if is_home {
                     let delta = if action == Action::Left { -1 } else { 1 };
                     self.draft.home_counts[self.selected] =
                         (self.draft.home_counts[self.selected] as i32 + delta).clamp(1, 20)
                             as usize;
-                } else if action == Action::Select {
-                    self.draft.cycle(self.selected);
+                } else if self.selected == 0 {
+                    self.draft_scope = if action == Action::Select {
+                        (self.draft_scope + 1) % 3
+                    } else {
+                        (self.draft_scope as i32 + if action == Action::Left { -1 } else { 1 })
+                            .clamp(0, 2) as usize
+                    };
                 } else {
-                    self.draft
-                        .adjust(self.selected, if action == Action::Left { -1 } else { 1 });
+                    self.draft.migrate_scopes();
+                    let d = &mut self.draft.scopes.as_mut().unwrap()[self.draft_scope];
+                    if action == Action::Select {
+                        d.cycle(self.selected - 1);
+                    } else {
+                        d.adjust(
+                            self.selected - 1,
+                            if action == Action::Left { -1 } else { 1 },
+                        );
+                    }
                 }
                 if is_home {
                     self.show_home_settings();
@@ -1063,11 +1259,15 @@ impl Connector {
                     self.show_settings();
                 }
             }
-            Action::Back | Action::Select if action == Action::Back || self.selected == 4 => {
+            Action::Back | Action::Select
+                if action == Action::Back
+                    || self.selected == fields + 1
+                    || (!is_home && self.selected == fields + 2) =>
+            {
                 self.draft = self.preferences;
                 self.show_settings_root(usize::from(is_home));
             }
-            Action::Select if self.selected == 3 => {
+            Action::Select if self.selected == fields => {
                 let candidate = if is_home {
                     Preferences {
                         home_counts: self.draft.home_counts,
@@ -1081,8 +1281,10 @@ impl Connector {
                 };
                 match preferences::save(&self.preference_path, candidate) {
                     Ok(()) => {
-                        self.settings_page_changed |=
-                            candidate.page_size != self.preferences.page_size;
+                        self.settings_page_changed |= self
+                            .display_scope()
+                            .map_or(candidate.page_size, |i| candidate.scoped(i).page_size)
+                            != self.display().page_size;
                         self.home_stale |= candidate.home_counts != self.preferences.home_counts;
                         self.preferences = candidate;
                         self.draft = candidate;
@@ -1095,7 +1297,7 @@ impl Connector {
                     }
                 }
             }
-            Action::Select => self.shutdown_requested = true,
+            Action::Select if self.footer_shutdown() => self.shutdown_requested = true,
             _ => {}
         }
     }
@@ -1126,20 +1328,20 @@ impl Connector {
     }
     fn media_direction(&mut self, action: Action) {
         let count = self.items.len();
-        let (columns, _) = self.preferences.grid();
+        let (columns, _) = self.display().grid();
         if self.selected < count {
             self.media_focus = self.selected;
         }
-        if self.preferences.view == View::List {
+        if self.display().view == View::List {
             match action {
                 Action::Up if self.selected == 0 => self.selected = self.labels.len() - 1,
                 Action::Up => self.selected = self.selected.saturating_sub(1),
-                Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
                 Action::Left if self.selected >= count => {
                     self.selected = self.selected.saturating_sub(1).max(count)
                 }
                 Action::Right if self.selected >= count => {
-                    self.selected = (self.selected + 1).min(self.labels.len())
+                    self.selected = (self.selected + 1).min(self.last_action())
                 }
                 _ => {}
             }
@@ -1164,7 +1366,7 @@ impl Connector {
             match action {
                 Action::Up if count > 0 => self.selected = self.media_focus.min(count - 1),
                 Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
-                Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
+                Action::Right => self.selected = (self.selected + 1).min(self.last_action()),
                 _ => {}
             }
         }
@@ -1232,6 +1434,9 @@ impl Connector {
             items: vec![],
             total: 0,
             home: None,
+            home_origin: None,
+            shelf: None,
+            series: None,
             folders: vec![],
             detail: None,
             description_page: 0,
@@ -1244,6 +1449,7 @@ impl Connector {
             enabled: false,
             preferences,
             draft: preferences,
+            draft_scope: 0,
             preference_path,
             preference_notice: loaded.err(),
             settings_origin: Page::Local,
@@ -1456,6 +1662,7 @@ impl Connector {
                     connection.libraries.len()
                 );
             }
+            Event::Shelf(row, start, result) => self.receive_shelf(row, start, result),
             Event::Home(rows) => {
                 self.home = Some(Home {
                     lengths: rows.each_ref().map(Vec::len),
@@ -1463,6 +1670,23 @@ impl Connector {
                 });
                 self.items = rows.into_iter().flatten().collect();
                 self.show_home();
+            }
+            Event::Series(id, start, item, result) => {
+                if !self.at_series()
+                    || self
+                        .series
+                        .as_ref()
+                        .is_none_or(|s| s.item.id != id || s.start != start)
+                {
+                    return;
+                }
+                let s = self.series.as_mut().unwrap();
+                s.item = *item;
+                s.seasons = result.items.clone();
+                s.total = result.total_record_count;
+                self.items = result.items;
+                self.total = result.total_record_count;
+                self.show_series();
             }
             Event::Items(result) => {
                 self.items = result.items;
@@ -1486,6 +1710,9 @@ impl Connector {
                 self.dirty = true;
             }
             Event::SignedOut => {
+                self.series = None;
+                self.shelf = None;
+                self.home_origin = None;
                 self.connection_text = None;
                 self.libraries.clear();
                 self.folders.clear();
@@ -1572,6 +1799,10 @@ impl Connector {
         if self.top_action(action) {
             return;
         }
+        if action == Action::Select && self.selected >= self.labels.len() && !self.footer_shutdown()
+        {
+            return;
+        }
         if self.page == Page::Management {
             self.management_action(action);
             return;
@@ -1589,11 +1820,50 @@ impl Connector {
             self.dirty = true;
             return;
         }
+        if self.page == Page::Series {
+            self.series_action(action);
+            return;
+        }
+        if matches!(self.page, Page::Busy | Page::Error) && self.at_series() {
+            if action == Action::Back {
+                self.leave_series();
+                return;
+            }
+            if action == Action::Select && self.page == Page::Error && self.selected == 0 {
+                let s = self.series.as_ref().unwrap();
+                self.start(Task::Series(s.item.id.clone(), s.start));
+                return;
+            }
+        }
+        if self.page == Page::Shelf {
+            self.shelf_action(action);
+            return;
+        }
+        if matches!(self.page, Page::Busy | Page::Error) && self.shelf.is_some() {
+            if action == Action::Back {
+                self.cancel_requests();
+                if self.shelf.as_ref().is_some_and(|s| s.loaded) {
+                    if let Some(s) = self.shelf.as_mut() {
+                        s.start = s.loaded_start;
+                    }
+                    self.show_shelf();
+                } else {
+                    self.return_home_origin();
+                }
+                self.dirty = true;
+                return;
+            }
+            if action == Action::Select && self.page == Page::Error && self.selected == 0 {
+                self.load_shelf();
+                return;
+            }
+        }
         if self.page == Page::Home {
             self.home_action(action);
             return;
         }
-        if action == Action::Select && self.selected == self.labels.len() {
+        if action == Action::Select && self.selected == self.labels.len() && self.footer_shutdown()
+        {
             self.shutdown_requested = true;
             return;
         }
@@ -1613,12 +1883,12 @@ impl Connector {
         }
         match action {
             Action::Up => self.selected = self.selected.saturating_sub(1),
-            Action::Down => self.selected = (self.selected + 1).min(self.labels.len()),
+            Action::Down => self.selected = (self.selected + 1).min(self.last_action()),
             Action::Left if self.page == Page::Detail => {
                 self.selected = self.selected.saturating_sub(1)
             }
             Action::Right if self.page == Page::Detail => {
-                self.selected = (self.selected + 1).min(self.labels.len())
+                self.selected = (self.selected + 1).min(self.last_action())
             }
             Action::Back => self.back(),
             Action::Select => match self.page {
@@ -1655,7 +1925,524 @@ impl Connector {
         }
         self.dirty = true;
     }
+    fn open_shelf(&mut self, row: usize) {
+        if row >= home::ROWS || self.home.as_ref().is_none_or(|h| h.lengths[row] == 0) {
+            return;
+        }
+        self.home_origin = self.home.take().map(|home| HomeOrigin {
+            home,
+            items: std::mem::take(&mut self.items),
+        });
+        self.shelf = Some(Shelf {
+            row,
+            start: 0,
+            loaded_start: 0,
+            focus: 0,
+            loaded: false,
+            random: Vec::new(),
+        });
+        self.load_shelf();
+    }
+    fn load_shelf(&mut self) {
+        let page_size = self.display().page_size;
+        let Some(shelf) = self.shelf.as_ref() else {
+            return;
+        };
+        if shelf.row == 3 && !shelf.random.is_empty() {
+            let start = shelf.start;
+            self.items = shelf
+                .random
+                .iter()
+                .skip(start)
+                .take(page_size)
+                .cloned()
+                .collect();
+            if let Some(s) = self.shelf.as_mut() {
+                s.loaded_start = start;
+                s.loaded = true;
+            }
+            self.show_shelf();
+        } else {
+            self.start(Task::Shelf(
+                shelf.row,
+                shelf.start,
+                if shelf.row == 3 { 200 } else { page_size },
+            ));
+        }
+    }
+    fn receive_shelf(&mut self, row: usize, start: usize, result: Items) {
+        let page_size = self.display().page_size;
+        if self
+            .shelf
+            .as_ref()
+            .is_none_or(|s| s.row != row || s.start != start)
+        {
+            return;
+        }
+        let shelf = self.shelf.as_mut().unwrap();
+        if row == 3 {
+            let mut selected = Vec::new();
+            if let Some(origin) = self.home_origin.as_ref() {
+                let begin = origin.home.start(row);
+                selected.extend(
+                    origin.items[begin..begin + origin.home.lengths[row]]
+                        .iter()
+                        .cloned(),
+                );
+            }
+            selected.extend(result.items);
+            let mut seen = std::collections::HashSet::new();
+            shelf.random = selected
+                .into_iter()
+                .filter(|item| seen.insert(item.id.clone()))
+                .take(200)
+                .collect();
+            self.total = shelf.random.len();
+            self.items = shelf.random.iter().take(page_size).cloned().collect();
+        } else {
+            self.total = result.total_record_count;
+            self.items = result.items;
+        }
+        shelf.loaded_start = start;
+        shelf.loaded = true;
+        self.show_shelf();
+    }
+    fn show_shelf(&mut self) {
+        let Some(s) = self.shelf.as_ref() else {
+            return;
+        };
+        let row = s.row;
+        let start = s.loaded_start;
+        let focus = s.focus;
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        if start + self.items.len() < self.total {
+            labels.push("Weitere Titel →".into());
+        }
+        if start > 0 {
+            labels.push("← Vorherige Titel".into());
+        }
+        labels.push("Zurück zur Startseite".into());
+        self.nav_active = 0;
+        self.content(
+            Page::Shelf,
+            home::TITLES[row],
+            if self.items.is_empty() {
+                "Keine Filme in dieser Rubrik."
+            } else if row == 3 {
+                "Zufällige Auswahl von bis zu 200 Filmen."
+            } else {
+                "Alle Filme dieser Rubrik."
+            }
+            .into(),
+            labels,
+        );
+        self.selected = focus.min(self.items.len().saturating_sub(1));
+    }
+    fn return_home_origin(&mut self) {
+        self.cancel_requests();
+        self.shelf = None;
+        if let Some(mut origin) = self.home_origin.take() {
+            if let Some(detail) = self.detail.as_ref() {
+                for item in origin.items.iter_mut().filter(|item| item.id == detail.id) {
+                    item.user_data = detail.user_data.clone();
+                }
+            }
+            self.items = origin.items;
+            self.home = Some(origin.home);
+            if self.home_stale {
+                self.load_home();
+            } else {
+                self.show_home();
+            }
+        } else {
+            self.load_home();
+        }
+    }
+    fn shelf_action(&mut self, action: Action) {
+        let page_size = self.display().page_size;
+        let count = self.items.len();
+        let selected = self.selected;
+        if action == Action::Back {
+            self.return_home_origin();
+            return;
+        }
+        match action {
+            Action::Up if selected < count && selected < home::COLUMNS => self.nav_focus = Some(0),
+            Action::Up if selected < count => self.selected -= home::COLUMNS,
+            Action::Down if selected < count && selected + home::COLUMNS < count => {
+                self.selected += home::COLUMNS
+            }
+            Action::Down
+                if selected < count && selected / home::COLUMNS < (count - 1) / home::COLUMNS =>
+            {
+                self.selected = count - 1
+            }
+            Action::Down if selected < count => self.selected = count,
+            Action::Left if selected < count && selected % home::COLUMNS > 0 => self.selected -= 1,
+            Action::Right
+                if selected < count
+                    && selected % home::COLUMNS + 1 < home::COLUMNS
+                    && selected + 1 < count =>
+            {
+                self.selected += 1
+            }
+            Action::Up if count > 0 => {
+                self.selected = self.shelf.as_ref().map_or(0, |s| s.focus).min(count - 1)
+            }
+            Action::Up => self.nav_focus = Some(0),
+            Action::Left if selected >= count => {
+                self.selected = self.selected.saturating_sub(1).max(count)
+            }
+            Action::Right if selected >= count => {
+                self.selected = (self.selected + 1).min(self.labels.len().saturating_sub(1))
+            }
+            Action::Select if selected < count => {
+                if let Some(s) = self.shelf.as_mut() {
+                    s.focus = selected;
+                }
+                self.start(Task::Detail(self.items[selected].id.clone()));
+            }
+            Action::Select => {
+                let s = self.shelf.as_mut().unwrap();
+                let next = s.loaded_start + count < self.total;
+                let extra = selected - count;
+                if next && extra == 0 {
+                    s.start = s.loaded_start + page_size;
+                    s.focus = 0;
+                    self.load_shelf();
+                } else if s.loaded_start > 0 && extra == usize::from(next) {
+                    s.start = s.loaded_start.saturating_sub(page_size);
+                    s.focus = 0;
+                    self.load_shelf();
+                } else {
+                    self.return_home_origin();
+                }
+            }
+            _ => {}
+        }
+        if self.page == Page::Shelf && self.selected < count {
+            if let Some(s) = self.shelf.as_mut() {
+                s.focus = self.selected;
+            }
+        }
+        self.dirty = true;
+    }
+    fn home_card(
+        &self,
+        item: &Item,
+        index: usize,
+    ) -> (MediaCard, Option<crate::jellyfin::Artwork>) {
+        let request = item.artwork(true, 352);
+        let image = request
+            .as_ref()
+            .map(|q| self.artwork.image(&q.key()))
+            .unwrap_or_default();
+        let duration = item.run_time_ticks.unwrap_or(0);
+        (
+            MediaCard {
+                index: index as i32,
+                title: item.label().into(),
+                metadata: item.metadata().into(),
+                has_image: image.size().width > 0,
+                image,
+                is_more: false,
+                progress: if duration > 0 {
+                    (item.user_data.playback_position_ticks as f64 / duration as f64)
+                        .clamp(0.0, 1.0) as f32
+                } else {
+                    0.0
+                },
+            },
+            request,
+        )
+    }
+    fn draw_shelf(&mut self, window: &MenuWindow) {
+        let Some(s) = self.shelf.as_ref() else {
+            return;
+        };
+        let count = self.items.len();
+        let focus = if self.selected < count {
+            self.selected
+        } else {
+            s.focus
+        };
+        let first = (focus / home::COLUMNS).saturating_sub(1) * home::COLUMNS;
+        let mut rows = Vec::new();
+        let mut requests = Vec::new();
+        for r in 0..2 {
+            let begin = (first + r * home::COLUMNS).min(count);
+            let end = (begin + home::COLUMNS).min(count);
+            let mut cards = Vec::new();
+            for i in begin..end {
+                let (card, request) = self.home_card(&self.items[i], i);
+                cards.push(card);
+                requests.extend(request);
+            }
+            rows.push(HomeRow {
+                title: "".into(),
+                position: "".into(),
+                cards: ModelRc::new(VecModel::from(cards)),
+            });
+        }
+        window.set_shelf_position(
+            format!(
+                "{}–{} von {}",
+                if count == 0 {
+                    0
+                } else {
+                    s.loaded_start + first + 1
+                },
+                if count == 0 {
+                    0
+                } else {
+                    s.loaded_start + (first + home::COLUMNS * 2).min(count)
+                },
+                self.total
+            )
+            .into(),
+        );
+        window.set_shelf_total_rows(count.div_ceil(home::COLUMNS) as i32);
+        window.set_home_top((first / home::COLUMNS) as i32);
+        window.set_home_count(count as i32);
+        window.set_home_rows(ModelRc::new(VecModel::from(rows)));
+        window.set_shelf_actions(ModelRc::new(VecModel::from(
+            self.labels[count..]
+                .iter()
+                .map(|s| s.as_str().into())
+                .collect::<Vec<SharedString>>(),
+        )));
+        self.artwork.request(self.store.clone(), requests);
+    }
+
+    fn open_series(&mut self, item: Item) {
+        let id = item.id.clone();
+        let name = item.name.clone();
+        let origin_items = std::mem::take(&mut self.items);
+        let origin_total = self.total;
+        self.series = Some(Series {
+            item,
+            origin_items,
+            origin_total,
+            seasons: Vec::new(),
+            total: 0,
+            start: 0,
+            focus: 0,
+            description: 0,
+        });
+        self.folders.push((id.clone(), name, 0, 0));
+        self.start(Task::Series(id, 0));
+    }
+    fn at_series(&self) -> bool {
+        self.series
+            .as_ref()
+            .is_some_and(|s| self.folders.last().is_some_and(|f| f.0 == s.item.id))
+    }
+    fn show_series(&mut self) {
+        let Some(s) = self.series.as_ref() else {
+            return;
+        };
+        let title = s.item.name.clone();
+        let focus = s.focus;
+        let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
+        if description_pages(s.item.overview.as_deref().unwrap_or_default()).len() > 1 {
+            labels.push("Beschreibung weiter".into());
+        }
+        if s.start + self.items.len() < s.total {
+            labels.push("Weitere Staffeln →".into());
+        }
+        if s.start > 0 {
+            labels.push("← Vorherige Staffeln".into());
+        }
+        labels.push("Zurück zu den Serien".into());
+        self.content(
+            Page::Series,
+            &title,
+            if self.items.is_empty() {
+                "Keine Staffeln vorhanden."
+            } else {
+                "Staffel wählen und mit OK öffnen."
+            }
+            .into(),
+            labels,
+        );
+        self.selected = focus.min(self.items.len().saturating_sub(1));
+    }
+    fn leave_series(&mut self) {
+        self.cancel_requests();
+        if let Some(s) = self.series.take() {
+            while self.folders.last().is_some_and(|f| f.0 != s.item.id) {
+                self.folders.pop();
+            }
+            self.folders.pop();
+            self.items = s.origin_items;
+            self.total = s.origin_total;
+            if self.folders.is_empty() {
+                self.show_libraries();
+            } else {
+                self.show_items();
+            }
+        }
+    }
+    fn series_action(&mut self, action: Action) {
+        let count = self.items.len();
+        let more = self.series.as_ref().is_some_and(|s| {
+            description_pages(s.item.overview.as_deref().unwrap_or_default()).len() > 1
+        });
+        let footer = count + usize::from(more);
+        let last = self.labels.len().saturating_sub(1);
+        match action {
+            Action::Back => {
+                self.leave_series();
+                return;
+            }
+            Action::Up => {
+                self.selected = if self.selected >= footer {
+                    count.saturating_sub(1)
+                } else {
+                    self.selected.saturating_sub(1)
+                };
+            }
+            Action::Down => {
+                self.selected = if self.selected < count {
+                    if self.selected + 1 < count {
+                        self.selected + 1
+                    } else {
+                        footer
+                    }
+                } else {
+                    (self.selected + 1).min(last)
+                };
+            }
+            Action::Right if self.selected < count && more => self.selected = count,
+            Action::Left if self.selected == count && more => {
+                self.selected = self
+                    .series
+                    .as_ref()
+                    .unwrap()
+                    .focus
+                    .min(count.saturating_sub(1))
+            }
+            Action::Right if self.selected >= footer => {
+                self.selected = (self.selected + 1).min(last)
+            }
+            Action::Left if self.selected >= footer => {
+                self.selected = if self.selected == footer {
+                    count.saturating_sub(1)
+                } else {
+                    self.selected - 1
+                }
+            }
+            Action::Select if self.selected < count => {
+                let item = self.items[self.selected].clone();
+                if let Some(s) = self.series.as_mut() {
+                    s.focus = self.selected;
+                }
+                self.folders.last_mut().unwrap().3 = self.selected;
+                self.folders.push((item.id, item.name, 0, 0));
+                self.load_folder();
+                return;
+            }
+            Action::Select if self.selected == count && more => {
+                let s = self.series.as_mut().unwrap();
+                let pages = description_pages(s.item.overview.as_deref().unwrap_or_default());
+                s.description = (s.description + 1) % pages.len();
+            }
+            Action::Select => {
+                let label = self.labels.get(self.selected).cloned().unwrap_or_default();
+                let s = self.series.as_mut().unwrap();
+                if label.starts_with("Weitere Staffeln") {
+                    s.start += 25;
+                    s.focus = 0;
+                } else if label.starts_with("← Vorherige Staffeln") {
+                    s.start = s.start.saturating_sub(25);
+                    s.focus = 0;
+                } else {
+                    self.leave_series();
+                    return;
+                }
+                let id = s.item.id.clone();
+                let start = s.start;
+                self.folders.last_mut().unwrap().2 = start;
+                self.start(Task::Series(id, start));
+                return;
+            }
+            _ => {}
+        }
+        if self.selected < count {
+            self.series.as_mut().unwrap().focus = self.selected;
+        }
+        self.dirty = true;
+    }
+    fn draw_series(&mut self, window: &MenuWindow) {
+        window.set_series_page(self.page == Page::Series);
+        if self.page != Page::Series {
+            return;
+        }
+        let s = self.series.as_ref().unwrap();
+        let count = self.items.len();
+        let pages = description_pages(s.item.overview.as_deref().unwrap_or_default());
+        let more = pages.len() > 1;
+        let focus = if self.selected < count {
+            self.selected
+        } else {
+            s.focus
+        };
+        let first = focus.saturating_sub(5);
+        window.set_series_first(first as i32);
+        window.set_series_count(count as i32);
+        window.set_series_names(ModelRc::new(VecModel::from(
+            self.items
+                .iter()
+                .map(|i| SharedString::from(i.label()))
+                .collect::<Vec<_>>(),
+        )));
+        window.set_series_actions(ModelRc::new(VecModel::from(
+            self.labels
+                .iter()
+                .skip(count + usize::from(more))
+                .map(|l| SharedString::from(l.as_str()))
+                .collect::<Vec<_>>(),
+        )));
+        window.set_series_footer((count + usize::from(more)) as i32);
+        window.set_series_description_action(
+            if more {
+                format!(
+                    "Beschreibung weiter ({}/{})",
+                    s.description + 1,
+                    pages.len()
+                )
+            } else {
+                String::new()
+            }
+            .into(),
+        );
+        window.set_series_description(pages[s.description.min(pages.len() - 1)].clone().into());
+        window.set_series_metadata(s.item.metadata().into());
+        window.set_series_position(
+            format!(
+                "{}–{} von {} Staffeln",
+                if count == 0 { 0 } else { s.start + 1 },
+                s.start + count,
+                s.total
+            )
+            .into(),
+        );
+        let art = s
+            .item
+            .artwork(true, 768)
+            .or_else(|| s.item.artwork(false, 384));
+        self.artwork
+            .request(self.store.clone(), art.clone().into_iter().collect());
+        window.set_series_image(
+            art.as_ref()
+                .map(|r| self.artwork.image(&r.key()))
+                .unwrap_or_default(),
+        );
+    }
+
     fn load_home(&mut self) {
+        self.shelf = None;
+        self.home_origin = None;
         self.settings_active = false;
         self.settings_page_changed = false;
         self.home_stale = false;
@@ -1664,6 +2451,11 @@ impl Connector {
         self.start(Task::Home(self.preferences.home_counts));
     }
     fn return_media(&mut self) {
+        let page_size = self.display().page_size;
+        if self.shelf.is_some() {
+            self.show_shelf();
+            return;
+        }
         if self.home.is_some() {
             if self.home_stale {
                 self.load_home();
@@ -1673,7 +2465,7 @@ impl Connector {
         } else if self.settings_page_changed {
             if let Some(folder) = self.folders.last_mut() {
                 let absolute = folder.2 + folder.3;
-                folder.2 = absolute / self.preferences.page_size * self.preferences.page_size;
+                folder.2 = absolute / page_size * page_size;
                 folder.3 = absolute - folder.2;
             }
             self.load_folder();
@@ -1684,11 +2476,9 @@ impl Connector {
     fn show_home(&mut self) {
         self.nav_active = 0;
         let mut labels: Vec<_> = self.items.iter().map(Item::label).collect();
-        labels.extend([
-            "Bibliotheken".into(),
-            "Aktualisieren".into(),
-            "Einstellungen".into(),
-        ]);
+        if !self.items.is_empty() {
+            labels.extend((0..home::ROWS).map(|_| "Alle Anzeigen".into()));
+        }
         self.content(
             Page::Home,
             "Startseite",
@@ -1698,8 +2488,11 @@ impl Connector {
         self.selected = self
             .home
             .as_ref()
-            .map_or(0, |h| h.focus)
-            .min(self.items.len().saturating_sub(1));
+            .and_then(|h| h.selected_row(h.focus).map(|_| h.focus))
+            .unwrap_or(0);
+        if self.items.is_empty() {
+            self.nav_focus = Some(0);
+        }
     }
     fn home_action(&mut self, action: Action) {
         let count = self.items.len();
@@ -1707,15 +2500,26 @@ impl Connector {
             return;
         };
         let row = h.selected_row(self.selected);
+        let more = h.is_more(self.selected);
         match action {
             Action::Back => self.nav_focus = Some(0),
             Action::Left if row.is_some() => {
                 let r = row.unwrap();
-                self.selected = self.selected.saturating_sub(1).max(h.start(r));
+                self.selected = if more {
+                    h.start(r) + h.lengths[r] - 1
+                } else {
+                    self.selected.saturating_sub(1).max(h.start(r))
+                };
             }
             Action::Right if row.is_some() => {
                 let r = row.unwrap();
-                self.selected = (self.selected + 1).min(h.start(r) + h.lengths[r] - 1);
+                if !more {
+                    self.selected = if self.selected + 1 == h.start(r) + h.lengths[r] {
+                        h.more_index(r)
+                    } else {
+                        self.selected + 1
+                    };
+                }
             }
             Action::Up if row.is_some() => {
                 if let Some(next) = h.vertical(self.selected, false) {
@@ -1725,26 +2529,15 @@ impl Connector {
                 }
             }
             Action::Down if row.is_some() => {
-                self.selected = h.vertical(self.selected, true).unwrap_or(count);
-                if self.selected == count {
-                    h.top = 1;
+                if let Some(next) = h.vertical(self.selected, true) {
+                    self.selected = next;
                 }
             }
-            Action::Down => h.top = 1,
-            Action::Left => self.selected = self.selected.saturating_sub(1).max(count),
-            Action::Right => self.selected = (self.selected + 1).min(self.labels.len()),
-            Action::Up if count > 0 => self.selected = h.focus.min(count - 1),
             Action::Up => self.nav_focus = Some(0),
+            Action::Select if more => self.open_shelf(row.unwrap()),
             Action::Select if self.selected < count => {
-                let id = self.items[self.selected].id.clone();
-                self.start(Task::Detail(id));
+                self.start(Task::Detail(self.items[self.selected].id.clone()))
             }
-            Action::Select => match self.selected - count {
-                0 => self.show_libraries(),
-                1 => self.load_home(),
-                2 => self.open_settings(),
-                _ => self.shutdown_requested = true,
-            },
             _ => {}
         }
         if self.page == Page::Home {
@@ -1785,10 +2578,18 @@ impl Connector {
         );
     }
     fn load_folder(&mut self) {
+        let page_size = self.display().page_size;
+        if self.at_series() {
+            let s = self.series.as_ref().unwrap();
+            self.items = s.seasons.clone();
+            self.total = s.total;
+            self.show_series();
+            return;
+        }
         self.settings_page_changed = false;
         self.home = None;
         if let Some((id, _, start, _)) = self.folders.last() {
-            self.start(Task::Browse(id.clone(), *start, self.preferences.page_size));
+            self.start(Task::Browse(id.clone(), *start, page_size));
         }
     }
     fn show_items(&mut self) {
@@ -1824,19 +2625,22 @@ impl Connector {
             "JELLYBOX_LIBRARY items={} start={} limit={} view={} columns={}",
             self.items.len(),
             start,
-            self.preferences.page_size,
-            self.preferences.view.index(),
-            self.preferences.columns
+            self.display().page_size,
+            self.display().view.index(),
+            self.display().columns
         );
         self.selected = focus.min(self.items.len().saturating_sub(1));
         self.media_focus = self.selected;
     }
     fn select_item(&mut self) {
+        let page_size = self.display().page_size;
         if let Some(folder) = self.folders.last_mut() {
             folder.3 = self.selected;
         }
         if let Some(item) = self.items.get(self.selected).cloned() {
-            if item.is_folder {
+            if item.kind == "Series" {
+                self.open_series(item);
+            } else if item.is_folder {
                 self.folders.push((item.id, item.name, 0, 0));
                 self.load_folder();
             } else if item.playable() {
@@ -1848,11 +2652,11 @@ impl Connector {
         let next = folder.2 + self.items.len() < self.total;
         let extra = self.selected - self.items.len();
         if next && extra == 0 {
-            folder.2 += self.preferences.page_size;
+            folder.2 += page_size;
             folder.3 = 0;
             self.load_folder();
         } else if folder.2 > 0 && extra == usize::from(next) {
-            folder.2 = folder.2.saturating_sub(self.preferences.page_size);
+            folder.2 = folder.2.saturating_sub(page_size);
             folder.3 = 0;
             self.load_folder();
         } else {
@@ -1979,6 +2783,21 @@ impl Connector {
     }
     fn navigation_path(&self) -> String {
         match self.page {
+            Page::Shelf | Page::Busy | Page::Error if self.shelf.is_some() => format!(
+                "Startseite › {}",
+                home::TITLES[self.shelf.as_ref().unwrap().row]
+            ),
+            Page::Detail if self.shelf.is_some() => format!(
+                "Startseite › {} › {}",
+                home::TITLES[self.shelf.as_ref().unwrap().row],
+                self.title
+            ),
+            Page::Series => self
+                .folders
+                .iter()
+                .map(|f| f.1.as_str())
+                .collect::<Vec<_>>()
+                .join(" › "),
             Page::Home => "Startseite".into(),
             Page::HomeSettings => "Einstellungen › Startseite".into(),
             Page::Detail if self.home.is_some() => format!("Startseite › {}", self.title),
@@ -2044,18 +2863,24 @@ impl Connector {
     }
     fn system_start(&self) -> usize {
         match self.page {
+            Page::Settings | Page::HomeSettings => 4,
+            Page::SettingsRoot => self.labels.len().saturating_sub(1),
             Page::Libraries => self.libraries.len(),
             Page::Items => self.items.len(),
             Page::Servers => self.servers.len(),
-            Page::Connected | Page::Ready | Page::Error => 1.min(self.labels.len()),
+            Page::Connected | Page::Ready | Page::Error => 0,
             Page::Detail => self.labels.len().saturating_sub(1),
-            _ => self.labels.len(),
+            _ => 0,
         }
     }
     fn selection_position(&self) -> String {
         match self.page {
             Page::Management => {
-                format!("Aktion {} von {}", self.selected + 1, self.labels.len() + 1)
+                format!(
+                    "Aktion {} von {}",
+                    self.selected + 1,
+                    self.labels.len() + usize::from(self.footer_shutdown())
+                )
             }
             Page::Libraries if self.selected < self.libraries.len() => format!(
                 "Bibliothek {} von {}",
@@ -2077,18 +2902,22 @@ impl Connector {
         end: usize,
         width: u32,
     ) -> Vec<crate::jellyfin::Artwork> {
-        if self.preferences.view == View::List {
+        if self.display().view == View::List {
             return vec![];
         }
         let last = end
-            .saturating_add(self.preferences.grid().0)
+            .saturating_add(self.display().grid().0)
             .min(self.items.len());
         self.items[first.min(last)..last]
             .iter()
-            .filter_map(|item| item.artwork(self.preferences.view == View::Cards, width))
+            .filter_map(|item| item.artwork(self.display().view == View::Cards, width))
             .collect()
     }
     fn draw_home(&mut self, window: &MenuWindow) {
+        if self.page == Page::Shelf {
+            self.draw_shelf(window);
+            return;
+        }
         if self.page != Page::Home {
             window.set_home_rows(ModelRc::new(VecModel::<HomeRow>::default()));
             return;
@@ -2097,43 +2926,37 @@ impl Connector {
             return;
         };
         let top = h.top;
-        let mut requests = vec![];
-        let mut rows = vec![];
-        for r in top..(top + 2).min(3) {
-            let first = h.first[r];
+        let mut rows = Vec::new();
+        let mut requests = Vec::new();
+        for r in top..(top + 2).min(home::ROWS) {
             let len = h.lengths[r];
+            let first = h.first[r].min(len.saturating_sub(1));
             let start = h.start(r);
-            let end = (first + home::COLUMNS).min(len);
-            let mut cards = vec![];
+            let end = (first + home::COLUMNS).min(len + usize::from(len > 0));
+            let mut cards = Vec::new();
             for col in first..end {
-                let item = &self.items[start + col];
-                let request = item.artwork(true, 352);
-                let image = request
-                    .as_ref()
-                    .map(|q| self.artwork.image(&q.key()))
-                    .unwrap_or_default();
-                requests.extend(request);
-                let duration = item.run_time_ticks.unwrap_or(0);
-                cards.push(MediaCard {
-                    index: (start + col) as i32,
-                    title: item.label().into(),
-                    metadata: item.metadata().into(),
-                    has_image: image.size().width > 0,
-                    image,
-                    progress: if duration > 0 {
-                        (item.user_data.playback_position_ticks as f64 / duration as f64)
-                            .clamp(0.0, 1.0) as f32
-                    } else {
-                        0.0
-                    },
-                });
+                if col == len {
+                    cards.push(MediaCard {
+                        index: h.more_index(r) as i32,
+                        title: "Alle Anzeigen".into(),
+                        metadata: "".into(),
+                        is_more: true,
+                        has_image: false,
+                        image: Default::default(),
+                        progress: 0.0,
+                    });
+                } else {
+                    let (card, request) = self.home_card(&self.items[start + col], start + col);
+                    cards.push(card);
+                    requests.extend(request);
+                }
             }
             rows.push(HomeRow {
                 title: home::TITLES[r].into(),
                 position: if len == 0 {
                     "Keine Filme in dieser Rubrik".into()
                 } else {
-                    format!("{}–{} von {}", first + 1, end, len).into()
+                    format!("{}–{} von {}", first + 1, end.min(len), len).into()
                 },
                 cards: ModelRc::new(VecModel::from(cards)),
             });
@@ -2170,7 +2993,9 @@ impl Connector {
                 .unwrap_or_default(),
         )));
         window.set_home_page(self.page == Page::Home);
+        window.set_shelf_page(self.page == Page::Shelf);
         self.draw_home(window);
+        self.draw_series(window);
         window.set_media_page(self.page == Page::Items);
         window.set_hero_title(
             self.items
@@ -2204,7 +3029,7 @@ impl Connector {
             Page::SettingsRoot | Page::Settings | Page::HomeSettings
         ));
         if self.page == Page::Items {
-            let (columns, rows) = self.preferences.grid();
+            let (columns, rows) = self.display().grid();
             let focus = self.media_focus.min(self.items.len().saturating_sub(1));
             self.media_first = self.media_first / columns * columns;
             if focus < self.media_first {
@@ -2215,7 +3040,7 @@ impl Connector {
             let first = self.media_first;
             let end = (first + columns * rows).min(self.items.len());
             let width = ((1824 - 16 * (columns.saturating_sub(1))) / columns.max(1)) as u32;
-            let landscape = self.preferences.view == View::Cards;
+            let landscape = self.display().view == View::Cards;
             // Visible images come first; only the next row of this server page is prefetched.
             let requests = self.artwork_requests(first, end, width);
             self.artwork.request(self.store.clone(), requests);
@@ -2237,6 +3062,7 @@ impl Connector {
                     .collect::<Vec<_>>()
                     .join(" · ");
                     MediaCard {
+                        is_more: false,
                         index: (first + index) as i32,
                         title: item.label().into(),
                         metadata: metadata.into(),
@@ -2261,12 +3087,12 @@ impl Connector {
                 .skip(self.items.len())
                 .map(|v| v.as_str().into())
                 .chain(
-                    (self.page != Page::Remove && self.editor.is_none())
+                    self.footer_shutdown()
                         .then(|| "JellyBox ausschalten".into()),
                 )
                 .collect();
             window.set_media_actions(ModelRc::new(VecModel::from(actions)));
-            window.set_media_view(self.preferences.view.index());
+            window.set_media_view(self.display().view.index());
             window.set_media_columns(columns as i32);
             window.set_media_rows(rows as i32);
             window.set_media_first_row((self.media_first / columns) as i32);
@@ -2284,8 +3110,8 @@ impl Connector {
                     if self.items.is_empty() { 0 } else { start + 1 },
                     start + self.items.len(),
                     total,
-                    start / self.preferences.page_size + 1,
-                    total.div_ceil(self.preferences.page_size).max(1)
+                    start / self.display().page_size + 1,
+                    total.div_ceil(self.display().page_size).max(1)
                 )
                 .into(),
             );
@@ -2333,14 +3159,17 @@ impl Connector {
         window.set_jellyfin_error(self.error);
         window.set_jellyfin_body(self.body.clone().into());
         window.set_jellyfin_code(self.code.clone().into());
-        let labels: Vec<SharedString> = if matches!(self.page, Page::Items | Page::Home) {
+        let labels: Vec<SharedString> = if matches!(
+            self.page,
+            Page::Items | Page::Home | Page::Shelf | Page::Series
+        ) {
             vec![]
         } else {
             self.labels
                 .iter()
                 .map(|s| s.as_str().into())
                 .chain(
-                    (self.page != Page::Remove && self.editor.is_none())
+                    self.footer_shutdown()
                         .then(|| "JellyBox ausschalten".into()),
                 )
                 .collect()
@@ -2384,6 +3213,69 @@ mod tests {
         assert!(!c.take_shutdown_request());
     }
     #[test]
+    fn series_keeps_season_focus_across_episodes_and_leaving_restores_catalog() {
+        let mut c = Connector::layout_fixture("series");
+        c.selected = 7;
+        c.series_action(Action::Select);
+        assert_eq!(c.folders.len(), 3);
+        assert!(matches!(c.pending, Some(Task::Browse(_, 0, 25))));
+        c.cancel_requests();
+        c.event(Event::Items(Items {
+            items: Vec::new(),
+            total_record_count: 0,
+        }));
+        assert_eq!(c.page, Page::Items);
+        c.back();
+        assert_eq!((c.page, c.selected, c.items.len()), (Page::Series, 7, 18));
+        c.series_action(Action::Back);
+        assert_eq!(c.page, Page::Items);
+        assert_eq!(c.folders.len(), 1);
+        assert!(c.series.is_none());
+        assert!(!c.shutdown_requested);
+    }
+    #[test]
+    fn series_description_empty_state_and_late_results_have_safe_routes() {
+        let mut c = Connector::layout_fixture("series");
+        c.series_action(Action::Right);
+        assert_eq!(c.selected, 18);
+        c.series_action(Action::Select);
+        assert_eq!(c.series.as_ref().unwrap().description, 1);
+        c.series_action(Action::Left);
+        assert_eq!(c.selected, 0);
+        let item = c.series.as_ref().unwrap().item.clone();
+        c.series_action(Action::Back);
+        c.event(Event::Series(
+            "abc".into(),
+            0,
+            Box::new(item),
+            Items {
+                items: Vec::new(),
+                total_record_count: 0,
+            },
+        ));
+        assert_eq!(c.page, Page::Items);
+        assert!(c.series.is_none());
+        let mut empty = Connector::layout_fixture("series-empty");
+        assert_eq!(empty.labels.len(), 1);
+        empty.series_action(Action::Select);
+        assert_eq!(empty.page, Page::Items);
+    }
+    #[test]
+    fn series_pages_and_error_back_preserve_catalog_context() {
+        let mut c = Connector::layout_fixture("series");
+        c.series.as_mut().unwrap().total = 70;
+        c.show_series();
+        c.selected = c.items.len() + 1;
+        c.series_action(Action::Select);
+        assert!(matches!(c.pending, Some(Task::Series(_, 25))));
+        c.cancel_requests();
+        c.event(Event::Failed(Error::Network));
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Items);
+        assert_eq!(c.folders.len(), 1);
+        assert!(c.series.is_none());
+    }
+    #[test]
     fn detail_return_refreshes_changed_page_size_and_home_counts() {
         use super::*;
         let mut c = Connector::layout_fixture("cards-last");
@@ -2420,10 +3312,10 @@ mod tests {
         c.preference_path = path.clone();
         c.draft.view = View::List;
         c.action(Action::Right);
-        c.selected = 3;
+        c.selected = 4;
         c.action(Action::Select);
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
-        assert_eq!(preferences::load(&path).unwrap().home_counts, [9, 8, 8]);
+        assert_eq!(preferences::load(&path).unwrap().home_counts, [9, 8, 8, 8]);
         assert_eq!(c.preferences.view, View::Cards);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Busy);
@@ -2438,15 +3330,15 @@ mod tests {
         let mut c = Connector::layout_fixture("home-settings");
         c.preference_path = PathBuf::from("/proc/jellybox-impossible/ui.json");
         c.action(Action::Right);
-        c.selected = 3;
+        c.selected = 4;
         c.action(Action::Select);
         assert_eq!(c.page, Page::HomeSettings);
         assert!(c.error);
-        assert_eq!(c.preferences.home_counts, [8; 3]);
-        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        assert_eq!(c.preferences.home_counts, [8; 4]);
+        assert_eq!(c.draft.home_counts, [9, 8, 8, 8]);
         c.action(Action::Back);
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 1));
-        assert_eq!(c.draft.home_counts, [8; 3]);
+        assert_eq!(c.draft.home_counts, [8; 4]);
     }
     #[test]
     fn category_indicators_and_detail_return_keep_one_navigation_level() {
@@ -2466,10 +3358,10 @@ mod tests {
     }
 
     #[test]
-    fn home_rows_restore_focus_after_details_and_empty_home_keeps_controls() {
+    fn home_rows_restore_focus_without_removed_actions_and_empty_home_keeps_header() {
         use super::*;
         let mut c = Connector::layout_fixture("home");
-        assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4]);
+        assert_eq!(c.home.as_ref().unwrap().lengths, [8, 6, 4, 2]);
         c.action(Action::Right);
         c.action(Action::Down);
         c.action(Action::Down);
@@ -2480,28 +3372,140 @@ mod tests {
         assert_eq!(c.page, Page::Home);
         assert_eq!(c.selected, 15);
         c.action(Action::Down);
-        assert_eq!(c.selected, c.items.len());
-        c.action(Action::Right);
-        c.action(Action::Right);
+        assert_eq!(c.selected, 19);
+        c.action(Action::Down);
+        assert_eq!(c.selected, 19);
+        assert_eq!(c.labels.len(), c.items.len() + home::ROWS);
+        c.action(Action::Back);
+        for _ in 0..5 {
+            c.action(Action::Right);
+        }
         c.action(Action::Select);
         assert_eq!(c.page, Page::SettingsRoot);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Home);
         let mut empty = Connector::layout_fixture("home-empty");
+        assert!(empty.labels.is_empty());
         empty.action(Action::Down);
-        assert_eq!(empty.home.as_ref().unwrap().top, 1);
+        empty.action(Action::Back);
+        assert_eq!(empty.nav_focus, Some(0));
+        for _ in 0..5 {
+            empty.action(Action::Right);
+        }
         empty.action(Action::Select);
-        assert_eq!(empty.page, Page::Libraries);
+        assert_eq!(empty.page, Page::SettingsRoot);
+        assert!(!empty.take_shutdown_request());
+    }
+    #[test]
+    fn shelf_details_and_back_restore_terminal_home_card() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-all");
+        assert_eq!((c.page, c.items.len(), c.total), (Page::Shelf, 23, 23));
+        c.action(Action::Right);
+        c.action(Action::Right);
+        assert_eq!(c.selected, 2);
+        c.detail = c.items.get(c.selected).cloned();
+        c.show_detail(None);
+        c.action(Action::Back);
+        assert_eq!((c.page, c.selected), (Page::Shelf, 2));
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        assert!(c.home.as_ref().unwrap().is_more(c.selected));
+        assert_eq!(c.home.as_ref().unwrap().selected_row(c.selected), Some(0));
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn leaving_pending_shelf_discards_late_response_without_media_id_action() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-more");
+        let ids = c.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+        c.action(Action::Select);
+        assert_eq!(c.title, "Rubrik laden");
+        c.action(Action::Back);
+        assert_eq!(c.page, Page::Home);
+        c.event(Event::Shelf(
+            0,
+            0,
+            Items {
+                items: Vec::new(),
+                total_record_count: 0,
+            },
+        ));
+        assert_eq!(c.page, Page::Home);
+        assert_eq!(
+            c.items.iter().map(|i| i.id.clone()).collect::<Vec<_>>(),
+            ids
+        );
+        assert!(c.home.as_ref().unwrap().is_more(c.selected));
+        assert!(!c.take_shutdown_request());
+    }
+    #[test]
+    fn random_shelf_pages_keep_one_snapshot_without_new_request() {
+        use super::*;
+        let mut c = Connector::layout_fixture("home-all");
+        let template = c.items[0].clone();
+        let movies = (0..60)
+            .map(|i| {
+                let mut item = template.clone();
+                item.id = format!("cc{i:06x}");
+                item
+            })
+            .collect::<Vec<_>>();
+        let ids = movies.iter().map(|i| i.id.clone()).collect::<Vec<_>>();
+        c.total = 60;
+        c.items = movies[..25].to_vec();
+        let shelf = c.shelf.as_mut().unwrap();
+        shelf.row = 3;
+        shelf.random = movies;
+        c.show_shelf();
+        c.selected = c.items.len();
+        c.action(Action::Select);
+        assert_eq!(c.shelf.as_ref().unwrap().loaded_start, 25);
+        assert_eq!(c.items[0].id, ids[25]);
+        assert!(c.job.is_none());
+        c.selected = c.items.len() + 1;
+        c.action(Action::Select);
+        assert_eq!(c.shelf.as_ref().unwrap().loaded_start, 0);
+        assert_eq!(c.items[0].id, ids[0]);
+        assert_eq!(
+            c.shelf
+                .as_ref()
+                .unwrap()
+                .random
+                .iter()
+                .map(|i| i.id.clone())
+                .collect::<Vec<_>>(),
+            ids
+        );
+        assert!(c.job.is_none());
+    }
+    #[test]
+    fn random_row_count_is_independent_and_back_preserves_its_focus() {
+        let mut c = Connector::layout_fixture("home-random");
+        assert_eq!(c.home.as_ref().unwrap().row, 3);
+        let selected = c.selected;
+        c.detail = c.items.get(selected).cloned();
+        c.show_detail(None);
+        c.action(Action::Back);
+        assert_eq!(c.selected, selected);
+        c.open_settings();
+        c.show_home_settings();
+        c.selected = 3;
+        c.action(Action::Right);
+        assert_eq!(c.draft.home_counts, [8, 8, 8, 9]);
+        c.action(Action::Back);
+        assert_eq!(c.draft.home_counts, [8; 4]);
+        assert!(!c.take_shutdown_request());
     }
     #[test]
     fn home_count_draft_is_discarded_on_back() {
         use super::*;
         let mut c = Connector::layout_fixture("home-settings");
         c.action(Action::Right);
-        assert_eq!(c.draft.home_counts, [9, 8, 8]);
+        assert_eq!(c.draft.home_counts, [9, 8, 8, 8]);
         c.action(Action::Back);
         assert_eq!(c.draft.home_counts, c.preferences.home_counts);
-        assert_eq!(c.preferences.home_counts, [8; 3]);
+        assert_eq!(c.preferences.home_counts, [8; 4]);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Home);
     }
@@ -2799,15 +3803,16 @@ mod tests {
         let original = c.preferences;
         c.open_settings();
         c.action(Action::Select);
+        c.selected = 1;
         c.action(Action::Left);
-        assert_ne!(c.draft.view, original.view);
+        assert_ne!(c.draft.scoped(0).view, original.view);
         c.navigate(5);
         c.selected = 5;
         c.action(Action::Select);
         assert_eq!(c.page, Page::Help);
         c.action(Action::Back);
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 5));
-        assert_ne!(c.draft.view, original.view);
+        assert_ne!(c.draft.scoped(0).view, original.view);
         c.action(Action::Back);
         assert_eq!(c.page, Page::Libraries);
         assert_eq!(c.preferences, original);
@@ -2854,7 +3859,113 @@ mod tests {
         assert_eq!((c.page, c.selected), (Page::SettingsRoot, 2));
         c.selected = c.labels.len();
         c.action(Action::Select);
+        assert!(!c.take_shutdown_request());
+        c.navigate(6);
         assert!(c.take_shutdown_request());
+    }
+    #[test]
+    fn scoped_drafts_save_all_three_together_and_follow_subfolders() {
+        let dir = std::env::temp_dir().join(format!("jellybox-scopes-{}", std::process::id()));
+        let path = dir.join("ui.json");
+        let mut c = Connector::layout_fixture("settings");
+        c.preference_path = path.clone();
+        c.selected = 1;
+        c.action(Action::Left);
+        let film = c.draft.scoped(0);
+        c.selected = 0;
+        c.action(Action::Right);
+        c.selected = 2;
+        c.action(Action::Right);
+        let collection = c.draft.scoped(1);
+        c.selected = 0;
+        c.action(Action::Right);
+        c.selected = 3;
+        c.action(Action::Right);
+        let series = c.draft.scoped(2);
+        c.selected = 0;
+        c.action(Action::Left);
+        c.action(Action::Left);
+        assert_eq!(c.draft.scoped(0), film);
+        c.selected = 4;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::SettingsRoot);
+        assert_eq!(
+            preferences::load(&path).unwrap().scopes,
+            Some([film, collection, series])
+        );
+        for (root, expected) in [
+            ("@Movie", film),
+            ("@BoxSet", collection),
+            ("@Series", series),
+        ] {
+            c.folders = vec![
+                (root.into(), "Bereich".into(), 0, 0),
+                ("abc".into(), "Unterordner".into(), 0, 0),
+            ];
+            assert_eq!(c.display(), expected);
+        }
+        c.open_settings();
+        c.show_settings();
+        let original = c.preferences;
+        c.selected = 1;
+        c.action(Action::Left);
+        c.selected = 6;
+        c.action(Action::Select);
+        assert_eq!(c.preferences, original);
+        assert_eq!(preferences::load(&path).unwrap(), original);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+    }
+    #[test]
+    fn failed_scope_save_retains_all_drafts_and_last_good_preferences() {
+        let mut c = Connector::layout_fixture("settings");
+        c.preference_path = PathBuf::from("/proc/jellybox-impossible/ui.json");
+        let original = c.preferences;
+        c.selected = 1;
+        c.action(Action::Left);
+        c.selected = 0;
+        c.action(Action::Right);
+        c.selected = 2;
+        c.action(Action::Right);
+        let draft = c.draft;
+        c.selected = 4;
+        c.action(Action::Select);
+        assert_eq!(c.page, Page::Settings);
+        assert!(c.error);
+        assert_eq!(c.preferences, original);
+        assert_eq!(c.draft, draft);
+        c.action(Action::Back);
+        assert_eq!(c.preferences, original);
+        assert_eq!(c.draft, original);
+    }
+    #[test]
+    fn settings_and_server_pages_have_no_hidden_shutdown_action() {
+        let management = Connector::layout_fixture("management");
+        assert_eq!(management.selection_position(), "Aktion 1 von 7");
+        for mode in [
+            "settings-root",
+            "settings",
+            "home-settings",
+            "settings-cec",
+            "help",
+            "system-info",
+            "management",
+            "waiting",
+        ] {
+            let mut c = Connector::layout_fixture(mode);
+            assert!(!c.footer_shutdown(), "{mode}");
+            for _ in 0..30 {
+                c.action(Action::Down);
+            }
+            assert!(c.selected < c.labels.len(), "{mode}");
+            c.selected = c.labels.len();
+            c.action(Action::Select);
+            assert!(!c.take_shutdown_request(), "{mode}");
+            c.navigate(6);
+            assert!(c.take_shutdown_request(), "{mode}");
+        }
+        let c = Connector::layout_fixture("cards");
+        assert!(c.footer_shutdown());
     }
     #[test]
     fn saved_page_size_aligns_current_page_and_survives_recreating_controller() {
@@ -2865,8 +3976,8 @@ mod tests {
         connector.folders[0].2 = 200;
         connector.open_settings();
         connector.action(Action::Select);
-        connector.draft.page_size = 50;
-        connector.selected = 3;
+        connector.draft.scopes.as_mut().unwrap()[0].page_size = 50;
+        connector.selected = 4;
         connector.action(Action::Select);
         assert_eq!(connector.page, Page::SettingsRoot);
         connector.action(Action::Back);
@@ -2874,7 +3985,7 @@ mod tests {
         assert_eq!(connector.page, Page::Busy);
         drop(connector);
         let restored = Connector::local(path.clone());
-        assert_eq!(restored.preferences.page_size, 50);
+        assert_eq!(restored.preferences.scoped(0).page_size, 50);
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir(dir).unwrap();
     }

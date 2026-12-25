@@ -2,14 +2,168 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
-<!-- jellybox-change:main-image-promotion version=0.1.38 -->
-## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
+<!-- jellybox-change:main-image-gui-cec-promotion version=0.1.52 -->
+## 2026-12-25T10:54:03+01:00 · Version 0.1.52 · Bestätigten dev-Stand mit GUI-Verbesserungen und CEC-Korrektur als Main-Image veröffentlichen
 
-- **Änderung:** Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release vorbereiten
-- **Quellstand:** dev auf 000692f; regulärer PR-Merge nach main und anschließender vollständiger Image-Build beauftragt
-- **Prüfungen:** Version/Cargo und 8 Markdown-Dateien mit 307 lokalen Links/Ankern, Codeblock-Paaren sowie git diff --check bestanden. Ein zunächst unter Windows gestarteter Werkzeugtestlauf ist wegen fehlender Linux-APIs/OpenSSL und abweichender Dateirechte nicht bestanden (77 Fälle, 34 übersprungen, 2 Fehler, 1 Fehlschlag); kein neuer Windows-Laufzeittestauftrag. Native Pi-Nachweise zu 0.1.37 vorhanden; maßgebliche neue ARM64-/Image-Prüfungen im PR und Main-Lauf noch ausstehend.
-- **Übertragung/Installation:** Keine Änderung am Entwicklungs-Pi und keine SD-Karte beschrieben; Veröffentlichung nach erfolgreichen Prüfungen
-- **Offene Nachtests:** HOME05, SCROLL04, SETTINGS05 sowie neuer SD-Erststart, Wiederanlauf und vollständige TV-/CEC-/A/V-Abnahmen bleiben offen
+- **Änderung:** Bestätigten dev-Stand mit GUI-Verbesserungen und CEC-Korrektur als Main-Image veröffentlichen
+- **Quellstand:** dev auf 01eb78adc77cc59e9a34eb1ba71fb4ef850a1703; regulärer PR-Merge nach main beauftragt
+- **Prüfungen:** Nutzer bestätigt am 25.12.2026 funktionierende Anpassungen bis 0.1.51. Native Pi-Prüfungen des Funktionsstands 0.1.50 vorhanden; neue PR-/Main-ARM64- und Image-Prüfungen sowie lokale Downloadprüfung ausstehend.
+- **Übertragung/Installation:** Release-Vorbereitung 0.1.52. Bestehende Pi-Installation unverändert 0.1.50; noch kein neues Release oder Image veröffentlicht und keine SD-Karte beschrieben.
+- **Offene Nachtests:** Neuer SD-Erststart und Wiederanlauf sowie detaillierte GUI-/TV-/CEC-/A/V-Abnahmen bleiben getrennt; automatischer Full Shutdown gesperrt.
+
+<!-- /jellybox-change:main-image-gui-cec-promotion -->
+
+<!-- jellybox-change:cec50-user-reboot-acceptance version=0.1.51 -->
+## 2026-12-25T00:13:38+01:00 · Version 0.1.51 · Nutzerabnahme der CEC-Bedienung unter 0.1.50 einschließlich Neustartrückmeldung dokumentieren
+
+- **Änderung:** Nutzerabnahme der CEC-Bedienung unter 0.1.50 einschließlich Neustartrückmeldung dokumentieren
+- **Quellstand:** dev auf 1cb8d60999e483e27437e7bbee0922619dbc1eb8; reine Abnahmedokumentation
+- **Prüfungen:** Nutzer bestätigt sichtbare Version 0.1.50, funktionierende Fernbedienung und erfolgreiche Bedienung nach Pi-Neustart. SSH bestätigt unveränderten Binärhash 19b8a8fbfda9, Grafik-/CEC-Bereitschaft und reale Tastenereignisse; weiterhin dieselbe App-PID wie bei Aktivierung, daher kein unabhängiger Bootnachweis. GitHub-Prüflauf 51683694735 für Fix-Commit 1cb8d60 erfolgreich. Dokumentation: Versionskonsistenz, 36 Markdown-Dateien mit 636 lokalen Links/Ankern und Codeblock-Paaren sowie git diff --check bestanden. Keine erneuten App-Tests für diese reine Abnahmedokumentation.
+- **Übertragung/Installation:** Tatsächlich installiert bleibt 0.1.50 mit CEC-Fix und allen sieben Menü-Icons. Keine neue App-Aktivierung, kein Image, Release oder Main-Merge durch Dokumentationsversion 0.1.51.
+- **Offene Nachtests:** Unabhängiger technischer Bootnachweis wegen unveränderter App-Instanz offen; weitere Standby-/Quellenwechsel-/Kabelserien, vollständige CEC-/P2-/A/V- und detaillierte GUI-Abnahmen offen
+
+<!-- /jellybox-change:cec50-user-reboot-acceptance -->
+
+<!-- jellybox-change:cec-first-selection-after-boot version=0.1.50 -->
+## 2026-12-24T23:46:02+01:00 · Version 0.1.50 · CEC: erste tatsächliche TV-Auswahl nach Startmeldung als eigenen Auftrag behandeln
+
+- **Änderung:** CEC: erste tatsächliche TV-Auswahl nach Startmeldung als eigenen Auftrag behandeln
+- **Quellstand:** dev auf 0699232; Ausfall nach Pi-Neustart unter 0.1.37; Quell- und Codekennung in Prüfplan 60
+- **Prüfungen:** Altstand mit neuer Regression nativ nachweislich fehlgeschlagen; korrigierter Stand: Format, Clippy, 49 Basis-, 141 GUI- und 4/5 CLI-Tests bestanden. Separater Softwarelayoutlauf mit 102 Bildern bei 1080p/720p bestanden. Hardware-/Layouttest im regulären GUI-Lauf ignoriert, Layout separat ausgeführt. Code 85afc2d11d26, Quellarchiv 23e8bae83bd0.
+- **Übertragung/Installation:** 0.1.50 geschützt auf bestätigtem Entwicklungs-Pi aktiviert; Produktionsprofil opt-level=1, Binärhash 19b8a8fbfda9. Tatsächlicher Prozess/Version, Grafikbereitschaft, active/enabled, NRestarts=0, unveränderte Sitzung/Einstellungen sowie erhaltener Vorgänger 0.1.37 geprüft. Physische Tastenprüfung und erneuter Pi-Start getrennt.
+- **Offene Nachtests:** Echter Pi-Neustart mit Korrektur sowie weitere Standby-/Quellenwechsel und vollständige CEC-/P2-Abnahmen gesondert nachweisen
+
+<!-- /jellybox-change:cec-first-selection-after-boot -->
+
+<!-- jellybox-change:gui2-bug19 version=0.1.49 -->
+## 2026-12-24T23:09:44+01:00 · Version 0.1.49 · BUG19: Zusätzliches Ausschalten aus Einstellungsseiten entfernen
+
+- **Änderung:** BUG19: Zusätzliches Ausschalten aus Einstellungsseiten entfernen
+- **Quellstand:** dev auf 032000c; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 139 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 2cc1bbeb8e5f, Quellarchiv 55a958b290c6. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug19 -->
+
+<!-- jellybox-change:gui2-bug18 version=0.1.48 -->
+## 2026-12-24T22:48:57+01:00 · Version 0.1.48 · BUG18: Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen
+
+- **Änderung:** BUG18: Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen
+- **Quellstand:** dev auf f7585a9; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 107d43bcb670, Quellarchiv ae95d5271ec6. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug18 -->
+
+<!-- jellybox-change:gui2-bug17 version=0.1.47 -->
+## 2026-12-24T22:39:28+01:00 · Version 0.1.47 · BUG17: Abstand vor Menüaktionen ergänzen
+
+- **Änderung:** BUG17: Abstand vor Menüaktionen ergänzen
+- **Quellstand:** dev auf b434bd1; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 100 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 6b96c7a5162d, Quellarchiv 4813f80fb248. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug17 -->
+
+<!-- jellybox-change:gui2-bug16 version=0.1.46 -->
+## 2026-12-24T22:30:04+01:00 · Version 0.1.46 · BUG16: Eigene Ansichten für Filme, Sammlungen und Serien speichern
+
+- **Änderung:** BUG16: Eigene Ansichten für Filme, Sammlungen und Serien speichern
+- **Quellstand:** dev auf a0d1310; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 844e8040dfff, Quellarchiv e32202a1fce8. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug16 -->
+
+<!-- jellybox-change:gui2-bug15 version=0.1.45 -->
+## 2026-12-24T22:18:57+01:00 · Version 0.1.45 · BUG15: Serienübersicht in Staffeln und Informationen teilen
+
+- **Änderung:** BUG15: Serienübersicht in Staffeln und Informationen teilen
+- **Quellstand:** dev auf 5e1b539; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 135 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 42acb8dc5bdf, Quellarchiv 7d3256dbec48. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug15 -->
+
+<!-- jellybox-change:gui2-bug14 version=0.1.44 -->
+## 2026-12-24T22:10:32+01:00 · Version 0.1.44 · BUG14: Rubrikenzähler an der Kartenkante ausrichten
+
+- **Änderung:** BUG14: Rubrikenzähler an der Kartenkante ausrichten
+- **Quellstand:** dev auf 120b72d; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 92 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code d38d4a2faf0a, Quellarchiv 048ee749519a. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug14 -->
+
+<!-- jellybox-change:gui2-bug13 version=0.1.43 -->
+## 2026-12-24T21:59:30+01:00 · Version 0.1.43 · BUG13: Alle Anzeigen und vollständige Rubrikseiten ergänzen
+
+- **Änderung:** BUG13: Alle Anzeigen und vollständige Rubrikseiten ergänzen
+- **Quellstand:** dev auf 3da0d7f; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 90 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code f166864b5dc5, Quellarchiv fd47fd855d61. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug13 -->
+
+<!-- jellybox-change:gui2-bug12 version=0.1.42 -->
+## 2026-12-24T21:48:19+01:00 · Version 0.1.42 · BUG12: Zufällig entdecken mit eigener Titelzahl ergänzen
+
+- **Änderung:** BUG12: Zufällig entdecken mit eigener Titelzahl ergänzen
+- **Quellstand:** dev auf 1fd8bd2; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 127 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 86 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 8beb77aec5be, Quellarchiv 858b6179b5e5. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:gui2-bug12 -->
+
+<!-- jellybox-change:home-header-actions version=0.1.41 -->
+## 2026-12-24T21:33:44+01:00 · Version 0.1.41 · BUG11: Untere Startseitenaktionen entfernen und Header-Fokus erhalten
+
+- **Änderung:** BUG11: Untere Startseitenaktionen entfernen und Header-Fokus erhalten
+- **Quellstand:** dev auf 7a8a5fa; eigener freigegebener Einzelpunkt, Quell- und Codekennung im Prüfprotokoll
+- **Prüfungen:** Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 124 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 84 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code dc2e27c75926, Quellarchiv 2508845d97ff. Keine TV-Abnahme.
+- **Übertragung/Installation:** Getrennt auf dem bestätigten Entwicklungs-Pi geprüft; aktive Installation durch dieses Paket nicht gewechselt. Binärversion und Textdemo geprüft; kein veröffentlichtes Image oder Main-Merge.
+- **Offene Nachtests:** Tatsächliche Aktivierung und TV-/CEC-/A/V-Abnahmen getrennt; verbleibende Einzelpunkte in BUGFIXIG.md
+
+<!-- /jellybox-change:home-header-actions -->
+
+<!-- jellybox-change:gui-round2-concepts version=0.1.40 -->
+## 2026-12-24T21:15:42+01:00 · Version 0.1.40 · Vier Designkonzepte für neun neue GUI-Punkte zur Nutzerfreigabe vorbereiten
+
+- **Änderung:** Vier Designkonzepte für neun neue GUI-Punkte zur Nutzerfreigabe vorbereiten
+- **Quellstand:** dev auf 917ffc6; neun neue Nutzerpunkte in BUGFIXIG.md vollständig erhalten und als BUG11 bis BUG19 zugeordnet
+- **Prüfungen:** Vier endgültige PNG-Konzepte mit eingebautem Imagegen erzeugt, gezielt vereinheitlicht und visuell geprüft. PNG-SHA256/Abmessungen und zwei Prompt-JSONs, 36 Markdown-Dateien mit 603 lokalen Links/Ankern und Codeblock-Paaren, Version/Cargo und git diff --check bestanden. Nutzerformulierungen abgeglichen, Checkboxen offen. App-/Build-Code unverändert; keine native App-Laufzeitprüfung in diesem Konzeptpaket.
+- **Übertragung/Installation:** Keine App-Implementierung, kein Pi-Update, kein neues Image oder Release; reines Konzept-/Dokumentationspaket ohne CI-Imagebau
+- **Offene Nachtests:** Ausdrückliche Nutzerfreigabe der Konzepte A bis D steht aus. Danach BUG11 bis BUG19 in Reihenfolge autonom mit je eigener neuer Version, nativen Prüfungen, eigenem Commit und Push auf dev umsetzen; tatsächliche Aktivierung und TV-Abnahme getrennt führen
+
+<!-- /jellybox-change:gui-round2-concepts -->
+
+<!-- jellybox-change:beginner-documentation version=0.1.39 -->
+## 2026-12-24T21:10:12+01:00 · Version 0.1.39 · README und Installation für Einsteiger neu aufbauen und technische Übersicht auslagern
+
+- **Änderung:** README und Installation für Einsteiger neu aufbauen und technische Übersicht auslagern
+- **Quellstand:** dev auf c60566a; neue Nutzerpunkte in BUGFIXIG.md unverändert erhalten
+- **Prüfungen:** 35 Markdown-Dateien mit 587 lokalen Links/Ankern und Codeblock-Paaren, 3 unveränderte native UI-Aufnahmen, Version/Cargo und git diff --check bestanden. Nutzerergänzungen bytegleich erhalten; App-/Build-Code unverändert. Imager-/Quick-Connect-Anleitung mit offiziellen Quellen und vorhandenen Menütexten abgeglichen. Dokumentationscommit ohne CI-Imagebau; keine neue App-Laufzeitprüfung.
+- **Übertragung/Installation:** Nutzer bestätigt erfolgreiche Installation des veröffentlichten Images 0.1.38; keine eigene Geräteaktion, kein neues Image oder Release
+- **Offene Nachtests:** Neun neue GUI-Punkte erhalten zunächst Konzepte zur Nutzerfreigabe; detaillierte Karten-/TV-/CEC-/A/V-Abnahmen bleiben getrennt
+
+<!-- /jellybox-change:beginner-documentation -->
+
+<!-- jellybox-change:main-image-promotion version=0.1.38 -->
+## 2026-12-24T14:21:14+01:00 · Version 0.1.38 · Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release veröffentlichen
+
+- **Änderung:** Aktuellen dev-Stand mit festem Image-Nutzer und GUI-Erweiterungen als Main-Release veröffentlichen
+- **Quellstand:** dev 01bb9ef über PR 6 regulär nach main gemergt; Main-/Tag-Commit 761823689233937ffdab7c93cbadfb602f7a3562; v0.1.38
+- **Prüfungen:** PR-Lauf 51594356179 und Main-Lauf 51595859600 erfolgreich: native ARM64-Format/Clippy/Core-/GUI-/Werkzeugtests, vollständiges Image und vier Boot-/Berechtigungsprüfungen. Acht Assets, 149 Quellen gegen Git, vollständiges XZ/Rohimage und Imager-Manifest lokal geprüft. Erster Windows-Werkzeuglauf umgebungsbedingt fehlgeschlagen (77 Fälle, 34 übersprungen, 2 Fehler, 1 Fehlschlag); native Prüfung bestanden. Überholte Vorläufe beendet; unterbrochene Statusabfrage lesend fortgesetzt.
+- **Übertragung/Installation:** Release v0.1.38 veröffentlicht; lokal .build/release-0.1.38-761823689233, SHA256 d37d7a1be9b9552d8e56a6618111aa63562ce4f69fd3232f2e44029e8d426375; vier erfolgreiche Images aufbewahrt. Entwicklungs-Pi unverändert 0.1.37, keine Karte beschrieben und keine privaten Testpasswörter veröffentlicht.
+- **Offene Nachtests:** HOME05, SCROLL04, SETTINGS05 sowie neuer SD-Erststart, Wiederanlauf und vollständige TV-/CEC-/A/V-Abnahmen bleiben offen; automatischer Full Shutdown gesperrt.
 
 <!-- /jellybox-change:main-image-promotion -->
 

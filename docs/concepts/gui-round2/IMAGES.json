@@ -1,0 +1,34 @@
+{
+  "method": "built-in image_gen.imagegen",
+  "status": "approved 2026-12-24; user extends header icons to all seven navigation entries",
+  "images": [
+    {
+      "file": "a-startseite.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "a0a5c7ce8448512188cdbb8314d712bf01169b492e91a827e89f1eebaee327c3",
+      "bytes": 1801047
+    },
+    {
+      "file": "b-alle-anzeigen.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "d2af439c5b50646b693033acb21f8c62bad87a019fda0e80ea94f8891bbb1b45",
+      "bytes": 1730879
+    },
+    {
+      "file": "c-serienuebersicht.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "14e0a4720b9ee11a6e1406cadf993b8377abcfd17173c35ea61596bd0a4025b8",
+      "bytes": 1750446
+    },
+    {
+      "file": "d-einstellungen.png",
+      "width": 1672,
+      "height": 941,
+      "sha256": "ec4480928a962cf22d4314ee59145a1298f6476e3e7af86fe1c3291917a2957f",
+      "bytes": 1628394
+    }
+  ]
+}

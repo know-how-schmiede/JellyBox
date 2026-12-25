@@ -6,6 +6,17 @@ Für die Bedienung ohne Buildkenntnisse gibt es die [Anfängeranleitung zum Schr
 
 ## Stand und Umfang
 
+Der am 24.12.2026 beauftragte aktuelle Entwicklungsstand ist über [PR 6](https://github.com/know-how-schmiede/JellyBox/pull/6)
+regulär nach Main übernommen und als [Release v0.1.38](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38) veröffentlicht.
+Tag, App und vollständiges Image gehören zu `761823689233937ffdab7c93cbadfb602f7a3562`. Neue Startseite,
+Bildlaufleisten und Einstellungsseiten, fester App-Nutzer und Ausschaltberechtigung
+sind enthalten. Öffentliche Downloads haben ein gesperrtes App-Passwort und keine
+privaten Wartungs-/WLAN-/Jellyfin-Daten. Alle acht Downloads, exakte Git-Quellen
+und vollständige XZ-Dekomprimierung sind lokal unabhängig geprüft; Imager-Manifest
+erstellt. [Nachweise](TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
+Neuer SD-Erststart und offene TV-Abnahmen bleiben getrennt. Der folgende
+Release-Nachweis beschreibt den früheren Benutzerablauf.
+
 Nach der grundsätzlichen Navigationsbestätigung wurde der geprüfte App-Stand
 regulär nach Main übernommen und erfolgreich als neues Client-Image gebaut.
 [Release v0.1.25 mit Downloads](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.25); Tag und Image gehören zum

@@ -83,22 +83,24 @@ fn home_rows_are_user_scoped_sorted_filtered_and_bounded() {
     let mock = Mock::new(vec![
         (200, response.clone()),
         (200, response.clone()),
+        (200, response.clone()),
         (200, response),
     ]);
     let client = Client::new(&mock.base, "test-device").unwrap();
     let session = session(&mock.base);
-    for row in 0..3 {
+    for row in 0..4 {
         assert!(client.home_items(&session, row, 8).unwrap().is_empty());
     }
     assert!(client.home_items(&session, 0, 0).is_err());
     assert!(client.home_items(&session, 0, 21).is_err());
-    assert!(client.home_items(&session, 3, 8).is_err());
+    assert!(client.home_items(&session, 4, 8).is_err());
     let requests = mock.requests.lock().unwrap();
     assert!(requests[0].contains("/Items/Resume?"));
     assert!(
         requests[1].contains("SortBy=DateCreated") && requests[1].contains("SortOrder=Descending")
     );
     assert!(requests[2].contains("Filters=IsFavorite"));
+    assert!(requests[3].contains("SortBy=Random"));
     for request in requests.iter() {
         assert!(
             request.contains("IncludeItemTypes=Movie")
@@ -127,6 +129,42 @@ fn home_rejects_excess_items_invalid_ids_and_non_movie_results() {
             Err(Error::Response)
         ));
     }
+}
+#[test]
+fn random_home_rejects_duplicate_movie_ids() {
+    let response = serde_json::json!({"Items":[{"Id":"aa","Name":"A","Type":"Movie"},{"Id":"aa","Name":"A","Type":"Movie"}],"TotalRecordCount":2});
+    let mock = Mock::new(vec![(200, response.to_string())]);
+    let client = Client::new(&mock.base, "test-device").unwrap();
+    assert!(matches!(
+        client.home_items(&session(&mock.base), 3, 2),
+        Err(Error::Response)
+    ));
+}
+#[test]
+fn full_home_shelves_use_bounded_user_scoped_pagination() {
+    let response=serde_json::json!({"Items":[{"Id":"aa","Name":"Film","Type":"Movie"}],"TotalRecordCount":51}).to_string();
+    let mock = Mock::new(vec![(200, response.clone()), (200, response)]);
+    let client = Client::new(&mock.base, "test-device").unwrap();
+    let login = session(&mock.base);
+    assert_eq!(
+        client
+            .home_page(&login, 2, 25, 25)
+            .unwrap()
+            .total_record_count,
+        51
+    );
+    assert_eq!(client.home_page(&login, 0, 50, 25).unwrap().items.len(), 1);
+    assert!(client.home_page(&login, 4, 0, 25).is_err());
+    assert!(client.home_page(&login, 0, 0, 201).is_err());
+    assert!(client.home_page(&login, 0, usize::MAX, 25).is_err());
+    assert!(client.home_page(&login, 3, 1, 25).is_err());
+    let requests = mock.requests.lock().unwrap();
+    assert!(
+        requests[0].contains("Filters=IsFavorite")
+            && requests[0].contains("StartIndex=25")
+            && requests[0].contains("EnableTotalRecordCount=true")
+    );
+    assert!(requests[1].contains("/Items/Resume?") && requests[1].contains("StartIndex=50"));
 }
 fn synthetic() -> String {
     format!(

@@ -70,3 +70,38 @@ freigegebener Entwurf: [Bildlaufleisten](SCROLLBARS.md).
 
 Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
 [Einstellungen](SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.
+
+## Geteilte Serienübersicht
+
+Eine ausgewählte Serie öffnet ihre eigene Übersicht: links Staffeln bis zur
+Bildschirmmitte, rechts Serienbild, verfügbare Metadaten und Beschreibung.
+OK auf einer Staffel öffnet Episoden; es beginnt keine Wiedergabe. Zurück aus
+den Episoden stellt die Staffel und den Ausschnitt wieder her. Zurück aus der
+Serienübersicht stellt die vorherige Serienliste und Auswahl wieder her.
+
+Sechs Staffeln sind gleichzeitig sichtbar; längere Listen scrollen mit einer
+passiven Anzeige und laden bei Bedarf weitere 25 Staffeln je Seite. Bei langen
+Beschreibungen wechselt Rechts zur Aktion „Beschreibung weiter“, Links zur
+Staffelliste. Fehlende Bilder/Angaben erhalten lesbare Ersatzflächen, eine
+leere Staffelübersicht behält ihren Rückweg. Fehler können erneut versucht oder
+verlassen werden; nach dem Verlassen werden verspätete Serienantworten ignoriert.
+Diese feste Zweiteilung bleibt unabhängig vom allgemeinen Bibliotheksraster.
+
+## Eigene Darstellung je Hauptbereich
+
+„Einstellungen → Darstellung und Bibliothek → Bereich“ wählt Filme, Sammlungen
+oder Serien. Ansicht, Kacheln pro Zeile und Titel pro Seite werden für jeden
+Bereich separat gespeichert und gelten auch in dessen Unterordnern. Suche und
+über die allgemeine Bibliothekenliste geöffnete Ordner verwenden die Filmauswahl.
+Startseite, vollständige Startrubriken und geteilte Serienübersicht behalten ihre
+eigenen Karten-/Listenlayouts; vollständige Startrubriken nutzen die Filmseitengröße.
+
+Der Bereichswechsel erhält alle Entwürfe. Speichern schreibt die drei Pakete
+gemeinsam atomar; Verwerfen und Zurück übernehmen keines. Eine bisherige gemeinsame
+Konfiguration initialisiert alle drei Bereiche mit ihren vorhandenen Werten.
+Startseitenzahlen und Sitzungen bleiben erhalten. Die bisherigen gemeinsamen
+JSON-Felder bleiben als Migrationsbasis bestehen; `scopes` speichert die drei
+Pakete in der Reihenfolge Filme/Sammlungen/Serien. Ältere Programmstände kennen
+dieses neue Feld nicht und melden bei Rückkehr ihren Standard statt die neue
+Datei falsch auszuwerten. Vor einer solchen Rückkehr die lokale Einstellungsdatei
+sichern. Die Migration ändert keine vorhandene Installation durch einen Build.

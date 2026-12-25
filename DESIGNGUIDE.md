@@ -221,3 +221,24 @@ freigegebener Entwurf: [Bildlaufleisten](docs/SCROLLBARS.md).
 
 Die freigegebene Kategorieübersicht und die aktuellen Rückwege stehen unter
 [Einstellungen](docs/SETTINGS_MENU.md). Sie ersetzt das frühere flache Einstellungsmenü.
+
+## Einheitliche Hauptmenü-Icons
+
+Alle sieben Hauptmenüeinträge zeigen vor ihrem Text ein weißes Liniensymbol.
+Bei Mintfokus werden Symbol und Schrift dunkelblau. Jede Kopfzeile verwendet
+dieselbe BrandHeader-Komponente und dieselben originalen SVGs in
+[assets/icons](assets/icons). Gemeinsames Raster: 24×24, Strichstärke 1,8,
+abgerundete Enden und Verbindungen; keine Emoji oder Systemschriftzeichen.
+
+| Menü | Symbol | Ressource |
+| --- | --- | --- |
+| Startseite | Haus | [home.svg](assets/icons/home.svg) |
+| Filme | Filmstreifen | [movies.svg](assets/icons/movies.svg) |
+| Sammlungen | Gestapelte Karten | [collections.svg](assets/icons/collections.svg) |
+| Serien | TV/Episoden | [series.svg](assets/icons/series.svg) |
+| Suche | Lupe | [search.svg](assets/icons/search.svg) |
+| Einstellungen | Zahnrad | [settings.svg](assets/icons/settings.svg) |
+| Ausschalten | Ein/Aus | [power.svg](assets/icons/power.svg) |
+
+Die sieben Textlabels bleiben lesbar. Die Icons ändern keine Navigation oder
+Abschaltberechtigung. Kopfzeile und Ressourcen sind native Build-Abhängigkeiten.

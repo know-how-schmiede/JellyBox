@@ -10,7 +10,7 @@ Der damalige Auftrag erweiterte ausschließlich die deutsche Projektplanung um e
 
 | Anforderung | Nachweis |
 | --- | --- |
-| JellyBox identifizieren, Always On als Standard | [README](../README.md#powermanager), [Betriebsmodi](POWER_MANAGER.md#1-funktionsumfang-und-betriebsmodi) |
+| JellyBox identifizieren, Always On als Standard | [README](PROJECT_STATUS.md#powermanager), [Betriebsmodi](POWER_MANAGER.md#1-funktionsumfang-und-betriebsmodi) |
 | Drei Modi und modularer, simulierbarer Kern | [Architektur und Verträge](POWER_MANAGER.md#2-architektur-und-schnittstellen) |
 | TV-Wake, HDMI-Quelle, Standby und Fernbedienung | [HDMI-CEC](HDMI_CEC.md) |
 | HTTP/MQTT, Timer, Messung und spätere TasmotaFleet-Anbindung | [Tasmota-Integration](TASMOTA_INTEGRATION.md) |
@@ -1541,12 +1541,275 @@ benötigen eigene freigegebene Medien.
 
 | ID | Prüfung | Ergebnis |
 | --- | --- | --- |
-| MAIN01 | Version/Cargo, Python-Werkzeugtests, Dokumentationslinks, Diff | Ausstehend |
-| MAIN02 | PR: ARM64-Format/Clippy/Core-/GUI-Tests und vollständiger Image-Bau einschließlich Boot-/Berechtigungsprüfungen | Ausstehend |
-| MAIN03 | Regulärer PR-Merge; Main-Lauf, Tag und Release an denselben Commit gebunden | Ausstehend |
-| MAIN04 | Öffentliche Assets lokal herunterladen, SHA256/Quellarchiv/Git-Baum und Imager-Manifest prüfen | Ausstehend |
+| MAIN01 | Version/Cargo, Python-Werkzeugtests, Dokumentationslinks, Diff | Bestanden nativ in ARM64-CI; lokale Versions-/Link-/Diff-Prüfung bestanden. Erster Windows-Werkzeuglauf umgebungsbedingt nicht bestanden, siehe Timeline |
+| MAIN02 | PR: ARM64-Format/Clippy/Core-/GUI-Tests und vollständiger Image-Bau einschließlich Boot-/Berechtigungsprüfungen | Bestanden: [PR-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51594356179) |
+| MAIN03 | Regulärer PR-Merge; Main-Lauf, Tag und Release an denselben Commit gebunden | Bestanden: [PR 6](https://github.com/know-how-schmiede/JellyBox/pull/6), [Main-Lauf](https://github.com/know-how-schmiede/JellyBox/actions/runs/51595859600), [Release](https://github.com/know-how-schmiede/JellyBox/releases/tag/v0.1.38); Commit 761823689233 |
+| MAIN04 | Öffentliche Assets lokal herunterladen, SHA256/Quellarchiv/Git-Baum und Imager-Manifest prüfen | Bestanden: acht Assets, vollständige XZ-/Rohimageprüfung und Quellarchiv/Git-Baum; Manifest erzeugt und gegen Image geprüft |
 | MAIN05 | Neue Karte, Erststart und Wiederanlauf; HOME05, SCROLL04, SETTINGS05 und TV-/CEC-/A/V-Nachtests | Offen, keine neue Nutzerabnahme |
 
 Kein Kartenschreiben, keine Konten-/SSH-Änderung und keine Aktivierung auf dem
 Entwicklungs-Pi im Rahmen dieser Veröffentlichung. Automatischer Full Shutdown
 bleibt gesperrt. Frühere Gerätebeobachtungen behalten ihre konkrete Version.
+
+### Veröffentlichungs- und Downloadnachweis
+
+Release **0.1.38**, Main-/Tag-Commit **761823689233937ffdab7c93cbadfb602f7a3562**.
+Veröffentlicht am **2026-12-24T13:45:13Z** (UTC).
+Vollständiger Main-Lauf [51595859600](https://github.com/know-how-schmiede/JellyBox/actions/runs/51595859600); source, client, image und publish
+erfolgreich. PR-Lauf [51594356179](https://github.com/know-how-schmiede/JellyBox/actions/runs/51594356179)
+ebenfalls erfolgreich. Der zusätzliche Bootstrap-PR-Workflow ist erfolgreich;
+nach der letzten reinen README-Korrektur waren seine Buildschritte übersprungen.
+Native PR-Prüfung: 92 Python-Werkzeugtests (eine umgebungsbedingte Ausnahme),
+47 Basis- und 124 GUI-Tests bestanden, 4 CLI-Tests ohne GUI und 5 mit GUI bestanden; zwei gesonderte
+GUI-/Hardwaretests regulär ignoriert. Formatierung und Clippy ohne/mit GUI bestanden.
+Überholte Läufe für d5a4a36 wurden beendet; maßgeblich sind die genannten finalen
+PR-/Main-Läufe. Eine unterbrochene lokale Statusabfrage wurde lesend fortgesetzt,
+ohne Merge oder Workflow-Start unbestätigt zu wiederholen.
+
+Lokaler Downloadordner: `.build/release-0.1.38-761823689233/`.
+Image: `jellybox-0.1.38-dbcf20a88a34-arm64-client.img.xz`, komprimiert **1090552820 Byte**,
+entpackt **6442450944 Byte**. Image-SHA256:
+`d37d7a1be9b9552d8e56a6618111aa63562ce4f69fd3232f2e44029e8d426375`. Rohimage-SHA256:
+`93e710f991c9254b05ac815a9820c06c21fc7f6fdbcd8fa5501486904a030d39`. Quelle **dbcf20a88a3487e481920167221a29afedf7ee41cac05a3ca647cb40be633d41**,
+ARM64-Binärdatei **066a13f5aa868226b90353bbfd3b1a9206ce720114486e90f3501199e30e7f1b**.
+
+Alle acht öffentlichen Asset-Digests und Größen sowie SHA256SUMS unabhängig
+geprüft, 149 Quellarchivdateien bytegenau mit dem
+Main-Git-Baum verglichen. 43 App-/UI-/Grafikdateien
+stimmen mit dem nativ geprüften Pi-Funktionsstand 0.1.37 überein; eingebettete
+Projektversion des neuen Builds ist 0.1.38. Vier Systemd-Startnachweise prüfen
+Cloud-init-Nutzerbehandlung, stabile SSH-Hostschlüssel, getrennten Wartungszugang
+sowie tatsächliche Polkit-/logind-Antworten für berechtigte und fremde Aufrufer.
+Der Player ist darin simuliert; kein tatsächlicher Shutdown oder Pi-Hardwaretest.
+Öffentliches App-Passwort gesperrt, App-SSH gesperrt und SSH standardmäßig aus.
+Kein lokales Testpasswort veröffentlicht. Imager-Manifest am tatsächlichen
+Downloadort erzeugt. Lokale Aufbewahrung auf vier erfolgreiche Images angewendet;
+Quellarchive und Buildnachweise erhalten.
+
+Kein Kartenschreiben, kein Pi-Update und keine zusätzliche Geräteabnahme.
+Ergebnisdokumentation im selben Release-Arbeitspaket auf dev; das veröffentlichte
+Release und sein Quellcommit werden dadurch nicht ersetzt.
+
+## 57. Einsteiger-Dokumentation und Installationsrückmeldung
+
+24.12.2026 · Dokumentationspaket 0.1.39. Nutzer bestätigt: Installation des
+veröffentlichten Images 0.1.38 hat gut geklappt. Grundsätzliche Installation
+damit bestätigt; keine zusätzlichen Detailangaben zu TV-/CEC-/A/V-Funktionen,
+Wiederanlauf oder zu HOME05/SCROLL04/SETTINGS05 ableiten.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| DOC39-01 | README enthält Funktionen, echte UI-Aufnahmen, Voraussetzungen und Installationskurzfassung | Bestanden: Inhalt geprüft, 3 unveränderte native UI-Aufnahmen mit Beispieldaten |
+| DOC39-02 | Bisherige technische README-Inhalte erhalten, Links und Anker umgezogen | Bestanden: vollständige frühere Übersicht in PROJECT_STATUS.md, eingehende Anker angepasst |
+| DOC39-03 | Aktuelle Anleitung: Release-Dateien, Manifest, LAN/WLAN, fester Nutzer, Quick Connect, Bedienung | Anhand vorhandener Werkzeuge und Menütexte überarbeitet; Quellen Imager/Jellyfin geprüft |
+| DOC39-04 | Originale UI-Aufnahmen und Versions-/Cargo-Konsistenz, lokale Links, Markdown und Diff | Bestanden: 35 Markdown-Dateien, 587 lokale Links/Anker und Codeblock-Paare; Version/Cargo und Diff; Nutzerergänzungen unverändert |
+| DOC39-05 | Neue Image-/Pi-Installation oder App-Laufzeitprüfung | Nicht ausgeführt; reiner Dokumentationsauftrag |
+
+Die README verwendet drei unveränderte Aufnahmen des nativen Slint-Layouttests
+von 0.1.37. Die entsprechende App-/UI-Funktion ist in 0.1.38 enthalten; keine
+neuen GUI-Entwürfe als Screenshots ausgegeben. Synthetische Inhalte und
+Dokumentationsadresse sind gekennzeichnet; [Herkunft im damaligen Dokumentationsstand](https://github.com/know-how-schmiede/JellyBox/blob/917ffc6f3c3c47f43796c854e0a65913b9ca8aff/docs/screenshots/ui/README.md).
+Die historische SD-Schreibprobe bleibt mit Originalbildern erhalten und weist
+auf die aktuelle Installationsanleitung hin. Kein neues Release, Image oder
+Pi-Update; öffentliche Image-Dateien bleiben unverändert.
+
+## 58. Designkonzepte für neun neue GUI-Punkte
+
+24.12.2026 · Konzeptpaket 0.1.40, auf Basis des Dokumentationscommits 917ffc6.
+Vier KI-Designentwürfe mit eingebautem Imagegen auf Grundlage tatsächlicher
+nativer UI-Aufnahmen erstellt, in einem gezielten zweiten Durchgang vereinheitlicht
+und visuell geprüft. [Bilder und verbindlicher Bedienplan](concepts/gui-round2/README.md).
+Keine Umsetzung der neuen neun App-Punkte, keine Pi-Installation oder neue
+Image-/Release-Erstellung. Die vorherige Installationsbestätigung zu 0.1.38
+und Dokumentationsprüfung 0.1.39 bleiben getrennte Nachweise.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| CONCEPT01 | Vier vollständige Bilder, lesbare Beschriftung, Karten-/Fokus-/Symbolkonzept, Abstände und Zweiteilung | Visuell geprüft; vier gewünschte Header-Icons vereinheitlicht; endgültige PNGs im Projekt gespeichert |
+| CONCEPT02 | Alle neun Nutzerpunkte vollständig erhalten und eindeutig zugeordnet; Bedienung und Migration vor Umsetzung beschrieben | Bestanden: BUG11–BUG19 zu A–D zugeordnet; ursprüngliche Nutzerformulierungen vollständig abgeglichen; alle Checkboxen weiter offen |
+| CONCEPT03 | PNG-Metadaten/Prüfsummen, Prompt-JSONs, Version/Cargo, lokale Markdown-Verweise und Diff | Bestanden: 4 PNGs samt SHA256/Abmessungen, 2 Prompt-JSONs, 36 Markdown-Dateien mit 603 lokalen Links/Ankern und Codeblock-Paaren; Version/Cargo und git diff --check |
+| CONCEPT04 | Ausdrückliche Freigabe der Konzepte A–D durch den Nutzer | Am 24.12.2026 freigegeben; zusätzlich Icons für alle sieben Hauptmenüpunkte beauftragt. Keine Funktions-/TV-Abnahme daraus ableiten |
+| CONCEPT05 | Native Rust-/GUI-/Hardwareprüfungen der neun Änderungen | Nicht ausgeführt; App-Anpassungen erst nach Konzeptfreigabe |
+
+Nach der Freigabe jede Einzelumsetzung mit eigener neuer Projektversion,
+eigenem Commit auf dev und Push zu GitHub führen. Pro Paket native Formatierung,
+Clippy und Tests ohne/mit GUI sowie den betroffenen Ablauf nachweisen; Layouts
+bei 1080p/720p getrennt prüfen. Vorgesehene Einzelkriterien stehen in der
+Zuordnungstabelle des Bedienplans. TV-Abnahme und tatsächliche Aktivierung bleiben
+eigene Nachweise; Konzeptfreigabe erfüllt sie nicht.
+
+## 59. Neun freigegebene GUI-Verbesserungen
+
+24.12.2026: Konzepte A–D ausdrücklich freigegeben. Der Nutzer erweitert BUG18
+auf Icons für alle sieben Einträge der oberen Navigationsleiste. Die Prüfung
+erfolgt pro eigenem Versions-/Commitpaket nativ auf dem bestätigten Entwicklungs-Pi.
+Aktivierung und TV-Abnahme bleiben getrennte Nachweise; kein neues veröffentlichtes
+Image und kein Main-Merge im Rahmen dieser Umsetzung.
+
+| ID | Einzelpunkt | Version und tatsächliche Prüfung |
+| --- | --- | --- |
+| BUG11 | Untere Startseitenaktionen entfernen und Header-Fokus erhalten | 0.1.41: nativ bestanden; 47 Basis-/ 124 GUI-Tests, 84 Layoutbilder; TV offen |
+| BUG12 | Zufällig entdecken mit eigener Titelzahl ergänzen | 0.1.42: nativ bestanden; 47 Basis-/ 127 GUI-Tests, 86 Layoutbilder; TV offen |
+| BUG13 | Alle Anzeigen und vollständige Rubrikseiten ergänzen | 0.1.43: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 90 Layoutbilder; TV offen |
+| BUG14 | Rubrikenzähler an der Kartenkante ausrichten | 0.1.44: nativ bestanden; 47 Basis-/ 132 GUI-Tests, 92 Layoutbilder; TV offen |
+| BUG15 | Serienübersicht in Staffeln und Informationen teilen | 0.1.45: nativ bestanden; 47 Basis-/ 135 GUI-Tests, 98 Layoutbilder; TV offen |
+| BUG16 | Eigene Ansichten für Filme, Sammlungen und Serien speichern | 0.1.46: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 98 Layoutbilder; TV offen |
+| BUG17 | Abstand vor Menüaktionen ergänzen | 0.1.47: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 100 Layoutbilder; TV offen |
+| BUG18 | Einheitliche Icons für alle sieben Hauptmenüpunkte ergänzen | 0.1.48: nativ bestanden; 47 Basis-/ 138 GUI-Tests, 102 Layoutbilder; TV offen |
+| BUG19 | Zusätzliches Ausschalten aus Einstellungsseiten entfernen | 0.1.49: nativ bestanden; 47 Basis-/ 139 GUI-Tests, 102 Layoutbilder; TV offen |
+
+### BUG11 · Version 0.1.41
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 124 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 84 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code dc2e27c75926, Quellarchiv 2508845d97ff. Keine TV-Abnahme.
+
+Quellkennung `2508845d97ffa50ae277de0785c0de0d701d076b2121a46becff5d86e85f92fe`, Codekennung `dc2e27c7592621ec21ee1baa60c0954b91bc351e1199cf77f4e2372d23fb8662`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.41 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG12 · Version 0.1.42
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 127 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 86 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 8beb77aec5be, Quellarchiv 858b6179b5e5. Keine TV-Abnahme.
+
+Quellkennung `858b6179b5e5ad5c2573efc6a8939c7b22db76c28dd11a634569690b20d92bac`, Codekennung `8beb77aec5be0b376d2163f6d10c6613c514ad8d518d5eb2928ee433974771af`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.42 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG13 · Version 0.1.43
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 90 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code f166864b5dc5, Quellarchiv fd47fd855d61. Keine TV-Abnahme.
+
+Quellkennung `fd47fd855d61b3b0d732bbceb89b5acca9ec92d3dae27ebf769558eb4bc0e68f`, Codekennung `f166864b5dc5442a9186bf4cb5ec0dddda26dde6da3ac1e4f3c77ba13d460c3d`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.43 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG14 · Version 0.1.44
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 132 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 92 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code d38d4a2faf0a, Quellarchiv 048ee749519a. Keine TV-Abnahme.
+
+Quellkennung `048ee749519a2d05205a910e1fe06fe656c3a10c583e272befe8cd33e7c0977d`, Codekennung `d38d4a2faf0a44069879b65287011558f42c244fc767f9df97685b44b0db28b6`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.44 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG15 · Version 0.1.45
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 135 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 42acb8dc5bdf, Quellarchiv 7d3256dbec48. Keine TV-Abnahme.
+
+Quellkennung `7d3256dbec489c4b2694eb023892aa7d09563bc1de3f21b44e8198e0d7951be3`, Codekennung `42acb8dc5bdf681ca82a6dc8cd5cccc89be49d91c39641b92f733d8ee778d26f`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.45 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+Vorprüfung `f5273c93cb24`: GUI-Build 101: Slint interpretierte Minuszeichen ohne Leerzeichen als Bestandteil eines Bezeichners. Betroffene Layoutausdrücke korrigiert; vollständige Prüfung anschließend erneut gestartet. Keine Aktivierung des fehlgeschlagenen Stands.
+
+### BUG16 · Version 0.1.46
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 98 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 844e8040dfff, Quellarchiv e32202a1fce8. Keine TV-Abnahme.
+
+Quellkennung `e32202a1fce8ceb094500f1326ab8c97eacf484172a01aab9bdbf31ed3b7598c`, Codekennung `844e8040dfff6642e121009e2340bfdc8542ed9ddab037b616a1d3b0426621d0`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.46 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+### BUG17 · Version 0.1.47
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 100 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 6b96c7a5162d, Quellarchiv 4813f80fb248. Keine TV-Abnahme.
+
+Quellkennung `4813f80fb2487f2934e34949803c445ff9bc107c5b96cfa7aaffcfa33ec09a9f`, Codekennung `6b96c7a5162d48af0d0ea65b5b74b23e335183277101430aeb7ac610b4d59383`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.47 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+
+Artefaktpflege während BUG17: Die unkomprimierten PPM-Rohaufnahmen der sechs
+abgeschlossenen Einzelprüfungen wurden nach vollständigem SHA256-Vergleich mit
+lokalen Kopien und behaltenen komprimierten Archiven vom Pi entfernt. Nur direkt
+unter dem bestätigten Projektpfad liegende, anhand des Laufnachweises erkannte
+Prüfbildordner wurden bearbeitet; Archive, Quellstände und Prüfprotokolle erhalten.
+Damit standen wieder rund 3,4 GiB für die verbleibenden Builds bereit. Keine
+SD-Images, Installation, Sitzung oder Nutzereinstellungen dadurch verändert.
+
+### BUG18 · Version 0.1.48
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 138 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 107d43bcb670, Quellarchiv ae95d5271ec6. Keine TV-Abnahme.
+
+Quellkennung `ae95d5271ec63af749d591aaf9d2bae6a69bfc291d2cfa5ce2e00b1faea612a7`, Codekennung `107d43bcb670b1419d71298934bd366fdf1e3b9f84a74d169d15a257df78ab94`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.48 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+Vorprüfung `03ce4b5732fa`: GUI-Build 101: Slint verlangt im gesamten Fenster eindeutige Element-IDs, auch in getrennten Wiederholungsblöcken. Die sieben Symbol-Instanzen erhalten eindeutige IDs; gemeinsame SVG-Ressourcen bleiben identisch. Anschließend vollständige Prüfung erneut gestartet; keine Aktivierung des fehlgeschlagenen Stands.
+
+Vorprüfung `e67c3cd0d0c9`: Native Format-/Clippy-/Funktionstests bestanden, manuelle Softwarebildprüfung beanstandet vertikale Iconposition in der Kopfzeile: Symbole standen oben statt mittig zur Schrift. Zentrierte Symbolcontainer ergänzt und vollständige native Prüfung erneut gestartet. Keine Aktivierung dieses Zwischenstands.
+
+### BUG19 · Version 0.1.49
+
+Native ARM64-Formatprüfung, Clippy und Tests ohne/mit GUI bestanden: 47 Basis-, 139 GUI-, 4/5 CLI-Tests; separater Software-Layoutlauf mit 102 Bildern bei 1080p/720p bestanden und betroffene Ansichten gesichtet. Zwei Hardware-/Layouttests im regulären GUI-Lauf ignoriert; Layout separat ausgeführt. Code 2cc1bbeb8e5f, Quellarchiv 55a958b290c6. Keine TV-Abnahme.
+
+Quellkennung `55a958b290c61b632b387fa6b3b23a9c23589f7dafc7ce228da2b4acf8bc6ff1`, Codekennung `2cc1bbeb8e5f98b27fa2e43e21c4863e6694e482ab27ee876da20d7a1755dd0d`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Binärversion und Textdemo 0.1.49 bestätigt; keine neue Produktionsaktivierung daraus ableiten. Einzelkriterien aus dem [freigegebenen Bedienplan](concepts/gui-round2/README.md) und zugehörige Regressionen geprüft.
+
+Vorprüfung `b9e10112eb9c`: Native Funktionstests bestanden; Softwarebildprüfung zeigt einen veralteten Aktionszähler in der Serververwaltung (acht statt sieben nach Footerentfernung). Zähler an sichtbare Aktionen gebunden und Regression ergänzt; vollständige Prüfung anschließend erneut gestartet. Keine Aktivierung des Zwischenstands.
+
+
+## 60. CEC-Ausfall nach Pi-Neustart
+
+24.12.2026: Nutzer meldet unter der tatsächlich laufenden 0.1.37 einen erneuten
+Ausfall nach Pi-Neustart. Dev-GUI-Versionen bis 0.1.49 waren auf diesem Gerät
+noch nicht aktiviert. Prüfungen und Geräteadressen ausschließlich lokal erfasst.
+
+| ID | Prüfung | Tatsächlicher Stand |
+| --- | --- | --- |
+| CEC50-01 | Fehlerzustand vor Wiederherstellung sichern | Dienst active, kein automatischer Neustart; passende CEC-/evdev-Deskriptoren geöffnet, RC-Protokoll aktiv, App-Schleife läuft. Startanmeldung gesendet, keine Tasteneingaben im Journal. Nutzer bestätigt fehlende Reaktion |
+| CEC50-02 | Passive Busbeobachtung und Abgrenzung | TV antwortet On; frische eigene TV-Auswahl sowie Gerätestatusabfragen beobachtet, beim erfolglosen Tastenversuch keine Tastenframes. Begrenzter Antwortversuch anschließend ohne neue Anfrage und ohne Sendung beendet; kein Beleg einer dadurch behobenen Ursache |
+| CEC50-03 | Unveränderten Stand wieder bedienbar machen | App geordnet neu gestartet, tatsächliche Version 0.1.37 und identische Binärhashes geprüft. Danach sieben Press-/Release-Paare beobachtet; Nutzer bestätigt wieder funktionierende Bedienung. Kein OS-Neustart und keine neue App aktiviert |
+| CEC50-04 | Erste echte TV-Auswahl nach gesendeter Startmeldung | Altstand mit neuer Regression nativ fehlgeschlagen; korrigierter Stand bestanden. Erster beobachteter TV-Auswahlauftrag wird angenommen, Wiederholungen zusammengefasst |
+| CEC50-05 | Keine Wiederholungen oder veralteten Freigaben | Native Regressionen für doppelte Auswahl, funktionierende Tasten, alte Antworten, fremde Quelle und unbestätigtes Senden bestanden. Keine periodische Quellenmeldung, keine TV-Wake-/Standby-Erweiterung |
+| CEC50-06 | Neuer Stand und echter Pi-Neustart | 0.1.50 geschützt aktiviert und maschinell verifiziert; Binary `19b8a8fbfda9`, Sitzung/Einstellungen und Vorgänger erhalten. Nutzer bestätigt sichtbare 0.1.50 und Bedienung einschließlich Pi-Neustart; technischer Bootnachweis getrennt offen, siehe Rückmeldung unten |
+
+Die Diagnose grenzt einen konkreten Zustandsfehler ein: `Outcome::Sent` setzte
+die Auswahlbestätigung, obwohl noch keine TV-Auswahl oder Taste beobachtet war.
+Damit wurde die erste echte Auswahl wie ein wiederholtes Routingpaket behandelt.
+Der App-Neustart ist eine Wiederherstellung, kein Nachweis dauerhaft zuverlässiger
+Pi-Starts. CEC-/P2- und allgemeine A/V-Abnahmen bleiben offen.
+
+Nach Aktivierung von 0.1.50 sind geöffnete CEC-Eingabe, empfangene Tasten und
+Menüwechsel im tatsächlichen App-Journal nachgewiesen; bislang genau eine
+Quellenmeldung dieses App-Starts. Die anschließend eingegangenen Nutzerbestätigungen
+sind unten mit ihrer technischen Nachweisgrenze erfasst.
+
+### Native Korrekturprüfung 0.1.50
+
+Altstand mit neuer Regression nativ nachweislich fehlgeschlagen; korrigierter Stand: Format, Clippy, 49 Basis-, 141 GUI- und 4/5 CLI-Tests bestanden. Separater Softwarelayoutlauf mit 102 Bildern bei 1080p/720p bestanden. Hardware-/Layouttest im regulären GUI-Lauf ignoriert, Layout separat ausgeführt. Code 85afc2d11d26, Quellarchiv 23e8bae83bd0.
+
+Quellkennung `23e8bae83bd0c22af571f670d9dffcf5e123a50f1daa139e81887aeb361b29d8`, Codekennung `85afc2d11d26732ab71d44b505a057b2880211d6f593822c94b36dbd14faf045`. Testprofile: Core debug; GUI release mit opt-level=0 für das eigene Paket. Kein Geräte-Bootnachweis aus Softwaretests ableiten.
+
+### Aktivierung der Korrektur
+
+0.1.50 geschützt auf bestätigtem Entwicklungs-Pi aktiviert; Produktionsprofil opt-level=1, Binärhash 19b8a8fbfda9. Tatsächlicher Prozess/Version, Grafikbereitschaft, active/enabled, NRestarts=0, unveränderte Sitzung/Einstellungen sowie erhaltener Vorgänger 0.1.37 geprüft. Physische Tastenprüfung und erneuter Pi-Start getrennt.
+
+### Nutzerrückmeldung vom 25.12.2026
+
+Der Nutzer bestätigt ausdrücklich die sichtbare Version 0.1.50 und funktionierende
+TV-Fernbedienung. Auf die gesonderte Frage zum Pi-Neustart bei eingeschaltetem TV
+auf HDMI1 bestätigt er danach funktionierende Fernbedienung unter 0.1.50 ohne
+zusätzlichen JellyBox-Neustart. Diese Rückmeldung ist als Nutzerabnahme erfasst.
+
+Die anschließende SSH-Abfrage bestätigt dieselbe Produktionsbinärdatei
+`19b8a8fbfda9eef10cdca1f407799eccf5371129aea049ea2c254a41e9a44033`,
+Grafik-/CEC-Bereitschaft und reale CEC-Tastenereignisse. Sie zeigt allerdings
+weiterhin dieselbe App-PID und Startzeit wie bei der Aktivierung; ein neuer
+OS-Boot ist darüber nicht unabhängig belegt. Nutzerbericht und technische
+Beobachtung bleiben daher getrennt. Es wurde kein weiterer Geräte-Neustart
+ausgelöst. Boot-/Gerätekennungen und Rohprotokolle bleiben ausschließlich lokal.
+
+Der [GitHub-Testworkflow für den Fix-Commit 1cb8d60](https://github.com/know-how-schmiede/JellyBox/actions/runs/51683694735)
+ist erfolgreich. Dieser Bootstrap-Prüflauf ist kein neues vollständiges
+Client-Image oder Release. Dokumentationsversion 0.1.51 ändert die installierte
+App-Version 0.1.50 nicht; native App-Prüfungen oben gehören weiterhin zu 0.1.50.
+Weitere Standby-, Quellenwechsel- und Kabelserien sowie vollständige CEC-/P2-/A/V-
+und detaillierte GUI-Abnahmen bleiben offen.
+
+## 61. Main-Image nach GUI und CEC-Bestätigung
+
+25.12.2026: Nutzer bestätigt funktionierende Anpassungen bis 0.1.51 und
+beauftragt regulären Merge von dev nach main samt Release für eine neue
+SD-Kartenabnahme. Basis: dev `01eb78adc77cc59e9a34eb1ba71fb4ef850a1703`;
+Release-Vorbereitung 0.1.52. Tatsächlich aktiviert bleibt App 0.1.50;
+0.1.51 war Abnahmedokumentation. Die allgemeine Bestätigung wird übernommen,
+ersetzt jedoch keinen detaillierten Einzelprüfdurchgang.
+
+Enthalten: BUG11–BUG19, sieben Hauptmenü-Icons, CEC-Korrektur BUG20 sowie
+der bestehende feste App-Nutzer, optionale Wartungsanmeldung und manuelle
+Ausschaltberechtigung. Öffentliche Images enthalten ein gesperrtes App-Passwort,
+keine privaten Zugangsdaten und keinen App-SSH-Zugang. Testbild-Clips sind stumm.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| MAIN52-01 | Versionskonsistenz, Dokumentationslinks/Anker und Diff | Ausstehend |
+| MAIN52-02 | PR: native ARM64-Formatprüfung, Clippy, Core-/GUI-Tests und vollständiger Image-Bau einschließlich Erststart-/Berechtigungsprüfungen | Ausstehend |
+| MAIN52-03 | Regulärer PR-Merge, Main-Workflow und Release/Tag am selben Commit | Ausstehend |
+| MAIN52-04 | Acht öffentliche Downloads, SHA256, exakte Git-Quellen, vollständiges XZ/Rohimage und Imager-Manifest lokal prüfen | Ausstehend |
+| MAIN52-05 | Neue SD-Karte: Erststart, Wiederanlauf, GUI, TV/CEC und A/V | Offen; keine Karte beschrieben und keine neue Geräteabnahme |
+
+Bestehenden Entwicklungs-Pi, Konten und SSH-Konfiguration unverändert lassen.
+Unabhängiger Bootnachweis aus Abschnitt 60 und weitere CEC-Serien bleiben offen.
+Automatischer Full Shutdown bleibt gesperrt.

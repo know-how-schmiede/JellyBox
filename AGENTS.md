@@ -31,15 +31,35 @@ Gültig für das gesamte Repository. Aktuelle Projektversion und Versionsregeln:
 
 ## 3. Umsetzung und Versionierung
 
-Aktueller Folgeauftrag: die drei neuen Punkte in [BUGFIXIG.md](BUGFIXIG.md)
-jeweils mit eigener Version und eigenem lokalem Commit umgesetzt und nativ geprüft. Die Konzepte
+Aktueller Fehlerauftrag: TV-Fernbedienung nach Pi-Neustart unter 0.1.37 ausgefallen.
+Unveränderter App-Neustart hat die Bedienung wiederhergestellt, vom Nutzer bestätigt.
+Die erste tatsächliche TV-Auswahl nach einer gesendeten Startmeldung wurde
+falsch dedupliziert. Korrektur und native Regression sind bestanden; der Gesamtstand ist auf dem bestätigten
+Entwicklungs-Pi als 0.1.50 geschützt aktiviert. Der Nutzer bestätigt sichtbare Version,
+Bedienung und funktionierende Fernbedienung nach Pi-Neustart. Die SSH-Abfrage zeigt
+weiterhin dieselbe App-Instanz; unabhängiger Bootnachweis bleibt offen. Details: [CEC-Neustartprüfung](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+Keine periodische Quellenübernahme oder allgemeine TV-Power-Steuerung ergänzen.
+
+
+Neuer Nutzerauftrag vom 24.12.2026: Installation von 0.1.38 grundsätzlich
+erfolgreich bestätigt. Zuerst README und Installationsanleitung für Einsteiger
+überarbeiten, technische Inhalte in [PROJECT_STATUS.md](docs/PROJECT_STATUS.md)
+erhalten und echte Oberflächenaufnahmen einbinden. Danach die neun neu ergänzten
+GUI-Punkte aus BUGFIXIG.md als Designkonzepte zeigen. Die [vier Konzepte A–D](docs/concepts/gui-round2/README.md) und ihr Bedienplan sind am 24.12.2026 ausdrücklich freigegeben. Zusätzlich sind Icons für alle sieben Einträge der oberen Navigationsleiste beauftragt. Die neun Einzelpunkte sind anschließend mit jeweils eigener Projektversion und eigenem Commit auf dev umgesetzt, nativ geprüft und zu GitHub gepusht. [Einzelnachweise](docs/TEST_PLAN.md#59-neun-freigegebene-gui-verbesserungen). Diese Einzelpakete aktivierten keine neue App; der spätere CEC-Auftrag aktiviert ihren Gesamtstand als 0.1.50. Grundlegende Bedienung ist bestätigt, detaillierte gemeinsame GUI-Abnahme bleibt offen. Keine zusätzliche Merge-/Release-/SD-Schreibfreigabe
+daraus ableiten; genaue TV-/CEC-/A/V-Abnahmen bleiben getrennt.
+
+
+Vorheriger Folgeauftrag: Die drei Punkte in [BUGFIXIG.md](BUGFIXIG.md) sind
+jeweils mit eigener Version und eigenem lokalen Commit umgesetzt und nativ geprüft. Die Konzepte
 für Bildlaufleisten und gegliederte Einstellungen wurden im Chat gezeigt und am
 23.12.2026 ausdrücklich freigegeben. Die Startseite und ihre eigene
 Titelzahlkonfiguration sind unter [Startseite](docs/HOME_SCREEN.md) beschrieben.
 Native Prüfung, tatsächlich aktivierte Version und TV-Abnahme getrennt führen. Der Gesamtstand 0.1.37 ist geschützt auf dem bestätigten Entwicklungs-Pi aktiviert; tatsächliche Binärkennung, Grafik-Bereitschaft, unveränderte Sitzung/Einstellungen und erfolgreicher Startseitenabruf sind nachgewiesen. Gemeinsame TV-Abnahme der drei neuen Punkte bleibt offen. Der Nutzer hat am
 24.12.2026 unabhängig davon ein neues vollständiges Image, den regulären Merge
-von dev nach main und ein neues Release beauftragt. Den vorhandenen PR-/Main-
-Workflow verwenden; keine SD-Karte oder bestehende Pi-Installation dadurch ändern.
+von dev nach main und ein neues Release beauftragt. Über PR 6 regulär ausgeführt;
+Release v0.1.38 am Main-Commit 761823689233, ARM64-/Image-Prüfungen und lokale
+Downloadprüfung bestanden. Ergebnisdokumentation auf dev; keine SD-Karte oder
+bestehende Pi-Installation dadurch geändert.
 Prüfstand: [Main-Release](docs/TEST_PLAN.md#56-main-release-mit-aktuellem-dev-stand).
 
 Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit je eigenem lokalen Commit umgesetzt; Gesamtstand auf dem Pi aktiviert. Die späteren Bibliotheksansichten und Einstellungen sind einschließlich Neustart vom Nutzer bestätigt; der GitHub-SD-Image-Build und der zweite Erststart sind inzwischen geprüft, vollständige M5-Abnahmen bleiben offen. Der erneute CEC-Ausfall ist auf eine beim Start übersprungene Anmeldung eingegrenzt; nach der ausdrücklich freigegebenen einmaligen Anmeldung bestätigt der Nutzer wieder Tastenfunktion. Spulen und Jellyfin-Kapitel sowie eine begrenzte CEC-Startwartephase sind inzwischen nativ geprüft und auf dem Entwicklungs-Pi aktiviert; Nutzer bestätigt unter 0.1.23 TV-Steuerung nach Pi-Neustart, Spulen und beide Kapitelrichtungen sowie einen Standby-Zyklus; 0.1.24 grundsätzlich bestätigt, neue Loslassbedienung und Bildwechsel sowie weitere Standby-/Kabelprüfungen bleiben offen; siehe [Spulen und Kapitel](docs/PLAYBACK_SEEKING.md). Dieser frühere Auftrag enthielt keine Posterintegration. Der neue ausdrückliche Auftrag ergänzt wählbare Liste, Poster und Posterkarten, Spalten- und Seitengrößen sowie Einstellungen mit eigener Hilfeseite; siehe [Bibliotheksansichten](docs/LIBRARY_VIEWS.md).
@@ -49,6 +69,14 @@ Die fünf beauftragten [GUI-Verbesserungen](docs/GUI_IMPROVEMENTS.md) sind mit j
 3. Versionsfortschreibung nach den dortigen Regeln mit `tools/project_version.py prepare` durchführen. Keine eigenständige Versionsnummer in Cargo, App-Code oder UI pflegen. Der Einstieg `tools/cargo.py` prüft Cargo/Lockdatei vor Cargo; `build.rs` prüft zusätzlich. Anleitung und Grenzen in [M0](docs/M0.md).
 4. Änderungen mit Grund, Version, Quellstand, Prüfergebnissen und offenen Punkten in [Timeline.md](Timeline.md) erfassen. Roadmap-Status nur anhand nachgewiesener Abschlusskriterien ändern.
 5. Historische Protokolle nicht auf die neue Version umschreiben. Geplante Automatik, implementierte Funktion, bestandener Test und tatsächlich installierte Version ausdrücklich unterscheiden.
+
+
+25.12.2026: Nutzer bestätigt die Anpassungen bis 0.1.51 und beauftragt ausdrücklich
+den regulären Merge von dev nach main samt neuem Release und vollständigem
+SD-Image. Release-Vorbereitung 0.1.52; [Nachweise](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Die tatsächliche Pi-App bleibt 0.1.50. Diese Freigabe umfasst Veröffentlichung
+und lokale Downloadprüfung; neuer Kartenstart und detaillierte Geräteabnahmen
+bleiben getrennt. Keine SD-Karte oder bestehende Pi-Installation ändern.
 
 ## 4. Prüfungen und Gerätezugriff
 

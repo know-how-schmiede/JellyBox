@@ -231,19 +231,38 @@ fn stream_url(base: &Url, supplied: &str) -> Result<Url, Error> {
     Ok(url)
 }
 impl Client {
-    /// User-scoped, bounded movie rows for the home page (resume, latest, favorites).
+    /// User-scoped, bounded movie rows for the home page (resume, latest, favorites, random).
     pub fn home_items(
         &self,
         session: &Session,
         row: usize,
         limit: usize,
     ) -> Result<Vec<Item>, Error> {
-        if row > 2 || !(1..=20).contains(&limit) {
+        if !(1..=20).contains(&limit) {
+            return Err(Error::Response);
+        }
+        Ok(self.home_page(session, row, 0, limit)?.items)
+    }
+    /// Full shelf query, bounded per request; random snapshots are requested once.
+    pub fn home_page(
+        &self,
+        session: &Session,
+        row: usize,
+        start: usize,
+        limit: usize,
+    ) -> Result<Items, Error> {
+        if row > 3
+            || !(1..=200).contains(&limit)
+            || start.checked_add(limit).is_none()
+            || (row == 3 && start != 0)
+        {
             return Err(Error::Response);
         }
         let suffix = if row == 0 { "/Resume" } else { "" };
         let mut query = vec![
             ("Limit", limit.to_string()),
+            ("StartIndex", start.to_string()),
+            ("EnableTotalRecordCount", "true".into()),
             ("Recursive", "true".into()),
             ("IncludeItemTypes", "Movie".into()),
             ("EnableUserData", "true".into()),
@@ -265,6 +284,9 @@ impl Client {
                 ("SortOrder", "Ascending".into()),
             ]);
         }
+        if row == 3 {
+            query.push(("SortBy", "Random".into()));
+        }
         let result: Items = Self::json(
             self.request(
                 Method::GET,
@@ -276,13 +298,14 @@ impl Client {
         if result.items.len() > limit {
             return Err(Error::Response);
         }
+        let mut seen = std::collections::HashSet::new();
         for item in &result.items {
             id(&item.id)?;
-            if !item.playable() || item.kind != "Movie" {
+            if !item.playable() || item.kind != "Movie" || !seen.insert(item.id.as_str()) {
                 return Err(Error::Response);
             }
         }
-        Ok(result.items)
+        Ok(result)
     }
     pub fn artwork(&self, session: &Session, image: &Artwork) -> Result<Vec<u8>, Error> {
         if !matches!(image.kind.as_str(), "Primary" | "Thumb" | "Backdrop")

@@ -57,3 +57,22 @@ sudo python3 tools/poweroff_policy.py --user BESTAETIGTER_BENUTZER --install
 ```
 
 Das Passwort ausschließlich selbst in der eigenen Konsole eingeben. Der Installer erstellt `/etc/polkit-1/rules.d/49-jellybox-poweroff.rules`, ersetzt keine abweichende oder verlinkte Datei und führt keinen Shutdown aus. Derselbe unveränderte Inhalt ist wiederholbar. Keine sudo-Regel wird geändert. Nach der Einrichtung Berechtigung und tatsächlichen manuellen Menüablauf getrennt prüfen; kein Halt-/Wiederanlaufnachweis allein aus einer Berechtigungsabfrage ableiten.
+
+## Abstand vor abschließenden Aktionen
+
+Wertelisten erhalten vor Speichern/Verwerfen/Zurück zusätzlich 32 logische
+Pixel Abstand; die Einstellungen-Startseite trennt ihre Kategorien ebenso vom
+Rückweg. Die Lücke skaliert mit dem Bild, ist kein Fokusziel und verändert die
+Tastenfolge nicht. Reine Aktionslisten wie Neuverbinden/Zurück erhalten keine
+künstliche Wertegruppe. Der sichtbare Ausschnitt berücksichtigt den Abstand
+auch beim Scrollen zu den letzten Aktionen.
+
+## Ausschalten in der Hauptnavigation
+
+In Einstellungen und sämtlichen Unterseiten einschließlich Hilfe, Pi/System,
+Serververwaltung, Suche nach Servern und Anmeldung gibt es keinen zusätzlichen
+„JellyBox ausschalten“-Footer. Die Tastennavigation endet an der letzten sichtbaren
+Aktion; es bleibt kein unsichtbarer Abschaltplatz. Der Hauptmenüeintrag
+„Ausschalten“ ist weiter erreichbar und öffnet den vorhandenen Bestätigungsdialog
+mit vorausgewähltem Abbrechen. Berechtigungen und tatsächlicher Shutdownablauf
+werden dadurch nicht verändert.
