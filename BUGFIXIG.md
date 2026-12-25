@@ -61,6 +61,14 @@ Umsetzung, Aktivierung und spätere TV-Abnahme getrennt dokumentieren. Eine
 Freigabe aller Konzepte A–D umfasst die im Bedienplan festgehaltenen Entscheidungen;
 optional weitere Gestaltungsfragen sind danach nicht erforderlich.
 
+
+25.12.2026: Nutzer bestätigt die Anpassungen bis 0.1.51 und beauftragt ausdrücklich
+den regulären Merge von dev nach main samt neuem Release und vollständigem
+SD-Image. Release-Vorbereitung 0.1.52; [Nachweise](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Die tatsächliche Pi-App bleibt 0.1.50. Diese Freigabe umfasst Veröffentlichung
+und lokale Downloadprüfung; neuer Kartenstart und detaillierte Geräteabnahmen
+bleiben getrennt. Keine SD-Karte oder bestehende Pi-Installation ändern.
+
 ## Bearbeitungsnachweise
 
 - BUG01 · 0.1.26: Mintfarbener Fokus mit dunkler Schrift und weißem Rahmen. Implementiert; nativ geprüft; TV-Abnahme offen. [Prüfplan](docs/TEST_PLAN.md#50-oberflächenkorrekturen-und-systeminfos).

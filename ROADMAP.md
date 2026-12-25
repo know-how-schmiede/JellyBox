@@ -8,7 +8,12 @@ Stand: 24.12.2026. M0 und H1-Bildteil sind geprüft. Das minimale Slint-Menü mi
 
 ## Status und Reihenfolge
 
-Aktuelle Priorität: erneuten CEC-Ausfall nach Pi-Neustart prüfen. Der unveränderte App-Neustart stellte die Bedienung wieder her. Die Korrektur der ersten TV-Auswahl nach Startmeldung ist nativ geprüft und im aktuellen Gesamtstand geschützt aktiviert. Der Nutzer bestätigt Bedienung unter 0.1.50 einschließlich Pi-Neustart. Die SSH-Abfrage zeigt weiter dieselbe App-Instanz; unabhängiger technischer Bootnachweis und weitere Geräteabnahmen bleiben offen. [Nachweise](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+Aktuelle Priorität: Den vom Nutzer am 25.12.2026 bis 0.1.51 bestätigten
+Entwicklungsstand regulär per PR nach Main übernehmen und ein neues vollständiges
+SD-Image als Release bereitstellen. GUI-Runde und CEC-Korrektur sind enthalten;
+der aktive Pi bleibt unverändert 0.1.50. [Release-Prüfstand](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Die neue SD-/TV-Abnahme, unabhängiger technischer Bootnachweis und weitere
+CEC-/A/V-/P2-Prüfungen bleiben getrennt.
 
 Der Nutzer bestätigt am 24.12.2026 die erfolgreiche Installation des veröffentlichten
 Images 0.1.38. README und Installation sind für Einsteiger überarbeitet;

@@ -1,14 +1,14 @@
 # JellyBox · zentrale Projektversion
 
-Projektversion: `0.1.51`
+Projektversion: `0.1.52`
 
-Aktuelles Änderungspaket: Dokumentation der Nutzerabnahme zur CEC-Korrektur.
-Tatsächlich installiert bleibt 0.1.50 mit den neuen Menü-Icons. Der Nutzer
-bestätigt sichtbare Version und Fernbedienung einschließlich Pi-Neustart.
-SSH bestätigt Binärkennung und Tastenereignisse, zeigt aber weiter dieselbe
-App-Instanz; ein neuer Boot ist nicht unabhängig belegt. Weitere TV-/CEC-Serien
-bleiben offen. Diese Dokumentationsversion erzeugt keine neue App-Installation.
-[Prüfstand](docs/TEST_PLAN.md#60-cec-ausfall-nach-pi-neustart).
+Aktuelles Änderungspaket: beauftragte reguläre Übernahme des bestätigten
+Dev-Stands nach Main und neues vollständiges SD-Image als Release. Der Nutzer
+bestätigt am 25.12.2026 die Anpassungen bis 0.1.51; der tatsächlich aktivierte
+App-Stand bleibt 0.1.50. GUI-Runde BUG11–BUG19, alle sieben Menü-Icons und
+CEC-Korrektur sind enthalten. Release-Vorbereitung nach den unten stehenden
+Versionsregeln; [Prüfstand](docs/TEST_PLAN.md#61-main-image-nach-gui-und-cec-bestätigung).
+Neuer Kartenstart und detaillierte Geräteprüfungen bleiben eigene Abnahmen.
 
 Historischer Funktionsstand: [Spulen und Jellyfin-Kapitel](docs/PLAYBACK_SEEKING.md)
 sowie die begrenzte CEC-Startwartephase. [Bisherige Prüfungen](docs/TEST_PLAN.md#42-spulen-und-jellyfin-kapitel).

@@ -2,6 +2,17 @@
 
 Die Timeline dokumentiert Änderungen, Versionsstände, Prüfungen und tatsächliche Installationen. Neueste Einträge stehen oben. Aktuelle Projektversion: [version.md](version.md). Arbeitsweise und Meilensteine stehen in [AGENTS.md](AGENTS.md) und [ROADMAP.md](ROADMAP.md). M0 ist als Rust-Textdemo auf dem Pi gebaut und geprüft; vorhandenes Grundsystem, separat abgelegtes Terminalprogramm und spätere Dienst-/Hardwareabnahmen bleiben getrennt. Historische Einträge behalten ihre damalige Version. Die lokale Versions-/Timeline-Pflege erfolgt nach [Entwicklungsanleitung](docs/DEVELOPMENT.md#4-automatische-versionierung-und-timeline).
 
+<!-- jellybox-change:main-image-gui-cec-promotion version=0.1.52 -->
+## 2026-12-25T10:54:03+01:00 · Version 0.1.52 · Bestätigten dev-Stand mit GUI-Verbesserungen und CEC-Korrektur als Main-Image veröffentlichen
+
+- **Änderung:** Bestätigten dev-Stand mit GUI-Verbesserungen und CEC-Korrektur als Main-Image veröffentlichen
+- **Quellstand:** dev auf 01eb78adc77cc59e9a34eb1ba71fb4ef850a1703; regulärer PR-Merge nach main beauftragt
+- **Prüfungen:** Nutzer bestätigt am 25.12.2026 funktionierende Anpassungen bis 0.1.51. Native Pi-Prüfungen des Funktionsstands 0.1.50 vorhanden; neue PR-/Main-ARM64- und Image-Prüfungen sowie lokale Downloadprüfung ausstehend.
+- **Übertragung/Installation:** Release-Vorbereitung 0.1.52. Bestehende Pi-Installation unverändert 0.1.50; noch kein neues Release oder Image veröffentlicht und keine SD-Karte beschrieben.
+- **Offene Nachtests:** Neuer SD-Erststart und Wiederanlauf sowie detaillierte GUI-/TV-/CEC-/A/V-Abnahmen bleiben getrennt; automatischer Full Shutdown gesperrt.
+
+<!-- /jellybox-change:main-image-gui-cec-promotion -->
+
 <!-- jellybox-change:cec50-user-reboot-acceptance version=0.1.51 -->
 ## 2026-12-25T00:13:38+01:00 · Version 0.1.51 · Nutzerabnahme der CEC-Bedienung unter 0.1.50 einschließlich Neustartrückmeldung dokumentieren
 

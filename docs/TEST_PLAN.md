@@ -1787,3 +1787,29 @@ Client-Image oder Release. Dokumentationsversion 0.1.51 ändert die installierte
 App-Version 0.1.50 nicht; native App-Prüfungen oben gehören weiterhin zu 0.1.50.
 Weitere Standby-, Quellenwechsel- und Kabelserien sowie vollständige CEC-/P2-/A/V-
 und detaillierte GUI-Abnahmen bleiben offen.
+
+## 61. Main-Image nach GUI und CEC-Bestätigung
+
+25.12.2026: Nutzer bestätigt funktionierende Anpassungen bis 0.1.51 und
+beauftragt regulären Merge von dev nach main samt Release für eine neue
+SD-Kartenabnahme. Basis: dev `01eb78adc77cc59e9a34eb1ba71fb4ef850a1703`;
+Release-Vorbereitung 0.1.52. Tatsächlich aktiviert bleibt App 0.1.50;
+0.1.51 war Abnahmedokumentation. Die allgemeine Bestätigung wird übernommen,
+ersetzt jedoch keinen detaillierten Einzelprüfdurchgang.
+
+Enthalten: BUG11–BUG19, sieben Hauptmenü-Icons, CEC-Korrektur BUG20 sowie
+der bestehende feste App-Nutzer, optionale Wartungsanmeldung und manuelle
+Ausschaltberechtigung. Öffentliche Images enthalten ein gesperrtes App-Passwort,
+keine privaten Zugangsdaten und keinen App-SSH-Zugang. Testbild-Clips sind stumm.
+
+| ID | Prüfung | Ergebnis |
+| --- | --- | --- |
+| MAIN52-01 | Versionskonsistenz, Dokumentationslinks/Anker und Diff | Ausstehend |
+| MAIN52-02 | PR: native ARM64-Formatprüfung, Clippy, Core-/GUI-Tests und vollständiger Image-Bau einschließlich Erststart-/Berechtigungsprüfungen | Ausstehend |
+| MAIN52-03 | Regulärer PR-Merge, Main-Workflow und Release/Tag am selben Commit | Ausstehend |
+| MAIN52-04 | Acht öffentliche Downloads, SHA256, exakte Git-Quellen, vollständiges XZ/Rohimage und Imager-Manifest lokal prüfen | Ausstehend |
+| MAIN52-05 | Neue SD-Karte: Erststart, Wiederanlauf, GUI, TV/CEC und A/V | Offen; keine Karte beschrieben und keine neue Geräteabnahme |
+
+Bestehenden Entwicklungs-Pi, Konten und SSH-Konfiguration unverändert lassen.
+Unabhängiger Bootnachweis aus Abschnitt 60 und weitere CEC-Serien bleiben offen.
+Automatischer Full Shutdown bleibt gesperrt.
